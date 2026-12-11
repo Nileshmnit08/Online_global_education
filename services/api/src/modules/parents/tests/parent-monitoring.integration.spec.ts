@@ -5,7 +5,7 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import * as request from 'supertest';
+import request = require('supertest');
 import { GlobalExceptionFilter } from '../../../common/filters/global-exception.filter';
 import { ResponseEnvelopeInterceptor } from '../../../common/interceptors/response-envelope.interceptor';
 import { CALENDAR_REPOSITORY } from '../../academic/calendar/calendar.interfaces';

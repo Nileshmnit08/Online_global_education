@@ -6,7 +6,7 @@ import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { randomUUID } from 'crypto';
-import * as request from 'supertest';
+import request = require('supertest');
 import { GlobalExceptionFilter } from '../../../common/filters/global-exception.filter';
 import { ResponseEnvelopeInterceptor } from '../../../common/interceptors/response-envelope.interceptor';
 import { AUTHORIZATION_REPOSITORY } from '../../authorization/interfaces/authorization.interfaces';
