@@ -1,0 +1,31 @@
+name: CI - Frontend (Next.js Web Apps)
+
+on:
+  pull_request:
+    paths:
+      - "apps/*-web/**"
+      - "apps/academic-cms/**"
+      - "packages/**"
+  push:
+    branches: [main]
+
+jobs:
+  verify-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - name: Lint, Typecheck, Test & Build
+        run: |
+          if [ -f "package.json" ]; then
+            pnpm install --frozen-lockfile
+            pnpm --filter "./apps/*-web" --filter "@edu/academic-cms" lint
+            pnpm --filter "./apps/*-web" --filter "@edu/academic-cms" typecheck
+            pnpm --filter "./apps/*-web" --filter "@edu/academic-cms" test
+            pnpm --filter "./apps/*-web" --filter "@edu/academic-cms" build
+          else
+            echo "Frontend workspace not yet scaffolded (scheduled for Release 1)."
+          fi

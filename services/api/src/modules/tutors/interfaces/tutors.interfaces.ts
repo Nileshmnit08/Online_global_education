@@ -1,0 +1,189 @@
+export const TUTORS_REPOSITORY = Symbol('TUTORS_REPOSITORY');
+
+export const TUTOR_VERIFICATION_STATUSES = [
+  'DRAFT',
+  'SUBMITTED',
+  'UNDER_REVIEW',
+  'ADDITIONAL_INFORMATION_REQUIRED',
+  'APPROVED',
+  'REJECTED',
+  'SUSPENDED',
+] as const;
+
+export type TutorVerificationStatus = (typeof TUTOR_VERIFICATION_STATUSES)[number];
+
+export const ALLOWED_TUTOR_DOC_MIME_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
+
+export const MAX_TUTOR_DOC_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+export interface TutorProfileRecord {
+  id: string;
+  userId: string;
+  professionalBio: string | null;
+  experienceYears: number;
+  verificationStatus: TutorVerificationStatus;
+  profileStatus: string;
+  professionalDisplayName: string | null;
+  headline: string | null;
+  countryId: string | null;
+  city: string | null;
+  timezone: string | null;
+  currentDesignation: string | null;
+  organisationName: string | null;
+  profilePhotoReference: string | null;
+  profileCompletionPercentage: number;
+  onboardingStatus: string;
+  submittedAt: Date | null;
+  verifiedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface TutorCategoryRecord {
+  id: string;
+  categoryCode: string;
+  categoryName: string;
+  description: string | null;
+  isActive: boolean;
+}
+
+export interface TutorQualificationRecord {
+  id: string;
+  tutorId: string;
+  qualificationName: string;
+  institutionName: string;
+  specialisation: string | null;
+  countryId: string | null;
+  completionYear: number | null;
+  verificationStatus: string;
+  documentReference: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface TutorExperienceRecord {
+  id: string;
+  tutorId: string;
+  organisationName: string;
+  designation: string;
+  startDate: Date;
+  endDate: Date | null;
+  currentlyWorking: boolean;
+  description: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface TutorSubjectExpertiseRecord {
+  id: string;
+  tutorId: string;
+  educationPathwayId: string;
+  subjectId: string;
+  courseId: string | null;
+  educationLevelId: string | null;
+  expertiseDescription: string | null;
+  experienceYears: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface TutorLanguageRecord {
+  id: string;
+  tutorId: string;
+  languageCode: string;
+  proficiencyLevel: string;
+  isPrimary: boolean;
+  createdAt: Date;
+}
+
+export interface TutorDocumentRecord {
+  id: string;
+  tutorId: string;
+  documentType: string;
+  documentName: string;
+  storageReference: string;
+  mimeType: string | null;
+  fileSize: number | null;
+  verificationStatus: string;
+  reviewedBy: string | null;
+  reviewedAt: Date | null;
+  rejectionReason: string | null;
+  uploadedAt: Date;
+  createdAt: Date;
+}
+
+export interface TutorVerificationReviewRecord {
+  id: string;
+  tutorId: string;
+  reviewerUserId: string;
+  reviewStatus: string;
+  reviewNotes: string | null;
+  additionalInformationRequested: string | null;
+  reviewedAt: Date;
+  createdAt: Date;
+}
+
+export interface ITutorsRepository {
+  findProfileByUserId(userId: string): Promise<TutorProfileRecord | null>;
+  findProfileById(tutorId: string): Promise<TutorProfileRecord | null>;
+  upsertProfile(
+    userId: string,
+    data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>,
+  ): Promise<TutorProfileRecord>;
+  listApplications(filter?: {
+    verificationStatus?: TutorVerificationStatus;
+  }): Promise<TutorProfileRecord[]>;
+
+  listCategories(): Promise<TutorCategoryRecord[]>;
+  setTutorCategories(tutorId: string, categoryCodes: string[]): Promise<TutorCategoryRecord[]>;
+  getTutorCategories(tutorId: string): Promise<TutorCategoryRecord[]>;
+
+  listQualifications(tutorId: string): Promise<TutorQualificationRecord[]>;
+  findQualificationById(id: string): Promise<TutorQualificationRecord | null>;
+  createQualification(
+    data: Omit<TutorQualificationRecord, 'id' | 'createdAt' | 'updatedAt'>,
+  ): Promise<TutorQualificationRecord>;
+  updateQualification(
+    id: string,
+    data: Partial<Omit<TutorQualificationRecord, 'id' | 'tutorId' | 'createdAt' | 'updatedAt'>>,
+  ): Promise<TutorQualificationRecord>;
+  deleteQualification(id: string): Promise<void>;
+
+  listExperiences(tutorId: string): Promise<TutorExperienceRecord[]>;
+  findExperienceById(id: string): Promise<TutorExperienceRecord | null>;
+  createExperience(
+    data: Omit<TutorExperienceRecord, 'id' | 'createdAt' | 'updatedAt'>,
+  ): Promise<TutorExperienceRecord>;
+  updateExperience(
+    id: string,
+    data: Partial<Omit<TutorExperienceRecord, 'id' | 'tutorId' | 'createdAt' | 'updatedAt'>>,
+  ): Promise<TutorExperienceRecord>;
+
+  listExpertise(tutorId: string): Promise<TutorSubjectExpertiseRecord[]>;
+  findExpertiseById(id: string): Promise<TutorSubjectExpertiseRecord | null>;
+  createExpertise(
+    data: Omit<TutorSubjectExpertiseRecord, 'id' | 'createdAt' | 'updatedAt'>,
+  ): Promise<TutorSubjectExpertiseRecord>;
+  deleteExpertise(id: string): Promise<void>;
+
+  listLanguages(tutorId: string): Promise<TutorLanguageRecord[]>;
+  replaceLanguages(
+    tutorId: string,
+    items: Array<{ languageCode: string; proficiencyLevel: string; isPrimary: boolean }>,
+  ): Promise<TutorLanguageRecord[]>;
+
+  listDocuments(tutorId: string): Promise<TutorDocumentRecord[]>;
+  createDocument(
+    data: Omit<TutorDocumentRecord, 'id' | 'uploadedAt' | 'createdAt'>,
+  ): Promise<TutorDocumentRecord>;
+
+  listVerificationReviews(tutorId: string): Promise<TutorVerificationReviewRecord[]>;
+  createVerificationReview(
+    data: Omit<TutorVerificationReviewRecord, 'id' | 'reviewedAt' | 'createdAt'>,
+  ): Promise<TutorVerificationReviewRecord>;
+}

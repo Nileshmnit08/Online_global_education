@@ -1,0 +1,3245 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/students/me/onboarding": {
+      "get": {
+        "operationId": "StudentsController_getOnboarding",
+        "summary": "Get student onboarding state and saved steps",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "StudentsController_saveOnboarding",
+        "summary": "Save or complete student onboarding step",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOnboardingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/profile": {
+      "get": {
+        "operationId": "StudentsController_getProfile",
+        "summary": "Get authenticated student profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "StudentsController_updateProfile",
+        "summary": "Update permitted student profile fields",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentSelfProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/profile-completion": {
+      "get": {
+        "operationId": "StudentsController_getCompletion",
+        "summary": "Get student profile completion percentage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/dashboard": {
+      "get": {
+        "operationId": "StudentsController_getDashboard",
+        "summary": "Get personalised student learning dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/academic-contexts": {
+      "get": {
+        "operationId": "StudentsController_getAcademicContexts",
+        "summary": "List available active academic contexts for student",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/active-context": {
+      "post": {
+        "operationId": "StudentsController_setActiveContext",
+        "summary": "Switch active academic context for dashboard",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetActiveContextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/learning-preferences": {
+      "get": {
+        "operationId": "StudentsController_getLearningPreferences",
+        "summary": "Get student learning preferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "StudentsController_updateLearningPreferences",
+        "summary": "Update student learning preferences",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLearningPreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Self-Service & Learning Dashboard"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-plan": {
+      "get": {
+        "operationId": "StudyPlannerController_getStudyPlan",
+        "summary": "Retrieve daily, weekly, or monthly student study plan",
+        "parameters": [
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "WEEKLY",
+              "enum": [
+                "DAILY",
+                "WEEKLY",
+                "MONTHLY"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "anchorDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-10",
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicContextId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-activities": {
+      "post": {
+        "operationId": "StudyPlannerController_createStudyActivity",
+        "summary": "Create a planned study activity",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudyActivityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-activities/{id}": {
+      "put": {
+        "operationId": "StudyPlannerController_updateStudyActivity",
+        "summary": "Update or reschedule a study activity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudyActivityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-activities/{id}/complete": {
+      "post": {
+        "operationId": "StudyPlannerController_completeStudyActivity",
+        "summary": "Mark a study activity completed",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-activities/{id}/skip": {
+      "post": {
+        "operationId": "StudyPlannerController_skipStudyActivity",
+        "summary": "Skip a study activity without counting completion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/learning-goals": {
+      "get": {
+        "operationId": "StudyPlannerController_listLearningGoals",
+        "summary": "List personal learning goals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "StudyPlannerController_createLearningGoal",
+        "summary": "Create a personal learning goal",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLearningGoalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/learning-goals/{id}": {
+      "put": {
+        "operationId": "StudyPlannerController_updateLearningGoal",
+        "summary": "Update progress or target of a personal learning goal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLearningGoalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-sessions": {
+      "get": {
+        "operationId": "StudyPlannerController_listStudySessions",
+        "summary": "Get study session history",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-sessions/start": {
+      "post": {
+        "operationId": "StudyPlannerController_startStudySession",
+        "summary": "Start a live study timer session (prevents overlap)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartStudySessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-sessions/{id}/stop": {
+      "post": {
+        "operationId": "StudyPlannerController_stopStudySession",
+        "summary": "Stop an active study timer session",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopStudySessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-sessions/manual": {
+      "post": {
+        "operationId": "StudyPlannerController_recordManualStudySession",
+        "summary": "Record an offline manual study session",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordManualStudySessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/learning-activity": {
+      "get": {
+        "operationId": "StudyPlannerController_getLearningActivityTimeline",
+        "summary": "Get chronological learning activity timeline",
+        "parameters": [
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicContextId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-summary": {
+      "get": {
+        "operationId": "StudyPlannerController_getStudySummary",
+        "summary": "Get personal study summary metrics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/study-reminders": {
+      "get": {
+        "operationId": "StudyPlannerController_getReminderPreferences",
+        "summary": "Get study reminder preferences and quiet hours",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "StudyPlannerController_updateReminderPreferences",
+        "summary": "Update study reminder preferences and quiet hours",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudyRemindersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Study Planner & Learning Goals"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/profile": {
+      "get": {
+        "operationId": "ParentsController_getProfile",
+        "summary": "Get authenticated parent profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "ParentsController_updateProfile",
+        "summary": "Update authenticated parent profile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateParentProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children": {
+      "get": {
+        "operationId": "ParentsController_listChildren",
+        "summary": "List linked children for authenticated parent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/invitations": {
+      "post": {
+        "operationId": "ParentsController_createInvitation",
+        "summary": "Create a parent-to-student or student-to-parent linking invitation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGuardianInvitationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "ParentsController_listInvitations",
+        "summary": "List invitations involving the authenticated user",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/invitations/accept": {
+      "post": {
+        "operationId": "ParentsController_acceptInvitation",
+        "summary": "Accept a single-use guardian linking invitation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptGuardianInvitationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/relationships/{id}/verify": {
+      "post": {
+        "operationId": "ParentsController_verifyRelationship",
+        "summary": "Verify a pending guardian-student relationship and record consent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRelationshipDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/dashboard": {
+      "get": {
+        "operationId": "ParentsController_getChildDashboard",
+        "summary": "Get permission-scoped child dashboard for an active guardian",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/permissions": {
+      "get": {
+        "operationId": "ParentsController_getChildPermissions",
+        "summary": "View guardian access permissions for a linked child",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "ParentsController_updateChildPermissions",
+        "summary": "Update guardian access permissions for a linked child",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGuardianPermissionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/consents": {
+      "get": {
+        "operationId": "ParentsController_getChildConsents",
+        "summary": "View guardian consent records for a child",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ParentsController_recordChildConsent",
+        "summary": "Record or withdraw versioned guardian consent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordGuardianConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/revoke": {
+      "post": {
+        "operationId": "ParentsController_revokeRelationship",
+        "summary": "Revoke a guardian-student relationship immediately",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeRelationshipDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/dashboard": {
+      "get": {
+        "operationId": "ParentsController_getParentDashboardHome",
+        "summary": "Get centralised parent dashboard summary (EDU-021)",
+        "parameters": [
+          {
+            "name": "enrolmentId",
+            "required": false,
+            "in": "query",
+            "description": "Academic context (student_enrolments.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Optional student ID for /parents/me/dashboard",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/overview": {
+      "get": {
+        "operationId": "ParentsController_getChildOverview",
+        "summary": "Get child academic overview with context support",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enrolmentId",
+            "required": false,
+            "in": "query",
+            "description": "Academic context (student_enrolments.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Optional student ID for /parents/me/dashboard",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/attendance": {
+      "get": {
+        "operationId": "ParentsController_getChildAttendance",
+        "summary": "Get child attendance summary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enrolmentId",
+            "required": false,
+            "in": "query",
+            "description": "Academic context (student_enrolments.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Optional student ID for /parents/me/dashboard",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/assignments": {
+      "get": {
+        "operationId": "ParentsController_getChildAssignments",
+        "summary": "Get child assignment summary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enrolmentId",
+            "required": false,
+            "in": "query",
+            "description": "Academic context (student_enrolments.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Optional student ID for /parents/me/dashboard",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/results": {
+      "get": {
+        "operationId": "ParentsController_getChildResults",
+        "summary": "Get published child examination results",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enrolmentId",
+            "required": false,
+            "in": "query",
+            "description": "Academic context (student_enrolments.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Optional student ID for /parents/me/dashboard",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/progress": {
+      "get": {
+        "operationId": "ParentsController_getChildProgress",
+        "summary": "Get child learning progress",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enrolmentId",
+            "required": false,
+            "in": "query",
+            "description": "Academic context (student_enrolments.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Optional student ID for /parents/me/dashboard",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/calendar": {
+      "get": {
+        "operationId": "ParentsController_getChildCalendar",
+        "summary": "Get upcoming academic calendar events and scheduled classes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enrolmentId",
+            "required": false,
+            "in": "query",
+            "description": "Academic context (student_enrolments.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Optional student ID for /parents/me/dashboard",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/children/{id}/notifications": {
+      "get": {
+        "operationId": "ParentsController_getChildNotifications",
+        "summary": "Get child-related academic notifications",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "enrolmentId",
+            "required": false,
+            "in": "query",
+            "description": "Academic context (student_enrolments.id)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": false,
+            "in": "query",
+            "description": "Optional student ID for /parents/me/dashboard",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-request-id",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/parents/me/dashboard-preferences": {
+      "put": {
+        "operationId": "ParentsController_saveDashboardPreferences",
+        "summary": "Save parent dashboard preferences",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateParentDashboardPreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Parents, Guardian Consent & Family Accounts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/notifications": {
+      "get": {
+        "operationId": "StudentNotificationsController_listNotifications",
+        "summary": "List student notifications with category/unread filters",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "ACADEMIC",
+                "ASSIGNMENT",
+                "EXAMINATION",
+                "LIVE_CLASS",
+                "TUTOR",
+                "STUDY_PLANNER",
+                "INSTITUTION",
+                "PLATFORM",
+                "SECURITY"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "unreadOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/notifications/unread-count": {
+      "get": {
+        "operationId": "StudentNotificationsController_getUnreadCount",
+        "summary": "Get unread notification count",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/notifications/{id}": {
+      "get": {
+        "operationId": "StudentNotificationsController_getNotificationDetail",
+        "summary": "Get notification detail and delivery attempts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/notifications/{id}/read": {
+      "post": {
+        "operationId": "StudentNotificationsController_markAsRead",
+        "summary": "Mark notification as read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/notifications/{id}/unread": {
+      "post": {
+        "operationId": "StudentNotificationsController_markAsUnread",
+        "summary": "Mark notification as unread",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/notifications/read-all": {
+      "post": {
+        "operationId": "StudentNotificationsController_markAllAsRead",
+        "summary": "Mark all notifications as read",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/notifications/{id}/archive": {
+      "post": {
+        "operationId": "StudentNotificationsController_archiveNotification",
+        "summary": "Archive notification",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/notification-preferences": {
+      "get": {
+        "operationId": "StudentNotificationsController_getPreferences",
+        "summary": "Get student notification preferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "StudentNotificationsController_updatePreferences",
+        "summary": "Update student notification preferences",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/devices": {
+      "post": {
+        "operationId": "StudentNotificationsController_registerDevice",
+        "summary": "Register or update a mobile/web push device token",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/devices/{id}": {
+      "delete": {
+        "operationId": "StudentNotificationsController_removeDevice",
+        "summary": "Remove a registered device token",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/announcements": {
+      "get": {
+        "operationId": "StudentNotificationsController_listAnnouncements",
+        "summary": "List eligible published announcements for the student",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/students/me/announcements/{id}": {
+      "get": {
+        "operationId": "StudentNotificationsController_getAnnouncementDetail",
+        "summary": "Get announcement detail if eligible",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Student Notifications & Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/announcements": {
+      "post": {
+        "operationId": "AdminAnnouncementsController_create",
+        "summary": "Create a draft announcement",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAnnouncementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "AdminAnnouncementsController_listAll",
+        "summary": "List all announcements for authorised administrators",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/announcements/{id}": {
+      "put": {
+        "operationId": "AdminAnnouncementsController_update",
+        "summary": "Update a draft or published announcement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAnnouncementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/announcements/{id}/publish": {
+      "post": {
+        "operationId": "AdminAnnouncementsController_publish",
+        "summary": "Publish an announcement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/announcements/{id}/cancel": {
+      "post": {
+        "operationId": "AdminAnnouncementsController_cancel",
+        "summary": "Cancel an announcement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Global Education Platform — Phase 4 Student & Parent APIs",
+    "description": "",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "SaveOnboardingDto": {
+        "type": "object",
+        "properties": {
+          "stepCode": {
+            "type": "string",
+            "enum": [
+              "BASIC_PROFILE",
+              "EDUCATION_PATHWAY",
+              "ACADEMIC_CONTEXT",
+              "ENROLMENT",
+              "LEARNING_PREFERENCES",
+              "REVIEW_COMPLETE"
+            ]
+          },
+          "stepStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "IN_PROGRESS",
+              "COMPLETED"
+            ]
+          },
+          "stepPayload": {
+            "type": "object"
+          },
+          "completeOnboarding": {
+            "type": "boolean",
+            "description": "Set true on REVIEW_COMPLETE to finalize onboarding",
+            "default": false
+          }
+        },
+        "required": [
+          "stepCode",
+          "stepStatus"
+        ]
+      },
+      "UpdateStudentSelfProfileDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Ananya"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Rao"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "example": "2009-04-12"
+          },
+          "countryCode": {
+            "type": "string",
+            "example": "IN"
+          },
+          "city": {
+            "type": "string",
+            "example": "Bengaluru"
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "example": "en"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Kolkata"
+          }
+        }
+      },
+      "SetActiveContextDto": {
+        "type": "object",
+        "properties": {
+          "enrolmentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Active student_enrolment_id"
+          }
+        },
+        "required": [
+          "enrolmentId"
+        ]
+      },
+      "UpdateLearningPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "preferredLanguage": {
+            "type": "string",
+            "example": "en"
+          },
+          "preferredLearningFormat": {
+            "type": "string",
+            "enum": [
+              "VIDEO",
+              "LIVE",
+              "READING",
+              "HYBRID"
+            ]
+          },
+          "preferredStudyTime": {
+            "type": "string",
+            "enum": [
+              "MORNING",
+              "AFTERNOON",
+              "EVENING",
+              "WEEKEND"
+            ]
+          },
+          "accessibilityPreferences": {
+            "type": "object"
+          },
+          "notificationPreferences": {
+            "type": "object"
+          }
+        }
+      },
+      "CreateStudyActivityDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "academicContextId": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "academicUnitId": {
+            "type": "string"
+          },
+          "activityType": {
+            "type": "string",
+            "enum": [
+              "SELF_STUDY",
+              "REVISION",
+              "PRACTICE",
+              "ASSIGNMENT_PREPARATION",
+              "EXAM_PREPARATION",
+              "READING",
+              "VIDEO_LEARNING",
+              "OTHER"
+            ],
+            "default": "SELF_STUDY"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ],
+            "default": "MEDIUM"
+          },
+          "scheduledStartAt": {
+            "type": "string"
+          },
+          "scheduledEndAt": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string",
+            "default": "UTC"
+          },
+          "reminderEnabled": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "title",
+          "activityType",
+          "scheduledStartAt",
+          "scheduledEndAt"
+        ]
+      },
+      "UpdateStudyActivityDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "activityType": {
+            "type": "string",
+            "enum": [
+              "SELF_STUDY",
+              "REVISION",
+              "PRACTICE",
+              "ASSIGNMENT_PREPARATION",
+              "EXAM_PREPARATION",
+              "READING",
+              "VIDEO_LEARNING",
+              "OTHER"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "scheduledStartAt": {
+            "type": "string"
+          },
+          "scheduledEndAt": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "activityStatus": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "SKIPPED",
+              "CANCELLED"
+            ]
+          },
+          "reminderEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateLearningGoalDto": {
+        "type": "object",
+        "properties": {
+          "goalType": {
+            "type": "string",
+            "enum": [
+              "STUDY_DURATION",
+              "COURSE_COMPLETION",
+              "CHAPTER_COMPLETION",
+              "TOPIC_COMPLETION",
+              "PRACTICE_COUNT",
+              "CUSTOM"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "academicContextId": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "targetValue": {
+            "type": "number"
+          },
+          "measurementUnit": {
+            "type": "string",
+            "default": "HOURS"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "targetDate": {
+            "type": "string"
+          },
+          "completionSource": {
+            "type": "string",
+            "enum": [
+              "MANUAL",
+              "TRUSTED_MODULE"
+            ],
+            "default": "MANUAL"
+          }
+        },
+        "required": [
+          "goalType",
+          "title",
+          "targetValue",
+          "startDate",
+          "targetDate"
+        ]
+      },
+      "UpdateLearningGoalDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "currentValue": {
+            "type": "number"
+          },
+          "targetValue": {
+            "type": "number"
+          },
+          "goalStatus": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "PAUSED",
+              "EXPIRED"
+            ]
+          },
+          "targetDate": {
+            "type": "string"
+          }
+        }
+      },
+      "StartStudySessionDto": {
+        "type": "object",
+        "properties": {
+          "academicContextId": {
+            "type": "string"
+          },
+          "studyActivityId": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "StopStudySessionDto": {
+        "type": "object",
+        "properties": {
+          "activeDurationSeconds": {
+            "type": "number",
+            "description": "Optional elapsed active seconds (capped by wall-clock elapsed)"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "RecordManualStudySessionDto": {
+        "type": "object",
+        "properties": {
+          "academicContextId": {
+            "type": "string"
+          },
+          "studyActivityId": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "endedAt": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "startedAt",
+          "endedAt"
+        ]
+      },
+      "ReminderPreferenceItemDto": {
+        "type": "object",
+        "properties": {
+          "reminderType": {
+            "type": "string",
+            "enum": [
+              "UPCOMING_ACTIVITY",
+              "OVERDUE_ACTIVITY",
+              "GOAL_DEADLINE",
+              "WEEKLY_TARGET"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "reminderOffsetMinutes": {
+            "type": "number",
+            "default": 15,
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "quietHoursStart": {
+            "type": "object",
+            "example": "22:00"
+          },
+          "quietHoursEnd": {
+            "type": "object",
+            "example": "07:00"
+          },
+          "timezone": {
+            "type": "string",
+            "default": "UTC"
+          }
+        },
+        "required": [
+          "reminderType",
+          "enabled",
+          "reminderOffsetMinutes",
+          "timezone"
+        ]
+      },
+      "UpdateStudyRemindersDto": {
+        "type": "object",
+        "properties": {
+          "preferences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReminderPreferenceItemDto"
+            }
+          }
+        },
+        "required": [
+          "preferences"
+        ]
+      },
+      "UpdateParentProfileDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "example": "en"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Kolkata"
+          },
+          "contactPreferences": {
+            "type": "object"
+          }
+        }
+      },
+      "CreateGuardianInvitationDto": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "PARENT_TO_STUDENT",
+              "STUDENT_TO_PARENT"
+            ]
+          },
+          "targetEmail": {
+            "type": "string",
+            "description": "Target student or guardian email"
+          },
+          "targetMobile": {
+            "type": "string",
+            "description": "Target student or guardian mobile in E.164 format"
+          },
+          "studentId": {
+            "type": "string",
+            "description": "Optional explicit student ID when student initiates"
+          },
+          "relationshipType": {
+            "type": "string",
+            "example": "MOTHER",
+            "enum": [
+              "MOTHER",
+              "FATHER",
+              "LEGAL_GUARDIAN",
+              "OTHER_AUTHORISED_GUARDIAN"
+            ]
+          },
+          "isPrimaryGuardian": {
+            "type": "boolean",
+            "default": false
+          },
+          "expiresInHours": {
+            "type": "number",
+            "default": 72,
+            "minimum": 1,
+            "maximum": 720
+          }
+        },
+        "required": [
+          "direction",
+          "relationshipType"
+        ]
+      },
+      "AcceptGuardianInvitationDto": {
+        "type": "object",
+        "properties": {
+          "invitationToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invitationToken"
+        ]
+      },
+      "VerifyRelationshipDto": {
+        "type": "object",
+        "properties": {
+          "verificationMethod": {
+            "type": "string",
+            "example": "STUDENT_CONFIRMATION"
+          },
+          "evidenceReference": {
+            "type": "string"
+          },
+          "grantConsent": {
+            "type": "boolean",
+            "default": true
+          },
+          "consentVersion": {
+            "type": "string",
+            "example": "v1.0"
+          },
+          "jurisdictionCode": {
+            "type": "string",
+            "example": "IN"
+          }
+        }
+      },
+      "GuardianPermissionItemDto": {
+        "type": "object",
+        "properties": {
+          "permissionCode": {
+            "type": "string",
+            "enum": [
+              "VIEW_PROFILE",
+              "VIEW_ENROLMENT",
+              "VIEW_ATTENDANCE",
+              "VIEW_ASSIGNMENTS",
+              "VIEW_RESULTS",
+              "VIEW_PROGRESS",
+              "VIEW_FEES",
+              "MANAGE_CONSENT",
+              "RECEIVE_NOTIFICATIONS"
+            ]
+          },
+          "permissionStatus": {
+            "type": "string",
+            "enum": [
+              "GRANTED",
+              "REVOKED"
+            ]
+          }
+        },
+        "required": [
+          "permissionCode",
+          "permissionStatus"
+        ]
+      },
+      "UpdateGuardianPermissionsDto": {
+        "type": "object",
+        "properties": {
+          "guardianUserId": {
+            "type": "string",
+            "description": "Target guardian user ID when student/admin updates a specific guardian"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardianPermissionItemDto"
+            }
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      },
+      "RecordGuardianConsentDto": {
+        "type": "object",
+        "properties": {
+          "consentType": {
+            "type": "string",
+            "example": "PARENTAL_LINKING"
+          },
+          "consentVersion": {
+            "type": "string",
+            "example": "v1.0"
+          },
+          "consentStatus": {
+            "type": "string",
+            "enum": [
+              "GRANTED",
+              "WITHDRAWN"
+            ]
+          },
+          "jurisdictionCode": {
+            "type": "string",
+            "example": "IN"
+          },
+          "evidenceReference": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "consentType",
+          "consentVersion",
+          "consentStatus"
+        ]
+      },
+      "RevokeRelationshipDto": {
+        "type": "object",
+        "properties": {
+          "guardianUserId": {
+            "type": "string",
+            "description": "Optional guardian user ID when student revokes a specific guardian"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateParentDashboardPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "defaultStudentId": {
+            "type": "object"
+          },
+          "defaultAcademicContextId": {
+            "type": "object"
+          },
+          "preferredDashboardLayout": {
+            "type": "object"
+          }
+        }
+      },
+      "NotificationPreferenceItemDto": {
+        "type": "object",
+        "properties": {
+          "notificationCategory": {
+            "type": "string",
+            "enum": [
+              "ACADEMIC",
+              "ASSIGNMENT",
+              "EXAMINATION",
+              "LIVE_CLASS",
+              "TUTOR",
+              "STUDY_PLANNER",
+              "INSTITUTION",
+              "PLATFORM",
+              "SECURITY"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "IN_APP",
+              "PUSH",
+              "EMAIL"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "quietHoursStart": {
+            "type": "object",
+            "example": "22:00"
+          },
+          "quietHoursEnd": {
+            "type": "object",
+            "example": "07:00"
+          },
+          "timezone": {
+            "type": "string",
+            "default": "UTC"
+          }
+        },
+        "required": [
+          "notificationCategory",
+          "channel",
+          "enabled",
+          "timezone"
+        ]
+      },
+      "UpdateNotificationPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "preferences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationPreferenceItemDto"
+            }
+          }
+        },
+        "required": [
+          "preferences"
+        ]
+      },
+      "RegisterDeviceTokenDto": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS",
+              "WEB"
+            ]
+          },
+          "pushProvider": {
+            "type": "string",
+            "default": "FCM"
+          },
+          "deviceToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceId",
+          "platform",
+          "deviceToken"
+        ]
+      },
+      "CreateAnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "default": "INSTITUTION"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ],
+            "default": "MEDIUM"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "ALL_STUDENTS",
+              "INSTITUTION",
+              "COURSE",
+              "ACADEMIC_GROUP",
+              "ACADEMIC_CONTEXT"
+            ]
+          },
+          "academicContextId": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "academicGroupId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "message",
+          "targetType"
+        ]
+      },
+      "UpdateAnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

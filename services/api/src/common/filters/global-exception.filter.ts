@@ -1,0 +1,60 @@
+import {
+  ExceptionFilter,
+  Catch,
+  ArgumentsHost,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import { Request, Response } from 'express';
+
+@Catch()
+export class GlobalExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(GlobalExceptionFilter.name);
+
+  catch(exception: unknown, host: ArgumentsHost) {
+    const ctx = host.switchToHttp();
+    const response = ctx.getResponse<Response>();
+    const request = ctx.getRequest<Request>();
+
+    let status = HttpStatus.INTERNAL_SERVER_ERROR;
+    let code = 'INTERNAL_SERVER_ERROR';
+    let message = 'An unexpected error occurred';
+    let details: unknown = undefined;
+
+    if (exception instanceof HttpException) {
+      status = exception.getStatus();
+      const res = exception.getResponse();
+      if (typeof res === 'string') {
+        message = res;
+      } else if (typeof res === 'object' && res !== null) {
+        const obj = res as Record<string, unknown>;
+        code = (obj.code as string) ?? HttpStatus[status] ?? code;
+        message = Array.isArray(obj.message)
+          ? 'Validation failed'
+          : ((obj.message as string) ?? message);
+        if (Array.isArray(obj.message)) {
+          details = obj.message;
+        }
+      }
+    } else {
+      this.logger.error(
+        `Unhandled exception on ${request.method} ${request.url}`,
+        exception instanceof Error ? exception.stack : undefined,
+      );
+    }
+
+    response.status(status).json({
+      data: null,
+      meta: {
+        requestId: request.headers['x-request-id'] ?? null,
+        timestamp: new Date().toISOString(),
+      },
+      error: {
+        code,
+        message,
+        ...(details ? { details } : {}),
+      },
+    });
+  }
+}

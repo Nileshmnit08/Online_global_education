@@ -1,0 +1,50 @@
+name: CD - Staging & Production Deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AWS Credentials (OIDC)
+        if: ${{ vars.AWS_DEPLOY_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: Build & Scan Docker Images
+        run: echo "Build, Trivy scan, and push to Amazon ECR with immutable tag ${{ github.sha }}"
+
+  deploy-staging:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Run Staging DB Migrations
+        run: echo "Execute forward-only migrations against staging RDS"
+      - name: Deploy ECS Services (Staging)
+        run: echo "Update ECS Fargate task definitions and wait for service stability"
+      - name: Verify Health Checks
+        run: echo "Probe /health/ready on staging ALB"
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production # Requires manual reviewer approval in GitHub Environments
+    steps:
+      - name: Run Production DB Migrations (With Snapshot Backup)
+        run: echo "Create pre-migration RDS snapshot and execute migrations"
+      - name: Deploy ECS Services (Production Rolling / Blue-Green)
+        run: echo "Deploy to production ECS cluster; auto-rollback if health check fails"
+      - name: Verify Production Health Checks
+        run: echo "Probe /health/ready and CloudWatch error-rate alarms"

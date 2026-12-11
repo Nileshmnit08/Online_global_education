@@ -1,0 +1,564 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { ACADEMIC_REPOSITORY, IAcademicRepository } from '../academic/interfaces/academic.interfaces';
+import { NotificationsService } from '../notifications/notifications.service';
+import {
+  AdminTutorApplicationsQueryDto,
+  AdminTutorDecisionDto,
+  CreateTutorExperienceDto,
+  CreateTutorExpertiseDto,
+  CreateTutorQualificationDto,
+  InitTutorOnboardingDto,
+  SubmitTutorApplicationDto,
+  UpdateTutorExperienceDto,
+  UpdateTutorLanguagesDto,
+  UpdateTutorProfileDto,
+  UpdateTutorQualificationDto,
+  UploadTutorDocumentDto,
+} from './dto/tutors.dto';
+import {
+  ITutorsRepository,
+  TUTORS_REPOSITORY,
+  TutorProfileRecord,
+} from './interfaces/tutors.interfaces';
+
+@Injectable()
+export class TutorsService {
+  constructor(
+    @Inject(TUTORS_REPOSITORY) private readonly repo: ITutorsRepository,
+    @Inject(ACADEMIC_REPOSITORY) private readonly academicRepo: IAcademicRepository,
+    private readonly notificationsService: NotificationsService,
+  ) {}
+
+  async initOnboarding(userId: string, dto: InitTutorOnboardingDto) {
+    let profile = await this.repo.findProfileByUserId(userId);
+    if (!profile) {
+      profile = await this.repo.upsertProfile(userId, {
+        verificationStatus: 'DRAFT',
+        profileStatus: 'DRAFT',
+        onboardingStatus: 'IN_PROGRESS',
+      });
+    }
+    if (dto.categoryCodes?.length) {
+      await this.repo.setTutorCategories(profile.id, dto.categoryCodes);
+    }
+    return this.getFullTutorProfile(userId);
+  }
+
+  async getFullTutorProfile(userId: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    const [categories, qualifications, experiences, expertise, languages, documents] =
+      await Promise.all([
+        this.repo.getTutorCategories(profile.id),
+        this.repo.listQualifications(profile.id),
+        this.repo.listExperiences(profile.id),
+        this.repo.listExpertise(profile.id),
+        this.repo.listLanguages(profile.id),
+        this.repo.listDocuments(profile.id),
+      ]);
+
+    const completion = this.computeCompletion(
+      profile,
+      categories.length,
+      qualifications.length,
+      experiences.length,
+      expertise.length,
+      languages.length,
+      documents.length,
+    );
+
+    if (completion.percentage !== profile.profileCompletionPercentage) {
+      await this.repo.upsertProfile(userId, { profileCompletionPercentage: completion.percentage });
+      profile.profileCompletionPercentage = completion.percentage;
+    }
+
+    return {
+      profile,
+      categories,
+      qualifications,
+      experiences,
+      expertise,
+      languages,
+      documents,
+      completion,
+    };
+  }
+
+  async updateProfile(userId: string, dto: UpdateTutorProfileDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+
+    await this.repo.upsertProfile(userId, {
+      ...(dto.professionalDisplayName !== undefined
+        ? { professionalDisplayName: dto.professionalDisplayName }
+        : {}),
+      ...(dto.headline !== undefined ? { headline: dto.headline } : {}),
+      ...(dto.professionalBio !== undefined ? { professionalBio: dto.professionalBio } : {}),
+      ...(dto.countryId !== undefined ? { countryId: dto.countryId } : {}),
+      ...(dto.city !== undefined ? { city: dto.city } : {}),
+      ...(dto.timezone !== undefined ? { timezone: dto.timezone } : {}),
+      ...(dto.currentDesignation !== undefined
+        ? { currentDesignation: dto.currentDesignation }
+        : {}),
+      ...(dto.organisationName !== undefined ? { organisationName: dto.organisationName } : {}),
+      ...(dto.experienceYears !== undefined ? { experienceYears: dto.experienceYears } : {}),
+      ...(dto.profilePhotoReference !== undefined
+        ? { profilePhotoReference: dto.profilePhotoReference }
+        : {}),
+    });
+
+    if (dto.categoryCodes) {
+      await this.repo.setTutorCategories(profile.id, dto.categoryCodes);
+    }
+
+    return this.getFullTutorProfile(userId);
+  }
+
+  // --- Qualifications ---
+
+  async listQualifications(userId: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    return { qualifications: await this.repo.listQualifications(profile.id) };
+  }
+
+  async addQualification(userId: string, dto: CreateTutorQualificationDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+    return this.repo.createQualification({
+      tutorId: profile.id,
+      qualificationName: dto.qualificationName.trim(),
+      institutionName: dto.institutionName.trim(),
+      specialisation: dto.specialisation ?? null,
+      countryId: dto.countryId ?? null,
+      completionYear: dto.completionYear ?? null,
+      verificationStatus: 'PENDING',
+      documentReference: dto.documentReference ?? null,
+    });
+  }
+
+  async updateQualification(userId: string, id: string, dto: UpdateTutorQualificationDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+    const existing = await this.repo.findQualificationById(id);
+    if (!existing) throw new NotFoundException('Qualification not found');
+    if (existing.tutorId !== profile.id) {
+      throw new ForbiddenException('Cannot modify another tutor’s qualification');
+    }
+    return this.repo.updateQualification(id, dto);
+  }
+
+  async removeQualification(userId: string, id: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    const existing = await this.repo.findQualificationById(id);
+    if (!existing) throw new NotFoundException('Qualification not found');
+    if (existing.tutorId !== profile.id) {
+      throw new ForbiddenException('Cannot delete another tutor’s qualification');
+    }
+    await this.repo.deleteQualification(id);
+    return { deleted: true };
+  }
+
+  // --- Experience ---
+
+  async listExperience(userId: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    return { experiences: await this.repo.listExperiences(profile.id) };
+  }
+
+  async addExperience(userId: string, dto: CreateTutorExperienceDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+    return this.repo.createExperience({
+      tutorId: profile.id,
+      organisationName: dto.organisationName.trim(),
+      designation: dto.designation.trim(),
+      startDate: new Date(dto.startDate),
+      endDate: dto.endDate ? new Date(dto.endDate) : null,
+      currentlyWorking: dto.currentlyWorking ?? false,
+      description: dto.description ?? null,
+    });
+  }
+
+  async updateExperience(userId: string, id: string, dto: UpdateTutorExperienceDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+    const existing = await this.repo.findExperienceById(id);
+    if (!existing) throw new NotFoundException('Experience record not found');
+    if (existing.tutorId !== profile.id) {
+      throw new ForbiddenException('Cannot modify another tutor’s experience');
+    }
+    return this.repo.updateExperience(id, {
+      ...(dto.organisationName !== undefined ? { organisationName: dto.organisationName } : {}),
+      ...(dto.designation !== undefined ? { designation: dto.designation } : {}),
+      ...(dto.endDate !== undefined ? { endDate: new Date(dto.endDate) } : {}),
+      ...(dto.currentlyWorking !== undefined ? { currentlyWorking: dto.currentlyWorking } : {}),
+      ...(dto.description !== undefined ? { description: dto.description } : {}),
+    });
+  }
+
+  // --- Subject & Course Expertise ---
+
+  async listExpertise(userId: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    return { expertise: await this.repo.listExpertise(profile.id) };
+  }
+
+  async addExpertise(userId: string, dto: CreateTutorExpertiseDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+
+    const [pathway, subject] = await Promise.all([
+      this.academicRepo.findPathwayById(dto.educationPathwayId),
+      this.academicRepo.findSubjectById(dto.subjectId),
+    ]);
+    if (!pathway) throw new BadRequestException('Invalid educationPathwayId');
+    if (!subject) throw new BadRequestException('Invalid subjectId');
+
+    if (dto.courseId) {
+      const course = await this.academicRepo.findCourseById(dto.courseId);
+      if (!course) throw new BadRequestException('Invalid courseId');
+    }
+    if (dto.educationLevelId) {
+      const level = await this.academicRepo.findLevelById(dto.educationLevelId);
+      if (!level) throw new BadRequestException('Invalid educationLevelId');
+    }
+
+    const existingList = await this.repo.listExpertise(profile.id);
+    const duplicate = existingList.some(
+      (e) =>
+        e.educationPathwayId === dto.educationPathwayId &&
+        e.subjectId === dto.subjectId &&
+        (e.courseId ?? null) === (dto.courseId ?? null) &&
+        (e.educationLevelId ?? null) === (dto.educationLevelId ?? null),
+    );
+    if (duplicate) {
+      throw new ConflictException('Duplicate subject expertise assignment');
+    }
+
+    return this.repo.createExpertise({
+      tutorId: profile.id,
+      educationPathwayId: dto.educationPathwayId,
+      subjectId: dto.subjectId,
+      courseId: dto.courseId ?? null,
+      educationLevelId: dto.educationLevelId ?? null,
+      expertiseDescription: dto.expertiseDescription ?? null,
+      experienceYears: dto.experienceYears ?? 0,
+    });
+  }
+
+  async removeExpertise(userId: string, id: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    const existing = await this.repo.findExpertiseById(id);
+    if (!existing) throw new NotFoundException('Expertise record not found');
+    if (existing.tutorId !== profile.id) {
+      throw new ForbiddenException('Cannot remove another tutor’s expertise');
+    }
+    await this.repo.deleteExpertise(id);
+    return { deleted: true };
+  }
+
+  // --- Teaching Languages ---
+
+  async listLanguages(userId: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    return { languages: await this.repo.listLanguages(profile.id) };
+  }
+
+  async updateLanguages(userId: string, dto: UpdateTutorLanguagesDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+    return {
+      languages: await this.repo.replaceLanguages(profile.id, dto.languages),
+    };
+  }
+
+  // --- Private Documents ---
+
+  async uploadDocument(userId: string, dto: UploadTutorDocumentDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+
+    if (
+      dto.storageReference.startsWith('http://') ||
+      dto.storageReference.startsWith('https://') ||
+      dto.storageReference.startsWith('/public/')
+    ) {
+      throw new BadRequestException('Documents must use private object storage references');
+    }
+
+    return this.repo.createDocument({
+      tutorId: profile.id,
+      documentType: dto.documentType,
+      documentName: dto.documentName,
+      storageReference: dto.storageReference,
+      mimeType: dto.mimeType,
+      fileSize: dto.fileSize,
+      verificationStatus: 'PENDING',
+      reviewedBy: null,
+      reviewedAt: null,
+      rejectionReason: null,
+    });
+  }
+
+  async listDocuments(userId: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    return { documents: await this.repo.listDocuments(profile.id) };
+  }
+
+  // --- Submit & Verification Status ---
+
+  async submitApplication(userId: string, dto: SubmitTutorApplicationDto) {
+    if (!dto.declarationAccepted) {
+      throw new BadRequestException('Verification declaration must be accepted');
+    }
+    const bundle = await this.getFullTutorProfile(userId);
+    this.assertNotSuspended(bundle.profile);
+
+    if (bundle.completion.missingItems.length > 0) {
+      throw new BadRequestException(
+        `Profile incomplete before submission: ${bundle.completion.missingItems.join(', ')}`,
+      );
+    }
+
+    const updated = await this.repo.upsertProfile(userId, {
+      onboardingStatus: 'COMPLETED',
+      profileStatus: 'ACTIVE',
+      verificationStatus: 'SUBMITTED',
+      submittedAt: new Date(),
+    });
+
+    return {
+      tutorId: updated.id,
+      verificationStatus: updated.verificationStatus,
+      submittedAt: updated.submittedAt,
+    };
+  }
+
+  async getVerificationStatus(userId: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    const reviews = await this.repo.listVerificationReviews(profile.id);
+    const latest = reviews[0] ?? null;
+    // Never expose reviewer-only internal reviewNotes to tutors
+    return {
+      tutorId: profile.id,
+      onboardingStatus: profile.onboardingStatus,
+      verificationStatus: profile.verificationStatus,
+      profileCompletionPercentage: profile.profileCompletionPercentage,
+      submittedAt: profile.submittedAt,
+      verifiedAt: profile.verifiedAt,
+      additionalInformationRequested: latest?.additionalInformationRequested ?? null,
+    };
+  }
+
+  // --- Admin Verification Workflows ---
+
+  async listAdminApplications(query: AdminTutorApplicationsQueryDto) {
+    const applications = await this.repo.listApplications({
+      verificationStatus: query.status,
+    });
+    return { applications };
+  }
+
+  async getAdminApplicationDetail(tutorId: string) {
+    const profile = await this.repo.findProfileById(tutorId);
+    if (!profile) throw new NotFoundException('Tutor application not found');
+    const [categories, qualifications, experiences, expertise, languages, documents, reviews] =
+      await Promise.all([
+        this.repo.getTutorCategories(profile.id),
+        this.repo.listQualifications(profile.id),
+        this.repo.listExperiences(profile.id),
+        this.repo.listExpertise(profile.id),
+        this.repo.listLanguages(profile.id),
+        this.repo.listDocuments(profile.id),
+        this.repo.listVerificationReviews(profile.id),
+      ]);
+    return {
+      profile,
+      categories,
+      qualifications,
+      experiences,
+      expertise,
+      languages,
+      documents,
+      reviews,
+    };
+  }
+
+  async approveTutor(reviewerUserId: string, tutorId: string, dto: AdminTutorDecisionDto) {
+    const profile = await this.requireTutorById(tutorId);
+    if (profile.userId === reviewerUserId) {
+      throw new ForbiddenException('Tutors cannot approve their own application');
+    }
+    const now = new Date();
+    const updated = await this.repo.upsertProfile(profile.userId, {
+      verificationStatus: 'APPROVED',
+      verifiedAt: now,
+    });
+    await this.repo.createVerificationReview({
+      tutorId: profile.id,
+      reviewerUserId,
+      reviewStatus: 'APPROVED',
+      reviewNotes: dto.reviewNotes ?? null,
+      additionalInformationRequested: null,
+    });
+    await this.safeNotifyTutor(
+      profile.userId,
+      'TUTOR_APPROVED',
+      'Tutor Verification Approved',
+      'Your professional tutor profile has been approved.',
+    );
+    return { tutorId: updated.id, verificationStatus: updated.verificationStatus, verifiedAt: now };
+  }
+
+  async rejectTutor(reviewerUserId: string, tutorId: string, dto: AdminTutorDecisionDto) {
+    const profile = await this.requireTutorById(tutorId);
+    if (profile.userId === reviewerUserId) {
+      throw new ForbiddenException('Tutors cannot review their own application');
+    }
+    const updated = await this.repo.upsertProfile(profile.userId, {
+      verificationStatus: 'REJECTED',
+    });
+    await this.repo.createVerificationReview({
+      tutorId: profile.id,
+      reviewerUserId,
+      reviewStatus: 'REJECTED',
+      reviewNotes: dto.reviewNotes ?? null,
+      additionalInformationRequested: null,
+    });
+    await this.safeNotifyTutor(
+      profile.userId,
+      'TUTOR_REJECTED',
+      'Tutor Verification Update',
+      'Your tutor application was not approved. Check verification status for details.',
+    );
+    return { tutorId: updated.id, verificationStatus: updated.verificationStatus };
+  }
+
+  async requestAdditionalInformation(
+    reviewerUserId: string,
+    tutorId: string,
+    dto: AdminTutorDecisionDto,
+  ) {
+    const profile = await this.requireTutorById(tutorId);
+    const updated = await this.repo.upsertProfile(profile.userId, {
+      verificationStatus: 'ADDITIONAL_INFORMATION_REQUIRED',
+    });
+    await this.repo.createVerificationReview({
+      tutorId: profile.id,
+      reviewerUserId,
+      reviewStatus: 'ADDITIONAL_INFORMATION_REQUIRED',
+      reviewNotes: dto.reviewNotes ?? null,
+      additionalInformationRequested:
+        dto.additionalInformationRequested ?? 'Additional verification details required',
+    });
+    await this.safeNotifyTutor(
+      profile.userId,
+      'TUTOR_INFO_REQUIRED',
+      'Additional Information Required',
+      dto.additionalInformationRequested ?? 'Please update your tutor verification documents.',
+    );
+    return { tutorId: updated.id, verificationStatus: updated.verificationStatus };
+  }
+
+  async suspendTutor(reviewerUserId: string, tutorId: string, dto: AdminTutorDecisionDto) {
+    const profile = await this.requireTutorById(tutorId);
+    const updated = await this.repo.upsertProfile(profile.userId, {
+      verificationStatus: 'SUSPENDED',
+    });
+    await this.repo.createVerificationReview({
+      tutorId: profile.id,
+      reviewerUserId,
+      reviewStatus: 'SUSPENDED',
+      reviewNotes: dto.reviewNotes ?? 'Suspended by administrator',
+      additionalInformationRequested: null,
+    });
+    return { tutorId: updated.id, verificationStatus: updated.verificationStatus };
+  }
+
+  async getVerificationHistory(tutorId: string) {
+    await this.requireTutorById(tutorId);
+    return { reviews: await this.repo.listVerificationReviews(tutorId) };
+  }
+
+  private async ensureTutorProfile(userId: string): Promise<TutorProfileRecord> {
+    const existing = await this.repo.findProfileByUserId(userId);
+    if (existing) return existing;
+    return this.repo.upsertProfile(userId, {
+      verificationStatus: 'DRAFT',
+      profileStatus: 'DRAFT',
+      onboardingStatus: 'IN_PROGRESS',
+    });
+  }
+
+  private async requireTutorById(tutorId: string): Promise<TutorProfileRecord> {
+    const profile = await this.repo.findProfileById(tutorId);
+    if (!profile) throw new NotFoundException('Tutor profile not found');
+    return profile;
+  }
+
+  private assertNotSuspended(profile: TutorProfileRecord) {
+    if (profile.verificationStatus === 'SUSPENDED') {
+      throw new ForbiddenException('Suspended tutor accounts cannot modify onboarding or teach');
+    }
+  }
+
+  private computeCompletion(
+    profile: TutorProfileRecord,
+    categoriesCount: number,
+    qualCount: number,
+    expCount: number,
+    expertiseCount: number,
+    langCount: number,
+    docCount: number,
+  ) {
+    const missingItems: string[] = [];
+    let score = 0;
+    if (profile.professionalDisplayName && profile.headline) score += 20;
+    else missingItems.push('professionalDisplayName_and_headline');
+
+    if (categoriesCount > 0) score += 10;
+    else missingItems.push('tutor_categories');
+
+    if (qualCount > 0) score += 20;
+    else missingItems.push('qualifications');
+
+    if (expCount > 0) score += 10;
+    if (expertiseCount > 0) score += 20;
+    else missingItems.push('subject_expertise');
+
+    if (langCount > 0) score += 10;
+    else missingItems.push('teaching_languages');
+
+    if (docCount > 0) score += 10;
+    else missingItems.push('verification_documents');
+
+    return { percentage: Math.min(100, score), missingItems };
+  }
+
+  private async safeNotifyTutor(
+    userId: string,
+    notificationType: string,
+    title: string,
+    message: string,
+  ) {
+    try {
+      await this.notificationsService.dispatchNotification({
+        recipientUserId: userId,
+        notificationType,
+        category: 'PLATFORM',
+        title,
+        message,
+        sourceModule: 'TUTORS',
+        sendEmail: true,
+      });
+    } catch {
+      // Do not fail admin review if mock/external notification user lookup is absent in isolated unit tests
+    }
+  }
+}

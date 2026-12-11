@@ -1,0 +1,102 @@
+import { randomUUID } from 'crypto';
+import {
+  AuthEventInput,
+  CreateUserInput,
+  IIdentityRepository,
+  SessionRecord,
+  UserWithRoles,
+} from '../interfaces/identity.interfaces';
+
+export class InMemoryIdentityRepository implements IIdentityRepository {
+  public users: UserWithRoles[] = [];
+  public sessions: SessionRecord[] = [];
+  public events: AuthEventInput[] = [];
+
+  async findUserByNormalizedEmail(normalizedEmail: string): Promise<UserWithRoles | null> {
+    return this.users.find((u) => u.normalizedEmail === normalizedEmail) ?? null;
+  }
+
+  async findUserByNormalizedMobile(normalizedMobile: string): Promise<UserWithRoles | null> {
+    return this.users.find((u) => u.normalizedMobile === normalizedMobile) ?? null;
+  }
+
+  async findUserById(userId: string): Promise<UserWithRoles | null> {
+    return this.users.find((u) => u.id === userId) ?? null;
+  }
+
+  async createUserWithRoles(input: CreateUserInput): Promise<UserWithRoles> {
+    const user: UserWithRoles = {
+      id: randomUUID(),
+      email: input.email,
+      normalizedEmail: input.normalizedEmail,
+      mobileNumber: input.mobileNumber,
+      normalizedMobile: input.normalizedMobile,
+      passwordHash: input.passwordHash,
+      accountStatus: 'ACTIVE',
+      emailVerifiedAt: null,
+      mobileVerifiedAt: null,
+      securityVersion: 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      roles: [...input.roleCodes],
+    };
+    this.users.push(user);
+    return user;
+  }
+
+  async createSession(input: {
+    userId: string;
+    refreshTokenHash: string;
+    deviceId: string | null;
+    ipAddress: string | null;
+    expiresAt: Date;
+  }): Promise<SessionRecord> {
+    const session: SessionRecord = {
+      id: randomUUID(),
+      userId: input.userId,
+      refreshTokenHash: input.refreshTokenHash,
+      deviceId: input.deviceId,
+      ipAddress: input.ipAddress,
+      expiresAt: input.expiresAt,
+      revokedAt: null,
+      createdAt: new Date(),
+    };
+    this.sessions.push(session);
+    return session;
+  }
+
+  async findSessionById(sessionId: string): Promise<SessionRecord | null> {
+    return this.sessions.find((s) => s.id === sessionId) ?? null;
+  }
+
+  async rotateSessionToken(
+    sessionId: string,
+    newRefreshTokenHash: string,
+    newExpiresAt: Date,
+  ): Promise<void> {
+    const session = this.sessions.find((s) => s.id === sessionId);
+    if (session) {
+      session.refreshTokenHash = newRefreshTokenHash;
+      session.expiresAt = newExpiresAt;
+    }
+  }
+
+  async revokeSession(sessionId: string): Promise<void> {
+    const session = this.sessions.find((s) => s.id === sessionId);
+    if (session && !session.revokedAt) {
+      session.revokedAt = new Date();
+    }
+  }
+
+  async revokeAllUserSessions(userId: string): Promise<void> {
+    for (const s of this.sessions) {
+      if (s.userId === userId && !s.revokedAt) {
+        s.revokedAt = new Date();
+      }
+    }
+  }
+
+  async recordAuthEvent(event: AuthEventInput): Promise<void> {
+    this.events.push(event);
+  }
+}

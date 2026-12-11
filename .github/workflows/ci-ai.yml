@@ -1,0 +1,27 @@
+name: CI - AI Services (Python / FastAPI)
+
+on:
+  pull_request:
+    paths:
+      - "services/ai-engine/**"
+  push:
+    branches: [main]
+
+jobs:
+  verify-ai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Lint, Typecheck, Test & Dependency Scan
+        run: |
+          if [ -f "services/ai-engine/requirements.txt" ]; then
+            pip install -r services/ai-engine/requirements.txt ruff mypy pytest pip-audit
+            ruff check services/ai-engine
+            mypy services/ai-engine
+            pytest services/ai-engine/tests
+            pip-audit -r services/ai-engine/requirements.txt
+          else
+            echo "AI engine not yet scaffolded (scheduled for Release 2)."
+          fi

@@ -1,0 +1,936 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../database/prisma.service';
+import {
+  ContentAccessRuleRecord,
+  ContentAuditLogRecord,
+  ContentBlockType,
+  ContentPublicationReviewRecord,
+  ContentStatus,
+  CourseAccessType,
+  CourseCatalogueFilter,
+  CourseCatalogueItem,
+  CourseLessonRecord,
+  CourseModuleRecord,
+  CourseVersionRecord,
+  LearningContentRepository,
+  LearningResourceRecord,
+  LessonContentBlockRecord,
+  LessonResourceLinkRecord,
+  LessonType,
+  ResourceAccessLevel,
+  ResourceType,
+  ReviewContentType,
+  ReviewDecision,
+  ScanStatus,
+} from './interfaces/learning-content.interfaces';
+
+@Injectable()
+export class PrismaLearningContentRepository implements LearningContentRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async listCatalogueCourses(
+    filter: CourseCatalogueFilter,
+  ): Promise<{ items: CourseCatalogueItem[]; total: number }> {
+    const page = filter.page ?? 1;
+    const limit = filter.limit ?? 20;
+    const where: Record<string, unknown> = {};
+
+    if (!filter.includeUnpublished) {
+      where.status = filter.status ?? 'PUBLISHED';
+    } else if (filter.status) {
+      where.status = filter.status;
+    }
+
+    if (filter.subjectId) where.subjectId = filter.subjectId;
+    if (filter.educationLevelId) where.educationLevelId = filter.educationLevelId;
+    if (filter.languageCode) where.languageCode = filter.languageCode;
+    if (filter.difficultyLevel) where.difficultyLevel = filter.difficultyLevel;
+    if (filter.search) {
+      where.OR = [
+        { title: { contains: filter.search, mode: 'insensitive' } },
+        { courseCode: { contains: filter.search, mode: 'insensitive' } },
+        { description: { contains: filter.search, mode: 'insensitive' } },
+      ];
+    }
+
+    const [rows, total] = await Promise.all([
+      this.prisma.course.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          subject: true,
+          educationLevel: true,
+          versions: {
+            orderBy: { versionNumber: 'desc' },
+            include: {
+              modules: {
+                include: {
+                  lessons: true,
+                },
+              },
+            },
+          },
+        },
+      }),
+      this.prisma.course.count({ where }),
+    ]);
+
+    const items: CourseCatalogueItem[] = rows.map((row) => {
+      const publishedVersion = row.versions.find((v) => v.status === 'PUBLISHED') ?? null;
+      const activeVersion = publishedVersion ?? row.versions[0] ?? null;
+      const modules = activeVersion?.modules ?? [];
+      const lessons = modules.flatMap((m) => m.lessons);
+      return {
+        id: row.id,
+        courseCode: row.courseCode ?? row.slug,
+        courseName: row.title,
+        shortDescription: row.description,
+        difficultyLevel: row.difficultyLevel,
+        languageCode: row.languageCode,
+        estimatedHours: Number(row.estimatedDurationHours ?? 0),
+        status: row.status,
+        institutionId: null,
+        subjectId: row.subjectId ?? '',
+        subjectName: row.subject?.name ?? null,
+        pathwayId: row.educationLevel?.pathwayId ?? null,
+        pathwayName: null,
+        curriculumId: null,
+        curriculumName: null,
+        educationLevelId: row.educationLevelId,
+        educationLevelName: row.educationLevel?.name ?? null,
+        countryId: null,
+        countryName: null,
+        publishedVersionId: publishedVersion?.id ?? null,
+        publishedVersionNumber: publishedVersion?.versionNumber ?? null,
+        moduleCount: modules.length,
+        lessonCount: lessons.length,
+        previewLessonCount: lessons.filter((l) => l.isPreview).length,
+      };
+    });
+
+    return { items, total };
+  }
+
+  async getCourseCatalogueItem(courseId: string): Promise<CourseCatalogueItem | null> {
+    const row = await this.prisma.course.findUnique({
+      where: { id: courseId },
+      include: {
+        subject: true,
+        educationLevel: true,
+        versions: {
+          orderBy: { versionNumber: 'desc' },
+          include: {
+            modules: {
+              include: {
+                lessons: true,
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!row) return null;
+
+    const publishedVersion = row.versions.find((v) => v.status === 'PUBLISHED') ?? null;
+    const activeVersion = publishedVersion ?? row.versions[0] ?? null;
+    const modules = activeVersion?.modules ?? [];
+    const lessons = modules.flatMap((m) => m.lessons);
+
+    return {
+      id: row.id,
+      courseCode: row.courseCode ?? row.slug,
+      courseName: row.title,
+      shortDescription: row.description,
+      difficultyLevel: row.difficultyLevel,
+      languageCode: row.languageCode,
+      estimatedHours: Number(row.estimatedDurationHours ?? 0),
+      status: row.status,
+      institutionId: null,
+      subjectId: row.subjectId ?? '',
+      subjectName: row.subject?.name ?? null,
+      pathwayId: row.educationLevel?.pathwayId ?? null,
+      pathwayName: null,
+      curriculumId: null,
+      curriculumName: null,
+      educationLevelId: row.educationLevelId,
+      educationLevelName: row.educationLevel?.name ?? null,
+      countryId: null,
+      countryName: null,
+      publishedVersionId: publishedVersion?.id ?? null,
+      publishedVersionNumber: publishedVersion?.versionNumber ?? null,
+      moduleCount: modules.length,
+      lessonCount: lessons.length,
+      previewLessonCount: lessons.filter((l) => l.isPreview).length,
+    };
+  }
+
+  async isUserEnrolledInCourse(userId: string, courseId: string): Promise<boolean> {
+    const count = await this.prisma.studentCourseEnrolment.count({
+      where: {
+        studentId: userId,
+        courseId,
+        status: { in: ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'] },
+      },
+    });
+    return count > 0;
+  }
+
+  async isTutorAssignedToCourse(userId: string, courseId: string): Promise<boolean> {
+    const tutorProfile = await this.prisma.tutorProfile.findUnique({ where: { userId } });
+    if (!tutorProfile) return false;
+    const expertiseCount = await this.prisma.tutorSubjectExpertise.count({
+      where: {
+        tutorId: tutorProfile.id,
+        courseId,
+      },
+    });
+    if (expertiseCount > 0) return true;
+
+    const instructorCount = await this.prisma.groupInstructor.count({
+      where: {
+        instructorId: userId,
+        status: 'ACTIVE',
+      },
+    });
+    return instructorCount > 0;
+  }
+
+  async getUserInstitutionIds(userId: string): Promise<string[]> {
+    const studentProfile = await this.prisma.studentProfile.findUnique({
+      where: { userId },
+      select: { institutionId: true },
+    });
+    return studentProfile?.institutionId ? [studentProfile.institutionId] : [];
+  }
+
+  async listCourseVersions(courseId: string): Promise<CourseVersionRecord[]> {
+    const rows = await this.prisma.courseVersion.findMany({
+      where: { courseId },
+      orderBy: { versionNumber: 'desc' },
+    });
+    return rows.map((r) => this.mapVersion(r));
+  }
+
+  async getCourseVersionById(versionId: string): Promise<CourseVersionRecord | null> {
+    const row = await this.prisma.courseVersion.findUnique({ where: { id: versionId } });
+    return row ? this.mapVersion(row) : null;
+  }
+
+  async createCourseVersion(input: {
+    courseId: string;
+    versionNumber: number;
+    changeSummary?: string;
+    status: ContentStatus;
+    createdBy: string;
+  }): Promise<CourseVersionRecord> {
+    const row = await this.prisma.courseVersion.create({
+      data: {
+        courseId: input.courseId,
+        versionNumber: input.versionNumber,
+        changeSummary: input.changeSummary ?? null,
+        status: input.status,
+        createdBy: input.createdBy,
+      },
+    });
+    return this.mapVersion(row);
+  }
+
+  async updateCourseVersionStatus(
+    versionId: string,
+    status: ContentStatus,
+    publishedAt?: Date | null,
+  ): Promise<CourseVersionRecord> {
+    const row = await this.prisma.courseVersion.update({
+      where: { id: versionId },
+      data: {
+        status,
+        publishedAt: publishedAt === undefined ? undefined : publishedAt,
+      },
+    });
+    return this.mapVersion(row);
+  }
+
+  async createModule(input: {
+    courseId: string;
+    courseVersionId: string;
+    title: string;
+    description?: string | null;
+    academicUnitId?: string | null;
+    sequenceNumber: number;
+    estimatedDurationMinutes: number;
+    status: ContentStatus;
+    createdBy: string;
+  }): Promise<CourseModuleRecord> {
+    const row = await this.prisma.courseModule.create({
+      data: {
+        courseId: input.courseId,
+        courseVersionId: input.courseVersionId,
+        title: input.title,
+        description: input.description ?? null,
+        academicUnitId: input.academicUnitId ?? null,
+        sequenceOrder: input.sequenceNumber,
+        sequenceNumber: input.sequenceNumber,
+        estimatedDurationMinutes: input.estimatedDurationMinutes,
+        status: input.status,
+        createdBy: input.createdBy,
+      },
+    });
+    return this.mapModule(row);
+  }
+
+  async listModulesByVersion(versionId: string): Promise<CourseModuleRecord[]> {
+    const rows = await this.prisma.courseModule.findMany({
+      where: { courseVersionId: versionId },
+      orderBy: [{ sequenceNumber: 'asc' }, { sequenceOrder: 'asc' }],
+    });
+    return rows.map((r) => this.mapModule(r));
+  }
+
+  async getModuleById(moduleId: string): Promise<CourseModuleRecord | null> {
+    const row = await this.prisma.courseModule.findUnique({ where: { id: moduleId } });
+    return row ? this.mapModule(row) : null;
+  }
+
+  async updateModule(
+    moduleId: string,
+    patch: Partial<{
+      title: string;
+      description: string | null;
+      academicUnitId: string | null;
+      sequenceNumber: number;
+      estimatedDurationMinutes: number;
+      status: ContentStatus;
+    }>,
+  ): Promise<CourseModuleRecord> {
+    const row = await this.prisma.courseModule.update({
+      where: { id: moduleId },
+      data: {
+        title: patch.title,
+        description: patch.description,
+        academicUnitId: patch.academicUnitId,
+        sequenceNumber: patch.sequenceNumber,
+        sequenceOrder: patch.sequenceNumber,
+        estimatedDurationMinutes: patch.estimatedDurationMinutes,
+        status: patch.status,
+      },
+    });
+    return this.mapModule(row);
+  }
+
+  async deleteModule(moduleId: string): Promise<void> {
+    await this.prisma.courseModule.delete({ where: { id: moduleId } });
+  }
+
+  async createLesson(input: {
+    moduleId: string;
+    title: string;
+    description?: string | null;
+    lessonType: LessonType;
+    sequenceNumber: number;
+    durationMinutes: number;
+    isPreview: boolean;
+    isMandatory: boolean;
+    learningObjectives: string[];
+    status: ContentStatus;
+    createdBy: string;
+  }): Promise<CourseLessonRecord> {
+    const row = await this.prisma.courseLesson.create({
+      data: {
+        moduleId: input.moduleId,
+        title: input.title,
+        description: input.description ?? null,
+        lessonType: input.lessonType,
+        sequenceNumber: input.sequenceNumber,
+        durationMinutes: input.durationMinutes,
+        isPreview: input.isPreview,
+        isMandatory: input.isMandatory,
+        learningObjectives: input.learningObjectives,
+        status: input.status,
+        createdBy: input.createdBy,
+      },
+    });
+    return this.mapLesson(row);
+  }
+
+  async listLessonsByModule(moduleId: string): Promise<CourseLessonRecord[]> {
+    const rows = await this.prisma.courseLesson.findMany({
+      where: { moduleId },
+      orderBy: { sequenceNumber: 'asc' },
+    });
+    return rows.map((r) => this.mapLesson(r));
+  }
+
+  async getLessonById(lessonId: string): Promise<CourseLessonRecord | null> {
+    const row = await this.prisma.courseLesson.findUnique({ where: { id: lessonId } });
+    return row ? this.mapLesson(row) : null;
+  }
+
+  async updateLesson(
+    lessonId: string,
+    patch: Partial<{
+      title: string;
+      description: string | null;
+      lessonType: LessonType;
+      sequenceNumber: number;
+      durationMinutes: number;
+      isPreview: boolean;
+      isMandatory: boolean;
+      learningObjectives: string[];
+      status: ContentStatus;
+    }>,
+  ): Promise<CourseLessonRecord> {
+    const row = await this.prisma.courseLesson.update({
+      where: { id: lessonId },
+      data: patch,
+    });
+    return this.mapLesson(row);
+  }
+
+  async deleteLesson(lessonId: string): Promise<void> {
+    await this.prisma.courseLesson.delete({ where: { id: lessonId } });
+  }
+
+  async replaceLessonContentBlocks(
+    lessonId: string,
+    blocks: Array<{
+      blockType: ContentBlockType;
+      title?: string | null;
+      contentPayload: Record<string, unknown>;
+      sequenceNumber: number;
+      isRequired: boolean;
+    }>,
+  ): Promise<LessonContentBlockRecord[]> {
+    await this.prisma.lessonContentBlock.deleteMany({ where: { lessonId } });
+    if (blocks.length === 0) return [];
+
+    const created = await Promise.all(
+      blocks.map((block) =>
+        this.prisma.lessonContentBlock.create({
+          data: {
+            lessonId,
+            blockType: block.blockType,
+            title: block.title ?? null,
+            contentPayload: block.contentPayload as object,
+            sequenceNumber: block.sequenceNumber,
+            isRequired: block.isRequired,
+          },
+        }),
+      ),
+    );
+    return created.map((b) => this.mapBlock(b));
+  }
+
+  async listContentBlocksByLesson(lessonId: string): Promise<LessonContentBlockRecord[]> {
+    const rows = await this.prisma.lessonContentBlock.findMany({
+      where: { lessonId },
+      orderBy: { sequenceNumber: 'asc' },
+    });
+    return rows.map((b) => this.mapBlock(b));
+  }
+
+  async createLearningResource(input: {
+    resourceType: ResourceType;
+    title: string;
+    description?: string | null;
+    storageKey?: string | null;
+    externalUrl?: string | null;
+    mimeType?: string | null;
+    fileSizeBytes?: number | null;
+    checksumSha256?: string | null;
+    durationSeconds?: number | null;
+    scanStatus: ScanStatus;
+    accessLevel: ResourceAccessLevel;
+    institutionId?: string | null;
+    ownerUserId: string;
+    status: string;
+  }): Promise<LearningResourceRecord> {
+    const row = await this.prisma.learningResource.create({
+      data: {
+        resourceType: input.resourceType,
+        title: input.title,
+        description: input.description ?? null,
+        storageKey: input.storageKey ?? null,
+        externalUrl: input.externalUrl ?? null,
+        mimeType: input.mimeType ?? null,
+        fileSizeBytes: input.fileSizeBytes ?? null,
+        checksumSha256: input.checksumSha256 ?? null,
+        durationSeconds: input.durationSeconds ?? null,
+        scanStatus: input.scanStatus,
+        accessLevel: input.accessLevel,
+        institutionId: input.institutionId ?? null,
+        ownerUserId: input.ownerUserId,
+        status: input.status,
+      },
+    });
+    return this.mapResource(row);
+  }
+
+  async listLearningResources(filter: {
+    ownerUserId?: string;
+    resourceType?: string;
+    scanStatus?: string;
+    institutionId?: string;
+    search?: string;
+  }): Promise<LearningResourceRecord[]> {
+    const where: Record<string, unknown> = { status: { not: 'DELETED' } };
+    if (filter.ownerUserId) where.ownerUserId = filter.ownerUserId;
+    if (filter.resourceType) where.resourceType = filter.resourceType;
+    if (filter.scanStatus) where.scanStatus = filter.scanStatus;
+    if (filter.institutionId) where.institutionId = filter.institutionId;
+    if (filter.search) {
+      where.title = { contains: filter.search, mode: 'insensitive' };
+    }
+    const rows = await this.prisma.learningResource.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+    });
+    return rows.map((r) => this.mapResource(r));
+  }
+
+  async getLearningResourceById(resourceId: string): Promise<LearningResourceRecord | null> {
+    const row = await this.prisma.learningResource.findUnique({ where: { id: resourceId } });
+    return row ? this.mapResource(row) : null;
+  }
+
+  async updateLearningResource(
+    resourceId: string,
+    patch: Partial<{
+      title: string;
+      description: string | null;
+      externalUrl: string | null;
+      durationSeconds: number | null;
+      scanStatus: ScanStatus;
+      accessLevel: ResourceAccessLevel;
+      status: string;
+      checksumSha256: string | null;
+    }>,
+  ): Promise<LearningResourceRecord> {
+    const row = await this.prisma.learningResource.update({
+      where: { id: resourceId },
+      data: patch,
+    });
+    return this.mapResource(row);
+  }
+
+  async attachResourceToLesson(input: {
+    lessonId: string;
+    resourceId: string;
+    displayOrder: number;
+    isDownloadable: boolean;
+  }): Promise<LessonResourceLinkRecord> {
+    const row = await this.prisma.lessonResourceLink.upsert({
+      where: {
+        lessonId_resourceId: {
+          lessonId: input.lessonId,
+          resourceId: input.resourceId,
+        },
+      },
+      create: {
+        lessonId: input.lessonId,
+        resourceId: input.resourceId,
+        displayOrder: input.displayOrder,
+        isDownloadable: input.isDownloadable,
+      },
+      update: {
+        displayOrder: input.displayOrder,
+        isDownloadable: input.isDownloadable,
+      },
+      include: { resource: true },
+    });
+    return {
+      id: row.id,
+      lessonId: row.lessonId,
+      resourceId: row.resourceId,
+      displayOrder: row.displayOrder,
+      isDownloadable: row.isDownloadable,
+      createdAt: row.createdAt,
+      resource: row.resource ? this.mapResource(row.resource) : undefined,
+    };
+  }
+
+  async listLessonResourceLinks(lessonId: string): Promise<LessonResourceLinkRecord[]> {
+    const rows = await this.prisma.lessonResourceLink.findMany({
+      where: { lessonId },
+      orderBy: { displayOrder: 'asc' },
+      include: { resource: true },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      lessonId: row.lessonId,
+      resourceId: row.resourceId,
+      displayOrder: row.displayOrder,
+      isDownloadable: row.isDownloadable,
+      createdAt: row.createdAt,
+      resource: row.resource ? this.mapResource(row.resource) : undefined,
+    }));
+  }
+
+  async detachResourceFromLesson(lessonId: string, resourceId: string): Promise<void> {
+    await this.prisma.lessonResourceLink.deleteMany({
+      where: { lessonId, resourceId },
+    });
+  }
+
+  async createPublicationReview(input: {
+    contentType: ReviewContentType;
+    contentId: string;
+    courseVersionId?: string | null;
+    submittedBy: string;
+    decision: ReviewDecision;
+    reviewNotes?: string | null;
+  }): Promise<ContentPublicationReviewRecord> {
+    const row = await this.prisma.contentPublicationReview.create({
+      data: {
+        contentType: input.contentType,
+        contentId: input.contentId,
+        courseVersionId: input.courseVersionId ?? null,
+        submittedBy: input.submittedBy,
+        decision: input.decision,
+        reviewNotes: input.reviewNotes ?? null,
+      },
+    });
+    return this.mapReview(row);
+  }
+
+  async listPublicationReviews(filter: {
+    contentType?: string;
+    contentId?: string;
+    decision?: string;
+  }): Promise<ContentPublicationReviewRecord[]> {
+    const where: Record<string, unknown> = {};
+    if (filter.contentType) where.contentType = filter.contentType;
+    if (filter.contentId) where.contentId = filter.contentId;
+    if (filter.decision) where.decision = filter.decision;
+    const rows = await this.prisma.contentPublicationReview.findMany({
+      where,
+      orderBy: { submittedAt: 'desc' },
+    });
+    return rows.map((r) => this.mapReview(r));
+  }
+
+  async updatePublicationReview(
+    reviewId: string,
+    patch: {
+      reviewedBy: string;
+      decision: ReviewDecision;
+      reviewNotes?: string | null;
+      reviewedAt: Date;
+    },
+  ): Promise<ContentPublicationReviewRecord> {
+    const row = await this.prisma.contentPublicationReview.update({
+      where: { id: reviewId },
+      data: patch,
+    });
+    return this.mapReview(row);
+  }
+
+  async getAccessRule(
+    courseId: string,
+    courseVersionId?: string | null,
+  ): Promise<ContentAccessRuleRecord | null> {
+    const row = await this.prisma.contentAccessRule.findFirst({
+      where: {
+        courseId,
+        ...(courseVersionId ? { courseVersionId } : {}),
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+    return row ? this.mapAccessRule(row) : null;
+  }
+
+  async upsertAccessRule(input: {
+    courseId: string;
+    courseVersionId?: string | null;
+    accessType: CourseAccessType;
+    institutionId?: string | null;
+    requiresEnrolment: boolean;
+    allowPreviewLessons: boolean;
+    allowDownloads: boolean;
+  }): Promise<ContentAccessRuleRecord> {
+    const existing = await this.getAccessRule(input.courseId, input.courseVersionId);
+    if (existing) {
+      const updated = await this.prisma.contentAccessRule.update({
+        where: { id: existing.id },
+        data: {
+          accessType: input.accessType,
+          institutionId: input.institutionId ?? null,
+          requiresEnrolment: input.requiresEnrolment,
+          allowPreviewLessons: input.allowPreviewLessons,
+          allowDownloads: input.allowDownloads,
+        },
+      });
+      return this.mapAccessRule(updated);
+    }
+    const created = await this.prisma.contentAccessRule.create({
+      data: {
+        courseId: input.courseId,
+        courseVersionId: input.courseVersionId ?? null,
+        accessType: input.accessType,
+        institutionId: input.institutionId ?? null,
+        requiresEnrolment: input.requiresEnrolment,
+        allowPreviewLessons: input.allowPreviewLessons,
+        allowDownloads: input.allowDownloads,
+      },
+    });
+    return this.mapAccessRule(created);
+  }
+
+  async appendAuditLog(input: {
+    actorUserId: string;
+    actionType: string;
+    entityType: string;
+    entityId: string;
+    details?: Record<string, unknown>;
+  }): Promise<ContentAuditLogRecord> {
+    const row = await this.prisma.contentAuditLog.create({
+      data: {
+        actorUserId: input.actorUserId,
+        actionType: input.actionType,
+        entityType: input.entityType,
+        entityId: input.entityId,
+        details: (input.details ?? {}) as object,
+      },
+    });
+    return {
+      id: row.id,
+      actorUserId: row.actorUserId,
+      actionType: row.actionType,
+      entityType: row.entityType,
+      entityId: row.entityId,
+      details: (row.details as Record<string, unknown>) ?? {},
+      createdAt: row.createdAt,
+    };
+  }
+
+  async listAuditLogs(filter: {
+    entityType?: string;
+    entityId?: string;
+    limit?: number;
+  }): Promise<ContentAuditLogRecord[]> {
+    const where: Record<string, unknown> = {};
+    if (filter.entityType) where.entityType = filter.entityType;
+    if (filter.entityId) where.entityId = filter.entityId;
+    const rows = await this.prisma.contentAuditLog.findMany({
+      where,
+      take: filter.limit ?? 50,
+      orderBy: { createdAt: 'desc' },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      actorUserId: row.actorUserId,
+      actionType: row.actionType,
+      entityType: row.entityType,
+      entityId: row.entityId,
+      details: (row.details as Record<string, unknown>) ?? {},
+      createdAt: row.createdAt,
+    }));
+  }
+
+  private mapVersion(row: {
+    id: string;
+    courseId: string;
+    versionNumber: number;
+    changeSummary: string | null;
+    status: string;
+    publishedAt: Date | null;
+    createdBy: string | null;
+    createdAt: Date;
+  }): CourseVersionRecord {
+    return {
+      id: row.id,
+      courseId: row.courseId,
+      versionNumber: row.versionNumber,
+      changeSummary: row.changeSummary,
+      status: row.status,
+      publishedAt: row.publishedAt,
+      createdBy: row.createdBy,
+      createdAt: row.createdAt,
+    };
+  }
+
+  private mapModule(row: {
+    id: string;
+    courseId: string | null;
+    courseVersionId: string | null;
+    title: string;
+    description: string | null;
+    academicUnitId: string | null;
+    sequenceOrder: number;
+    sequenceNumber: number | null;
+    estimatedDurationMinutes: number;
+    status: string;
+    createdBy: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  }): CourseModuleRecord {
+    return {
+      id: row.id,
+      courseId: row.courseId,
+      courseVersionId: row.courseVersionId,
+      title: row.title,
+      description: row.description,
+      academicUnitId: row.academicUnitId,
+      sequenceOrder: row.sequenceOrder,
+      sequenceNumber: row.sequenceNumber ?? row.sequenceOrder,
+      estimatedDurationMinutes: row.estimatedDurationMinutes,
+      status: row.status,
+      createdBy: row.createdBy,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  }
+
+  private mapLesson(row: {
+    id: string;
+    moduleId: string;
+    title: string;
+    description: string | null;
+    lessonType: string;
+    sequenceNumber: number;
+    durationMinutes: number;
+    isPreview: boolean;
+    isMandatory: boolean;
+    learningObjectives: unknown;
+    status: string;
+    createdBy: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }): CourseLessonRecord {
+    return {
+      id: row.id,
+      moduleId: row.moduleId,
+      title: row.title,
+      description: row.description,
+      lessonType: row.lessonType,
+      sequenceNumber: row.sequenceNumber,
+      durationMinutes: row.durationMinutes,
+      isPreview: row.isPreview,
+      isMandatory: row.isMandatory,
+      learningObjectives: Array.isArray(row.learningObjectives)
+        ? (row.learningObjectives as string[])
+        : [],
+      status: row.status,
+      createdBy: row.createdBy,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  }
+
+  private mapBlock(row: {
+    id: string;
+    lessonId: string;
+    blockType: string;
+    title: string | null;
+    contentPayload: unknown;
+    sequenceNumber: number;
+    isRequired: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+  }): LessonContentBlockRecord {
+    return {
+      id: row.id,
+      lessonId: row.lessonId,
+      blockType: row.blockType,
+      title: row.title,
+      contentPayload: (row.contentPayload as Record<string, unknown>) ?? {},
+      sequenceNumber: row.sequenceNumber,
+      isRequired: row.isRequired,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  }
+
+  private mapResource(row: {
+    id: string;
+    resourceType: string;
+    title: string;
+    description: string | null;
+    storageKey: string | null;
+    externalUrl: string | null;
+    mimeType: string | null;
+    fileSizeBytes: bigint | null;
+    checksumSha256: string | null;
+    durationSeconds: number | null;
+    scanStatus: string;
+    accessLevel: string;
+    institutionId: string | null;
+    ownerUserId: string;
+    status: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }): LearningResourceRecord {
+    return {
+      id: row.id,
+      resourceType: row.resourceType,
+      title: row.title,
+      description: row.description,
+      storageKey: row.storageKey,
+      externalUrl: row.externalUrl,
+      mimeType: row.mimeType,
+      fileSizeBytes: row.fileSizeBytes !== null ? Number(row.fileSizeBytes) : null,
+      checksumSha256: row.checksumSha256,
+      durationSeconds: row.durationSeconds,
+      scanStatus: row.scanStatus,
+      accessLevel: row.accessLevel,
+      institutionId: row.institutionId,
+      ownerUserId: row.ownerUserId,
+      status: row.status,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  }
+
+  private mapReview(row: {
+    id: string;
+    contentType: string;
+    contentId: string;
+    courseVersionId: string | null;
+    submittedBy: string;
+    reviewedBy: string | null;
+    decision: string;
+    reviewNotes: string | null;
+    submittedAt: Date;
+    reviewedAt: Date | null;
+  }): ContentPublicationReviewRecord {
+    return {
+      id: row.id,
+      contentType: row.contentType,
+      contentId: row.contentId,
+      courseVersionId: row.courseVersionId,
+      submittedBy: row.submittedBy,
+      reviewedBy: row.reviewedBy,
+      decision: row.decision,
+      reviewNotes: row.reviewNotes,
+      submittedAt: row.submittedAt,
+      reviewedAt: row.reviewedAt,
+    };
+  }
+
+  private mapAccessRule(row: {
+    id: string;
+    courseId: string;
+    courseVersionId: string | null;
+    accessType: string;
+    institutionId: string | null;
+    requiresEnrolment: boolean;
+    allowPreviewLessons: boolean;
+    allowDownloads: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+  }): ContentAccessRuleRecord {
+    return {
+      id: row.id,
+      courseId: row.courseId,
+      courseVersionId: row.courseVersionId,
+      accessType: row.accessType,
+      institutionId: row.institutionId,
+      requiresEnrolment: row.requiresEnrolment,
+      allowPreviewLessons: row.allowPreviewLessons,
+      allowDownloads: row.allowDownloads,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    };
+  }
+}
