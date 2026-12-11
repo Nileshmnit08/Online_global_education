@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { Request, Response } from 'express';
 
 @Catch()
@@ -37,6 +38,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           details = obj.message;
         }
       }
+    } else if (exception instanceof Prisma.PrismaClientInitializationError) {
+      status = HttpStatus.SERVICE_UNAVAILABLE;
+      code = 'DATABASE_UNAVAILABLE';
+      message = 'Database service is currently unavailable';
+      this.logger.error(`Database initialization error on ${request.method} ${request.url}`);
     } else {
       this.logger.error(
         `Unhandled exception on ${request.method} ${request.url}`,

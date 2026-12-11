@@ -16,6 +16,8 @@ import { PolicyGuard } from './modules/authorization/policy.guard';
 import { JwtAuthGuard } from './modules/identity/guards/jwt-auth.guard';
 import { RolesGuard } from './modules/identity/guards/roles.guard';
 import { IdentityModule } from './modules/identity/identity.module';
+import { PrismaService } from './database/prisma.service';
+import { HealthController } from './health.controller';
 import { AssessmentsModule } from './modules/assessments/assessments.module';
 import { AssignmentsModule } from './modules/assignments/assignments.module';
 import { LearningAnalyticsModule } from './modules/learning-analytics/learning-analytics.module';
@@ -50,7 +52,9 @@ import { UsersModule } from './modules/users/users.module';
     AssessmentsModule,
     LearningAnalyticsModule,
   ],
+  controllers: [HealthController],
   providers: [
+    PrismaService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

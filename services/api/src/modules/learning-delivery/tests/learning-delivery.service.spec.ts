@@ -138,8 +138,8 @@ describe('EDU-032: LearningDeliveryService Unit Tests', () => {
       ),
     ).rejects.toThrow(BadRequestException);
 
-    // Heartbeat 1 at t=100s (delta capped at 60s -> watched=60s, pos=70s)
-    const tNewer = new Date('2026-12-11T10:05:00Z').toISOString();
+    // Heartbeat 1 at t=+60s (delta capped at 60s -> watched=60s, pos=70s)
+    const tNewer = new Date(Date.now() + 60_000).toISOString();
     await service.heartbeatLesson(
       videoLessonId,
       {
@@ -153,7 +153,7 @@ describe('EDU-032: LearningDeliveryService Unit Tests', () => {
     );
 
     // Stale offline heartbeat from web-2 at earlier timestamp must NOT overwrite pos=70s back to 15s
-    const tOlder = new Date('2026-12-11T10:02:00Z').toISOString();
+    const tOlder = new Date(Date.now() + 10_000).toISOString();
     const staleRes = await service.heartbeatLesson(
       videoLessonId,
       {
