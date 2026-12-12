@@ -68,6 +68,8 @@ enum RoleScopeType {
   PLATFORM
   ORGANISATION
   INSTITUTION
+
+  @@map("role_scope_type_enum")
 }
 
 model Role {
@@ -1032,17 +1034,23 @@ model AuthenticationEvent {
 enum VerificationType {
   EMAIL
   MOBILE
+
+  @@map("verification_type_enum")
 }
 
 enum VerificationChannel {
   EMAIL
   SMS
+
+  @@map("verification_channel_enum")
 }
 
 enum DeliveryStatus {
   QUEUED
   SENT
   FAILED
+
+  @@map("delivery_status_enum")
 }
 
 model UserVerification {
@@ -1083,6 +1091,8 @@ model VerificationDeliveryLog {
 enum RecoveryMethod {
   EMAIL
   MOBILE
+
+  @@map("recovery_method_enum")
 }
 
 model PasswordResetRequest {

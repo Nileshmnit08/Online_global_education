@@ -1,0 +1,30 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { api } from '@/lib/api';
+import { useSession } from '@/lib/session';
+import { ErrorState, LoadingState } from './ui';
+
+export function useApi<T>(path: string | null, options?: { refetchOnMount: 'always' }) {
+  const { status, user } = useSession();
+  return useQuery({
+    queryKey: [user?.id, path],
+    queryFn: () => api<T>(path!),
+    enabled: status === 'authenticated' && !!path,
+    ...options,
+  });
+}
+
+/** One place for the loading, error and ready states of a dashboard section. */
+export function Query<T>({ query, children }: { query: ReturnType<typeof useApi<T>>; children: (data: T) => ReactNode }) {
+  if (query.isError) return <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />;
+  if (query.data === undefined) return <LoadingState />;
+  return <>{children(query.data)}</>;
+}
+
+/** A single number for a stat card: loading and failure never show as zero. */
+export function figure<T>(query: ReturnType<typeof useApi<T>>, pick: (data: T) => ReactNode): ReactNode {
+  if (query.isError) return <span title={query.error.message}>—</span>;
+  return query.data === undefined ? '…' : pick(query.data);
+}

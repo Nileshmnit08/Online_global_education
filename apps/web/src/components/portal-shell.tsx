@@ -1,0 +1,137 @@
+'use client';
+
+import { Bell, ChevronDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, X } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { canAccess, homeFor, portalsFor, type Portal } from '@/lib/access';
+import { NAV, PORTAL_LABEL } from '@/lib/nav';
+import { useSession } from '@/lib/session';
+import { useApi } from './query';
+import { Brand, Button, cx, ErrorState, LoadingState } from './ui';
+
+/** Renders portal pages only for a signed-in user holding a matching role. */
+export function PortalGuard({ portal, children }: { portal: Portal; children: ReactNode }) {
+  const { status, user, retry } = useSession();
+  const router = useRouter();
+  const pathname = usePathname();
+  const allowed = status === 'authenticated' && canAccess(portal, user?.roles ?? []);
+
+  useEffect(() => {
+    if (status === 'anonymous') router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    else if (status === 'authenticated' && !allowed) router.replace(homeFor(user!.roles));
+  }, [status, allowed, user, router, pathname]);
+
+  if (status === 'error') return <div className="p-6"><ErrorState message="We could not check your session." onRetry={retry} /></div>;
+  if (!allowed) return <div className="mx-auto max-w-md p-10"><LoadingState label="Checking your access" /></div>;
+  return <PortalShell portal={portal}>{children}</PortalShell>;
+}
+
+function NotificationBell({ portal }: { portal: Portal }) {
+  const unread = useApi<{ unreadCount: number }>('/students/me/notifications');
+  const count = unread.data?.unreadCount ?? 0;
+  return (
+    <Link href={`/${portal}/notifications`} aria-label={count ? `Notifications, ${count} unread` : 'Notifications'} className="relative flex size-11 items-center justify-center rounded-lg hover:bg-slate-100">
+      <Bell className="size-5" aria-hidden />
+      {count > 0 && <span className="absolute right-1 top-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{count > 99 ? '99+' : count}</span>}
+    </Link>
+  );
+}
+
+function PortalShell({ portal, children }: { portal: Portal; children: ReactNode }) {
+  const { name, user, logout } = useSession();
+  const pathname = usePathname();
+  const router = useRouter();
+  const [drawer, setDrawer] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [menu, setMenu] = useState(false);
+
+  useEffect(() => {
+    setDrawer(false);
+    setMenu(false);
+  }, [pathname]);
+
+  // Lesson and submission pages live outside their sidebar entry's path but belong to it.
+  const section = pathname.replace(/^\/student\/learning\//, '/student/courses/').replace(/^\/student\/submissions/, '/student/assignments').replace(/^\/tutor\/settings/, '/tutor/profile').replace(/^\/tutor\/(submissions|evaluations)/, '/tutor/assignments').replace(/^\/tutor\/availability/, '/tutor/classes').replace(/^\/tutor\/performance/, '/tutor/reviews');
+  const current = NAV[portal].find((e) => section.startsWith(`/${portal}/${e.slug}`));
+  const others = portalsFor(user!.roles).filter((p) => p !== portal);
+
+  // While an examination is running the page gets the whole screen: no menu, header or links away.
+  const focused = /^\/student\/examinations\/[^/]+\/attempt$/.test(pathname);
+  if (focused) return <div data-portal={portal} className="min-h-screen">{children}</div>;
+
+  const sidebar = (mini: boolean) => (
+    <div className="flex h-full flex-col gap-3 overflow-y-auto bg-navy-900 p-3 text-slate-200">
+      <div className={cx('px-1 py-2', mini && 'flex justify-center [&_span]:hidden')}><Brand light /></div>
+      {!mini && <div className="rounded-lg bg-(--accent) px-3 py-2 text-sm font-bold text-white">{PORTAL_LABEL[portal]} Portal</div>}
+      <nav aria-label={`${PORTAL_LABEL[portal]} navigation`} className="space-y-1">
+        {NAV[portal].map(({ slug, label, icon: Icon, soon }) => {
+          const active = current?.slug === slug;
+          if (soon) return (
+            <span key={slug} aria-disabled="true" title={`${label} is not available yet`} className={cx('flex min-h-11 cursor-not-allowed items-center gap-3 rounded-lg px-3 text-sm text-slate-400', mini && 'justify-center')}>
+              <Icon className="size-4 shrink-0" aria-hidden />
+              <span className={cx(mini && 'sr-only')}>{label}</span>
+              {!mini && <span className="ml-auto rounded bg-white/10 px-1.5 text-[10px] font-semibold uppercase">Soon</span>}
+            </span>
+          );
+          return (
+            <Link key={slug} href={`/${portal}/${slug}`} aria-current={active ? 'page' : undefined} title={label} onClick={() => setDrawer(false)}
+              className={cx('flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm', active ? 'bg-white/15 font-semibold text-white' : 'hover:bg-white/10', mini && 'justify-center')}>
+              <Icon className="size-4 shrink-0" aria-hidden />
+              <span className={cx(mini && 'sr-only')}>{label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+
+  return (
+    <div data-portal={portal} className="flex min-h-screen">
+      <aside className={cx('sticky top-0 hidden h-screen shrink-0 md:block', collapsed ? 'w-20' : 'w-20 lg:w-60')}>
+        <div className="h-full lg:hidden">{sidebar(true)}</div>
+        <div className="hidden h-full lg:block">{sidebar(collapsed)}</div>
+      </aside>
+      {drawer && (
+        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
+          <button className="absolute inset-0 bg-black/50" aria-label="Close menu" onClick={() => setDrawer(false)} />
+          <div className="relative h-full w-64 max-w-[80%]">
+            {sidebar(false)}
+            <button aria-label="Close menu" onClick={() => setDrawer(false)} className="absolute right-1 top-2 flex size-11 items-center justify-center text-white"><X className="size-5" /></button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-5">
+          <button className="flex size-11 items-center justify-center md:hidden" aria-label="Open menu" onClick={() => setDrawer(true)}><Menu className="size-5" /></button>
+          <button className="hidden size-11 items-center justify-center lg:flex" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed((c) => !c)}>
+            {collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
+          </button>
+          <h1 className="min-w-0 flex-1 truncate text-base font-bold sm:text-lg">
+            {current && current.slug !== 'dashboard' ? current.label : `${PORTAL_LABEL[portal]} Dashboard`}
+          </h1>
+          {(portal === 'student' || portal === 'tutor') && <NotificationBell portal={portal} />}
+          <div className="relative">
+            <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Account menu" className="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-slate-100">
+              <span className="flex size-9 items-center justify-center rounded-full bg-(--accent) text-sm font-bold text-white">{(name[0] ?? '?').toUpperCase()}</span>
+              <span className="hidden max-w-40 text-left sm:block">
+                <span className="block truncate text-sm font-semibold">{name}</span>
+                <span className="block text-xs text-slate-500">{PORTAL_LABEL[portal]}</span>
+              </span>
+              <ChevronDown className="size-4" aria-hidden />
+            </button>
+            {menu && (
+              <div className="absolute right-0 mt-1 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                <Link href={`/${portal}/settings`} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm hover:bg-slate-100"><Settings className="size-4" /> Settings</Link>
+                {others.map((p) => <Link key={p} href={`/${p}/dashboard`} className="flex min-h-11 items-center rounded-lg px-2 text-sm hover:bg-slate-100">Switch to {PORTAL_LABEL[p]} portal</Link>)}
+                <Button variant="outline" className="mt-1 w-full" onClick={() => void logout().then(() => router.replace('/login'))}><LogOut className="size-4" /> Log out</Button>
+              </div>
+            )}
+          </div>
+        </header>
+        <main className="min-w-0 flex-1 space-y-4 p-3 sm:p-5">{children}</main>
+      </div>
+    </div>
+  );
+}

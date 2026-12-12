@@ -1,0 +1,182 @@
+import { AlertTriangle, Clock, GraduationCap, Inbox, Loader2, PlugZap, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+
+export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
+
+export function Brand({ light }: { light?: boolean }) {
+  return (
+    <Link href="/" className={cx('flex items-center gap-2 font-bold leading-tight', light ? 'text-white' : 'text-navy-900')}>
+      <GraduationCap className={cx('size-8 shrink-0', !light && 'text-blue-700')} aria-hidden />
+      <span className="text-sm">
+        Global Online
+        <br />
+        Education
+      </span>
+    </Link>
+  );
+}
+
+const BUTTON = {
+  primary: 'bg-blue-600 text-white hover:bg-blue-700',
+  outline: 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
+  accent: 'bg-(--accent) text-white hover:brightness-110',
+};
+export const buttonClass = (variant: keyof typeof BUTTON = 'primary') =>
+  cx('inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-60', BUTTON[variant]);
+
+export function Button({ variant, busy, children, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BUTTON; busy?: boolean }) {
+  return (
+    <button {...props} disabled={busy || props.disabled} className={cx(buttonClass(variant), className)}>
+      {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+      {children}
+    </button>
+  );
+}
+
+export const Field = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; trailing?: ReactNode }>(
+  function Field({ label, error, trailing, id, name, ...props }, ref) {
+    const key = id ?? name;
+    return (
+      <div>
+        <label htmlFor={key} className="mb-1 block text-sm font-semibold">
+          {label}
+        </label>
+        <div className="relative">
+          <input
+            ref={ref}
+            id={key}
+            name={name}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${key}-error` : undefined}
+            className={cx('min-h-11 w-full rounded-lg border bg-white px-3 text-sm', error ? 'border-red-500' : 'border-slate-300', !!trailing && 'pr-12')}
+            {...props}
+          />
+          {trailing && <div className="absolute inset-y-0 right-0 flex items-center">{trailing}</div>}
+        </div>
+        {error && (
+          <p id={`${key}-error`} className="mt-1 text-xs text-red-600">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  },
+);
+
+export function Card({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cx('min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5', className)}>
+      {(title || action) && (
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold">{title}</h2>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function CardLink({ href, children = 'View all' }: { href: string; children?: ReactNode }) {
+  return (
+    <Link href={href} className="shrink-0 text-sm font-semibold text-(--accent) hover:underline">
+      {children} →
+    </Link>
+  );
+}
+
+export function StatCard({ label, value, icon: Icon, href, note }: { label: string; value: ReactNode; icon: LucideIcon; href?: string; note?: string }) {
+  const body = (
+    <div className="flex h-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <span className="rounded-xl bg-(--accent-soft) p-3 text-(--accent)">
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-xs text-slate-600">{label}</div>
+        {note && <div className="text-[11px] text-slate-500">{note}</div>}
+      </div>
+    </div>
+  );
+  return href ? (
+    <Link href={href} className="block rounded-2xl hover:shadow-md">
+      {body}
+    </Link>
+  ) : (
+    body
+  );
+}
+
+export function Progress({ value, label }: { value: number; label: string }) {
+  const pct = Math.min(100, Math.max(0, Math.round(value)));
+  return (
+    <div className="flex items-center gap-3">
+      <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-(--accent)" style={{ width: `${pct}%` }} />
+      </div>
+      <span className="w-10 text-right text-xs font-semibold">{pct}%</span>
+    </div>
+  );
+}
+
+function Notice({ icon: Icon, title, children, tone }: { icon: LucideIcon; title: string; children?: ReactNode; tone?: 'error' }) {
+  return (
+    <div role={tone ? 'alert' : undefined} className={cx('flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center', tone ? 'border-red-200 bg-red-50' : 'border-slate-200')}>
+      <Icon className={cx('size-6', tone ? 'text-red-600' : 'text-slate-400')} aria-hidden />
+      <p className="text-sm font-semibold">{title}</p>
+      {children && <div className="text-xs text-slate-600">{children}</div>}
+    </div>
+  );
+}
+
+export const EmptyState = ({ title, children }: { title: string; children?: ReactNode }) => (
+  <Notice icon={Inbox} title={title}>{children}</Notice>
+);
+/** No backend endpoint provides this yet. Never replace with placeholder numbers. */
+export const Unavailable = ({ title = 'Not connected yet', children }: { title?: string; children?: ReactNode }) => (
+  <Notice icon={PlugZap} title={title}>{children}</Notice>
+);
+export const ComingSoon = ({ title, children }: { title: string; children?: ReactNode }) => (
+  <Notice icon={Clock} title={title}>{children ?? 'This feature is planned for a later release.'}</Notice>
+);
+export const ErrorState = ({ message, onRetry }: { message: string; onRetry?: () => void }) => (
+  <Notice icon={AlertTriangle} title="Could not load this" tone="error">
+    <p>{message}</p>
+    {onRetry && (
+      <button onClick={onRetry} className="mt-2 min-h-11 font-semibold text-red-700 underline">
+        Try again
+      </button>
+    )}
+  </Notice>
+);
+
+export function LoadingState({ label = 'Loading' }: { label?: string }) {
+  return (
+    <div role="status" className="space-y-2 py-2">
+      <span className="sr-only">{label}…</span>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="h-4 animate-pulse rounded bg-slate-100" />
+      ))}
+    </div>
+  );
+}
+
+export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[32rem] text-left text-sm">
+        <thead className="text-xs uppercase text-slate-500">
+          <tr>{head.map((h) => <th key={h} className="border-b border-slate-200 py-2 pr-3">{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} className="border-b border-slate-100">
+              {row.map((cell, j) => <td key={j} className="py-2 pr-3">{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

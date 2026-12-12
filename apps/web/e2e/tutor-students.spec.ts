@@ -1,0 +1,310 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// EDU-WEB-012. The API is mocked with a small in-memory server, so these tests cover the web app's behaviour:
+// what is shown, what is withheld, and that no write is ever sent. The platform has no attendance API, no
+// per-course progress, no per-exam results and no activity feed, so those pages are checked for honesty.
+type Hit = { method: string; path: string };
+type Opts = { students?: unknown[]; failSubmissions?: boolean; failStudents?: boolean };
+
+const ME = 'u1';
+const S = { one: 's1000000-aaaa', two: 's2000000-bbbb', three: 's3000000-cccc', four: 's4000000-dddd' };
+const learner = (id: string, completion: number | null, over: Record<string, unknown> = {}) => ({
+  studentId: id, hasSufficientData: true, overallPerformanceScore: 61, overallCategory: 'ON_TRACK', courseCompletionPercentage: completion, totalCoursesEnrolled: 2,
+  lessonsCompleted: 3, assignmentSubmissionRate: 50, assignmentAveragePercentage: 72, examinationAveragePercentage: null, activeLearningDays: 4, totalLearningMinutes: 95, dataFreshnessAt: '2026-06-10T00:00:00Z', ...over,
+});
+const LEARNERS = [learner(S.one, 40), learner(S.two, 100), learner(S.three, 0), learner(S.four, null)];
+const course = (id: string, name: string) => ({ id, courseName: name, shortDescription: null, subjectName: 'Maths', educationLevelName: 'L7', difficultyLevel: 'BEGINNER', status: 'PUBLISHED' });
+const asg = (id: string, courseId: string, title: string, dueAt: string | null) => ({ id, courseId, title, status: 'PUBLISHED', dueAt, maximumMarks: 10 });
+const sub = (id: string, assignmentId: string, studentId: string, status: string, over: Record<string, unknown> = {}) => ({
+  id, assignmentId, studentId, attemptNumber: 1, submissionStatus: status, submittedAt: status === 'IN_PROGRESS' ? null : '2026-06-02T10:00:00Z', isLate: false, evaluations: [], revisionRequests: [], ...over,
+});
+const SUBS: Record<string, unknown[]> = {
+  a1: [
+    sub('p1', 'a1', S.one, 'IN_PROGRESS'),
+    sub('p2', 'a1', S.two, 'EVALUATED', { evaluations: [
+      { id: 'e1', evaluationStatus: 'DRAFT', marksObtained: 2, maximumMarks: 10, feedback: 'DRAFT-FEEDBACK', privateNotes: 'PRIVATE-NOTE' },
+      { id: 'e2', evaluationStatus: 'PUBLISHED', marksObtained: 8, maximumMarks: 10, feedback: 'Great work', privateNotes: 'PRIVATE-NOTE', publishedAt: '2026-06-05T10:00:00Z' }] }),
+  ],
+  a2: [sub('p3', 'a2', S.one, 'IN_PROGRESS'), sub('p4', 'a2', S.two, 'SUBMITTED', { submittedAt: '2026-06-04T10:00:00Z' })],
+  a3: [sub('p6', 'a3', S.one, 'RETURNED_FOR_REVISION', { revisionRequests: [{ id: 'rv1', submissionId: 'p6', evaluatorId: ME, revisionInstructions: 'Add working', requestedAt: '2026-06-03T10:00:00Z', resolvedAt: null, status: 'OPEN' }] })],
+};
+const DETAIL: Record<string, unknown> = {
+  [S.one]: { overview: LEARNERS[0], subjects: [], assignments: { assignedCount: 3, submittedCount: 1, pendingCount: 2, lateCount: 0, evaluatedCount: 0, submissionRate: 33.33, averageMarksPercentage: null }, examinations: { attemptedCount: 2, averageScorePercentage: 71.5, highestScorePercentage: 80, lowestScorePercentage: 63, passPercentage: 100 } },
+  [S.two]: { overview: LEARNERS[1], subjects: [], assignments: { assignedCount: 2, submittedCount: 2, pendingCount: 0, lateCount: 0, evaluatedCount: 1, submissionRate: 100, averageMarksPercentage: 80 }, examinations: { attemptedCount: 0, averageScorePercentage: null, highestScorePercentage: null, lowestScorePercentage: null, passPercentage: null } },
+  [S.three]: { overview: LEARNERS[2] }, [S.four]: { overview: LEARNERS[3] },
+};
+
+async function start(page: Page, opts: Opts = {}) {
+  const hits: Hit[] = [];
+  await page.clock.setFixedTime(new Date('2026-06-10T12:00:00Z'));
+  await page.addInitScript(() => localStorage.setItem('edu.session', '1'));
+  await page.route('**/api/v1/**', async (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname.replace('/api/v1', '');
+    hits.push({ method: req.method(), path });
+    const send = (status: number, data?: unknown, message?: string) => route.fulfill({ status, json: status < 400 ? { data, meta: {}, error: null } : { data: null, error: { code: 'X', message: message ?? 'Failed' } } });
+    let m: RegExpMatchArray | null;
+    if (path === '/identity/refresh') return send(200, { accessToken: 't', expiresInSeconds: 900, user: { id: ME, email: 'x@example.test', mobileNumber: null, accountStatus: 'ACTIVE', roles: ['TUTOR'] } });
+    if (path === '/students/me/notifications') return send(200, { unreadCount: 0, notifications: [] });
+    if (path === '/tutors/me/profile') return send(200, { profile: { id: 'tp', professionalDisplayName: 'T', headline: null, professionalBio: null, experienceYears: 1, verificationStatus: 'VERIFIED', profileStatus: 'PUBLISHED', currentDesignation: null, organisationName: null, city: null, timezone: null, profilePhotoReference: null, profileCompletionPercentage: 80 }, categories: [], qualifications: [], experiences: [], languages: [], documents: [], completion: { percentage: 80, missingItems: [] }, expertise: [{ id: 'x1', subjectId: 's', courseId: 'c1', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }, { id: 'x2', subjectId: 's', courseId: 'c2', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }] });
+    if ((m = path.match(/^\/courses\/(c\d)$/))) return send(200, course(m[1], m[1] === 'c1' ? 'Algebra Basics' : 'Cell Biology'));
+    if (path === '/analytics/tutors/me/students') return opts.failStudents ? send(500, undefined, 'boom') : send(200, opts.students ?? LEARNERS);
+    if ((m = path.match(/^\/analytics\/tutors\/me\/courses\/(c\d)$/))) { const ids = m[1] === 'c1' ? [S.one, S.two, S.three] : [S.one, S.four]; return send(200, { courseId: m[1], learnerCount: ids.length, learners: LEARNERS.filter((l) => ids.includes(l.studentId)) }); }
+    if ((m = path.match(/^\/analytics\/tutors\/me\/students\/([^/]+)$/))) {
+      if (m[1] === 'other') return send(403, undefined, 'Student is outside your assigned academic scope.');
+      if (m[1] === 'ghost') return send(404, undefined, 'Student not found.');
+      return DETAIL[m[1]] ? send(200, DETAIL[m[1]]) : send(403, undefined, 'Student is outside your assigned academic scope.');
+    }
+    if (path === '/assignments') return send(200, [asg('a1', 'c1', 'Essay', '2026-06-01T00:00:00Z'), asg('a2', 'c1', 'Report', '2026-06-03T00:00:00Z'), asg('a3', 'c2', 'Poster', '2027-01-01T00:00:00Z')]);
+    if ((m = path.match(/^\/assignments\/(a\d)\/submissions$/))) return opts.failSubmissions ? send(500, undefined, 'boom') : send(200, SUBS[m[1]]);
+    return send(404, undefined, 'Not mocked');
+  });
+  return { hits };
+}
+const settle = async (page: Page, path: string) => {
+  await page.goto(path);
+  await expect(page.getByRole('status').filter({ hasText: /^Loading/ })).toHaveCount(0, { timeout: 20000 });
+};
+const main = (page: Page) => page.getByRole('main');
+const card = (page: Page, label: string) => main(page).getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
+const writes = (hits: Hit[]) => hits.filter((h) => h.method !== 'GET' && !h.path.startsWith('/identity/'));
+const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+const dataRows = (page: Page) => main(page).getByRole('row').filter({ has: page.getByRole('cell') });
+
+test.describe('students dashboard', () => {
+  test('cards come from records; what the platform does not hold is a dash, never zero', async ({ page }) => {
+    await start(page);
+    await settle(page, '/tutor/students');
+    await expect(card(page, 'Total Students')).toContainText('4');
+    await expect(card(page, 'Active Students')).toContainText('—');
+    await expect(card(page, 'Students Needing Attention')).toContainText('1'); // only s1: two overdue
+    await expect(card(page, 'Attendance Rate')).toContainText('—');
+    await expect(card(page, 'Attendance Rate')).toContainText('no attendance');
+    await expect(card(page, 'Pending Academic Activities')).toContainText('1'); // p4 only
+    for (const l of ['Active Students', 'Attendance Rate']) await expect(card(page, l)).not.toContainText(/\b0\b/);
+  });
+
+  test('the table shows ids, courses and progress, with no invented names, photos or attendance', async ({ page }) => {
+    await start(page);
+    await settle(page, '/tutor/students');
+    await expect(dataRows(page)).toHaveCount(4);
+    const one = dataRows(page).filter({ hasText: 'Student s1000000' });
+    await expect(one).toContainText('Algebra Basics, Cell Biology');
+    await expect(one.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
+    await expect(dataRows(page).filter({ hasText: 'Student s4000000' })).toContainText('Not available'); // null progress is not 0%
+    await expect(one).toContainText('overdue');
+    await expect(main(page)).toContainText('does not give tutors student names');
+    await expect(main(page).getByRole('img')).toHaveCount(0);
+  });
+
+  test('search, course, progress and attention filters, and sorting, all work on the real rows', async ({ page }) => {
+    await start(page);
+    await settle(page, '/tutor/students');
+    const search = main(page).getByLabel('Search by student ID or course');
+    await search.fill('s2000');
+    await expect(dataRows(page)).toHaveCount(1);
+    await search.fill('cell bio');
+    await expect(dataRows(page)).toHaveCount(2); // s1 and s4
+    await search.fill('zzz');
+    await expect(main(page).getByText('No students match these filters')).toBeVisible();
+    await search.fill('');
+    await main(page).getByLabel('Course', { exact: true }).selectOption('c2');
+    await expect(dataRows(page)).toHaveCount(2);
+    await main(page).getByLabel('Course', { exact: true }).selectOption('');
+    await main(page).locator('#student-band').selectOption('NOT_STARTED');
+    await expect(dataRows(page)).toHaveCount(1);
+    await expect(dataRows(page).first()).toContainText('Student s3000000');
+    await main(page).locator('#student-band').selectOption('');
+    await main(page).getByLabel('Attention indicators').selectOption('FLAGGED');
+    await expect(dataRows(page)).toHaveCount(1);
+    await main(page).getByLabel('Attention indicators').selectOption('CLEAR');
+    await expect(dataRows(page)).toHaveCount(3);
+    await main(page).getByLabel('Attention indicators').selectOption('');
+    await main(page).getByLabel('Sort by').selectOption('progress');
+    await expect(dataRows(page).first()).toContainText('Student s2000000'); // 100%
+    await expect(dataRows(page).last()).toContainText('Student s4000000'); // unknown last
+    await expect(main(page)).toContainText('Showing 4 of 4 students.');
+  });
+
+  test('states: no students, API failure, and submissions that fail leave indicators unjudged', async ({ page }) => {
+    await start(page, { students: [] });
+    await settle(page, '/tutor/students');
+    await expect(main(page)).toContainText('No students are enrolled in your courses yet');
+    const second = await page.context().newPage();
+    await start(second, { failStudents: true });
+    await second.goto('/tutor/students');
+    await expect(second.getByRole('main').getByRole('alert')).toBeVisible();
+    await expect(second.getByRole('main').getByRole('button', { name: 'Try again' })).toBeVisible();
+    const third = await page.context().newPage();
+    await start(third, { failSubmissions: true });
+    await settle(third, '/tutor/students');
+    await expect(card(third, 'Students Needing Attention')).toContainText('—');
+    await expect(card(third, 'Pending Academic Activities')).toContainText('—');
+    await expect(third.getByRole('main')).toContainText('Attention indicators are not judged until everything loads');
+    await expect(third.getByRole('main').getByText('Not judged yet').first()).toBeVisible();
+  });
+
+  test('the indicator rules and what cannot be assessed are stated', async ({ page }) => {
+    await start(page);
+    await settle(page, '/tutor/students');
+    await expect(main(page)).toContainText('How attention indicators work');
+    await expect(main(page)).toContainText('2 or more assignments started, not handed in');
+    await expect(main(page)).toContainText('Attendance: the platform records none');
+    await expect(main(page)).not.toContainText(/weak|failing|at risk/i);
+  });
+});
+
+test.describe('student profile and pages', () => {
+  test('the profile shows only permitted facts, with the evidence behind each indicator', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.one}`);
+    await expect(main(page).getByRole('heading', { name: 'Student s1000000' })).toBeVisible();
+    await expect(main(page)).toContainText('Not shown to tutors');
+    await expect(main(page)).toContainText('Algebra Basics, Cell Biology');
+    await expect(main(page)).toContainText('40%');
+    await expect(main(page)).toContainText('2 started, not handed in');
+    await expect(main(page)).toContainText('Not recorded by the platform');
+    await expect(main(page)).not.toContainText(/Overall performance|overallPerformance|ON_TRACK|\b61\b/);
+    const ind = main(page).getByRole('heading', { name: 'Attention indicators' }).locator('xpath=ancestor::section[1]');
+    await expect(ind).toContainText('2 assignments past their due date and not handed in');
+    await expect(ind.getByRole('link', { name: /Essay, due/ })).toHaveAttribute('href', '/tutor/submissions/p1?assignmentId=a1');
+    await expect(ind).toContainText('1 assignment returned for revision');
+    for (const l of ['View Progress', 'View Assignments', 'View Attendance', 'View Examination Results', 'View Learning Activity']) await expect(main(page).getByRole('link', { name: l })).toBeVisible();
+  });
+
+  test('a clean student has no indicator, and says so', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.two}`);
+    await expect(main(page)).toContainText('No indicator applies');
+  });
+
+  test('another tutor’s student is refused with the API’s message, and an unknown one is not found', async ({ page }) => {
+    const { hits } = await start(page);
+    await settle(page, '/tutor/students/other');
+    await expect(main(page).getByRole('alert')).toContainText('This student is not available to you');
+    await expect(main(page)).toContainText('outside your assigned academic scope');
+    await expect(main(page)).not.toContainText('Course progress');
+    for (const tab of ['/progress', '/assignments', '/examinations', '/attendance', '/activity']) {
+      await settle(page, `/tutor/students/other${tab}`);
+      await expect(main(page)).toContainText('outside your assigned academic scope');
+      await expect(main(page)).not.toContainText('Not provided by the platform');
+    }
+    await settle(page, '/tutor/students/ghost');
+    await expect(main(page).getByRole('alert')).toContainText('Student not found');
+    expect(writes(hits)).toEqual([]);
+  });
+
+  test('progress explains every figure, shows no overall score, and does not split what the platform does not split', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.one}/progress`);
+    await expect(main(page).getByRole('progressbar', { name: 'Course completion' })).toHaveAttribute('aria-valuenow', '40');
+    await expect(main(page)).toContainText('one combined figure, not one per course');
+    await expect(main(page)).toContainText('Pending lessons');
+    await expect(main(page)).toContainText('does not give tutors the number of lessons still to do');
+    await expect(main(page)).toContainText('Not provided by the platform');
+    await expect(main(page).getByRole('progressbar', { name: 'Assignment completion' })).toHaveAttribute('aria-valuenow', '33');
+    await expect(main(page)).toContainText('71.5% average over 2 released results');
+    await expect(main(page)).toContainText('95 min');
+    await expect(main(page)).toContainText('not estimated from page visits');
+    await expect(main(page)).toContainText('No overall score is shown');
+    await expect(main(page)).not.toContainText(/Overall performance|ON_TRACK|61/);
+  });
+
+  test('assignments: only this student’s rows, released marks and feedback only, never drafts or private notes', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.two}/assignments`);
+    const essay = dataRows(page).filter({ hasText: 'Essay' });
+    await expect(essay).toContainText('8 / 10');
+    await expect(essay).toContainText('Great work');
+    await expect(essay).toContainText('Published');
+    await expect(main(page)).not.toContainText(/DRAFT-FEEDBACK|PRIVATE-NOTE|2 \/ 10/);
+    const report = dataRows(page).filter({ hasText: 'Report' });
+    await expect(report).toContainText('Awaiting evaluation');
+    await expect(report).toContainText('Not released');
+    await expect(essay.getByRole('link', { name: /Open/ })).toHaveAttribute('href', '/tutor/submissions/p2?assignmentId=a1');
+    await expect(dataRows(page)).toHaveCount(2); // s1's rows are not here
+    await settle(page, `/tutor/students/${S.one}/assignments`);
+    await expect(dataRows(page)).toHaveCount(3);
+    await expect(dataRows(page).filter({ hasText: 'Essay' })).toContainText('Not submitted');
+    await expect(dataRows(page).filter({ hasText: 'Poster' })).toContainText('Returned for revision');
+  });
+
+  test('a student with no started work gets an empty state', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.four}/assignments`);
+    await expect(main(page)).toContainText('No assignment work on record');
+  });
+
+  test('examinations: released summary only, none released is stated, no per-exam rows or content', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.one}/examinations`);
+    await expect(main(page)).toContainText('Results released');
+    await expect(main(page)).toContainText('71.5%');
+    await expect(main(page)).toContainText('Individual results are not available');
+    await expect(main(page).getByRole('table')).toHaveCount(0);
+    await expect(main(page)).not.toContainText(/correct answer|option [a-d]\b/i);
+    await settle(page, `/tutor/students/${S.two}/examinations`);
+    await expect(main(page)).toContainText('No examination results released');
+    await expect(main(page)).not.toContainText('0%');
+  });
+
+  test('attendance is unavailable: nothing to record, no form, no attendance call', async ({ page }) => {
+    const { hits } = await start(page);
+    await settle(page, `/tutor/students/${S.one}/attendance`);
+    await expect(main(page)).toContainText('Attendance is not recorded yet');
+    await expect(main(page).getByRole('button', { name: /record|save|present|absent|late|excused|correct/i })).toHaveCount(0);
+    await expect(main(page).getByRole('form')).toHaveCount(0);
+    await expect(main(page)).not.toContainText(/\d+% attendance|attendance rate: \d/i);
+    expect(hits.filter((h) => /attendance/i.test(h.path))).toEqual([]);
+    expect(writes(hits)).toEqual([]);
+  });
+
+  test('activity lists real events newest first and says what is not available', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.two}/activity`);
+    const items = main(page).getByRole('listitem');
+    await expect(items.nth(0)).toContainText('Evaluation released: Essay'); // 5 June
+    await expect(items.nth(1)).toContainText('Submitted: Report (attempt 1)'); // 4 June
+    await expect(items.nth(2)).toContainText('Submitted: Essay (attempt 1)'); // 2 June
+    await expect(main(page)).toContainText('lesson completion, examination completion and class attendance have no tutor-facing record');
+    await expect(main(page)).toContainText('never estimated from page visits');
+    await settle(page, `/tutor/students/${S.one}/activity`);
+    await expect(main(page)).toContainText('Revision requested: Poster');
+  });
+
+  test('every student page only reads', async ({ page }) => {
+    const { hits } = await start(page);
+    for (const p of ['', '/progress', '/assignments', '/examinations', '/attendance', '/activity']) await settle(page, `/tutor/students/${S.one}${p}`);
+    await settle(page, '/tutor/students');
+    expect(writes(hits)).toEqual([]);
+  });
+
+  test('the section tabs reach every page', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.one}`);
+    const nav = main(page).getByRole('navigation', { name: 'Student sections' });
+    for (const [name, url] of [['Progress', '/progress'], ['Assignments', '/assignments'], ['Examinations', '/examinations'], ['Attendance', '/attendance'], ['Activity', '/activity'], ['Overview', '']] as const) {
+      await nav.getByRole('link', { name }).click();
+      await expect(page).toHaveURL(`/tutor/students/${S.one}${url}`);
+      await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+    }
+  });
+});
+
+test.describe('mobile', () => {
+  for (const p of ['', '/progress', '/assignments', '/examinations', '/attendance', '/activity']) {
+    test(`/tutor/students/…${p} fits a 390px screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await start(page);
+      await settle(page, `/tutor/students/${S.one}${p}`);
+      await noOverflow(page);
+    });
+  }
+  test('the student list fits a 390px screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page);
+    await settle(page, '/tutor/students');
+    await noOverflow(page);
+  });
+});
+

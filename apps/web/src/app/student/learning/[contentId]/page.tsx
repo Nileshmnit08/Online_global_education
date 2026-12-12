@@ -1,0 +1,121 @@
+'use client';
+
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+import { CourseGate } from '@/components/course/CourseGate';
+import { CurriculumTree } from '@/components/course/CurriculumTree';
+import { LessonVideo } from '@/components/course/LessonVideo';
+import { MaterialRow } from '@/components/course/MaterialRow';
+import { useApi } from '@/components/query';
+import { Button, buttonClass, Card, ErrorState } from '@/components/ui';
+import { useOutline } from '@/hooks/student';
+import { api } from '@/lib/api';
+import { isPlayableVideo, lessonPosition, safeUrl, studentResources, type LessonPayload, type OutlineLesson } from '@/lib/course';
+
+function Step({ lesson, label }: { lesson: OutlineLesson | null; label: string }) {
+  if (!lesson) return <Button variant="outline" disabled>{label}</Button>;
+  return <Link href={`/student/learning/${lesson.id}`} className={buttonClass('outline')} title={lesson.title}>{label}</Link>;
+}
+
+function Lesson({ data }: { data: LessonPayload }) {
+  const { lesson, courseId, contentBlocks, progress } = data;
+  const outline = useOutline(courseId);
+  const queryClient = useQueryClient();
+  const modules = outline.data?.modules ?? [];
+  const { module, previous, next } = lessonPosition(modules, lesson.id);
+  const completed = progress?.lessonStatus === 'COMPLETED';
+  const resources = studentResources(data.resources);
+  const videos = resources.flatMap((r) => {
+    const url = safeUrl(r.videoPlayback?.playbackUrl);
+    return url && isPlayableVideo(url, !!r.signedUrl) ? [{ id: r.id, url, title: r.resource!.title }] : [];
+  });
+
+  const post = (action: 'start' | 'complete', body: object) =>
+    api(`/learning/lessons/${encodeURIComponent(lesson.id)}/${action}`, { method: 'POST', body: JSON.stringify({ deviceId: 'web-browser', ...body }) });
+  // Opening records "in progress" and the resume point. It never completes a lesson.
+  const start = useMutation({ mutationFn: () => post('start', {}), onSuccess: () => queryClient.invalidateQueries() });
+  const complete = useMutation({
+    mutationFn: () => post('complete', { eventId: crypto.randomUUID(), occurredAt: new Date().toISOString(), confirmedCompletion: true }),
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    start.mutate();
+  }, [start]);
+
+  const tree = <CurriculumTree modules={modules} currentLessonId={lesson.id} open="current" />;
+  const curriculum = `/student/courses/${courseId}/curriculum`;
+
+  return (
+    <>
+      <nav aria-label="Breadcrumb" className="text-xs text-slate-500">
+        <Link href={`/student/courses/${courseId}`} className="font-semibold text-(--accent)">{outline.data?.course.courseName ?? 'Course'}</Link>
+        {module && <> › {module.title}</>} › <span>{lesson.title}</span>
+      </nav>
+      <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <aside aria-label="Course contents" className="hidden lg:block">{tree}</aside>
+        <details className="rounded-xl border border-slate-200 bg-white p-3 lg:hidden">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">Course contents</summary>
+          {tree}
+        </details>
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase text-slate-500">{lesson.lessonType} · {lesson.durationMinutes} min</p>
+              <h2 className="text-xl font-bold">{lesson.title}</h2>
+            </div>
+            {completed ? (
+              <p className="flex min-h-11 items-center gap-2 text-sm font-semibold text-green-700"><CheckCircle2 className="size-5" aria-hidden />Completed</p>
+            ) : (
+              <Button variant="accent" busy={complete.isPending} disabled={!start.isSuccess && !progress} onClick={() => complete.mutate()}>Mark Complete</Button>
+            )}
+          </div>
+          {complete.isError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{complete.error.message}</p>}
+          {start.isError && <ErrorState message="Your progress could not be recorded." onRetry={() => start.mutate()} />}
+          {!completed && lesson.lessonType === 'VIDEO' && lesson.durationMinutes > 0 && (
+            <p className="text-xs text-slate-500">A video lesson can be completed after 80% of its length has been watched here. Videos opened on another site are not counted.</p>
+          )}
+          {lesson.description && <p className="text-sm text-slate-600">{lesson.description}</p>}
+          {videos.map((v) => <LessonVideo key={v.id} lessonId={lesson.id} src={v.url} title={v.title} />)}
+          {contentBlocks.map((block) => {
+            const url = safeUrl(block.contentPayload.url);
+            return (
+              <section key={block.id} className="rounded-lg bg-slate-50 p-4">
+                {block.title && <h3 className="text-sm font-bold">{block.title}</h3>}
+                <p className="mt-1 text-sm break-words whitespace-pre-wrap">{String(block.contentPayload.text ?? block.contentPayload.html ?? '')}</p>
+                {url && <a href={url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-(--accent) underline">Open linked content</a>}
+              </section>
+            );
+          })}
+          {!contentBlocks.length && !resources.length && <p className="text-sm text-slate-500">This lesson has no content yet.</p>}
+          {resources.length > 0 && (
+            <section>
+              <h3 className="text-sm font-bold">Lesson materials</h3>
+              <ul className="divide-y divide-slate-100">{resources.map((link) => <MaterialRow key={link.id} lessonId={lesson.id} link={link} />)}</ul>
+            </section>
+          )}
+          <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-4">
+            <Step lesson={previous} label="← Previous lesson" />
+            <Link href={curriculum} className={buttonClass('outline')}>Back to curriculum</Link>
+            <Step lesson={next} label="Next lesson →" />
+          </div>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+export default function LearningPage() {
+  const { contentId } = useParams<{ contentId: string }>();
+  const lesson = useApi<LessonPayload>(`/learning/lessons/${encodeURIComponent(contentId)}`, { refetchOnMount: 'always' });
+  return (
+    <CourseGate query={lesson} thing="lesson">
+      {(data) => <Lesson key={data.lesson.id} data={data} />}
+    </CourseGate>
+  );
+}

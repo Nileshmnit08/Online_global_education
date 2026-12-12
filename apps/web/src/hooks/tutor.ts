@@ -1,0 +1,66 @@
+'use client';
+
+import { useQueries } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useApi } from '@/components/query';
+import { api } from '@/lib/api';
+import { useSession } from '@/lib/session';
+import {
+  submissionRows, type CourseDetail, type CourseLearners, type CourseRow, type Learner, type TutorAssignment,
+  type TutorProfileData, type TutorSubmission,
+} from '@/lib/tutor';
+
+export const TUTOR_PROFILE = '/tutors/me/profile';
+export const TUTOR_STUDENTS = '/analytics/tutors/me/students';
+export const TUTOR_ASSIGNMENTS = '/assignments';
+const MAX_ASSIGNMENTS = 30; // one request per assignment: the API has no tutor-wide submission list
+
+/** Reading /tutors/me/profile creates a draft profile for a tutor who has none. */
+export const useTutorProfile = () => useApi<TutorProfileData>(TUTOR_PROFILE);
+export const useAccountBasics = () => useApi<{ email: string; mobileNumber: string | null; emailVerified: boolean; mobileVerified: boolean; profile: { firstName: string | null; lastName: string | null; displayName: string | null } | null }>('/users/me/profile');
+export const useTutorLearners = () => useApi<Learner[]>(TUTOR_STUDENTS);
+export const useTutorAssignmentList = () => useApi<TutorAssignment[]>(TUTOR_ASSIGNMENTS);
+
+/** Waiting for a first answer. A query that has already failed is not loading, even while it is being retried. */
+export const waiting = (q: { data: unknown; errorUpdateCount: number }) => q.data === undefined && q.errorUpdateCount === 0;
+export const failed = (q: { data: unknown; errorUpdateCount: number }) => q.data === undefined && q.errorUpdateCount > 0;
+
+/** Many GETs at once, cached under the same keys `useApi` uses. */
+export function useMany<T>(paths: string[]) {
+  const { status, user } = useSession();
+  const results = useQueries({
+    queries: paths.map((path) => ({ queryKey: [user?.id, path], queryFn: () => api<T>(path), enabled: status === 'authenticated' })),
+  });
+  return results;
+}
+
+/** Courses the tutor is linked to through declared expertise, with detail and learner counts. */
+export function useTutorCourses() {
+  const profile = useTutorProfile();
+  const ids = useMemo(() => [...new Set((profile.data?.expertise ?? []).map((e) => e.courseId).filter((c): c is string => !!c))], [profile.data]);
+  const details = useMany<CourseDetail>(ids.map((id) => `/courses/${id}`));
+  const learners = useMany<CourseLearners>(ids.map((id) => `/analytics/tutors/me/courses/${id}`));
+  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: details[i]?.data ?? null, learnerCount: learners[i]?.data?.learnerCount ?? null }));
+  const learnersByCourse = new Map<string, string[]>(ids.flatMap((id, i) => (learners[i]?.data ? [[id, learners[i].data!.learners.map((l) => l.studentId)] as [string, string[]]] : [])));
+  return {
+    profile, rows, learnersByCourse,
+    loading: waiting(profile) || details.some(waiting) || learners.some(waiting),
+    failed: failed(profile) ? (profile.error?.message ?? 'The profile could not be loaded.') : details.some(failed) || learners.some(failed) ? 'Some course details could not be loaded.' : '',
+    retry: () => { void profile.refetch(); details.forEach((d) => void d.refetch()); learners.forEach((l) => void l.refetch()); },
+  };
+}
+
+/** Submissions across the tutor's own assignments (one request each, newest assignments first). */
+export function useTutorSubmissions() {
+  const list = useTutorAssignmentList();
+  const assignments = useMemo(() => (list.data ?? []).filter((a) => a.status !== 'DRAFT' && a.status !== 'CANCELLED').slice(0, MAX_ASSIGNMENTS), [list.data]);
+  const subs = useMany<TutorSubmission[]>(assignments.map((a) => `/assignments/${a.id}/submissions`));
+  const bySubmission = new Map(assignments.map((a, i) => [a.id, subs[i]?.data ?? []] as [string, TutorSubmission[]]));
+  return {
+    list, assignments, rows: submissionRows(assignments, bySubmission),
+    truncated: (list.data?.length ?? 0) > MAX_ASSIGNMENTS,
+    loading: waiting(list) || subs.some(waiting),
+    failed: failed(list) ? (list.error?.message ?? 'Assignments could not be loaded.') : subs.some(failed) ? 'Some assignments’ submissions could not be loaded.' : '',
+    retry: () => { void list.refetch(); subs.forEach((s) => void s.refetch()); },
+  };
+}
