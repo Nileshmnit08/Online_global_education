@@ -1,9 +1,10 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
+import { resolveApiUrl } from './src/lib/apiUrl';
 
 // The API is proxied through this origin so the httpOnly refresh cookie stays first-party
 // and the browser never needs to know where the API lives.
-const API_URL = process.env.API_URL ?? 'http://localhost:3000';
+const API_URL = resolveApiUrl(process.env);
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

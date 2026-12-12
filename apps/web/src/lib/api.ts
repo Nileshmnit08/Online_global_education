@@ -65,15 +65,30 @@ async function send(path: string, init: RequestInit): Promise<Response> {
   }
 }
 
+const UNAVAILABLE = 'The service is unavailable right now. Please try again.';
+
+/** What to show for a failed response. Server error detail never reaches the screen. */
+function failureMessage(status: number, code: string, message: unknown, details: unknown, hasEnvelope: boolean): string {
+  // The API reports that it cannot reach its database.
+  if (code === 'DATABASE_UNAVAILABLE') return 'Our database is temporarily unavailable. Please try again in a few minutes.';
+  // No API envelope: the proxy or a gateway answered, so the API itself was never reached.
+  if (!hasEnvelope && (status === 404 || status >= 500)) return 'The service could not be reached right now. Please try again later.';
+  if (status === 429) return 'Too many attempts. Please wait a moment and try again.';
+  if (status >= 500) return UNAVAILABLE;
+  // Validation failures carry the field messages in `details`; the message itself is just "Validation failed".
+  const text = Array.isArray(details) && details.length ? details : message;
+  const joined = Array.isArray(text) ? text.join('. ') : text;
+  return typeof joined === 'string' && joined ? joined : UNAVAILABLE;
+}
+
 async function unwrap<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => null);
   if (!res.ok || !body) {
-    const raw = body?.error?.message;
-    const message = Array.isArray(raw) ? raw.join('. ') : raw;
+    const error = body?.error;
     throw new ApiError(
-      res.status >= 500 || !message ? 'The service is unavailable right now. Please try again.' : message,
+      failureMessage(res.status, error?.code ?? 'UNKNOWN', error?.message, error?.details, Boolean(error)),
       res.status,
-      body?.error?.code ?? 'UNKNOWN',
+      error?.code ?? 'UNKNOWN',
     );
   }
   return body.data as T;
