@@ -3,29 +3,31 @@ name: CI - Frontend (Next.js Web Apps)
 on:
   pull_request:
     paths:
-      - "apps/*-web/**"
-      - "apps/academic-cms/**"
-      - "packages/**"
+      - "apps/web/**"
+      - "apps/public-web/**"
+      - "apps/admin-web/**"
+      - ".github/workflows/ci-frontend.yml"
   push:
     branches: [main]
 
 jobs:
-  verify-frontend:
+  verify-web:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with: { version: 9 }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
-      - name: Lint, Typecheck, Test & Build
-        run: |
-          if [ -f "package.json" ]; then
-            pnpm install --frozen-lockfile
-            pnpm --filter "./apps/*-web" --filter "@edu/academic-cms" lint
-            pnpm --filter "./apps/*-web" --filter "@edu/academic-cms" typecheck
-            pnpm --filter "./apps/*-web" --filter "@edu/academic-cms" test
-            pnpm --filter "./apps/*-web" --filter "@edu/academic-cms" build
-          else
-            echo "Frontend workspace not yet scaffolded (scheduled for Release 1)."
-          fi
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
