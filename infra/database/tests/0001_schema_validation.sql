@@ -111,12 +111,55 @@ BEGIN
     INSERT INTO student_academic_profiles (student_id, institution_id, education_vertical_id, curriculum_version_id, education_level_id)
     VALUES (v_student_2, v_inst_b, v_vertical_school, v_ver_cbse, v_lvl_g10);
 
+    -- RLS must be tested as a role that is neither superuser, table owner nor BYPASSRLS.
+    -- (Superusers and table owners bypass RLS unless FORCE ROW LEVEL SECURITY is set.)
+    -- The role and grants are created inside this transaction and vanish on ROLLBACK.
+    CREATE ROLE edu_rls_test_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
+    GRANT USAGE ON SCHEMA public TO edu_rls_test_app;
+    GRANT SELECT ON student_academic_profiles TO edu_rls_test_app;
+
+    SET LOCAL ROLE edu_rls_test_app;
+
+    -- (a) School A context: sees School A, not School B
     PERFORM set_config('app.bypass_rls', 'false', true);
     PERFORM set_config('app.current_institution_id', v_inst_a::text, true);
+    SELECT count(*) INTO v_rls_count FROM student_academic_profiles WHERE institution_id = v_inst_a;
+    IF v_rls_count <> 1 THEN
+        RAISE EXCEPTION 'RLS isolation failed: School A context could not see its own records (saw %)', v_rls_count;
+    END IF;
     SELECT count(*) INTO v_rls_count FROM student_academic_profiles WHERE institution_id = v_inst_b;
     IF v_rls_count <> 0 THEN
         RAISE EXCEPTION 'RLS isolation failed: School A context saw School B records';
     END IF;
+
+    -- (b) School B context: sees School B, not School A
+    PERFORM set_config('app.current_institution_id', v_inst_b::text, true);
+    SELECT count(*) INTO v_rls_count FROM student_academic_profiles WHERE institution_id = v_inst_b;
+    IF v_rls_count <> 1 THEN
+        RAISE EXCEPTION 'RLS isolation failed: School B context could not see its own records (saw %)', v_rls_count;
+    END IF;
+    SELECT count(*) INTO v_rls_count FROM student_academic_profiles WHERE institution_id = v_inst_a;
+    IF v_rls_count <> 0 THEN
+        RAISE EXCEPTION 'RLS isolation failed: School B context saw School A records';
+    END IF;
+
+    -- (c) No institution context: tenant rows are denied
+    PERFORM set_config('app.current_institution_id', '', true);
+    SELECT count(*) INTO v_rls_count FROM student_academic_profiles WHERE institution_id IN (v_inst_a, v_inst_b);
+    IF v_rls_count <> 0 THEN
+        RAISE EXCEPTION 'RLS isolation failed: request with no institution context saw tenant records';
+    END IF;
+
+    -- (d) Unknown institution context: tenant rows are denied
+    PERFORM set_config('app.current_institution_id', gen_random_uuid()::text, true);
+    SELECT count(*) INTO v_rls_count FROM student_academic_profiles WHERE institution_id IN (v_inst_a, v_inst_b);
+    IF v_rls_count <> 0 THEN
+        RAISE EXCEPTION 'RLS isolation failed: unknown institution context saw tenant records';
+    END IF;
+
+    RESET ROLE;
+    PERFORM set_config('app.current_institution_id', '', true);
+    RAISE NOTICE 'RLS-CHECK: A/B isolation, own-access and unauthorized-denial assertions passed';
 
     -- 7. Test Financial Transaction Integrity & Immutability
     INSERT INTO invoices (invoice_number, user_id, currency_id, subtotal_minor, tax_minor, total_minor)
