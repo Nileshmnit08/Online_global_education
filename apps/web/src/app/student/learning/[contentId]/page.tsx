@@ -7,10 +7,11 @@ import { useParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { CourseGate } from '@/components/course/CourseGate';
 import { CurriculumTree } from '@/components/course/CurriculumTree';
+import { LearningHeader, ProgressPanel } from '@/components/course/LearningHeader';
 import { LessonVideo } from '@/components/course/LessonVideo';
 import { MaterialRow } from '@/components/course/MaterialRow';
 import { useApi } from '@/components/query';
-import { Button, buttonClass, Card, ErrorState } from '@/components/ui';
+import { Button, buttonClass, Card, ErrorState, LoadingState } from '@/components/ui';
 import { useOutline } from '@/hooks/student';
 import { api } from '@/lib/api';
 import { isPlayableVideo, lessonPosition, safeUrl, studentResources, type LessonPayload, type OutlineLesson } from '@/lib/course';
@@ -30,8 +31,9 @@ function Lesson({ data }: { data: LessonPayload }) {
   const resources = studentResources(data.resources);
   const videos = resources.flatMap((r) => {
     const url = safeUrl(r.videoPlayback?.playbackUrl);
-    return url && isPlayableVideo(url, !!r.signedUrl) ? [{ id: r.id, url, title: r.resource!.title }] : [];
+    return url && isPlayableVideo(url, !!r.signedUrl) ? [{ id: r.id, url, title: r.resource!.title, position: r.videoPlayback?.resumePositionSeconds }] : [];
   });
+  const objectives = (Array.isArray(lesson.learningObjectives) ? lesson.learningObjectives : []).filter((o): o is string => typeof o === 'string' && !!o.trim());
 
   const post = (action: 'start' | 'complete', body: object) =>
     api(`/learning/lessons/${encodeURIComponent(lesson.id)}/${action}`, { method: 'POST', body: JSON.stringify({ deviceId: 'web-browser', ...body }) });
@@ -53,21 +55,23 @@ function Lesson({ data }: { data: LessonPayload }) {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-xs text-slate-500">
+      <LearningHeader courseId={courseId} outline={outline.data} />
+      <nav aria-label="Breadcrumb" className="text-xs text-slate-500 wrap-anywhere">
         <Link href={`/student/courses/${courseId}`} className="font-semibold text-(--accent)">{outline.data?.course.courseName ?? 'Course'}</Link>
         {module && <> › {module.title}</>} › <span>{lesson.title}</span>
       </nav>
-      <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <aside aria-label="Course contents" className="hidden lg:block">{tree}</aside>
+      {outline.isError && <ErrorState message="The course contents could not be loaded." onRetry={() => void outline.refetch()} />}
+      {/* Lesson first on small screens, with the contents collapsed above it; side by side from large. */}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <details className="rounded-xl border border-slate-200 bg-white p-3 lg:hidden">
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold">Course contents</summary>
           {tree}
         </details>
-        <Card className="space-y-4">
+        <Card className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase text-slate-500">{lesson.lessonType} · {lesson.durationMinutes} min</p>
-              <h2 className="text-xl font-bold">{lesson.title}</h2>
+              <h2 className="text-xl font-bold wrap-anywhere">{lesson.title}</h2>
             </div>
             {completed ? (
               <p className="flex min-h-11 items-center gap-2 text-sm font-semibold text-green-700"><CheckCircle2 className="size-5" aria-hidden />Completed</p>
@@ -80,14 +84,20 @@ function Lesson({ data }: { data: LessonPayload }) {
           {!completed && lesson.lessonType === 'VIDEO' && lesson.durationMinutes > 0 && (
             <p className="text-xs text-slate-500">A video lesson can be completed after 80% of its length has been watched here. Videos opened on another site are not counted.</p>
           )}
-          {lesson.description && <p className="text-sm text-slate-600">{lesson.description}</p>}
-          {videos.map((v) => <LessonVideo key={v.id} lessonId={lesson.id} src={v.url} title={v.title} />)}
+          {lesson.description && <p className="text-sm text-slate-600 wrap-anywhere">{lesson.description}</p>}
+          {objectives.length > 0 && (
+            <section>
+              <h3 className="text-sm font-bold">Learning objectives</h3>
+              <ul className="list-disc pl-5 text-sm text-slate-700">{objectives.map((o) => <li key={o} className="wrap-anywhere">{o}</li>)}</ul>
+            </section>
+          )}
+          {videos.map((v) => <LessonVideo key={v.id} lessonId={lesson.id} src={v.url} title={v.title} position={v.position} />)}
           {contentBlocks.map((block) => {
             const url = safeUrl(block.contentPayload.url);
             return (
               <section key={block.id} className="rounded-lg bg-slate-50 p-4">
                 {block.title && <h3 className="text-sm font-bold">{block.title}</h3>}
-                <p className="mt-1 text-sm break-words whitespace-pre-wrap">{String(block.contentPayload.text ?? block.contentPayload.html ?? '')}</p>
+                <p className="mt-1 text-sm whitespace-pre-wrap wrap-anywhere">{String(block.contentPayload.text ?? block.contentPayload.html ?? '')}</p>
                 {url && <a href={url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-(--accent) underline">Open linked content</a>}
               </section>
             );
@@ -105,6 +115,10 @@ function Lesson({ data }: { data: LessonPayload }) {
             <Step lesson={next} label="Next lesson →" />
           </div>
         </Card>
+        <div className="min-w-0 space-y-4">
+          <aside aria-label="Course contents" className="hidden lg:block">{tree}</aside>
+          <ProgressPanel courseId={courseId} outline={outline.data} moduleId={module?.id} />
+        </div>
       </div>
     </>
   );
@@ -115,7 +129,8 @@ export default function LearningPage() {
   const lesson = useApi<LessonPayload>(`/learning/lessons/${encodeURIComponent(contentId)}`, { refetchOnMount: 'always' });
   return (
     <CourseGate query={lesson} thing="lesson">
-      {(data) => <Lesson key={data.lesson.id} data={data} />}
+      {/* A cached copy would restart a video at an old position, so a fresh one is awaited. */}
+      {(data) => (lesson.isFetchedAfterMount ? <Lesson key={data.lesson.id} data={data} /> : <LoadingState label="Loading lesson" />)}
     </CourseGate>
   );
 }

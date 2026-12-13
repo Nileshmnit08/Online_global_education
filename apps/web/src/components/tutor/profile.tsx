@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { Card, ErrorState, LoadingState, Progress, buttonClass } from '@/components/ui';
 import { useAccountBasics, useTutorCourses, useTutorProfile } from '@/hooks/tutor';
+import { completionLabel } from '@/lib/tutorAccount';
+import { LANGUAGES } from '@/lib/account';
 import { categoryName, isVerified, verificationLabel } from '@/lib/tutor';
 import { initials } from '@/lib/account';
 import { useSession } from '@/lib/session';
@@ -39,7 +41,7 @@ export function TutorProfileCard() {
           {p && <div className="mt-2 max-w-xs"><Progress value={p.profileCompletionPercentage} label="Profile completion" /></div>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/tutor/settings" className={buttonClass('primary')}>Edit profile</Link>
+          <Link href="/tutor/profile/edit" className={buttonClass('primary')}>Edit profile</Link>
           <Link href="/tutor/courses" className={buttonClass('outline')}>My courses</Link>
         </div>
       </div>
@@ -62,10 +64,25 @@ export function TutorProfileDetails() {
   const subjects = [...new Set(courses.rows.map((r) => r.detail?.subjectName).filter(Boolean))] as string[];
   return (
     <>
+      <Card title="Profile status">
+        <div className="space-y-3">
+          <Progress value={profile.data.completion?.percentage ?? p.profileCompletionPercentage} label="Profile completion" />
+          {profile.data.completion?.missingItems?.length ? (
+            <div><p className="text-xs text-slate-500">Still missing</p><ul className="list-disc pl-5 text-sm">{profile.data.completion.missingItems.map((m) => <li key={m}>{completionLabel(m)}</li>)}</ul></div>
+          ) : <p className="text-sm text-emerald-800">Every item the platform checks is filled in.</p>}
+          <dl className="grid gap-4 sm:grid-cols-2">
+            <Fact label="Verification status">{verificationLabel(p.verificationStatus)}</Fact>
+            <Fact label="Profile last updated">{p.updatedAt ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(p.updatedAt)) : none}</Fact>
+          </dl>
+          <p className="text-xs text-slate-500">The percentage is worked out by the platform from the profile items it checks; it is not a fixed figure.</p>
+        </div>
+      </Card>
       <Card title="Personal and contact">
         <dl className="grid gap-4 sm:grid-cols-2">
           <Fact label="Email">{account.data ? <>{account.data.email} <span className="text-xs font-normal text-slate-500">{account.data.emailVerified ? 'Verified' : 'Not verified'}</span></> : account.isError ? 'Unavailable' : '…'}</Fact>
           <Fact label="Mobile number">{account.data ? account.data.mobileNumber ?? none : account.isError ? 'Unavailable' : '…'}</Fact>
+          <Fact label="Name">{account.data?.profile ? [account.data.profile.firstName, account.data.profile.lastName].filter(Boolean).join(' ') || none : account.isError ? 'Unavailable' : '…'}</Fact>
+          <Fact label="Preferred language">{account.data?.profile?.preferredLanguage ? (LANGUAGES.find((l) => l.code === account.data!.profile!.preferredLanguage)?.label ?? account.data.profile.preferredLanguage) : none}</Fact>
           <Fact label="Location">{[p.city, p.timezone].filter(Boolean).join(' · ') || none}</Fact>
           <Fact label="Verification">{verificationLabel(p.verificationStatus)}</Fact>
         </dl>
@@ -100,7 +117,8 @@ export function TutorProfileDetails() {
           </ul>
         )}
       </Card>
-      <p className="text-xs text-slate-500">Verification status, roles and permissions are set by the platform and cannot be changed here. Update your details under <Link href="/tutor/settings" className="font-semibold text-(--accent) underline">Settings</Link>.</p>
+      <p className="text-xs text-slate-500">Verification status, roles and permissions are set by the platform and cannot be changed here. Update your details under <Link href="/tutor/profile/edit" className="font-semibold text-(--accent) underline">Edit profile</Link>.</p>
     </>
   );
 }
+

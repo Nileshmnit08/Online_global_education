@@ -59,7 +59,8 @@ test.describe('route protection', () => {
     test(`signed-out visitor cannot open ${path}`, async ({ page }) => {
       await mockApi(page, null);
       await page.goto(path);
-      await expect(page).toHaveURL(`/login?next=${encodeURIComponent(path)}`);
+      const login = path.startsWith('/admin/') ? '/admin/login' : '/login';
+      await expect(page).toHaveURL(`${login}?next=${encodeURIComponent(path)}`);
     });
   }
 

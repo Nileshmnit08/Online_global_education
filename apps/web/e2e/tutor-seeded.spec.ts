@@ -147,7 +147,7 @@ test('profile shows the tutor’s own details and no editable administrative fie
   await expect(main(page)).toContainText('tutor@example.test');
   await expect(main(page)).toContainText(/Pending|Not submitted for verification/);
   await expect(main(page)).toContainText('Mathematics'); // subject of the linked course
-  await expect(main(page).getByRole('link', { name: 'Edit profile' })).toHaveAttribute('href', '/tutor/settings');
+  await expect(main(page).getByRole('link', { name: 'Edit profile' }).first()).toHaveAttribute('href', '/tutor/profile/edit');
   await expect(main(page).getByRole('textbox')).toHaveCount(0);
   await both(page, 'profile');
   await ready(page, '/tutor/settings');
@@ -189,3 +189,4 @@ test('role protection: other roles are turned away from tutor routes and the tut
   await expect(p).toHaveURL(/\/login\?next=/);
   await anon.close();
 });
+

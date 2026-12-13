@@ -49,7 +49,7 @@ test('registration through the UI creates a session and survives a reload', asyn
   await expect(page).toHaveURL('/student/dashboard');
   await expect(page.getByText('Hello, Newly!')).toBeVisible();
 
-  await page.getByRole('link', { name: 'My Profile' }).click();
+  await page.getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'My Profile' }).click();
   await expect(page.getByRole('main').getByRole('heading', { name: /Newly/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Account menu' }).click();

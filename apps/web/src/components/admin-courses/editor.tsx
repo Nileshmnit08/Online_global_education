@@ -1,0 +1,134 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useAdminCourse, useCourseChange, useCourseOptions } from '@/hooks/courseAdmin';
+import { formOf, EMPTY_FORM, lessonText, type AdminCourse, type CourseOptions } from '@/lib/courseAdmin';
+import { words } from '@/lib/discovery';
+import { buttonClass, Card, EmptyState, ErrorState, LoadingState } from '../ui';
+import { CurriculumEditor } from './curriculum';
+import { EnrolmentRecords } from './enrolments';
+import { CourseFields } from './form';
+import { ConfirmButton, Problem, StatusBadge } from './shared';
+
+const back = <Link href="/admin/courses" className="inline-flex min-h-11 items-center text-sm font-semibold text-(--accent)">← Course Management</Link>;
+
+export function NewCourse() {
+  const options = useCourseOptions();
+  const change = useCourseChange();
+  const router = useRouter();
+  return (
+    <>
+      {back}
+      <Card title="New course">
+        <p className="mb-3 text-sm text-slate-600">Saving creates a draft. Visitors cannot see it until you publish it. Modules and lessons are added after the first save.</p>
+        {options.isError ? <ErrorState message={options.error.message} onRetry={() => void options.refetch()} />
+          : !options.data ? <LoadingState />
+          : <CourseFields initial={EMPTY_FORM} options={options.data} submitLabel="Save draft" busy={change.isPending} error={change.error}
+              onSave={(body) => change.mutate({ path: '/admin/courses', body }, { onSuccess: (c) => router.replace(`/admin/courses/${c.id}`) })} />}
+      </Card>
+    </>
+  );
+}
+
+function Publication({ course }: { course: AdminCourse }) {
+  const change = useCourseChange();
+  const run = (action: string) => change.mutate({ path: `/admin/courses/${course.id}/${action}` });
+  const newDraft = course.status === 'PUBLISHED' && course.version?.status !== 'PUBLISHED';
+
+  return (
+    <Card title="Publication" action={<StatusBadge status={course.status} />}>
+      {course.status !== 'ARCHIVED' && course.issues.length > 0 && (
+        <div className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-semibold">Before this can be published:</p>
+          <ul className="list-disc pl-5">{course.issues.map((i) => <li key={i}>{i}</li>)}</ul>
+        </div>
+      )}
+      <p className="mb-3 text-sm text-slate-600">{course.enrolled} enrolled {course.enrolled === 1 ? 'learner' : 'learners'}.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {(course.status === 'DRAFT' || newDraft) && course.issues.length === 0 && (
+          <ConfirmButton variant="accent" label={newDraft ? 'Publish changes' : 'Publish'} question="Make this public?" busy={change.isPending} onConfirm={() => run('publish')} />
+        )}
+        {course.status === 'PUBLISHED' && <ConfirmButton label="Unpublish" question="Hide from the public?" busy={change.isPending} onConfirm={() => run('unpublish')} />}
+        {course.status === 'ARCHIVED'
+          ? <ConfirmButton label="Restore" question="Restore as a draft?" busy={change.isPending} onConfirm={() => run('unpublish')} />
+          : <ConfirmButton label="Archive" question="Archive this course?" busy={change.isPending} onConfirm={() => run('archive')} />}
+        <Link href={`/admin/courses/${course.id}/preview`} className={buttonClass('outline')}>Preview</Link>
+        {course.status === 'PUBLISHED' && <Link href={`/courses/${course.id}`} className={buttonClass('outline')}>View public page</Link>}
+      </div>
+      <div className="mt-2"><Problem error={change.error} /></div>
+    </Card>
+  );
+}
+
+function Editor({ course, options }: { course: AdminCourse; options: CourseOptions }) {
+  const change = useCourseChange();
+  const [saved, setSaved] = useState(false);
+  const readOnly = course.status !== 'DRAFT';
+
+  return (
+    <>
+      <Publication course={course} />
+      <Card title="Course details">
+        {readOnly && <p className="mb-3 text-sm text-slate-600">{words(course.status)} courses are read-only. {course.status === 'PUBLISHED' ? 'Unpublish' : 'Restore'} the course to edit these details.</p>}
+        {/* Remounted when the saved values change, so the form never shows stale text. */}
+        <CourseFields key={JSON.stringify(formOf(course))} initial={formOf(course)} options={options} courseId={course.id} readOnly={readOnly}
+          submitLabel="Save draft" busy={change.isPending} error={change.error}
+          onSave={(body) => { setSaved(false); change.mutate({ path: `/admin/courses/${course.id}`, method: 'PUT', body }, { onSuccess: () => setSaved(true) }); }} />
+        {saved && <p role="status" className="mt-2 text-sm font-semibold text-green-700">Draft saved.</p>}
+      </Card>
+      <CurriculumEditor course={course} />
+      <EnrolmentRecords courseId={course.id} />
+    </>
+  );
+}
+
+export function CourseEditor({ courseId }: { courseId: string }) {
+  const course = useAdminCourse(courseId);
+  const options = useCourseOptions();
+  const failed = course.isError ? course : options.isError ? options : null;
+  return (
+    <>
+      {back}
+      {failed ? <ErrorState message={failed.error!.message} onRetry={() => void failed.refetch()} />
+        : course.data && options.data ? <Editor course={course.data} options={options.data} />
+        : <LoadingState label="Loading course" />}
+    </>
+  );
+}
+
+export function CoursePreview({ courseId }: { courseId: string }) {
+  const course = useAdminCourse(courseId);
+  if (course.isError) return <>{back}<ErrorState message={course.error.message} onRetry={() => void course.refetch()} /></>;
+  const c = course.data;
+  if (!c) return <>{back}<LoadingState label="Loading preview" /></>;
+  return (
+    <>
+      <Link href={`/admin/courses/${c.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-(--accent)">← Back to editing</Link>
+      <p role="note" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        Preview for administrators{c.version ? ` of version ${c.version.number}` : ''}. {c.status === 'PUBLISHED' ? 'The course is public.' : 'The course is not public.'}
+      </p>
+      <Card>
+        <h2 className="break-words text-xl font-bold">{c.title}</h2>
+        <p className="text-xs text-slate-500">{[c.category, c.subjectName, c.levelName, words(c.difficultyLevel), c.estimatedDurationHours ? `${c.estimatedDurationHours} hours` : null].filter(Boolean).join(' · ')}</p>
+        <p className="mt-3 whitespace-pre-line break-words text-sm">{c.description || 'No description yet.'}</p>
+        {c.tutors.length > 0 && <p className="mt-2 text-sm">Tutor: {c.tutors.map((t) => t.name).join(', ')}</p>}
+      </Card>
+      {!c.modules.length && <EmptyState title="No modules yet" />}
+      {c.modules.map((m) => (
+        <Card key={m.id} title={m.title}>
+          <ul className="space-y-3">
+            {m.lessons.map((l) => (
+              <li key={l.id} className="border-t border-slate-100 pt-2">
+                <p className="text-sm font-semibold">{l.title}</p>
+                <p className="whitespace-pre-wrap break-words text-sm text-slate-700">{lessonText(l) || 'No written content.'}</p>
+                {l.learningObjectives.length > 0 && <ul className="list-disc pl-5 text-xs text-slate-600">{l.learningObjectives.map((o) => <li key={o}>{o}</li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
+    </>
+  );
+}

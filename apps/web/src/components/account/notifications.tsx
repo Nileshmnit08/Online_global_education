@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, CheckCheck } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { Query } from '@/components/query';
 import { Button, Card, cx, EmptyState } from '@/components/ui';
@@ -39,7 +40,7 @@ export function NotificationFilters({ category, read, onCategory, onRead, catego
   );
 }
 
-export function NotificationCard({ n, open, busy, onToggle, onRead }: { n: AppNotification; open: boolean; busy: boolean; onToggle: () => void; onRead: (read: boolean) => void }) {
+export function NotificationCard({ n, open, busy, onToggle, onRead, href }: { n: AppNotification; open: boolean; busy: boolean; onToggle: () => void; onRead: (read: boolean) => void; href?: string | null }) {
   const unread = !n.readAt;
   return (
     <li className={cx('rounded-xl border p-3 sm:p-4', unread ? 'border-(--accent) bg-(--accent-soft)/40' : 'border-slate-200 bg-white')}>
@@ -56,6 +57,7 @@ export function NotificationCard({ n, open, busy, onToggle, onRead }: { n: AppNo
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={onToggle} aria-expanded={open} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:bg-white">{open ? 'Close' : 'Open'}</button>
             <button type="button" disabled={busy} onClick={() => onRead(unread)} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:bg-white disabled:opacity-60">{unread ? 'Mark as read' : 'Mark as unread'}</button>
+            {href && <Link href={href} className="inline-flex min-h-11 items-center rounded-lg border border-(--accent) px-3 text-sm font-semibold text-(--accent) hover:bg-white">Go to page<span className="sr-only"> for {n.title}</span></Link>}
           </div>
         </div>
       </div>
@@ -64,7 +66,7 @@ export function NotificationCard({ n, open, busy, onToggle, onRead }: { n: AppNo
 }
 
 /** Reads and read-state changes always go to the API; the list changes only after it confirms. */
-export function NotificationCenter() {
+export function NotificationCenter({ emptyMessage = 'Messages from your tutors and the platform will appear here.', hrefFor }: { emptyMessage?: string; hrefFor?: (n: AppNotification) => string | null } = {}) {
   const query = useNotifications();
   const client = useQueryClient();
   const { user } = useSession();
@@ -116,7 +118,7 @@ export function NotificationCenter() {
             action={<Button variant="outline" onClick={() => void all()} busy={busy === 'all'} disabled={!unread}><CheckCheck className="size-4" aria-hidden />Mark all as read</Button>}
           >
             {!notifications.length ? (
-              <EmptyState title="No notifications yet">Messages from your tutors and the platform will appear here.</EmptyState>
+              <EmptyState title="No notifications yet">{emptyMessage}</EmptyState>
             ) : (
               <div className="space-y-4">
                 <NotificationFilters category={category} read={read} categories={categories} shown={Math.min(filtered.length, visible)} total={filtered.length}
@@ -127,7 +129,7 @@ export function NotificationCenter() {
                     {filtered.slice(0, visible).map((n) => (
                       <NotificationCard key={n.id} n={n} open={openId === n.id} busy={busy === n.id}
                         onToggle={() => { setOpenId(openId === n.id ? null : n.id); if (openId !== n.id && !n.readAt) void change(n, true); }}
-                        onRead={(r) => void change(n, r)} />
+                        onRead={(r) => void change(n, r)} href={hrefFor?.(n) ?? null} />
                     ))}
                   </ul>
                 ) : (
@@ -142,3 +144,4 @@ export function NotificationCenter() {
     </Query>
   );
 }
+

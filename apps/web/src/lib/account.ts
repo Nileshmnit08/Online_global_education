@@ -208,8 +208,8 @@ export const channelEnabled = (rows: PreferenceRow[], category: string, channel:
 /** Only categories a student can switch (security is mandatory). */
 export const SWITCHABLE = CATEGORIES.filter((c) => c !== 'SECURITY');
 
-export function preferenceChanges(rows: PreferenceRow[], wanted: Record<string, boolean>, channel: string, timezone: string): PreferenceRow[] {
-  return SWITCHABLE.flatMap((category) =>
+export function preferenceChanges(rows: PreferenceRow[], wanted: Record<string, boolean>, channel: string, timezone: string, categories: readonly string[] = SWITCHABLE): PreferenceRow[] {
+  return categories.flatMap((category) =>
     category in wanted && wanted[category] !== channelEnabled(rows, category, channel)
       ? [{ notificationCategory: category, channel, enabled: wanted[category], timezone }]
       : [],
@@ -219,3 +219,4 @@ export function preferenceChanges(rows: PreferenceRow[], wanted: Record<string, 
 // ---------------------------------------------------------------- security
 
 export interface SecurityEvent { id: string; eventType: string; ipAddress: string | null; userAgent: string | null; createdAt: string }
+

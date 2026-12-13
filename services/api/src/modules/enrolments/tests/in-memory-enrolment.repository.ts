@@ -153,9 +153,36 @@ export class InMemoryEnrolmentRepository implements IEnrolmentRepository {
         (c) =>
           c.studentId === studentId &&
           c.courseId === courseId &&
-          (c.status === 'PENDING' || c.status === 'ACTIVE'),
+          (c.status === 'PENDING' || c.status === 'ACTIVE' || c.status === 'COMPLETED'),
       ) ?? null
     );
+  }
+
+  async findCourseEnrolment(id: string) {
+    return this.courseEnrolments.find((c) => c.id === id) ?? null;
+  }
+
+  /** Courses a test wants to treat as having nothing published. */
+  public unpublishedVersions = new Set<string>();
+
+  async hasPublishedVersion(courseId: string) {
+    return !this.unpublishedVersions.has(courseId);
+  }
+
+  async describeCourses(courseIds: string[]) {
+    return courseIds.map((id) => ({
+      id, title: 'Course', status: 'PUBLISHED', subjectName: null, educationLevelName: null, estimatedHours: 0,
+    }));
+  }
+
+  async dropCourseEnrolment(id: string, studentId: string) {
+    const rec = this.courseEnrolments.find(
+      (c) => c.id === id && c.studentId === studentId && c.enrolmentSource === 'DIRECT' && (c.status === 'PENDING' || c.status === 'ACTIVE'),
+    );
+    if (!rec) return null;
+    rec.status = 'DROPPED';
+    rec.actualEndDate = new Date();
+    return rec;
   }
 
   async createCourseEnrolment(input: {
@@ -165,7 +192,8 @@ export class InMemoryEnrolmentRepository implements IEnrolmentRepository {
     courseVersionId: string | null;
     enrolmentSource: CourseEnrolmentSource;
     status: string;
-  }): Promise<StudentCourseEnrolmentRecord> {
+  }): Promise<StudentCourseEnrolmentRecord | null> {
+    if (await this.findActiveCourseEnrolment(input.studentId, input.courseId)) return null;
     const rec: StudentCourseEnrolmentRecord = {
       id: randomUUID(),
       studentId: input.studentId,

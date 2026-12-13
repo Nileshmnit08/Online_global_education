@@ -37,10 +37,10 @@ export interface ResourceLink {
 export interface ContentTree { modules: { id: string; lessons: { id: string; resources?: ResourceLink[] }[] }[] }
 
 export interface LessonPayload {
-  lesson: { id: string; title: string; description?: string | null; lessonType: string; durationMinutes: number };
+  lesson: { id: string; title: string; description?: string | null; lessonType: string; durationMinutes: number; learningObjectives?: unknown };
   courseId: string;
   contentBlocks: { id: string; title: string | null; contentPayload: Record<string, unknown> }[];
-  resources: (ResourceLink & { signedUrl: string | null; videoPlayback?: { playbackUrl: string } | null })[];
+  resources: (ResourceLink & { signedUrl: string | null; videoPlayback?: { playbackUrl: string; resumePositionSeconds?: number } | null })[];
   progress: LessonProgress | null;
 }
 
@@ -133,6 +133,10 @@ export function formatBytes(bytes: number | null | undefined): string | null {
 }
 
 /** Only web addresses are ever opened or embedded. */
+/** Where to restart a video. A position at the very end starts again from the beginning. */
+export const resumeAt = (saved: number | undefined, duration: number) =>
+  saved && saved > 0 && (!Number.isFinite(duration) || saved < duration - 5) ? saved : 0;
+
 export const safeUrl = (url: unknown): string | null => (typeof url === 'string' && /^https?:\/\//i.test(url) ? url : null);
 
 export const isPlayableVideo = (url: string, signed: boolean) => signed || /\.(mp4|webm|ogg)(\?|$)/i.test(url);

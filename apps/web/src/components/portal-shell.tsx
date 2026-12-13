@@ -18,9 +18,9 @@ export function PortalGuard({ portal, children }: { portal: Portal; children: Re
   const allowed = status === 'authenticated' && canAccess(portal, user?.roles ?? []);
 
   useEffect(() => {
-    if (status === 'anonymous') router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (status === 'anonymous') router.replace(`${portal === 'admin' ? '/admin/login' : '/login'}?next=${encodeURIComponent(pathname)}`);
     else if (status === 'authenticated' && !allowed) router.replace(homeFor(user!.roles));
-  }, [status, allowed, user, router, pathname]);
+  }, [status, allowed, user, router, pathname, portal]);
 
   if (status === 'error') return <div className="p-6"><ErrorState message="We could not check your session." onRetry={retry} /></div>;
   if (!allowed) return <div className="mx-auto max-w-md p-10"><LoadingState label="Checking your access" /></div>;
@@ -125,7 +125,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
               <div className="absolute right-0 mt-1 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
                 <Link href={`/${portal}/settings`} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm hover:bg-slate-100"><Settings className="size-4" /> Settings</Link>
                 {others.map((p) => <Link key={p} href={`/${p}/dashboard`} className="flex min-h-11 items-center rounded-lg px-2 text-sm hover:bg-slate-100">Switch to {PORTAL_LABEL[p]} portal</Link>)}
-                <Button variant="outline" className="mt-1 w-full" onClick={() => void logout().then(() => router.replace('/login'))}><LogOut className="size-4" /> Log out</Button>
+                <Button variant="outline" className="mt-1 w-full" onClick={() => void logout().then(() => router.replace(portal === 'admin' ? '/admin/login' : '/login'))}><LogOut className="size-4" /> Log out</Button>
               </div>
             )}
           </div>

@@ -60,7 +60,8 @@ export class LearningDeliveryService {
   async listEnrolledCourses(actor: AuthenticatedUser): Promise<LearningCourseDashboardItem[]> {
     const enrolledCourseIds = await this.deliveryRepo.listEnrolledCourseIds(actor.userId);
     const progressRows = await this.deliveryRepo.listCourseProgressByStudent(actor.userId);
-    const progressByCourse = new Map(progressRows.map((p) => [p.courseId, p]));
+    // Progress is kept per version: after a course is republished, older rows no longer apply.
+    const progressByVersion = new Map(progressRows.map((p) => [p.courseVersionId, p]));
 
     const items: LearningCourseDashboardItem[] = [];
     for (const courseId of enrolledCourseIds) {
@@ -72,7 +73,7 @@ export class LearningDeliveryService {
         await Promise.all(modules.map((m) => this.contentRepo.listLessonsByModule(m.id)))
       ).flat();
       const requiredCount = allLessons.filter((l) => l.isMandatory).length;
-      const existingProgress = progressByCourse.get(courseId);
+      const existingProgress = progressByVersion.get(course.publishedVersionId);
 
       items.push({
         courseId: course.id,
@@ -428,6 +429,11 @@ export class LearningDeliveryService {
     const existing = await this.deliveryRepo.getLessonProgress(actor.userId, lessonId);
     if (!existing) {
       throw new BadRequestException('Lesson must be started before it can be completed.');
+    }
+    // Completing again changes nothing: no second history event, and the first completion time stands.
+    if (existing.lessonStatus === 'COMPLETED') {
+      const cp = await this.deliveryRepo.getCourseProgress(actor.userId, ctx.courseId, ctx.version.id);
+      return { duplicate: true, lessonProgress: existing, courseProgress: cp };
     }
 
     if (ctx.lesson.lessonType === 'VIDEO' && ctx.lesson.durationMinutes > 0) {

@@ -351,9 +351,4 @@ export class CompleteAssignmentUploadDto {
   @IsString()
   @MaxLength(128)
   checksumSha256?: string;
-
-  @ApiPropertyOptional({ enum: ['PENDING', 'CLEAN', 'INFECTED', 'FAILED'] })
-  @IsOptional()
-  @IsEnum(['PENDING', 'CLEAN', 'INFECTED', 'FAILED'])
-  scanStatus?: 'PENDING' | 'CLEAN' | 'INFECTED' | 'FAILED';
 }

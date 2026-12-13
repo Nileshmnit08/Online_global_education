@@ -382,6 +382,8 @@ export interface LearningContentRepository {
     search?: string;
   }): Promise<LearningResourceRecord[]>;
   getLearningResourceById(resourceId: string): Promise<LearningResourceRecord | null>;
+  /** Everything that could let someone other than the owner read this file. */
+  getResourceGrants(resourceId: string, ownerUserId: string, userId: string): Promise<ResourceGrants>;
   updateLearningResource(
     resourceId: string,
     patch: Partial<{
@@ -447,4 +449,14 @@ export interface LearningContentRepository {
     details?: Record<string, unknown>;
   }): Promise<ContentAuditLogRecord>;
   listAuditLogs(filter: { entityType?: string; entityId?: string; limit?: number }): Promise<ContentAuditLogRecord[]>;
+}
+
+export interface ResourceGrants {
+  /** Courses where the owner handed this file in as their own assignment work. */
+  submittedForCourseIds: string[];
+  lessonCourseIds: string[];
+  publishedLessonCourseIds: string[];
+  handoutCourseIds: string[];
+  /** A published assignment that targets the user hands this file out. */
+  handoutTargetsUser: boolean;
 }

@@ -61,6 +61,16 @@ export class AssignmentsService {
       throw new BadRequestException('dueAt must be a valid timestamp strictly after startAt.');
     }
 
+    // Handing a file out shares it, so it has to be yours to share.
+    if (!this.isAdmin(actor)) {
+      for (const { resourceId } of dto.resources ?? []) {
+        const resource = await this.contentRepo.getLearningResourceById(resourceId);
+        if (!resource || resource.ownerUserId !== actor.userId) {
+          throw new NotFoundException(`Resource ${resourceId} not found.`);
+        }
+      }
+    }
+
     const assignment = await this.repo.createAssignment({
       courseId: dto.courseId,
       courseVersionId: dto.courseVersionId ?? null,
@@ -364,6 +374,7 @@ export class AssignmentsService {
   ) {
     const assignment = await this.assertStudentTargeted(assignmentId, actor.userId);
     this.assertAssignmentWindowStarted(assignment);
+    await this.validateAttachmentResources(dto.files, actor);
 
     const attempts = await this.repo.listSubmissionsByStudentAndAssignment(
       actor.userId,
@@ -397,7 +408,6 @@ export class AssignmentsService {
     }
 
     if (dto.files) {
-      await this.validateAttachmentResources(dto.files.map((f) => f.resourceId));
       const files = await this.repo.replaceSubmissionFiles(draft.id, dto.files);
       draft.files = files;
     }
@@ -417,6 +427,7 @@ export class AssignmentsService {
     if (submission.submissionStatus !== 'IN_PROGRESS') {
       throw new ConflictException('Submitted attempts are immutable and cannot be modified.');
     }
+    await this.validateAttachmentResources(dto.files, actor);
 
     const updated = await this.repo.updateSubmission(submissionId, {
       writtenAnswer:
@@ -428,7 +439,6 @@ export class AssignmentsService {
     });
 
     if (dto.files) {
-      await this.validateAttachmentResources(dto.files.map((f) => f.resourceId));
       updated.files = await this.repo.replaceSubmissionFiles(submissionId, dto.files);
     }
 
@@ -514,6 +524,7 @@ export class AssignmentsService {
     if (isLate && !assignment.allowLateSubmission) {
       throw new BadRequestException('Deadline has passed and late resubmissions are blocked.');
     }
+    await this.validateAttachmentResources(dto.files, actor);
 
     const nextAttempt = await this.repo.createSubmission({
       assignmentId: assignment.id,
@@ -529,7 +540,6 @@ export class AssignmentsService {
     });
 
     if (dto.files) {
-      await this.validateAttachmentResources(dto.files.map((f) => f.resourceId));
       nextAttempt.files = await this.repo.replaceSubmissionFiles(nextAttempt.id, dto.files);
     }
 
@@ -616,10 +626,11 @@ export class AssignmentsService {
     if (resource.ownerUserId !== actor.userId && !this.isAdmin(actor)) {
       throw new ForbiddenException('You do not own this upload.');
     }
-    return this.contentRepo.updateLearningResource(resource.id, {
-      checksumSha256: dto.checksumSha256 ?? resource.checksumSha256,
-      scanStatus: dto.scanStatus ?? 'CLEAN',
-    });
+    // No storage is connected, so the server cannot check that a file arrived or is safe.
+    // Nothing is marked as uploaded on the browser's word.
+    throw new ConflictException(
+      'This upload cannot be confirmed: file storage is not available yet.',
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -693,10 +704,14 @@ export class AssignmentsService {
     }
   }
 
-  private async validateAttachmentResources(resourceIds: string[]): Promise<void> {
-    for (const rid of resourceIds) {
+  /** A student may only attach their own uploads. Another person's file looks the same as a missing one. */
+  private async validateAttachmentResources(
+    files: UpsertSubmissionDraftDto['files'],
+    actor: AuthenticatedUser,
+  ): Promise<void> {
+    for (const { resourceId: rid } of files ?? []) {
       const res = await this.contentRepo.getLearningResourceById(rid);
-      if (!res) {
+      if (!res || res.ownerUserId !== actor.userId || res.status === 'DELETED') {
         throw new NotFoundException(`Resource ${rid} not found.`);
       }
       if (res.scanStatus === 'INFECTED' || res.scanStatus === 'FAILED') {

@@ -131,6 +131,11 @@ export class EnrolmentValidationService {
       );
     }
 
+    // Without a published version there is nothing to learn, and the course would not appear in My Courses.
+    if (!(await this.enrolmentRepo.hasPublishedVersion(input.courseId))) {
+      throw new BadRequestException('This course has no published lessons yet');
+    }
+
     const existing = await this.enrolmentRepo.findActiveCourseEnrolment(
       input.studentId,
       input.courseId,

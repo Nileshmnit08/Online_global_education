@@ -54,6 +54,18 @@ describe('EDU-025: TutorsService Unit & Security Tests', () => {
     subjectId = subject.id;
   });
 
+  it('does not let a tutor assign themselves to a course', async () => {
+    await service.initOnboarding(tutorA, { categoryCodes: ['VETERINARY_EXPERT'] });
+    await expect(
+      service.addExpertise(tutorA, {
+        educationPathwayId: pathwayId,
+        subjectId,
+        courseId: '44444444-4444-4444-4444-444444444444',
+      }),
+    ).rejects.toThrow();
+    expect((await service.listExpertise(tutorA)).expertise).toHaveLength(0);
+  });
+
   it('completes tutor onboarding, prevents duplicate expertise & public doc URLs, and tracks admin verification', async () => {
     await service.initOnboarding(tutorA, { categoryCodes: ['VETERINARY_EXPERT'] });
     await service.updateProfile(tutorA, {

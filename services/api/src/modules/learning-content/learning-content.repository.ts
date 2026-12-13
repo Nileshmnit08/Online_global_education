@@ -18,6 +18,7 @@ import {
   LessonResourceLinkRecord,
   LessonType,
   ResourceAccessLevel,
+  ResourceGrants,
   ResourceType,
   ReviewContentType,
   ReviewDecision,
@@ -36,7 +37,8 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     const where: Record<string, unknown> = {};
 
     if (!filter.includeUnpublished) {
-      where.status = filter.status ?? 'PUBLISHED';
+      // The status filter is for administrators only; everyone else sees published courses.
+      where.status = 'PUBLISHED';
     } else if (filter.status) {
       where.status = filter.status;
     }
@@ -188,13 +190,24 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     });
     if (expertiseCount > 0) return true;
 
-    const instructorCount = await this.prisma.groupInstructor.count({
-      where: {
-        instructorId: userId,
-        status: 'ACTIVE',
-      },
-    });
-    return instructorCount > 0;
+    // A group gives access to the course it is for, and to no other.
+    const today = new Date(new Date().toISOString().slice(0, 10));
+    const liveGroup = { status: { not: 'ARCHIVED' } };
+    const [groupCount, subjectCount] = await Promise.all([
+      this.prisma.groupInstructor.count({
+        where: {
+          instructorId: userId,
+          status: 'ACTIVE',
+          assignedFrom: { lte: today },
+          OR: [{ assignedTo: null }, { assignedTo: { gte: today } }],
+          group: { ...liveGroup, courseId },
+        },
+      }),
+      this.prisma.groupSubject.count({
+        where: { instructorId: userId, courseId, status: 'ACTIVE', group: liveGroup },
+      }),
+    ]);
+    return groupCount + subjectCount > 0;
   }
 
   async getUserInstitutionIds(userId: string): Promise<string[]> {
@@ -487,6 +500,67 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
       orderBy: { createdAt: 'desc' },
     });
     return rows.map((r) => this.mapResource(r));
+  }
+
+  async getResourceGrants(resourceId: string, ownerUserId: string, userId: string): Promise<ResourceGrants> {
+    const enrolled = { in: ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'] };
+    const [submissions, links, handouts] = await Promise.all([
+      this.prisma.assignmentSubmissionFile.findMany({
+        where: { resourceId, submission: { studentId: ownerUserId } },
+        select: { submission: { select: { assignment: { select: { courseId: true } } } } },
+      }),
+      this.prisma.lessonResourceLink.findMany({
+        where: { resourceId },
+        select: {
+          lesson: { select: { module: { select: { courseId: true, courseVersion: { select: { status: true } } } } } },
+        },
+      }),
+      this.prisma.assignmentResource.findMany({
+        where: { resourceId },
+        select: { assignment: { select: { courseId: true, status: true, targets: true } } },
+      }),
+    ]);
+
+    const modules = links.map((l) => l.lesson.module);
+    const published = handouts.map((h) => h.assignment).filter((a) => a.status === 'PUBLISHED');
+    let handoutTargetsUser = false;
+    if (published.length > 0) {
+      const [groups, classes, courses] = await Promise.all([
+        this.prisma.academicGroupMembership.findMany({
+          where: { studentId: userId, status: 'ACTIVE' },
+          select: { groupId: true },
+        }),
+        this.prisma.studentClassAssignment.findMany({
+          where: { studentEnrolment: { studentId: userId }, status: 'ACTIVE' },
+          select: { classId: true },
+        }),
+        this.prisma.studentCourseEnrolment.findMany({
+          where: { studentId: userId, status: enrolled },
+          select: { courseId: true },
+        }),
+      ]);
+      const groupIds = new Set([...groups.map((g) => g.groupId), ...classes.map((c) => c.classId)]);
+      const courseIds = new Set(courses.map((c) => c.courseId));
+      handoutTargetsUser = published.some((a) =>
+        a.targets.some(
+          (t) =>
+            (t.targetType === 'STUDENT' && t.targetId === userId) ||
+            ((t.targetType === 'ACADEMIC_GROUP' || t.targetType === 'CLASS') && groupIds.has(t.targetId)) ||
+            (t.targetType === 'COURSE_ENROLMENT' && courseIds.has(t.targetId)),
+        ),
+      );
+    }
+
+    const ids = (values: Array<string | null>) => [...new Set(values.filter((v): v is string => Boolean(v)))];
+    return {
+      submittedForCourseIds: ids(submissions.map((s) => s.submission.assignment.courseId)),
+      lessonCourseIds: ids(modules.map((m) => m.courseId)),
+      publishedLessonCourseIds: ids(
+        modules.filter((m) => m.courseVersion?.status === 'PUBLISHED').map((m) => m.courseId),
+      ),
+      handoutCourseIds: ids(handouts.map((h) => h.assignment.courseId)),
+      handoutTargetsUser,
+    };
   }
 
   async getLearningResourceById(resourceId: string): Promise<LearningResourceRecord | null> {

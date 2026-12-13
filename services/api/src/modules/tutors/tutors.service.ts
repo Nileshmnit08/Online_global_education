@@ -220,9 +220,9 @@ export class TutorsService {
     if (!pathway) throw new BadRequestException('Invalid educationPathwayId');
     if (!subject) throw new BadRequestException('Invalid subjectId');
 
+    // Expertise linked to a course grants access to it, so only an administrator may make that link.
     if (dto.courseId) {
-      const course = await this.academicRepo.findCourseById(dto.courseId);
-      if (!course) throw new BadRequestException('Invalid courseId');
+      throw new ForbiddenException('Only an administrator can assign you to a course.');
     }
     if (dto.educationLevelId) {
       const level = await this.academicRepo.findLevelById(dto.educationLevelId);

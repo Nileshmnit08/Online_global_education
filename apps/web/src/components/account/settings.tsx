@@ -126,14 +126,14 @@ export function PreferenceSettings() {
 
 // ---------------------------------------------------------------- notification preferences
 
-function Matrix({ rows, timezone }: { rows: PreferenceRow[]; timezone: string }) {
-  const initial = useMemo(() => Object.fromEntries(SWITCHABLE.map((c) => [c, channelEnabled(rows, c, 'EMAIL')])), [rows]);
+export function PreferenceMatrix({ rows, timezone, categories = SWITCHABLE, labels = CATEGORY_LABEL }: { rows: PreferenceRow[]; timezone: string; categories?: readonly string[]; labels?: Record<string, string> }) {
+  const initial = useMemo(() => Object.fromEntries(categories.map((c) => [c, channelEnabled(rows, c, 'EMAIL')])), [rows]);
   const [wanted, setWanted] = useState<Record<string, boolean>>(initial);
   const [failure, setFailure] = useState('');
   const [done, setDone] = useState('');
   const save = useSaveNotificationPreferences();
   useEffect(() => setWanted(initial), [initial]);
-  const changes = preferenceChanges(rows, wanted, 'EMAIL', timezone);
+  const changes = preferenceChanges(rows, wanted, 'EMAIL', timezone, categories);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFailure(''); setDone('');
@@ -149,14 +149,14 @@ function Matrix({ rows, timezone }: { rows: PreferenceRow[]; timezone: string })
             <tr><th scope="col" className="border-b border-slate-200 py-2 pr-3">Category</th><th scope="col" className="border-b border-slate-200 py-2 pr-3">In-app</th><th scope="col" className="border-b border-slate-200 py-2 pr-3">Email</th><th scope="col" className="border-b border-slate-200 py-2">Push</th></tr>
           </thead>
           <tbody>
-            {SWITCHABLE.map((c) => (
+            {categories.map((c) => (
               <tr key={c} className="border-b border-slate-100">
-                <th scope="row" className="py-2 pr-3 font-semibold">{CATEGORY_LABEL[c]}</th>
+                <th scope="row" className="py-2 pr-3 font-semibold">{labels[c] ?? CATEGORY_LABEL[c]}</th>
                 <td className="py-2 pr-3 text-xs text-slate-600">Always on</td>
                 <td className="py-2 pr-3">
                   <label className="inline-flex min-h-11 items-center gap-2">
                     <input type="checkbox" className="size-5" checked={wanted[c] ?? true} onChange={(e) => { setWanted({ ...wanted, [c]: e.target.checked }); setDone(''); }} />
-                    <span className="sr-only">Email for {CATEGORY_LABEL[c]}</span>
+                    <span className="sr-only">Email for {labels[c] ?? CATEGORY_LABEL[c]}</span>
                     <span aria-hidden className="text-xs">{wanted[c] ?? true ? 'On' : 'Off'}</span>
                   </label>
                 </td>
@@ -191,7 +191,7 @@ export function NotificationPreferences() {
   const timezone = account.data?.commonProfile?.timezone || general.data?.timezone || 'UTC';
   return (
     <Card title="Notification preferences">
-      <Query query={prefs}>{({ preferences }) => <Matrix rows={preferences} timezone={timezone} />}</Query>
+      <Query query={prefs}>{({ preferences }) => <PreferenceMatrix rows={preferences} timezone={timezone} />}</Query>
     </Card>
   );
 }
@@ -306,3 +306,4 @@ export function SecuritySettings() {
     </>
   );
 }
+

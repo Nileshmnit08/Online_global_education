@@ -6,7 +6,7 @@ export interface TutorProfile {
   id: string; professionalDisplayName: string | null; headline: string | null; professionalBio: string | null;
   experienceYears: number | null; verificationStatus: string; profileStatus: string; currentDesignation: string | null;
   organisationName: string | null; city: string | null; timezone: string | null; profilePhotoReference: string | null;
-  profileCompletionPercentage: number;
+  profileCompletionPercentage: number; updatedAt?: string;
 }
 export interface Expertise { id: string; subjectId: string; courseId: string | null; educationLevelId: string | null; expertiseDescription: string | null; experienceYears: number | null }
 export interface Qualification { id: string; qualificationName: string; institutionName: string; specialisation: string | null; completionYear: number | null; verificationStatus: string }
@@ -115,3 +115,4 @@ export function filterStudents(rows: StudentRow[], q: string, courseId: string):
 }
 
 export const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+

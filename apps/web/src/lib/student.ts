@@ -9,8 +9,32 @@ export interface LearningCourse {
   progressPercentage: number;
   courseStatus: string;
   lastAccessedAt?: string | null;
+  lastAccessedLessonId?: string | null;
 }
-export interface CourseEnrolment { id: string; courseId: string; status: string; createdAt: string }
+export interface CourseEnrolment {
+  id: string;
+  courseId: string;
+  status: string;
+  createdAt: string;
+  actualEndDate?: string | null;
+  enrolmentSource?: string;
+  /** Null when the course record no longer exists. */
+  course?: { title: string; status: string; subjectName: string | null } | null;
+  /** Decided by the API; the browser does not work it out. */
+  canCancel?: boolean;
+}
+
+const ENROLMENT_LABEL: Record<string, { label: string; tone: Tone }> = {
+  PENDING: { label: 'Pending approval', tone: 'info' },
+  ACTIVE: { label: 'Active', tone: 'good' },
+  COMPLETED: { label: 'Completed', tone: 'good' },
+  DROPPED: { label: 'Cancelled', tone: 'neutral' },
+};
+export const enrolmentLabel = (status: string): { label: string; tone: Tone } => ENROLMENT_LABEL[status] ?? { label: status, tone: 'neutral' };
+
+/** The record that currently holds the student's place on a course, if any. */
+export const openEnrolment = (list: CourseEnrolment[], courseId: string) =>
+  list.find((e) => e.courseId === courseId && ['PENDING', 'ACTIVE', 'COMPLETED'].includes(e.status));
 export interface Evaluation {
   publishedAt: string | null;
   marksObtained?: number;
@@ -50,7 +74,7 @@ export interface Examination {
   passingMarks?: number;
   examinationPolicy?: { attemptLimit?: number; questions?: { marks: number; negativeMarks: number }[] } | null;
 }
-export interface LearningEvent { id: string; courseId: string; eventType: string; occurredAt: string }
+export interface LearningEvent { id: string; courseId: string; lessonId?: string | null; eventType: string; occurredAt: string }
 export interface PlannerEvent { id: string; eventTitle: string; occurredAt: string }
 
 export type Tone = 'neutral' | 'info' | 'good' | 'bad';
@@ -101,6 +125,21 @@ const ACTIVE_ENROLMENT = new Set(['ACTIVE', 'IN_PROGRESS', 'ENROLLED']);
 
 export const activeEnrolments = (list: CourseEnrolment[]) => list.filter((e) => ACTIVE_ENROLMENT.has(e.status));
 
+/** Courses the student holds a place on, finished ones included. Cancelled and pending are not counted. */
+export const enrolledCourseCount = (list: CourseEnrolment[]) =>
+  new Set(list.filter((e) => ACTIVE_ENROLMENT.has(e.status) || e.status === 'COMPLETED').map((e) => e.courseId)).size;
+
+/** The courses opened most recently. Never opened ones are left out. */
+export const recentlyOpened = (courses: LearningCourse[], limit = 2) =>
+  courses.filter((c) => c.lastAccessedAt).sort((a, b) => b.lastAccessedAt!.localeCompare(a.lastAccessedAt!)).slice(0, limit);
+
+/** The latest completed lesson in a course the student can still open. */
+export function lastCompletedLesson(events: LearningEvent[], courses: LearningCourse[]) {
+  return events
+    .filter((e) => e.eventType === 'LESSON_COMPLETED' && e.lessonId && courses.some((c) => c.courseId === e.courseId))
+    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))[0];
+}
+
 /**
  * Progress over every required lesson, so a long course counts for more than a short one.
  * Null when no course has required lessons: there is nothing to take a percentage of.
@@ -144,6 +183,8 @@ export function recentActivity(
   }
   return items.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, limit);
 }
+
+export const formatDay = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
 
 export const formatWhen = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });

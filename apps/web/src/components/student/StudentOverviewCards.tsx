@@ -1,8 +1,9 @@
 'use client';
 
-import { BarChart3, BookOpen, CalendarClock, ClipboardList, Video } from 'lucide-react';
+import { Activity, Award, BarChart3, BookOpen, CalendarClock, ClipboardList, Video } from 'lucide-react';
 import { useAssignments, useCourseEnrolments, useExaminations, useLearningCourses } from '@/hooks/student';
-import { activeEnrolments, lessonProgress, pendingAssignments, upcomingExams } from '@/lib/student';
+import { courseState } from '@/lib/course';
+import { enrolledCourseCount, lessonProgress, pendingAssignments, upcomingExams } from '@/lib/student';
 import { figure } from '../query';
 import { StatCard } from '../ui';
 
@@ -14,8 +15,10 @@ export function StudentOverviewCards() {
   const progress = courses.data ? lessonProgress(courses.data) : null;
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-      <StatCard icon={BookOpen} label="Enrolled Courses" href="/student/courses" value={figure(enrolments, (e) => activeEnrolments(e).length)} />
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard icon={BookOpen} label="Enrolled Courses" href="/student/courses" value={figure(enrolments, enrolledCourseCount)} />
+      <StatCard icon={Activity} label="Courses In Progress" href="/student/courses" value={figure(courses, (list) => list.filter((c) => courseState(c) === 'IN_PROGRESS').length)} />
+      <StatCard icon={Award} label="Completed Courses" href="/student/courses" value={figure(courses, (list) => list.filter((c) => courseState(c) === 'COMPLETED').length)} />
       <StatCard
         icon={BarChart3}
         label="Overall Progress"

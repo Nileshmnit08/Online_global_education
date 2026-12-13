@@ -17,6 +17,7 @@ import {
   LessonResourceLinkRecord,
   LessonType,
   ResourceAccessLevel,
+  ResourceGrants,
   ResourceType,
   ReviewContentType,
   ReviewDecision,
@@ -34,6 +35,8 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
   public reviews = new Map<string, ContentPublicationReviewRecord>();
   public accessRules = new Map<string, ContentAccessRuleRecord>();
   public auditLogs: ContentAuditLogRecord[] = [];
+  public submittedFiles = new Map<string, { studentId: string; courseId: string }>(); // resourceId
+  public handouts = new Map<string, { courseId: string; targetUserIds: string[] }>(); // resourceId
 
   public enrolments = new Map<string, Set<string>>(); // userId -> Set<courseId>
   public tutorAssignments = new Map<string, Set<string>>(); // userId -> Set<courseId>
@@ -91,7 +94,7 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
   ): Promise<{ items: CourseCatalogueItem[]; total: number }> {
     let items = Array.from(this.courses.values());
     if (!filter.includeUnpublished) {
-      items = items.filter((c) => c.status === (filter.status ?? 'PUBLISHED'));
+      items = items.filter((c) => c.status === 'PUBLISHED');
     } else if (filter.status) {
       items = items.filter((c) => c.status === filter.status);
     }
@@ -437,6 +440,25 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
       list = list.filter((r) => r.title.toLowerCase().includes(q));
     }
     return list;
+  }
+
+  async getResourceGrants(resourceId: string, ownerUserId: string, userId: string): Promise<ResourceGrants> {
+    const submitted = this.submittedFiles.get(resourceId);
+    const handout = this.handouts.get(resourceId);
+    const modules = [...this.lessonLinks.entries()]
+      .filter(([, links]) => links.some((l) => l.resourceId === resourceId))
+      .map(([lessonId]) => this.modules.get(this.lessons.get(lessonId)?.moduleId ?? ''))
+      .filter((m) => m !== undefined);
+    const courseIdsOf = (list: typeof modules) => list.flatMap((m) => (m.courseId ? [m.courseId] : []));
+    return {
+      submittedForCourseIds: submitted?.studentId === ownerUserId ? [submitted.courseId] : [],
+      lessonCourseIds: courseIdsOf(modules),
+      publishedLessonCourseIds: courseIdsOf(
+        modules.filter((m) => this.versions.get(m.courseVersionId ?? '')?.status === 'PUBLISHED'),
+      ),
+      handoutCourseIds: handout ? [handout.courseId] : [],
+      handoutTargetsUser: handout?.targetUserIds.includes(userId) ?? false,
+    };
   }
 
   async getLearningResourceById(resourceId: string): Promise<LearningResourceRecord | null> {

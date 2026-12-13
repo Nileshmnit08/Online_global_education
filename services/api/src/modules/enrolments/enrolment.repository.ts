@@ -9,6 +9,7 @@ import {
   EnrolmentStatus,
   EnrolmentType,
   IEnrolmentRepository,
+  OPEN_COURSE_ENROLMENT_STATUSES,
   StudentCourseEnrolmentRecord,
   StudentEnrolmentRecord,
   StudentSubjectEnrolmentRecord,
@@ -168,9 +169,42 @@ export class EnrolmentRepository implements IEnrolmentRepository {
       where: {
         studentId,
         courseId,
-        status: { in: ['PENDING', 'ACTIVE'] },
+        status: { in: OPEN_COURSE_ENROLMENT_STATUSES },
       },
     })) as StudentCourseEnrolmentRecord | null;
+  }
+
+  async findCourseEnrolment(id: string) {
+    return (await this.prisma.studentCourseEnrolment.findUnique({
+      where: { id },
+    })) as StudentCourseEnrolmentRecord | null;
+  }
+
+  async hasPublishedVersion(courseId: string) {
+    return (await this.prisma.courseVersion.count({ where: { courseId, status: 'PUBLISHED' } })) > 0;
+  }
+
+  async describeCourses(courseIds: string[]) {
+    const rows = await this.prisma.course.findMany({
+      where: { id: { in: courseIds } },
+      include: { subject: true, educationLevel: true },
+    });
+    return rows.map((c) => ({
+      id: c.id,
+      title: c.title,
+      status: c.status,
+      subjectName: c.subject?.name ?? null,
+      educationLevelName: c.educationLevel?.name ?? null,
+      estimatedHours: Number(c.estimatedDurationHours),
+    }));
+  }
+
+  async dropCourseEnrolment(id: string, studentId: string) {
+    const { count } = await this.prisma.studentCourseEnrolment.updateMany({
+      where: { id, studentId, enrolmentSource: 'DIRECT', status: { in: ['PENDING', 'ACTIVE'] } },
+      data: { status: 'DROPPED', actualEndDate: new Date() },
+    });
+    return count ? this.findCourseEnrolment(id) : null;
   }
 
   async createCourseEnrolment(input: {
@@ -181,9 +215,19 @@ export class EnrolmentRepository implements IEnrolmentRepository {
     enrolmentSource: CourseEnrolmentSource;
     status: string;
   }) {
-    return (await this.prisma.studentCourseEnrolment.create({
-      data: input,
-    })) as StudentCourseEnrolmentRecord;
+    // No unique index covers (student, course), so two simultaneous requests are serialised here.
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.studentId}), hashtext(${input.courseId}))`;
+      const open = await tx.studentCourseEnrolment.count({
+        where: {
+          studentId: input.studentId,
+          courseId: input.courseId,
+          status: { in: OPEN_COURSE_ENROLMENT_STATUSES },
+        },
+      });
+      if (open) return null;
+      return (await tx.studentCourseEnrolment.create({ data: input })) as StudentCourseEnrolmentRecord;
+    });
   }
 
   async listCourseEnrolmentsByStudent(studentId: string) {

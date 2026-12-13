@@ -65,6 +65,19 @@ export interface EnrolmentSearchFilter {
 
 export const ENROLMENT_REPOSITORY = Symbol('ENROLMENT_REPOSITORY');
 
+/** Course facts shown beside an enrolment, also for courses no longer in the public catalogue. */
+export interface EnrolledCourseSummary {
+  id: string;
+  title: string;
+  status: string;
+  subjectName: string | null;
+  educationLevelName: string | null;
+  estimatedHours: number;
+}
+
+/** A student holds at most one course enrolment in these states. */
+export const OPEN_COURSE_ENROLMENT_STATUSES = ['PENDING', 'ACTIVE', 'COMPLETED'];
+
 export interface IEnrolmentRepository {
   findActiveEnrolmentConflict(input: {
     studentId: string;
@@ -103,6 +116,12 @@ export interface IEnrolmentRepository {
   listSubjectEnrolments(studentEnrolmentId: string): Promise<StudentSubjectEnrolmentRecord[]>;
 
   findActiveCourseEnrolment(studentId: string, courseId: string): Promise<StudentCourseEnrolmentRecord | null>;
+  findCourseEnrolment(id: string): Promise<StudentCourseEnrolmentRecord | null>;
+  hasPublishedVersion(courseId: string): Promise<boolean>;
+  describeCourses(courseIds: string[]): Promise<EnrolledCourseSummary[]>;
+  /** Marks the student's own open, direct enrolment DROPPED; null if it was no longer in that state. */
+  dropCourseEnrolment(id: string, studentId: string): Promise<StudentCourseEnrolmentRecord | null>;
+  /** Creates the enrolment unless an open one already exists, in which case it returns null. */
   createCourseEnrolment(input: {
     studentId: string;
     studentEnrolmentId: string | null;
@@ -110,7 +129,7 @@ export interface IEnrolmentRepository {
     courseVersionId: string | null;
     enrolmentSource: CourseEnrolmentSource;
     status: string;
-  }): Promise<StudentCourseEnrolmentRecord>;
+  }): Promise<StudentCourseEnrolmentRecord | null>;
   listCourseEnrolmentsByStudent(studentId: string): Promise<StudentCourseEnrolmentRecord[]>;
 
   transferStudentClass(input: {

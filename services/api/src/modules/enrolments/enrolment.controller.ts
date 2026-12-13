@@ -9,7 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, Public } from '../../common/decorators/auth.decorators';
+import { CurrentUser, Public, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import {
   AvailableSubjectsQueryDto,
@@ -18,6 +18,9 @@ import {
   SelectSubjectsDto,
 } from './dto/enrolment.dto';
 import { EnrolmentService } from './enrolment.service';
+
+/** Who may register for a course. The last three keep the existing staff prerequisite override. */
+const COURSE_REGISTRANTS = ['STUDENT', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN'];
 
 @ApiTags('Student Enrolments')
 @Controller('api/v1')
@@ -57,12 +60,21 @@ export class EnrolmentController {
 
   @ApiBearerAuth()
   @Post('enrolments/courses')
+  @Roles(...COURSE_REGISTRANTS)
   @ApiOperation({ summary: 'Register directly for a published course' })
   registerCourse(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: RegisterCourseDto,
   ) {
     return this.enrolmentService.registerForCourse(user, dto);
+  }
+
+  @ApiBearerAuth()
+  @Post('enrolments/courses/:id/cancel')
+  @Roles(...COURSE_REGISTRANTS)
+  @ApiOperation({ summary: 'Cancel your own direct course enrolment' })
+  cancelCourse(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.enrolmentService.cancelCourseRegistration(user, id);
   }
 
   @ApiBearerAuth()

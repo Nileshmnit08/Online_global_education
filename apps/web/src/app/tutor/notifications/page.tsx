@@ -1,8 +1,8 @@
 'use client';
 
-import { NotificationCenter } from '@/components/account/notifications';
+import { AccountFrame } from '@/components/tutor/account/shared';
+import { TutorNotifications } from '@/components/tutor/account/settings';
 
 export default function TutorNotificationsPage() {
-  return <NotificationCenter />;
+  return <AccountFrame title="Notifications" path="/tutor/notifications"><TutorNotifications /></AccountFrame>;
 }
-

@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { createHmac, randomUUID } from 'crypto';
+import { createHmac, randomBytes, randomUUID } from 'crypto';
 import {
   InitiateUploadInput,
   PresignedUploadResult,
@@ -61,7 +61,8 @@ const BLOCKED_EXTENSIONS = new Set([
 @Injectable()
 export class PrivateObjectStorageAdapter {
   private readonly signingSecret =
-    process.env.STORAGE_SIGNING_SECRET || 'edu-dev-private-storage-signing-secret';
+    // Never a published default: without a configured secret, links are signed with a throwaway one.
+    process.env.STORAGE_SIGNING_SECRET || randomBytes(32).toString('hex');
   private readonly storageBaseUrl =
     process.env.PRIVATE_STORAGE_BASE_URL || 'https://storage.private.edu-platform.internal';
 

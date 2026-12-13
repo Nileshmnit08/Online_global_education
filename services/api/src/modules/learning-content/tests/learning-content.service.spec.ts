@@ -201,6 +201,7 @@ describe('EDU-031: LearningContentService Unit Tests', () => {
 
     // Mark CLEAN by admin -> signed expiring download URL is returned
     await service.updateResource(resource.id, { scanStatus: 'CLEAN' }, adminUser);
+    repo.handouts.set(resource.id, { courseId, targetUserIds: [enrolledStudent.userId] });
     const fetched = await service.getResource(resource.id, enrolledStudent);
     expect(fetched.signedDownload?.downloadUrl).toContain('sig=');
   });

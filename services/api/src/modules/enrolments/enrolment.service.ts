@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -302,6 +303,8 @@ export class EnrolmentService {
       status: 'ACTIVE',
     });
 
+    if (!created) throw new ConflictException('Student is already enrolled in this course');
+
     await this.audit(
       authUser.userId,
       authUser.userId,
@@ -313,8 +316,45 @@ export class EnrolmentService {
     return created;
   }
 
+  /** The caller's whole course enrolment history, newest first, including cancelled ones. */
   async getMyCourses(studentId: string) {
-    return this.repo.listCourseEnrolmentsByStudent(studentId);
+    const enrolments = await this.repo.listCourseEnrolmentsByStudent(studentId);
+    const courses = new Map(
+      (await this.repo.describeCourses([...new Set(enrolments.map((e) => e.courseId))])).map((c) => [c.id, c]),
+    );
+    return enrolments.map((e) => ({
+      ...e,
+      course: courses.get(e.courseId) ?? null,
+      canCancel: e.enrolmentSource === 'DIRECT' && (e.status === 'PENDING' || e.status === 'ACTIVE'),
+    }));
+  }
+
+  /**
+   * Students may withdraw from a course they enrolled in themselves and have not completed.
+   * The record and any progress are kept. Enrolments arranged by an institution or administrator are not.
+   */
+  async cancelCourseRegistration(authUser: AuthenticatedUser, enrolmentId: string) {
+    const enrolment = await this.repo.findCourseEnrolment(enrolmentId);
+    // Someone else's enrolment is reported exactly like one that does not exist.
+    if (!enrolment || enrolment.studentId !== authUser.userId) {
+      throw new NotFoundException('Enrolment not found');
+    }
+    if (enrolment.enrolmentSource !== 'DIRECT') {
+      throw new ForbiddenException('This enrolment was arranged for you and cannot be cancelled here');
+    }
+    const dropped = await this.repo.dropCourseEnrolment(enrolmentId, authUser.userId);
+    if (!dropped) {
+      throw new ConflictException(`An enrolment that is ${enrolment.status.toLowerCase()} cannot be cancelled`);
+    }
+    await this.audit(
+      authUser.userId,
+      authUser.userId,
+      'COURSE_REGISTRATION_CANCELLED',
+      'STUDENT_COURSE_ENROLMENT',
+      enrolmentId,
+      { courseId: dropped.courseId, previousStatus: enrolment.status },
+    );
+    return dropped;
   }
 
   async transferStudent(

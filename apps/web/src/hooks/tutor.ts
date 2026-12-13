@@ -17,7 +17,7 @@ const MAX_ASSIGNMENTS = 30; // one request per assignment: the API has no tutor-
 
 /** Reading /tutors/me/profile creates a draft profile for a tutor who has none. */
 export const useTutorProfile = () => useApi<TutorProfileData>(TUTOR_PROFILE);
-export const useAccountBasics = () => useApi<{ email: string; mobileNumber: string | null; emailVerified: boolean; mobileVerified: boolean; profile: { firstName: string | null; lastName: string | null; displayName: string | null } | null }>('/users/me/profile');
+export const useAccountBasics = () => useApi<{ email: string; mobileNumber: string | null; emailVerified: boolean; mobileVerified: boolean; profile: { firstName: string | null; lastName: string | null; displayName: string | null; preferredLanguage?: string | null; countryCode?: string | null } | null }>('/users/me/profile');
 export const useTutorLearners = () => useApi<Learner[]>(TUTOR_STUDENTS);
 export const useTutorAssignmentList = () => useApi<TutorAssignment[]>(TUTOR_ASSIGNMENTS);
 
@@ -64,3 +64,4 @@ export function useTutorSubmissions() {
     retry: () => { void list.refetch(); subs.forEach((s) => void s.refetch()); },
   };
 }
+

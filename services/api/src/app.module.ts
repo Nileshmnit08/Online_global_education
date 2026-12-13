@@ -19,6 +19,7 @@ import { IdentityModule } from './modules/identity/identity.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health.controller';
 import { AssessmentsModule } from './modules/assessments/assessments.module';
+import { CourseAdminModule } from './modules/course-admin/course-admin.module';
 import { AssignmentsModule } from './modules/assignments/assignments.module';
 import { LearningAnalyticsModule } from './modules/learning-analytics/learning-analytics.module';
 import { LearningContentModule } from './modules/learning-content/learning-content.module';
@@ -52,6 +53,7 @@ import { UsersModule } from './modules/users/users.module';
     AssignmentsModule,
     AssessmentsModule,
     LearningAnalyticsModule,
+    CourseAdminModule,
   ],
   controllers: [HealthController],
   providers: [

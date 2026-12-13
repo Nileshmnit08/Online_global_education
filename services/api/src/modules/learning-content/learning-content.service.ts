@@ -651,7 +651,7 @@ export class LearningContentService {
       accessLevel: dto.accessLevel ?? 'ENROLLED',
       institutionId: dto.institutionId ?? null,
       ownerUserId: actor.userId,
-      status: 'ACTIVE',
+      status: 'DRAFT',
     });
 
     await this.repo.appendAuditLog({
@@ -710,7 +710,7 @@ export class LearningContentService {
       accessLevel: dto.accessLevel ?? 'ENROLLED',
       institutionId: dto.institutionId ?? null,
       ownerUserId: actor.userId,
-      status: 'ACTIVE',
+      status: 'READY',
     });
 
     await this.repo.appendAuditLog({
@@ -806,7 +806,12 @@ export class LearningContentService {
     await this.assertVersionEditable(mod.courseVersionId);
 
     const resource = await this.repo.getLearningResourceById(dto.resourceId);
-    if (!resource || resource.status === 'DELETED') {
+    // Attaching a file shares it, so it has to be yours to share. Another's looks like a missing one.
+    if (
+      !resource ||
+      resource.status === 'DELETED' ||
+      (!this.isAdmin(actor) && resource.ownerUserId !== actor.userId)
+    ) {
       throw new NotFoundException(`Resource ${dto.resourceId} not found.`);
     }
     if (resource.scanStatus === 'INFECTED' || resource.scanStatus === 'FAILED') {
@@ -1082,9 +1087,10 @@ export class LearningContentService {
         throw new ForbiddenException('You do not have access to this institution course.');
       }
     }
-    if (course.status !== 'PUBLISHED' && !course.publishedVersionId) {
-      throw new ForbiddenException('Unpublished courses are not visible in the catalogue.');
-    }
+    if (course.status === 'PUBLISHED') return;
+    // Unpublishing or archiving hides a course from the public; learners already enrolled keep it.
+    if (actor && (await this.repo.isUserEnrolledInCourse(actor.userId, course.id))) return;
+    throw new ForbiddenException('Unpublished courses are not visible in the catalogue.');
   }
 
   private async assertCanEditCourse(courseId: string, actor: AuthenticatedUser): Promise<void> {
@@ -1163,5 +1169,35 @@ export class LearningContentService {
     ) {
       throw new ForbiddenException('Resource is restricted to tutors and teachers.');
     }
+
+    if (!(await this.isSharedWith(resource, actor))) {
+      throw new ForbiddenException('You do not have access to this file.');
+    }
+  }
+
+  /**
+   * A file that is not yours is readable only through something that shares it with you.
+   * Knowing its ID is not enough.
+   */
+  private async isSharedWith(
+    resource: LearningResourceRecord,
+    actor: AuthenticatedUser,
+  ): Promise<boolean> {
+    const grants = await this.repo.getResourceGrants(resource.id, resource.ownerUserId, actor.userId);
+    const teaches = async (courseIds: string[]) => {
+      for (const courseId of courseIds) {
+        if (await this.repo.isTutorAssignedToCourse(actor.userId, courseId)) return true;
+      }
+      return false;
+    };
+
+    // Work a student handed in is for whoever teaches that course, however else it is linked.
+    if (grants.submittedForCourseIds.length > 0) return teaches(grants.submittedForCourseIds);
+
+    if (grants.handoutTargetsUser) return true;
+    for (const courseId of grants.publishedLessonCourseIds) {
+      if (await this.repo.isUserEnrolledInCourse(actor.userId, courseId)) return true;
+    }
+    return teaches([...grants.lessonCourseIds, ...grants.handoutCourseIds]);
   }
 }

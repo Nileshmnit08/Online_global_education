@@ -178,7 +178,12 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
       .post('/api/v1/assignment-uploads/complete')
       .set('Authorization', `Bearer ${studentToken}`)
       .send({ resourceId, scanStatus: 'CLEAN' })
-      .expect(201);
+      .expect(400); // the browser cannot state the scan result
+    await request(app.getHttpServer())
+      .post('/api/v1/assignment-uploads/complete')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ resourceId })
+      .expect(409); // and nothing is confirmed while there is no storage
 
     // 3. Student creates draft with written answer + photo and submits
     const draftRes = await request(app.getHttpServer())

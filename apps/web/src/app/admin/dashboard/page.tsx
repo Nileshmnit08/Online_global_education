@@ -1,13 +1,11 @@
 'use client';
 
-import { BookOpen, GraduationCap, UserCheck, Users } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardCheck, FilePen, GraduationCap, UserCheck } from 'lucide-react';
 import Link from 'next/link';
+import { StatusBadge } from '@/components/admin-courses/shared';
 import { figure, useApi } from '@/components/query';
-import { Card, CardLink, ComingSoon, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
-
-// GET /admin/users returns at most 50 rows and no total, so a full page is shown as "50+".
-const PAGE = 50;
-const count = (rows: unknown[]) => (rows.length >= PAGE ? `${PAGE}+` : rows.length);
+import { Card, CardLink, ComingSoon, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
+import { useCourseSummary } from '@/hooks/courseAdmin';
 
 function Queue({ label, href, path, pick }: { label: string; href: string; path: string; pick: (data: never) => unknown[] }) {
   const q = useApi<never>(path);
@@ -22,20 +20,36 @@ function Queue({ label, href, path, pick }: { label: string; href: string; path:
 }
 
 export default function AdminDashboard() {
-  const users = useApi<unknown[]>('/admin/users');
-  const students = useApi<unknown[]>('/admin/users?role=STUDENT&status=ACTIVE');
-  const tutors = useApi<unknown[]>('/admin/users?role=TUTOR&status=ACTIVE');
-  const courses = useApi<{ total: number }>('/courses/catalogue?limit=1');
+  const summary = useCourseSummary();
   const health = useApi<{ database: { connected: boolean } }>('/health');
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Users} label="Total Users" href="/admin/users" value={figure(users, count)} />
-        <StatCard icon={GraduationCap} label="Active Students" href="/admin/users" value={figure(students, count)} />
-        <StatCard icon={UserCheck} label="Active Tutors" href="/admin/users" value={figure(tutors, count)} />
-        <StatCard icon={BookOpen} label="Published Courses" href="/admin/content" value={figure(courses, (c) => c.total)} />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard icon={BookOpen} label="Total Courses" href="/admin/courses" value={figure(summary, (s) => s.courses.total)} />
+        <StatCard icon={CheckCircle2} label="Published Courses" href="/admin/courses" value={figure(summary, (s) => s.courses.published)} />
+        <StatCard icon={FilePen} label="Draft Courses" href="/admin/courses" value={figure(summary, (s) => s.courses.draft)} />
+        <StatCard icon={ClipboardCheck} label="Pending Review" href="/admin/content" value={figure(summary, (s) => s.pendingReview)} />
+        <StatCard icon={GraduationCap} label="Total Students" href="/admin/users" value={figure(summary, (s) => s.students)} />
+        <StatCard icon={UserCheck} label="Total Tutors" href="/admin/users" value={figure(summary, (s) => s.tutors)} />
       </div>
+      <Card title="Recent course activity" action={<CardLink href="/admin/courses">Manage courses</CardLink>}>
+        {summary.isError ? <ErrorState message={summary.error.message} onRetry={() => void summary.refetch()} />
+          : !summary.data ? <LoadingState />
+          : !summary.data.recent.length ? <EmptyState title="No courses yet" />
+          : (
+            <ul className="divide-y divide-slate-100">
+              {summary.data.recent.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                  <Link href={`/admin/courses/${c.id}`} className="min-w-0 break-words font-semibold hover:underline">{c.title}</Link>
+                  <span className="flex items-center gap-3 text-xs text-slate-500">
+                    Updated {new Date(c.updatedAt).toLocaleDateString()} <StatusBadge status={c.status} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+      </Card>
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="User Growth">
           <Unavailable>No endpoint reports sign-ups over time, so no chart is drawn.</Unavailable>
