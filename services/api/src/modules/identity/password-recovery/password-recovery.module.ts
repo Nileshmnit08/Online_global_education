@@ -1,6 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { PrismaService } from '../../../database/prisma.service';
 import { IdentityModule } from '../identity.module';
 import { VerificationModule } from '../verification/verification.module';
 import { PASSWORD_RECOVERY_REPOSITORY } from './interfaces/password-recovery.interfaces';
@@ -18,7 +17,6 @@ import { PasswordRecoveryService } from './password-recovery.service';
   ],
   controllers: [PasswordRecoveryController],
   providers: [
-    PrismaService,
     PasswordRecoveryPolicy,
     PasswordPolicyService,
     PasswordRecoveryService,

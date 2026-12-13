@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { AcademicModule } from '../academic/academic.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { EnrolmentModule } from '../enrolments/enrolment.module';
@@ -24,7 +23,6 @@ import { StudentsService } from './students.service';
   ],
   controllers: [StudentsController, StudyPlannerController],
   providers: [
-    PrismaService,
     StudentsService,
     StudyPlannerService,
     { provide: STUDENTS_REPOSITORY, useClass: StudentsRepository },

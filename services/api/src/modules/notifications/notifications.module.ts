@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { AcademicModule } from '../academic/academic.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { EnrolmentModule } from '../enrolments/enrolment.module';
@@ -24,7 +23,6 @@ import { NotificationsService } from './notifications.service';
   imports: [IdentityModule, AuthorizationModule, AcademicModule, EnrolmentModule],
   controllers: [StudentNotificationsController, AdminAnnouncementsController],
   providers: [
-    PrismaService,
     NotificationsService,
     { provide: NOTIFICATIONS_REPOSITORY, useClass: NotificationsRepository },
     { provide: PUSH_NOTIFICATION_PROVIDER, useClass: MockPushAdapter },

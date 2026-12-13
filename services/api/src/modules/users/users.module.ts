@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { PrismaService } from '../../database/prisma.service';
 import { MockStorageAdapter } from '../../integrations/storage/mock-storage.adapter';
 import { STORAGE_PROVIDER } from '../../integrations/storage/storage-provider.interface';
 import { AuthorizationModule } from '../authorization/authorization.module';
@@ -16,7 +15,6 @@ import { UsersService } from './users.service';
   imports: [ConfigModule, IdentityModule, AuthorizationModule],
   controllers: [UsersController, AdminUsersController],
   providers: [
-    PrismaService,
     ProfileCompletionService,
     UsersService,
     MockStorageAdapter,

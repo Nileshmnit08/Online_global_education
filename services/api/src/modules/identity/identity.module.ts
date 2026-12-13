@@ -2,7 +2,6 @@ import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { PrismaService } from '../../database/prisma.service';
 import { IdentityController } from './identity.controller';
 import { IdentityRepository } from './identity.repository';
 import { IdentityService } from './identity.service';
@@ -23,7 +22,6 @@ import { VerificationModule } from './verification/verification.module';
   ],
   controllers: [IdentityController],
   providers: [
-    PrismaService,
     IdentityService,
     JwtStrategy,
     JwtAuthGuard,

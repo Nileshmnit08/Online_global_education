@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { IdentityModule } from '../identity/identity.module';
 import { AcademicController } from './academic.controller';
@@ -33,7 +32,6 @@ import { ACADEMIC_REPOSITORY } from './interfaces/academic.interfaces';
     AdminGroupsController,
   ],
   providers: [
-    PrismaService,
     AcademicService,
     AcademicValidationService,
     CourseContentService,

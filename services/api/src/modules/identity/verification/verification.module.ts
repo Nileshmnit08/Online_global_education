@@ -1,6 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { PrismaService } from '../../../database/prisma.service';
 import { MockEmailAdapter } from '../../../integrations/email/adapters/mock-email.adapter';
 import { EMAIL_PROVIDER } from '../../../integrations/email/email-provider.interface';
 import { EmailService } from '../../../integrations/email/email.service';
@@ -18,7 +17,6 @@ import { VerificationService } from './verification.service';
   imports: [ConfigModule, forwardRef(() => IdentityModule)],
   controllers: [VerificationController],
   providers: [
-    PrismaService,
     VerificationPolicy,
     VerificationService,
     EmailService,

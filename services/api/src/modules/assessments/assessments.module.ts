@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { LearningContentModule } from '../learning-content/learning-content.module';
 import { AssessmentsController } from './assessments.controller';
 import { PrismaAssessmentsRepository } from './assessments.repository';
@@ -11,7 +10,6 @@ import { QuestionValidationService } from './services/question-validation.servic
   imports: [LearningContentModule],
   controllers: [AssessmentsController],
   providers: [
-    PrismaService,
     QuestionValidationService,
     AnswerEvaluationService,
     {

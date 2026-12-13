@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { LearningContentModule } from '../learning-content/learning-content.module';
 import { LearningDeliveryModule } from '../learning-delivery/learning-delivery.module';
 import { AssignmentsController } from './assignments.controller';
@@ -10,7 +9,6 @@ import { ASSIGNMENTS_REPOSITORY, AssignmentsService } from './assignments.servic
   imports: [LearningContentModule, LearningDeliveryModule],
   controllers: [AssignmentsController],
   providers: [
-    PrismaService,
     {
       provide: ASSIGNMENTS_REPOSITORY,
       useClass: PrismaAssignmentsRepository,

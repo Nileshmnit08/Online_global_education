@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { AcademicModule } from '../academic/academic.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { IdentityModule } from '../identity/identity.module';
@@ -14,7 +13,6 @@ import { ENROLMENT_REPOSITORY } from './interfaces/enrolment.interfaces';
   imports: [IdentityModule, AuthorizationModule, AcademicModule],
   controllers: [EnrolmentController, AdminEnrolmentController],
   providers: [
-    PrismaService,
     EnrolmentValidationService,
     EnrolmentService,
     { provide: ENROLMENT_REPOSITORY, useClass: EnrolmentRepository },

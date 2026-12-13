@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { AuthorizationController } from './authorization.controller';
 import { AuthorizationRepository } from './authorization.repository';
 import { AuthorizationService } from './authorization.service';
@@ -14,7 +13,6 @@ import { RoleService } from './role.service';
 @Module({
   controllers: [AuthorizationController],
   providers: [
-    PrismaService,
     PermissionService,
     RoleService,
     AuthorizationService,

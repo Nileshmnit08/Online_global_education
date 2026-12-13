@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { LearningContentController } from './learning-content.controller';
 import { PrismaLearningContentRepository } from './learning-content.repository';
 import { LEARNING_CONTENT_REPOSITORY, LearningContentService } from './learning-content.service';
@@ -8,7 +7,6 @@ import { PrivateObjectStorageAdapter } from './storage/private-object-storage.ad
 @Module({
   controllers: [LearningContentController],
   providers: [
-    PrismaService,
     PrivateObjectStorageAdapter,
     {
       provide: LEARNING_CONTENT_REPOSITORY,

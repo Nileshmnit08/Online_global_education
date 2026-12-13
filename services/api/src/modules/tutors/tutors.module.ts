@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { AcademicModule } from '../academic/academic.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { IdentityModule } from '../identity/identity.module';
@@ -86,7 +85,6 @@ import { TutorsService } from './tutors.service';
     AdminTutorReviewsController,
   ],
   providers: [
-    PrismaService,
     TutorsService,
     TutorAvailabilityService,
     TutorServicePricingService,

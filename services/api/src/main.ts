@@ -8,6 +8,8 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Run onModuleDestroy (so PrismaService disconnects) when the process receives SIGTERM/SIGINT.
+  app.enableShutdownHooks();
   const config = app.get(ConfigService);
 
   app.use(helmet());

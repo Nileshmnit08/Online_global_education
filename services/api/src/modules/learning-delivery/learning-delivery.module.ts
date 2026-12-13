@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service';
 import { LearningContentModule } from '../learning-content/learning-content.module';
 import { DefaultVideoProviderAdapter } from './adapters/default-video-provider.adapter';
 import { LearningDeliveryController } from './learning-delivery.controller';
@@ -13,7 +12,6 @@ import {
   imports: [LearningContentModule],
   controllers: [LearningDeliveryController],
   providers: [
-    PrismaService,
     DefaultVideoProviderAdapter,
     {
       provide: LEARNING_DELIVERY_REPOSITORY,
