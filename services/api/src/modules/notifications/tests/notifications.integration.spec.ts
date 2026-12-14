@@ -36,6 +36,9 @@ import {
   AdminAnnouncementsController,
   StudentNotificationsController,
 } from '../notifications.controller';
+import { PrismaService } from '../../../database/prisma.service';
+import { AnnouncementAccessService } from '../announcement-access.service';
+import { NotificationSyncService } from '../notification-sync.service';
 import { NotificationsService } from '../notifications.service';
 import { InMemoryNotificationsRepository } from './in-memory-notifications.repository';
 
@@ -68,6 +71,10 @@ describe('EDU-023: Student Notifications & Announcements API Integration Tests',
       controllers: [StudentNotificationsController, AdminAnnouncementsController],
       providers: [
         NotificationsService,
+        AnnouncementAccessService,
+        NotificationSyncService,
+        // No database here: event sources fail safely and announcement reach has no rows.
+        { provide: PrismaService, useValue: { notification: { findMany: async () => [] } } },
         JwtStrategy,
         PermissionService,
         ResourcePolicyEvaluator,

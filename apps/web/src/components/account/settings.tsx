@@ -127,13 +127,13 @@ export function PreferenceSettings() {
 // ---------------------------------------------------------------- notification preferences
 
 export function PreferenceMatrix({ rows, timezone, categories = SWITCHABLE, labels = CATEGORY_LABEL }: { rows: PreferenceRow[]; timezone: string; categories?: readonly string[]; labels?: Record<string, string> }) {
-  const initial = useMemo(() => Object.fromEntries(categories.map((c) => [c, channelEnabled(rows, c, 'EMAIL')])), [rows]);
+  const initial = useMemo(() => Object.fromEntries(categories.map((c) => [c, channelEnabled(rows, c, 'IN_APP')])), [rows]);
   const [wanted, setWanted] = useState<Record<string, boolean>>(initial);
   const [failure, setFailure] = useState('');
   const [done, setDone] = useState('');
   const save = useSaveNotificationPreferences();
   useEffect(() => setWanted(initial), [initial]);
-  const changes = preferenceChanges(rows, wanted, 'EMAIL', timezone, categories);
+  const changes = preferenceChanges(rows, wanted, 'IN_APP', timezone, categories);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFailure(''); setDone('');
@@ -152,29 +152,29 @@ export function PreferenceMatrix({ rows, timezone, categories = SWITCHABLE, labe
             {categories.map((c) => (
               <tr key={c} className="border-b border-slate-100">
                 <th scope="row" className="py-2 pr-3 font-semibold">{labels[c] ?? CATEGORY_LABEL[c]}</th>
-                <td className="py-2 pr-3 text-xs text-slate-600">Always on</td>
                 <td className="py-2 pr-3">
-                  <label className="inline-flex min-h-11 items-center gap-2">
-                    <input type="checkbox" className="size-5" checked={wanted[c] ?? true} onChange={(e) => { setWanted({ ...wanted, [c]: e.target.checked }); setDone(''); }} />
-                    <span className="sr-only">Email for {labels[c] ?? CATEGORY_LABEL[c]}</span>
-                    <span aria-hidden className="text-xs">{wanted[c] ?? true ? 'On' : 'Off'}</span>
-                  </label>
-                </td>
-                <td className="py-2 text-xs text-slate-500">Not available</td>
-              </tr>
+                    <label className="inline-flex min-h-11 items-center gap-2">
+                      <input type="checkbox" className="size-5" checked={wanted[c] ?? true} onChange={(e) => { setWanted({ ...wanted, [c]: e.target.checked }); setDone(''); }} />
+                      <span className="sr-only">Show {labels[c] ?? CATEGORY_LABEL[c]} in the app</span>
+                      <span aria-hidden className="text-xs">{wanted[c] ?? true ? 'On' : 'Off'}</span>
+                    </label>
+                  </td>
+                  <td className="py-2 pr-3 text-xs text-slate-500">Not available</td>
+                  <td className="py-2 text-xs text-slate-500">Not available</td>
+                </tr>
             ))}
             <tr>
               <th scope="row" className="py-2 pr-3 font-semibold">Security</th>
               <td className="py-2 pr-3 text-xs text-slate-600">Always on</td>
-              <td className="py-2 pr-3 text-xs text-slate-600">Always on</td>
+              <td className="py-2 pr-3 text-xs text-slate-500">Not available</td>
               <td className="py-2 text-xs text-slate-500">Not available</td>
             </tr>
           </tbody>
         </table>
       </div>
       <ul className="list-disc space-y-1 pl-5 text-xs text-slate-600">
-        <li>In-app messages are always delivered to your inbox; the platform does not let them be switched off.</li>
-        <li>Your email choices are stored and the platform checks them before sending. Email delivery itself is not connected yet, so no emails are actually sent.</li>
+        <li>A category you switch off is left out of your inbox from then on. Critical notices are always shown.</li>
+        <li>Email delivery is not connected, so no emails are sent.</li>
         <li>Push notifications are not available on the web. The platform has no live push service, so none are promised.</li>
         <li>Security notifications are mandatory and cannot be turned off.</li>
       </ul>
@@ -206,7 +206,7 @@ export function AccountSettings() {
           {[
             ['/student/profile/edit', 'Personal information', 'Name, date of birth, city, country, time zone and profile photo.'],
             ['/student/settings/preferences', 'Preferences', 'Language, time zone, date format and learning preferences.'],
-            ['/student/settings/notifications', 'Notifications', 'Choose which categories may email you.'],
+            ['/student/settings/notifications', 'Notifications', 'Choose which categories appear in your inbox.'],
             ['/student/settings/security', 'Security', 'Verification, password, and signing out.'],
           ].map(([href, title, text]) => (
             <li key={href}>

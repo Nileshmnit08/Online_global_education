@@ -21,7 +21,7 @@ export const useAccountProfile = () => useApi<AccountProfile>(PROFILE_PATH, fres
 export const useAcademicContexts = () => useApi<AcademicContext[]>('/students/me/academic-contexts', fresh);
 export const useUserPreferences = () => useApi<UserPreferences>(USER_PREFS_PATH, fresh);
 export const useLearningPreferences = () => useApi<LearningPreferences>(LEARNING_PREFS_PATH, fresh);
-export const useNotifications = () => useApi<{ notifications: AppNotification[]; unreadCount: number }>(NOTIFICATIONS_PATH, fresh);
+export const useNotifications = () => useApi<{ notifications: AppNotification[]; unreadCount: number; total?: number }>(NOTIFICATIONS_PATH, fresh);
 export const useNotificationPreferences = () => useApi<{ preferences: PreferenceRow[] }>(NOTIFICATION_PREFS_PATH, fresh);
 export const useSecurityEvents = () => useApi<SecurityEvent[]>('/identity/password/security-events', fresh);
 /** Countries from the academic catalogue, when it has any. */

@@ -71,6 +71,7 @@ export class TutorCommunicationService {
       'NEW_TUTOR_ENQUIRY',
       'New Student Enquiry',
       'You have received a new enquiry from a student.',
+      created.enquiry.id,
     );
 
     return created;
@@ -110,6 +111,7 @@ export class TutorCommunicationService {
       'NEW_PARENT_ENQUIRY',
       'New Parent Enquiry',
       'You have received a new enquiry from a parent.',
+      created.enquiry.id,
     );
 
     return created;
@@ -209,6 +211,7 @@ export class TutorCommunicationService {
           'NEW_ENQUIRY_MESSAGE',
           'New Enquiry Message',
           'You have a new message in your tutor enquiry.',
+          enquiry.id,
         );
       }
     }
@@ -493,6 +496,7 @@ export class TutorCommunicationService {
     notificationType: string,
     title: string,
     message: string,
+    enquiryId?: string,
   ) {
     try {
       await this.notificationsService.dispatchNotification({
@@ -502,6 +506,9 @@ export class TutorCommunicationService {
         title,
         message,
         sourceModule: 'TUTOR_COMMUNICATION',
+        sourceRecordId: enquiryId ?? null,
+        deepLinkType: enquiryId ? 'CONVERSATION' : null,
+        deepLinkReference: enquiryId ?? null,
       });
     } catch {
       // Non-fatal in isolated tests

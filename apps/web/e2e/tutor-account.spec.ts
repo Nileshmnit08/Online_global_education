@@ -378,7 +378,7 @@ test.describe('notification preferences', () => {
     await expect(table).not.toContainText('Study planner');
     await expect(table.getByRole('row').filter({ hasText: 'Security' })).toContainText('Always on');
     await expect(table.getByText('Not available').first()).toBeVisible(); // push
-    await expect(main(page)).toContainText('Email delivery itself is not connected yet');
+    await expect(main(page)).toContainText('Email delivery is not connected, so no emails are sent');
     await expect(main(page)).toContainText('Push notifications are not available');
     await expect(main(page).getByRole('button', { name: 'Save notification preferences' })).toBeDisabled();
   });
@@ -386,14 +386,14 @@ test.describe('notification preferences', () => {
   test('only the changed email choices are sent, and they persist', async ({ page }) => {
     const { hits } = await start(page);
     await settle(page, '/tutor/settings/notifications');
-    await main(page).getByLabel('Email for Assignments and submissions').uncheck();
+    await main(page).getByLabel('Show Assignments and submissions in the app').uncheck();
     await main(page).getByRole('button', { name: 'Save notification preferences' }).click();
     await expect(main(page).getByRole('status').filter({ hasText: 'Your notification preferences were saved.' })).toBeVisible();
     const w = writes(hits);
     expect(w).toHaveLength(1);
-    expect(w[0]).toMatchObject({ method: 'PUT', path: '/students/me/notification-preferences', body: { preferences: [{ notificationCategory: 'ASSIGNMENT', channel: 'EMAIL', enabled: false }] } });
+    expect(w[0]).toMatchObject({ method: 'PUT', path: '/students/me/notification-preferences', body: { preferences: [{ notificationCategory: 'ASSIGNMENT', channel: 'IN_APP', enabled: false }] } });
     await page.reload();
-    await expect(main(page).getByLabel('Email for Assignments and submissions')).not.toBeChecked();
+    await expect(main(page).getByLabel('Show Assignments and submissions in the app')).not.toBeChecked();
   });
 });
 

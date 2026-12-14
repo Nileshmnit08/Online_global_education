@@ -6,6 +6,7 @@ import {
   IsIn,
   IsInt,
   IsOptional,
+  Matches,
   IsString,
   IsUUID,
   Max,
@@ -52,6 +53,7 @@ export class CreateTutorEnquiryDto {
   @ApiProperty()
   @IsString()
   @MaxLength(2000)
+  @Matches(/\S/, { message: 'message must not be blank' })
   message!: string;
 
   @ApiPropertyOptional({ default: 'en' })
@@ -87,6 +89,7 @@ export class SendTutorMessageDto {
   @ApiProperty()
   @IsString()
   @MaxLength(4000)
+  @Matches(/\S/, { message: 'messageText must not be blank' })
   messageText!: string;
 
   @ApiPropertyOptional()

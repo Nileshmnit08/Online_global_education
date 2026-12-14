@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { ErrorState, LoadingState } from './ui';
 
-export function useApi<T>(path: string | null, options?: { refetchOnMount: 'always' }) {
+export function useApi<T>(path: string | null, options?: { refetchOnMount?: 'always'; refetchInterval?: number }) {
   const { status, user } = useSession();
   return useQuery({
     queryKey: [user?.id, path],

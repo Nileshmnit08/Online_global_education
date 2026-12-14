@@ -38,12 +38,21 @@ export class NotificationsService {
   ) {}
 
   async listInbox(userId: string, query: NotificationInboxQueryDto) {
-    const items = await this.repo.listNotificationsForUser(userId, {
-      category: query.category,
-      unreadOnly: query.unreadOnly,
-    });
-    const unreadCount = await this.repo.countUnread(userId);
-    return { notifications: items, unreadCount };
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 100;
+    const filter = { category: query.category, unreadOnly: query.unreadOnly };
+    const [items, total, unreadCount] = await Promise.all([
+      this.repo.listNotificationsForUser(userId, { ...filter, skip: (page - 1) * limit, take: limit }),
+      this.repo.countNotifications(userId, filter),
+      this.repo.countUnread(userId),
+    ]);
+    return { notifications: items, unreadCount, total, page, limit };
+  }
+
+  /** Categories the person has switched off for the inbox. Security notices cannot be switched off. */
+  async mutedCategories(userId: string): Promise<Set<string>> {
+    const prefs = await this.repo.listPreferences(userId);
+    return new Set(prefs.filter((p) => p.channel === 'IN_APP' && !p.enabled && p.notificationCategory !== 'SECURITY').map((p) => p.notificationCategory));
   }
 
   async getUnreadCount(userId: string) {
@@ -157,7 +166,7 @@ export class NotificationsService {
       throw new NotFoundException('Notification recipient not found');
     }
 
-    const notification = await this.repo.createNotification({
+    let notification = await this.repo.createNotification({
       recipientUserId: input.recipientUserId,
       idempotencyKey: input.idempotencyKey ?? null,
       notificationType: input.notificationType,
@@ -171,6 +180,10 @@ export class NotificationsService {
       deepLinkReference: input.deepLinkReference ?? null,
       expiresAt: null,
     });
+
+    if (input.priority !== 'CRITICAL' && (await this.mutedCategories(input.recipientUserId)).has(input.category)) {
+      notification = await this.repo.updateNotification(notification.id, { archivedAt: new Date() });
+    }
 
     await this.repo.createDeliveryAttempt({
       notificationId: notification.id,
@@ -252,25 +265,38 @@ export class NotificationsService {
       ...(dto.message !== undefined ? { message: dto.message.trim() } : {}),
       ...(dto.priority !== undefined ? { priority: dto.priority } : {}),
       ...(dto.expiresAt !== undefined ? { expiresAt: new Date(dto.expiresAt) } : {}),
+    }).then(async (updated) => {
+      // Copies already in people's inboxes follow the correction.
+      if (dto.title !== undefined || dto.message !== undefined || dto.expiresAt !== undefined) {
+        await this.repo.updateNotificationsBySource('ANNOUNCEMENTS', id, {
+          ...(dto.title !== undefined ? { title: updated.title } : {}),
+          ...(dto.message !== undefined ? { message: updated.message } : {}),
+          ...(dto.expiresAt !== undefined ? { expiresAt: updated.expiresAt! } : {}),
+        });
+      }
+      return updated;
     });
   }
 
-  async publishAnnouncement(id: string) {
+  async publishAnnouncement(id: string, publishAt?: string) {
     const existing = await this.repo.findAnnouncementById(id);
     if (!existing) throw new NotFoundException('Announcement not found');
     if (existing.publicationStatus === 'CANCELLED') {
       throw new BadRequestException('Cancelled announcements cannot be published');
     }
-    return this.repo.updateAnnouncement(id, {
-      publicationStatus: 'PUBLISHED',
-      publishAt: new Date(),
-    });
+    const at = publishAt ? new Date(publishAt) : new Date();
+    if (publishAt && at.getTime() <= Date.now()) throw new BadRequestException('A scheduled time must be in the future');
+    if (publishAt && existing.publicationStatus === 'PUBLISHED') throw new BadRequestException('This announcement is already published');
+    if (publishAt && existing.expiresAt && existing.expiresAt <= at) throw new BadRequestException('The expiry date is before the publishing time');
+    return this.repo.updateAnnouncement(id, { publicationStatus: 'PUBLISHED', publishAt: at });
   }
 
   async cancelAnnouncement(id: string) {
     const existing = await this.repo.findAnnouncementById(id);
     if (!existing) throw new NotFoundException('Announcement not found');
-    return this.repo.updateAnnouncement(id, { publicationStatus: 'CANCELLED' });
+    const cancelled = await this.repo.updateAnnouncement(id, { publicationStatus: 'CANCELLED' });
+    await this.repo.updateNotificationsBySource('ANNOUNCEMENTS', id, { archivedAt: new Date() });
+    return cancelled;
   }
 
   async listAdminAnnouncements() {
@@ -287,7 +313,8 @@ export class NotificationsService {
 
     const eligible = published.filter((a) => {
       if (a.expiresAt && a.expiresAt.getTime() < now) return false;
-      if (a.targetType === 'ALL_STUDENTS') return true;
+      if (a.publishAt && a.publishAt.getTime() > now) return false;
+      if (a.targetType === 'ALL_STUDENTS' || a.targetType === 'ALL_USERS') return true;
       if (a.targetType === 'COURSE' && a.courseId) {
         return courseEnrolments.some((c) => c.courseId === a.courseId && c.status === 'ACTIVE');
       }
@@ -306,6 +333,19 @@ export class NotificationsService {
     });
 
     return { announcements: eligible };
+  }
+
+  /** Announcements addressed to this person: students by their enrolments, everyone else by the broad audiences. */
+  async announcementsFor(userId: string, roles: string[]) {
+    if (roles.includes('STUDENT')) return (await this.listStudentAnnouncements(userId)).announcements;
+    const isTutor = roles.includes('TUTOR') || roles.includes('TEACHER');
+    const now = Date.now();
+    return (await this.repo.listAnnouncements({ status: 'PUBLISHED' })).filter(
+      (a) =>
+        (!a.expiresAt || a.expiresAt.getTime() >= now) &&
+        (!a.publishAt || a.publishAt.getTime() <= now) &&
+        (a.targetType === 'ALL_USERS' || (isTutor && a.targetType === 'ALL_TUTORS')),
+    );
   }
 
   async getStudentAnnouncementDetail(studentId: string, announcementId: string) {

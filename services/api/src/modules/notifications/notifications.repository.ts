@@ -28,24 +28,37 @@ export class NotificationsRepository implements INotificationsRepository {
 
   async listNotificationsForUser(
     userId: string,
-    filter?: { category?: NotificationCategory; unreadOnly?: boolean; includeArchived?: boolean },
+    filter?: { category?: NotificationCategory; unreadOnly?: boolean; includeArchived?: boolean; skip?: number; take?: number },
   ): Promise<NotificationRecord[]> {
     const rows = await this.prisma.notification.findMany({
-      where: {
-        recipientUserId: userId,
-        ...(filter?.category ? { category: filter.category } : {}),
-        ...(filter?.unreadOnly ? { readAt: null } : {}),
-        ...(!filter?.includeArchived ? { archivedAt: null } : {}),
-      },
-      orderBy: { createdAt: 'desc' },
+      where: this.inbox(userId, filter),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip: filter?.skip,
+      take: filter?.take,
     });
     return rows.map((r) => this.mapNotification(r));
   }
 
+  private inbox(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean; includeArchived?: boolean }) {
+    return {
+      recipientUserId: userId,
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      ...(filter?.category ? { category: filter.category } : {}),
+      ...(filter?.unreadOnly ? { readAt: null } : {}),
+      ...(!filter?.includeArchived ? { archivedAt: null } : {}),
+    };
+  }
+
+  async countNotifications(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<number> {
+    return this.prisma.notification.count({ where: this.inbox(userId, filter) });
+  }
+
   async countUnread(userId: string): Promise<number> {
-    return this.prisma.notification.count({
-      where: { recipientUserId: userId, readAt: null, archivedAt: null },
-    });
+    return this.prisma.notification.count({ where: this.inbox(userId, { unreadOnly: true }) });
+  }
+
+  async updateNotificationsBySource(sourceModule: string, sourceRecordId: string, data: { title?: string; message?: string; archivedAt?: Date; expiresAt?: Date }): Promise<void> {
+    await this.prisma.notification.updateMany({ where: { sourceModule, sourceRecordId }, data });
   }
 
   async createNotification(

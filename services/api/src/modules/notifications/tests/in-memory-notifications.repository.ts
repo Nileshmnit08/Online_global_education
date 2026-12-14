@@ -42,6 +42,16 @@ export class InMemoryNotificationsRepository implements INotificationsRepository
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
+  async countNotifications(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<number> {
+    return (await this.listNotificationsForUser(userId, filter)).length;
+  }
+
+  async updateNotificationsBySource(sourceModule: string, sourceRecordId: string, data: { title?: string; message?: string; archivedAt?: Date; expiresAt?: Date }): Promise<void> {
+    for (const [id, n] of this.notifications) {
+      if (n.sourceModule === sourceModule && n.sourceRecordId === sourceRecordId) this.notifications.set(id, { ...n, ...data });
+    }
+  }
+
   async countUnread(userId: string): Promise<number> {
     return Array.from(this.notifications.values()).filter(
       (n) => n.recipientUserId === userId && n.readAt === null && n.archivedAt === null,

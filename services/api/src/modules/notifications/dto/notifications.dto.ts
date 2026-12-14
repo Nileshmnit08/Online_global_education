@@ -1,10 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
   IsDateString,
   IsIn,
+  IsInt,
+  Matches,
+  Max,
+  Min,
   IsOptional,
   IsString,
   IsUUID,
@@ -21,6 +25,8 @@ import {
   NotificationPriority,
 } from '../interfaces/notifications.interfaces';
 
+export const TARGET_TYPES = ['ALL_STUDENTS', 'ALL_TUTORS', 'ALL_USERS', 'INSTITUTION', 'COURSE', 'ACADEMIC_GROUP', 'ACADEMIC_CONTEXT'] as const;
+
 export class NotificationInboxQueryDto {
   @ApiPropertyOptional({ enum: NOTIFICATION_CATEGORIES })
   @IsOptional()
@@ -30,8 +36,42 @@ export class NotificationInboxQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
-  @Type(() => Boolean)
+  // Text "false" must mean false.
+  @Transform(({ obj }) => obj.unreadOnly === true || obj.unreadOnly === 'true')
   unreadOnly?: boolean;
+
+  @ApiPropertyOptional({ default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @ApiPropertyOptional({ default: 100, maximum: 100 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+}
+
+export class PublishAnnouncementDto {
+  @ApiPropertyOptional({ description: 'A future time schedules the announcement' })
+  @IsOptional()
+  @IsDateString()
+  publishAt?: string;
+}
+
+export class AudienceQueryDto {
+  @ApiProperty()
+  @IsIn(TARGET_TYPES)
+  targetType!: (typeof TARGET_TYPES)[number];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  courseId?: string;
 }
 
 export class NotificationPreferenceItemDto {
@@ -101,10 +141,13 @@ export class CreateAnnouncementDto {
   @ApiProperty()
   @IsString()
   @MaxLength(200)
+  @Matches(/\S/, { message: 'title must not be blank' })
   title!: string;
 
   @ApiProperty()
   @IsString()
+  @MaxLength(5000)
+  @Matches(/\S/, { message: 'message must not be blank' })
   message!: string;
 
   @ApiPropertyOptional({ default: 'INSTITUTION' })
@@ -118,9 +161,9 @@ export class CreateAnnouncementDto {
   @IsIn(NOTIFICATION_PRIORITIES)
   priority?: NotificationPriority;
 
-  @ApiProperty({ enum: ['ALL_STUDENTS', 'INSTITUTION', 'COURSE', 'ACADEMIC_GROUP', 'ACADEMIC_CONTEXT'] })
-  @IsIn(['ALL_STUDENTS', 'INSTITUTION', 'COURSE', 'ACADEMIC_GROUP', 'ACADEMIC_CONTEXT'])
-  targetType!: 'ALL_STUDENTS' | 'INSTITUTION' | 'COURSE' | 'ACADEMIC_GROUP' | 'ACADEMIC_CONTEXT';
+  @ApiProperty({ enum: TARGET_TYPES })
+  @IsIn(TARGET_TYPES)
+  targetType!: (typeof TARGET_TYPES)[number];
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -148,11 +191,14 @@ export class UpdateAnnouncementDto {
   @IsOptional()
   @IsString()
   @MaxLength(200)
+  @Matches(/\S/, { message: 'title must not be blank' })
   title?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(5000)
+  @Matches(/\S/, { message: 'message must not be blank' })
   message?: string;
 
   @ApiPropertyOptional({ enum: NOTIFICATION_PRIORITIES })

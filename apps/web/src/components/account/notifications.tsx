@@ -9,10 +9,12 @@ import { Button, Card, cx, EmptyState } from '@/components/ui';
 import { markAllRead, markRead, NOTIFICATIONS_PATH, useNotifications } from '@/hooks/account';
 import { CATEGORIES, categoryLabel, filterNotifications, unreadCount, type AppNotification, type ReadFilter } from '@/lib/account';
 import { useSession } from '@/lib/session';
+import { api } from '@/lib/api';
+import { inTab, TABS, type Tab } from '@/lib/communications';
 import { formatWhen } from '@/lib/student';
 
 const PAGE = 15;
-type Inbox = { notifications: AppNotification[]; unreadCount: number };
+type Inbox = { notifications: AppNotification[]; unreadCount: number; total?: number; limit?: number };
 
 export function NotificationFilters({ category, read, onCategory, onRead, categories, shown, total }: {
   category: string; read: ReadFilter; onCategory: (c: string) => void; onRead: (r: ReadFilter) => void; categories: string[]; shown: number; total: number;
@@ -76,9 +78,30 @@ export function NotificationCenter({ emptyMessage = 'Messages from your tutors a
   const [openId, setOpenId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState('');
+  const [tab, setTab] = useState<Tab>('All');
+  const [older, setOlder] = useState<AppNotification[]>([]);
+  const [nextPage, setNextPage] = useState(2);
+  const [loadingOlder, setLoadingOlder] = useState(false);
 
-  const patch = (apply: (list: AppNotification[]) => AppNotification[]) =>
-    client.setQueryData<Inbox>([user?.id, NOTIFICATIONS_PATH], (old) => (old ? { notifications: apply(old.notifications), unreadCount: unreadCount(apply(old.notifications)) } : old));
+  // The server's count covers notifications that are not loaded here, so it is moved by what changed, not recounted.
+  const patch = (apply: (list: AppNotification[]) => AppNotification[]) => {
+    setOlder(apply);
+    client.setQueryData<Inbox>([user?.id, NOTIFICATIONS_PATH], (old) =>
+      old ? { ...old, notifications: apply(old.notifications), unreadCount: Math.max(0, old.unreadCount + unreadCount(apply(old.notifications)) - unreadCount(old.notifications)) } : old);
+  };
+  const loadOlder = async () => {
+    setFailure('');
+    setLoadingOlder(true);
+    try {
+      const data = await api<Inbox>(`${NOTIFICATIONS_PATH}?page=${nextPage}`);
+      setOlder((list) => [...list, ...data.notifications]);
+      setNextPage((p) => p + 1);
+    } catch (e) {
+      setFailure(e instanceof Error ? `Older notifications could not be loaded. ${e.message}` : 'Older notifications could not be loaded.');
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
 
   const change = async (n: AppNotification, makeRead: boolean) => {
     setFailure('');
@@ -99,6 +122,7 @@ export function NotificationCenter({ emptyMessage = 'Messages from your tutors a
       await markAllRead();
       const now = new Date().toISOString();
       patch((list) => list.map((x) => ({ ...x, readAt: x.readAt ?? now })));
+      client.setQueryData<Inbox>([user?.id, NOTIFICATIONS_PATH], (old) => (old ? { ...old, unreadCount: 0 } : old));
     } catch (e) {
       setFailure(e instanceof Error ? `The notifications could not be updated. ${e.message}` : 'The notifications could not be updated.');
     } finally {
@@ -108,10 +132,11 @@ export function NotificationCenter({ emptyMessage = 'Messages from your tutors a
 
   return (
     <Query query={query}>
-      {({ notifications }) => {
+      {({ notifications: latest, total, unreadCount: serverUnread }) => {
+        const notifications = [...latest, ...older.filter((o) => !latest.some((n) => n.id === o.id))];
         const categories = [...new Set([...CATEGORIES.filter((c) => notifications.some((n) => n.category === c)), ...notifications.map((n) => n.category)])];
-        const filtered = filterNotifications(notifications, category, read);
-        const unread = unreadCount(notifications);
+        const filtered = filterNotifications(notifications, category, read).filter((n) => inTab(n, tab));
+        const unread = serverUnread;
         return (
           <Card
             title={unread ? `Notifications (${unread} unread)` : 'Notifications'}
@@ -121,6 +146,14 @@ export function NotificationCenter({ emptyMessage = 'Messages from your tutors a
               <EmptyState title="No notifications yet">{emptyMessage}</EmptyState>
             ) : (
               <div className="space-y-4">
+                <div role="group" aria-label="Notification types" className="flex flex-wrap gap-2">
+                  {TABS.map((t) => (
+                    <button key={t} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); setVisible(PAGE); }}
+                      className={cx('min-h-11 rounded-full border px-4 text-sm font-semibold', tab === t ? 'border-(--accent) bg-(--accent) text-white' : 'border-slate-300 hover:bg-slate-50')}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
                 <NotificationFilters category={category} read={read} categories={categories} shown={Math.min(filtered.length, visible)} total={filtered.length}
                   onCategory={(c) => { setCategory(c); setVisible(PAGE); }} onRead={(r) => { setRead(r); setVisible(PAGE); }} />
                 <div aria-live="polite">{failure && <p role="alert" className="text-sm font-semibold text-red-700">{failure}</p>}</div>
@@ -133,8 +166,9 @@ export function NotificationCenter({ emptyMessage = 'Messages from your tutors a
                     ))}
                   </ul>
                 ) : (
-                  <EmptyState title="No notifications match these filters"><button type="button" onClick={() => { setCategory(''); setRead('all'); }} className="min-h-11 font-semibold text-(--accent) underline">Clear filters</button></EmptyState>
+                  <EmptyState title="No notifications match these filters"><button type="button" onClick={() => { setCategory(''); setRead('all'); setTab('All'); }} className="min-h-11 font-semibold text-(--accent) underline">Clear filters</button></EmptyState>
                 )}
+                {total !== undefined && total > notifications.length && <Button variant="outline" busy={loadingOlder} onClick={() => void loadOlder()}>Load older notifications</Button>}
                 {filtered.length > visible && <Button variant="outline" onClick={() => setVisible((v) => v + PAGE)}><Bell className="size-4" aria-hidden />Load more ({filtered.length - visible} more)</Button>}
               </div>
             )}

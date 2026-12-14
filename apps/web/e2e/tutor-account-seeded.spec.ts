@@ -171,11 +171,11 @@ test('notification preferences persist and security stays mandatory', async ({ p
   await page.setViewportSize({ width: 1440, height: 900 });
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, '/tutor/settings/notifications');
-  await main(page).getByLabel('Email for Assignments and submissions').uncheck();
+  await main(page).getByLabel('Show Assignments and submissions in the app').uncheck();
   await main(page).getByRole('button', { name: 'Save notification preferences' }).click();
   await expect(main(page).getByRole('status').filter({ hasText: 'Your notification preferences were saved.' })).toBeVisible();
   await ready(page, '/tutor/settings/notifications');
-  await expect(main(page).getByLabel('Email for Assignments and submissions')).not.toBeChecked();
+  await expect(main(page).getByLabel('Show Assignments and submissions in the app')).not.toBeChecked();
   await expect(main(page).getByRole('row').filter({ hasText: 'Security' })).toContainText('Always on');
   await both(page, 'notification-preferences');
 });

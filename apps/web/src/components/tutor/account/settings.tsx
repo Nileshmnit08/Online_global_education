@@ -1,5 +1,6 @@
 'use client';
 
+import { onwardHref } from '@/lib/communications';
 import { ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -15,7 +16,7 @@ import { useOwnAccount } from '@/hooks/tutorAccount';
 import { DATE_FORMATS, LANGUAGES, timeZones, type UserPreferences } from '@/lib/account';
 import { applyAuth } from '@/lib/api';
 import { useSession } from '@/lib/session';
-import { notificationHref, TUTOR_CATEGORIES, TUTOR_CATEGORY_LABEL, validZone } from '@/lib/tutorAccount';
+import { TUTOR_CATEGORIES, TUTOR_CATEGORY_LABEL, validZone } from '@/lib/tutorAccount';
 
 // ---------------------------------------------------------------- account preferences
 
@@ -149,7 +150,7 @@ export function TutorNotifications() {
   return (
     <NotificationCenter
       emptyMessage="Nothing has been sent to you yet. Verification updates and platform announcements appear here when they are issued; no example notifications are shown."
-      hrefFor={notificationHref}
+      hrefFor={(n) => onwardHref('tutor', n)}
     />
   );
 }

@@ -179,7 +179,7 @@ test('preferences persist: general, learning and notification channels', async (
   await ready(page, '/student/settings/notifications');
   const bodies: string[] = [];
   page.on('request', (r) => { if (r.method() === 'PUT' && r.url().endsWith('/notification-preferences')) bodies.push(r.postData() ?? ''); });
-  const exam = page.getByLabel('Email for Examinations');
+  const exam = page.getByLabel('Show Examinations in the app');
   await expect(exam).toBeChecked(); // no stored row means on
   await expect(page.getByRole('button', { name: 'Save notification preferences' })).toBeDisabled();
   await exam.uncheck();
@@ -187,11 +187,11 @@ test('preferences persist: general, learning and notification channels', async (
   await expect(page.getByRole('status').filter({ hasText: 'Your notification preferences were saved.' })).toBeVisible();
   expect(bodies).toHaveLength(1);
   const sent = JSON.parse(bodies[0]).preferences;
-  expect(sent).toEqual([expect.objectContaining({ notificationCategory: 'EXAMINATION', channel: 'EMAIL', enabled: false })]);
+  expect(sent).toEqual([expect.objectContaining({ notificationCategory: 'EXAMINATION', channel: 'IN_APP', enabled: false })]);
   await both(page, 'notification-preferences');
   await ready(page, '/student/settings/notifications');
-  await expect(page.getByLabel('Email for Examinations')).not.toBeChecked();
-  await expect(page.getByLabel('Email for Assignments')).toBeChecked();
+  await expect(page.getByLabel('Show Examinations in the app')).not.toBeChecked();
+  await expect(page.getByLabel('Show Assignments in the app')).toBeChecked();
   await expect(page.getByText('Push notifications are not available on the web')).toBeVisible();
   await expect(page.getByLabel(/Security/)).toHaveCount(0); // mandatory: no switch to offer
 });
@@ -200,42 +200,46 @@ test('the notification centre lists, filters and marks notifications read', asyn
   await logIn(page);
   await ready(page, '/student/notifications');
   const list = main(page).getByRole('listitem');
-  await expect(list).toHaveCount(1);
-  await expect(list.first()).toContainText('Welcome to your course');
-  await expect(list.first()).toContainText('System');
-  await expect(list.first()).toContainText('(unread)');
-  await expect(page.getByRole('link', { name: 'Notifications, 1 unread' })).toBeVisible();
+  // The one seeded notification, plus those built from this student's own enrolments, assignments and examinations.
+  const welcome = list.filter({ hasText: 'Welcome to your course' });
+  await expect(list).toHaveCount(8);
+  await expect(list.filter({ hasText: 'Course enrolment confirmed' })).toHaveCount(2);
+  await expect(list.filter({ hasText: 'New assignment' }).first()).toBeVisible();
+  await expect(welcome).toContainText('System');
+  await expect(welcome).toContainText('(unread)');
+  await expect(page.getByRole('link', { name: 'Notifications, 8 unread' })).toBeVisible();
   await expect(page.getByText(/PRIVATE-B/)).toHaveCount(0);
   await both(page, 'notifications');
 
   await page.getByLabel('Status').selectOption('read');
   await expect(page.getByText('No notifications match these filters')).toBeVisible();
   await page.getByLabel('Status').selectOption('unread');
-  await expect(list).toHaveCount(1);
+  await expect(list).toHaveCount(8);
   await page.getByLabel('Category').selectOption('SYSTEM');
   await expect(list).toHaveCount(1);
 
   const read = page.waitForResponse((r) => /\/notifications\/[^/]+\/read$/.test(r.url()));
   await list.first().getByRole('button', { name: 'Mark as read' }).click();
   expect((await read).status()).toBe(201);
-  await expect(page.getByRole('link', { name: 'Notifications, 1 unread' })).toHaveCount(0); // the bell no longer shows a count
+  await expect(page.getByRole('link', { name: 'Notifications, 7 unread' })).toBeVisible();
   await expect(page.getByText('No notifications match these filters')).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(list.first()).not.toContainText('(unread)');
-  await expect(page.getByRole('button', { name: 'Mark all as read' })).toBeDisabled();
-  // Survives a reload: it was stored, not just shown
+  await expect(welcome).not.toContainText('(unread)');
+  // Survives a reload: it was stored, not just shown, and nothing is created twice
   await ready(page, '/student/notifications');
-  await expect(list.first()).not.toContainText('(unread)');
+  await expect(welcome).not.toContainText('(unread)');
+  await expect(list).toHaveCount(8);
   // Put it back for the next run
-  await list.first().getByRole('button', { name: 'Mark as unread' }).click();
-  await expect(list.first()).toContainText('(unread)');
+  await welcome.getByRole('button', { name: 'Mark as unread' }).click();
+  await expect(welcome).toContainText('(unread)');
   const all = page.waitForResponse((r) => r.url().endsWith('/notifications/read-all'));
   await page.getByRole('button', { name: 'Mark all as read' }).click();
   expect((await all).status()).toBe(201);
   await expect(page.getByRole('button', { name: 'Mark all as read' })).toBeDisabled();
-  // Leave the seeded data as found, for the specs that run after this one
-  await list.first().getByRole('button', { name: 'Mark as unread' }).click();
-  await expect(list.first()).toContainText('(unread)');
+  await expect(page.getByRole('link', { name: /Notifications, \d+ unread/ })).toHaveCount(0); // the bell no longer shows a count
+  // Leave the seeded notification as found, for the specs that run after this one
+  await welcome.getByRole('button', { name: 'Mark as unread' }).click();
+  await expect(welcome).toContainText('(unread)');
 });
 
 test('another student sees only their own profile and notifications', async ({ page }) => {

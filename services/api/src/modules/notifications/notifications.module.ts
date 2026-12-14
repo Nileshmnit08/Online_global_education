@@ -3,6 +3,8 @@ import { AcademicModule } from '../academic/academic.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { EnrolmentModule } from '../enrolments/enrolment.module';
 import { IdentityModule } from '../identity/identity.module';
+import { AnnouncementAccessService } from './announcement-access.service';
+import { NotificationSyncService } from './notification-sync.service';
 import {
   MockEmailNotificationAdapter,
   MockPushAdapter,
@@ -24,6 +26,8 @@ import { NotificationsService } from './notifications.service';
   controllers: [StudentNotificationsController, AdminAnnouncementsController],
   providers: [
     NotificationsService,
+    AnnouncementAccessService,
+    NotificationSyncService,
     { provide: NOTIFICATIONS_REPOSITORY, useClass: NotificationsRepository },
     { provide: PUSH_NOTIFICATION_PROVIDER, useClass: MockPushAdapter },
     { provide: EMAIL_NOTIFICATION_PROVIDER, useClass: MockEmailNotificationAdapter },

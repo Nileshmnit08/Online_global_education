@@ -87,7 +87,7 @@ export interface AnnouncementRecord {
   category: string;
   priority: NotificationPriority;
   createdBy: string;
-  targetType: 'ALL_STUDENTS' | 'INSTITUTION' | 'COURSE' | 'ACADEMIC_GROUP' | 'ACADEMIC_CONTEXT';
+  targetType: 'ALL_STUDENTS' | 'ALL_TUTORS' | 'ALL_USERS' | 'INSTITUTION' | 'COURSE' | 'ACADEMIC_GROUP' | 'ACADEMIC_CONTEXT';
   academicContextId: string | null;
   courseId: string | null;
   academicGroupId: string | null;
@@ -133,9 +133,11 @@ export interface INotificationsRepository {
   findNotificationById(id: string): Promise<NotificationRecord | null>;
   listNotificationsForUser(
     userId: string,
-    filter?: { category?: NotificationCategory; unreadOnly?: boolean; includeArchived?: boolean },
+    filter?: { category?: NotificationCategory; unreadOnly?: boolean; includeArchived?: boolean; skip?: number; take?: number },
   ): Promise<NotificationRecord[]>;
+  countNotifications(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<number>;
   countUnread(userId: string): Promise<number>;
+  updateNotificationsBySource(sourceModule: string, sourceRecordId: string, data: { title?: string; message?: string; archivedAt?: Date; expiresAt?: Date }): Promise<void>;
   createNotification(
     data: Omit<NotificationRecord, 'id' | 'readAt' | 'archivedAt' | 'createdAt'>,
   ): Promise<NotificationRecord>;

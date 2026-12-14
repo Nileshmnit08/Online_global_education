@@ -43,6 +43,9 @@ import {
   AdminAnnouncementsController,
   StudentNotificationsController,
 } from '../modules/notifications/notifications.controller';
+import { PrismaService } from '../database/prisma.service';
+import { AnnouncementAccessService } from '../modules/notifications/announcement-access.service';
+import { NotificationSyncService } from '../modules/notifications/notification-sync.service';
 import { NotificationsService } from '../modules/notifications/notifications.service';
 import { InMemoryNotificationsRepository } from '../modules/notifications/tests/in-memory-notifications.repository';
 import { PARENTS_REPOSITORY } from '../modules/parents/interfaces/parents.interfaces';
@@ -127,6 +130,10 @@ describe('EDU-024: Phase 4 Student & Parent Experience E2E & Release Gate', () =
         ParentsService,
         ParentMonitoringService,
         NotificationsService,
+        AnnouncementAccessService,
+        NotificationSyncService,
+        // No database here: event sources fail safely and announcement reach has no rows.
+        { provide: PrismaService, useValue: { notification: { findMany: async () => [] } } },
         ProfileCompletionService,
         JwtStrategy,
         PermissionService,

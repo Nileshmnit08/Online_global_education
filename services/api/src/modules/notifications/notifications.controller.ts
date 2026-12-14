@@ -14,32 +14,41 @@ import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import {
+  AudienceQueryDto,
   CreateAnnouncementDto,
   NotificationInboxQueryDto,
+  PublishAnnouncementDto,
   RegisterDeviceTokenDto,
   UpdateAnnouncementDto,
   UpdateNotificationPreferencesDto,
 } from './dto/notifications.dto';
+import { AnnouncementAccessService } from './announcement-access.service';
+import { NotificationSyncService } from './notification-sync.service';
 import { NotificationsService } from './notifications.service';
 
 @ApiTags('Student Notifications & Announcements')
 @ApiBearerAuth()
 @Controller('api/v1/students/me')
 export class StudentNotificationsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+  constructor(
+    private readonly notificationsService: NotificationsService,
+    private readonly sync: NotificationSyncService,
+  ) {}
 
   @Get('notifications')
   @ApiOperation({ summary: 'List student notifications with category/unread filters' })
-  listNotifications(
+  async listNotifications(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: NotificationInboxQueryDto,
   ) {
+    await this.sync.sync(user);
     return this.notificationsService.listInbox(user.userId, query);
   }
 
   @Get('notifications/unread-count')
   @ApiOperation({ summary: 'Get unread notification count' })
-  getUnreadCount(@CurrentUser() user: AuthenticatedUser) {
+  async getUnreadCount(@CurrentUser() user: AuthenticatedUser) {
+    await this.sync.sync(user);
     return this.notificationsService.getUnreadCount(user.userId);
   }
 
@@ -131,35 +140,52 @@ export class StudentNotificationsController {
 @Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'INSTITUTION_ADMIN', 'ACADEMIC_MANAGER', 'TUTOR')
 @Controller('api/v1/admin/announcements')
 export class AdminAnnouncementsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+  constructor(
+    private readonly notificationsService: NotificationsService,
+    private readonly access: AnnouncementAccessService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a draft announcement' })
-  create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateAnnouncementDto) {
+  async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateAnnouncementDto) {
+    await this.access.assertCanTarget(user, dto);
     return this.notificationsService.createAnnouncement(user.userId, dto);
+  }
+
+  @Get('audience')
+  @ApiOperation({ summary: 'How many accounts an audience covers, after checking the caller may address it' })
+  async audience(@CurrentUser() user: AuthenticatedUser, @Query() query: AudienceQueryDto) {
+    await this.access.assertCanTarget(user, query);
+    return { recipients: await this.access.audienceSize(query.targetType, query.courseId) };
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Update a draft or published announcement' })
-  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAnnouncementDto) {
+  async update(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAnnouncementDto) {
+    await this.access.assertCanManage(user, id);
     return this.notificationsService.updateAnnouncement(id, dto);
   }
 
   @Post(':id/publish')
-  @ApiOperation({ summary: 'Publish an announcement' })
-  publish(@Param('id', ParseUUIDPipe) id: string) {
-    return this.notificationsService.publishAnnouncement(id);
+  @ApiOperation({ summary: 'Publish an announcement now, or schedule it' })
+  async publish(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: PublishAnnouncementDto) {
+    await this.access.assertCanManage(user, id);
+    return this.notificationsService.publishAnnouncement(id, dto.publishAt);
   }
 
   @Post(':id/cancel')
   @ApiOperation({ summary: 'Cancel an announcement' })
-  cancel(@Param('id', ParseUUIDPipe) id: string) {
+  async cancel(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    await this.access.assertCanManage(user, id);
     return this.notificationsService.cancelAnnouncement(id);
   }
 
   @Get()
-  @ApiOperation({ summary: 'List all announcements for authorised administrators' })
-  listAll() {
-    return this.notificationsService.listAdminAnnouncements();
+  @ApiOperation({ summary: 'Announcement history: all for platform administrators, otherwise your own' })
+  async listAll(@CurrentUser() user: AuthenticatedUser) {
+    const { announcements } = await this.notificationsService.listAdminAnnouncements();
+    const mine = this.access.visibleTo(user, announcements);
+    const reach = await this.access.reach(mine.map((a) => a.id));
+    return { announcements: mine.map((a) => ({ ...a, ...(reach.get(a.id) ?? { delivered: 0, read: 0 }) })) };
   }
 }

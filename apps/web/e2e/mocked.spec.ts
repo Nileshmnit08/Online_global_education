@@ -39,6 +39,9 @@ const DATA: Record<string, unknown> = {
   '/admin/oversight/tutors': { items: [], total: 0, page: 1, limit: 20 },
   '/admin/oversight/enrolments': { items: [], total: 0, page: 1, limit: 20 },
   '/admin/oversight/performance': { items: [] },
+  '/admin/announcements': { announcements: [] },
+  '/admin/courses': { items: [], total: 0, page: 1, limit: 100 },
+  '/communications/conversations': { items: [], total: 0, page: 1, limit: 20, unreadTotal: 0 },
   '/courses/catalogue': { items: [], total: 0 },
   '/discovery/tutors/search': { tutors: [], total: 0 },
   '/health': { status: 'ok', database: { configured: true, connected: true } },
@@ -1565,12 +1568,12 @@ test.describe('student account', () => {
     const hits = await start(page);
     await settle(page, '/student/settings/notifications');
     await expect(page.getByText('Push notifications are not available on the web')).toBeVisible();
-    await page.getByLabel('Email for Assignments').uncheck();
+    await page.getByLabel('Show Assignments in the app').uncheck();
     await page.getByRole('button', { name: 'Save notification preferences' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Your notification preferences were saved.' })).toBeVisible();
     const put = hits.find((h) => h.method === 'PUT')!;
     expect(put.body.preferences).toHaveLength(1);
-    expect(put.body.preferences[0]).toMatchObject({ notificationCategory: 'ASSIGNMENT', channel: 'EMAIL', enabled: false });
+    expect(put.body.preferences[0]).toMatchObject({ notificationCategory: 'ASSIGNMENT', channel: 'IN_APP', enabled: false });
     await expect(page.getByLabel(/Security/)).toHaveCount(0);
   });
 

@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
  * JSON written by the seeding step. Use a disposable database only: it completes a lesson.
  *
  * Expected data: student@ has two courses (2 of 2 and 0 of 18 lessons), three unfinished
- * assignments (one overdue), one submitted, one evaluated, one upcoming examination and one
- * notification. student2@ has records of their own, all marked "PRIVATE-B" or "Second Student".
+ * assignments (one overdue), one submitted, one evaluated, one upcoming examination and one stored
+ * notification (seven more are built from those records). student2@ has records of their own, all marked "PRIVATE-B" or "Second Student".
  * The course content step adds two Biology modules, text blocks and materials, including a
  * tutor-only file on Algebra lesson 1.
  */
@@ -68,7 +68,7 @@ test('dashboard shows this student’s own figures', async ({ page }) => {
   await expect(activity).toContainText('“Warm-up quiz” was evaluated');
   await expect(activity).toContainText('Enrolled in Biology of Cells');
 
-  await expect(page.getByRole('link', { name: 'Notifications, 1 unread' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Notifications, 8 unread' })).toBeVisible();
   await expect(page.getByText(/PRIVATE-B|Second Student|EVALUATOR-PRIVATE-NOTE/)).toHaveCount(0);
 
   await page.screenshot({ path: `${shots}/edu-web-002-student-desktop.png`, fullPage: true });
