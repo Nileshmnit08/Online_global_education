@@ -7,10 +7,10 @@ import { Badge } from '@/components/student/badge';
 import { buttonClass, cx, EmptyState } from '@/components/ui';
 import { useDeadline } from '@/hooks/assignment';
 import { useCourseSubjects, useExaminations } from '@/hooks/student';
-import { availability, matchesExamFilter, sortExams, type Availability, type ExamFilter } from '@/lib/exam';
+import { availability, matchesExamFilter, progressOf, sortExams, type Availability, type ExamFilter } from '@/lib/exam';
 import type { Examination, Tone } from '@/lib/student';
 
-const FILTERS: [ExamFilter, string][] = [['ALL', 'All Examinations'], ['UPCOMING', 'Upcoming'], ['OPEN', 'Available Now'], ['CLOSED', 'Closed']];
+const FILTERS: [ExamFilter, string][] = [['ALL', 'All Examinations'], ['UPCOMING', 'Upcoming'], ['OPEN', 'Available Now'], ['IN_PROGRESS', 'In Progress'], ['COMPLETED', 'Completed'], ['RESULTS', 'Results Available'], ['CLOSED', 'Closed']];
 const BADGE: Record<Availability, { label: string; tone: Tone }> = {
   OPEN: { label: 'Available Now', tone: 'good' }, UPCOMING: { label: 'Upcoming', tone: 'info' }, CLOSED: { label: 'Closed', tone: 'neutral' },
 };
@@ -32,12 +32,16 @@ function ExamList({ list }: { list: Examination[] }) {
           </button>
         ))}
       </div>
-      <p className="text-xs text-slate-500">Whether you have already attempted an examination is shown when you open it.</p>
       {shown.length ? (
         <ul className="grid gap-3 lg:grid-cols-2">
           {shown.map((e) => {
             const meta = e.courseId ? metaOf(e.courseId) : undefined;
             const state = availability(e);
+            const mine = progressOf(e);
+            const badge = mine.running ? { label: 'In Progress', tone: 'info' as const }
+              : mine.finished && !mine.left ? { label: 'Completed', tone: 'good' as const }
+              : BADGE[state];
+            const startable = state === 'OPEN' && !mine.running && mine.left > 0;
             const facts: [string, string][] = [
               ['Course', e.courseId ? (meta?.courseName ?? '…') : 'Not specified'],
               ['Subject', meta?.subjectName ?? 'Not specified'],
@@ -46,20 +50,24 @@ function ExamList({ list }: { list: Examination[] }) {
               ['Duration', `${e.durationMinutes} minutes`],
               ['Maximum marks', e.totalMarks === undefined ? 'Not specified' : String(e.totalMarks)],
               ['Passing marks', e.passingMarks ? String(e.passingMarks) : 'Not specified'],
+              ['Questions', e.questionCount == null ? 'Not specified' : String(e.questionCount)],
+              ['Attempts used', `${mine.used} of ${e.attemptLimit ?? 1}`],
             ];
             return (
               <li key={e.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="min-w-0 text-sm font-bold break-words">{e.title}</h2>
-                  <Badge {...BADGE[state]} />
+                  <Badge {...badge} />
                 </div>
                 <dl className="grid grid-cols-2 gap-2 text-xs">
                   {facts.map(([term, value]) => <div key={term}><dt className="text-slate-500">{term}</dt><dd className="font-semibold">{value}</dd></div>)}
                 </dl>
-                <div className="mt-auto">
-                  <Link href={`/student/examinations/${e.id}`} className={buttonClass(state === 'OPEN' ? 'accent' : 'outline')} aria-label={`${state === 'OPEN' ? 'Open' : 'View'} ${e.title}`}>
-                    {state === 'OPEN' ? 'Open' : 'View details'}
+                <div className="mt-auto flex flex-wrap gap-2">
+                  {mine.running && <Link href={`/student/examinations/${e.id}/attempt?attempt=${encodeURIComponent(mine.running.id)}`} className={buttonClass('accent')} aria-label={`Resume ${e.title}`}>Resume</Link>}
+                  <Link href={`/student/examinations/${e.id}`} className={buttonClass(startable ? 'accent' : 'outline')} aria-label={`${startable ? 'Open' : 'View'} ${e.title}`}>
+                    {startable ? 'Open' : 'View details'}
                   </Link>
+                  {mine.released && <Link href={`/student/examinations/results/${mine.released.id}`} className={buttonClass('outline')} aria-label={`View result of ${e.title}`}>View result</Link>}
                 </div>
               </li>
             );

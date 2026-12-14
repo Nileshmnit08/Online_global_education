@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  attemptEnd, availability, draftsFrom, formatClock, isAnswered, isSupported, matchesExamFilter, normalizeAnswer, outcome, policyFacts,
+  answerText, attemptEnd, availability, correctAnswerText, draftsFrom, formatClock, isAnswered, isSupported, matchesExamFilter, normalizeAnswer, outcome, policyFacts, progressOf,
   remainingMs, sortExams, spokenClock, summarize, type Attempt, type AttemptQuestion, type QuestionType,
 } from '@/lib/exam';
 import type { Examination } from '@/lib/student';
@@ -41,10 +41,10 @@ describe('availability and filters', () => {
 });
 
 describe('exam facts', () => {
-  it('reads question count, negative marking and the attempt limit from the policy', () => {
-    const e = exam('e', 'a', 'b', { examinationPolicy: { attemptLimit: 3, questions: [{ marks: 2, negativeMarks: 0.5 }, { marks: 2, negativeMarks: 0 }] } });
+  it('reads question count, negative marking and the attempt limit from the list', () => {
+    const e = exam('e', 'a', 'b', { attemptLimit: 3, questionCount: 2, maxNegativeMarks: 0.5 });
     expect(policyFacts(e)).toEqual({ questionCount: 2, negativeMarking: 'Some questions lose up to 0.5 mark(s) for a wrong answer', attemptLimit: 3 });
-    expect(policyFacts(exam('e', 'a', 'b', { examinationPolicy: { questions: [{ marks: 1, negativeMarks: 0 }] } })).negativeMarking).toBe('None');
+    expect(policyFacts(exam('e', 'a', 'b', { maxNegativeMarks: 0 })).negativeMarking).toBe('None');
   });
   it('does not guess what the list did not send', () => {
     expect(policyFacts(exam('e', 'a', 'b'))).toEqual({ questionCount: null, negativeMarking: null, attemptLimit: 1 });
@@ -120,5 +120,44 @@ describe('result outcome', () => {
     expect(outcome(withAnswer({ answerData: { textAnswer: 'x' }, awardedMarks: null, isCorrect: null }))).toBe('Awaiting marking');
     expect(outcome(withAnswer(null))).toBe('Not answered');
     expect(outcome(withAnswer({ answerData: { markedForReview: true }, awardedMarks: 0, isCorrect: false }))).toBe('Incorrect');
+  });
+});
+
+describe("the student's own attempts", () => {
+  const sat = (over: Partial<NonNullable<Examination['attempts']>[number]> = {}) => ({
+    id: 'a1', attemptNumber: 1, attemptStatus: 'SUBMITTED', resultStatus: 'PENDING', startedAt: '2026-06-15T10:00:00Z',
+    submittedAt: '2026-06-15T10:30:00Z', serverDeadlineAt: '2026-06-15T11:00:00Z', totalMarks: 10, marksObtained: null, ...over,
+  });
+  const open = (extra: Partial<Examination>) => exam('e', '2026-06-15T00:00:00Z', '2026-06-20T00:00:00Z', extra);
+  const inFilters = (e: Examination) => (['OPEN', 'IN_PROGRESS', 'COMPLETED', 'RESULTS'] as const).filter((f) => matchesExamFilter(e, f, now));
+
+  it('separates available, running, completed and released', () => {
+    expect(inFilters(open({ attempts: [] }))).toEqual(['OPEN']);
+    expect(inFilters(open({ attempts: [sat()] }))).toEqual(['COMPLETED']);
+    expect(inFilters(open({ attemptLimit: 2, attempts: [sat({ resultStatus: 'PUBLISHED' })] }))).toEqual(['OPEN', 'COMPLETED', 'RESULTS']);
+    expect(inFilters(open({ attempts: [sat({ attemptStatus: 'IN_PROGRESS', serverDeadlineAt: '2026-06-15T13:00:00Z' })] }))).toEqual(['IN_PROGRESS']);
+  });
+  it('counts an attempt past its deadline as finished, and picks the latest released result', () => {
+    expect(progressOf(open({ attempts: [sat({ attemptStatus: 'IN_PROGRESS' })] }), now)).toMatchObject({ running: null, finished: 1, left: 0 });
+    const two = open({ attemptLimit: 3, attempts: [sat({ resultStatus: 'PUBLISHED' }), sat({ id: 'a2', attemptNumber: 2, resultStatus: 'PUBLISHED' })] });
+    expect(progressOf(two, now)).toMatchObject({ used: 2, left: 1, released: { id: 'a2' } });
+  });
+});
+
+describe('answers in words', () => {
+  const options = [{ optionText: 'Two', sequenceNumber: 1 }, { optionText: 'Four', sequenceNumber: 2 }];
+  it('describes what the student gave, or nothing', () => {
+    expect(answerText(question('MCQ_MULTIPLE', { options }), { selectedOptionSequences: [1, 2] })).toBe('Two, Four');
+    expect(answerText(question('TRUE_FALSE'), { selectedAnswer: false })).toBe('False');
+    expect(answerText(question('ORDERING'), { orderedItems: ['a', 'b'] })).toBe('a → b');
+    expect(answerText(question('SHORT_ANSWER'), {})).toBeNull();
+  });
+  it('shows a key only when the API sent one', () => {
+    expect(correctAnswerText(question('MCQ_SINGLE', { options, questionData: { correctOptionSequence: 2 } }))).toBe('Four');
+    expect(correctAnswerText(question('NUMERICAL', { questionData: { correctValue: 9.8, tolerance: 0.1 } }))).toBe('9.8 (±0.1)');
+    expect(correctAnswerText(question('MATCH_FOLLOWING', { questionData: { pairs: [{ left: 'a', right: 'b' }] } }))).toBe('a → b');
+    for (const type of ['MCQ_SINGLE', 'MCQ_MULTIPLE', 'TRUE_FALSE', 'NUMERICAL', 'FILL_BLANK', 'MATCH_FOLLOWING', 'ORDERING'] as const) {
+      expect(correctAnswerText(question(type, { questionData: {} }))).toBeNull();
+    }
   });
 });

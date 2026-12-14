@@ -32,7 +32,7 @@ function Instructions({ exam }: { exam: ExamInstructions }) {
     ['Submission deadline', `The server ends your attempt ${exam.durationMinutes} minutes after you start, or at ${when(exam.endAt)} if that is sooner. Answers saved by then are submitted for you.`],
     ['Moving between questions', 'You can go back and forth freely and change an answer until you submit.'],
     ['Saving', 'Each answer is saved as you give it. If you lose your connection, your answers are kept and saved when it returns. If you reload the page, you continue with the same time left.'],
-    ['Attempts', policy ? `${policy.attemptLimit} attempt(s) allowed. Starting again while an attempt is running resumes it.` : 'The server applies the attempt limit when you start.'],
+    ['Attempts', policy ? `${policy.attemptLimit} attempt(s) allowed, ${listed?.attempts?.length ?? 0} used. Starting again while an attempt is running resumes it.` : 'The server applies the attempt limit when you start.'],
     ['Marking', policy?.negativeMarking && policy.negativeMarking !== 'None' ? `Negative marking applies. ${policy.negativeMarking}.` : 'No negative marking is configured.'],
   ];
   return (

@@ -20,7 +20,9 @@ import {
 } from './dto/assessments.dto';
 import {
   AssessmentsRepository,
+  ExaminationAnswerRecord,
   ExaminationAttemptRecord,
+  ExaminationRecord,
   QuestionType,
 } from './interfaces/assessments.interfaces';
 import { AnswerEvaluationService } from './services/answer-evaluation.service';
@@ -314,8 +316,49 @@ export class AssessmentsService {
     return this.repo.updateExamination(examId, { status: 'CANCELLED' });
   }
 
+  /**
+   * Only what a student's list needs. The stored record also holds the question definitions and
+   * every target's ID, neither of which may leave the server.
+   */
   async listStudentExaminations(actor: AuthenticatedUser) {
-    return this.repo.listExaminationsForStudent(actor.userId);
+    const exams = await this.repo.listExaminationsForStudent(actor.userId);
+    return Promise.all(
+      exams.map(async (exam) => {
+        const attempts = await this.repo.listAttemptsByExamAndStudent(exam.id, actor.userId);
+        const questions = Array.isArray(exam.examinationPolicy?.questions)
+          ? (exam.examinationPolicy.questions as Array<{ negativeMarks?: number }>)
+          : null;
+        return {
+          id: exam.id,
+          title: exam.title,
+          description: exam.description,
+          courseId: exam.courseId,
+          subjectId: exam.subjectId,
+          durationMinutes: exam.durationMinutes,
+          totalMarks: exam.totalMarks,
+          passingMarks: exam.passingMarks,
+          startAt: exam.startAt,
+          endAt: exam.endAt,
+          status: exam.status,
+          attemptLimit: this.attemptLimit(exam),
+          questionCount: questions ? questions.length : null,
+          maxNegativeMarks: questions
+            ? Math.max(0, ...questions.map((q) => Number(q.negativeMarks ?? 0)))
+            : null,
+          attempts: attempts.map((a) => ({
+            id: a.id,
+            attemptNumber: a.attemptNumber,
+            attemptStatus: a.attemptStatus,
+            resultStatus: a.resultStatus,
+            startedAt: a.startedAt,
+            submittedAt: a.submittedAt,
+            serverDeadlineAt: a.serverDeadlineAt,
+            totalMarks: a.totalMarks,
+            marksObtained: a.resultStatus === 'PUBLISHED' ? a.marksObtained : null,
+          })),
+        };
+      }),
+    );
   }
 
   async getExamInstructions(examId: string, actor: AuthenticatedUser) {
@@ -344,10 +387,10 @@ export class AssessmentsService {
     const activeAttempt = attempts.find((a) => a.attemptStatus === 'IN_PROGRESS');
     if (activeAttempt) {
       // Reconnection returns existing attempt and serverDeadlineAt (never resets timer!)
-      return this.sanitizeAttemptForStudent(activeAttempt);
+      return this.sanitizeAttemptForStudent(activeAttempt, exam);
     }
 
-    const attemptLimit = Number(exam.examinationPolicy?.attemptLimit ?? 1);
+    const attemptLimit = this.attemptLimit(exam);
     if (attempts.length >= attemptLimit) {
       throw new BadRequestException('Maximum examination attempts reached.');
     }
@@ -402,7 +445,7 @@ export class AssessmentsService {
       eventData: { attemptId: attempt.id, serverDeadlineAt: computedDeadline.toISOString() },
     });
 
-    return this.sanitizeAttemptForStudent(attempt);
+    return this.sanitizeAttemptForStudent(attempt, exam);
   }
 
   async getAttemptForStudent(attemptId: string, actor: AuthenticatedUser) {
@@ -414,10 +457,10 @@ export class AssessmentsService {
 
     if (attempt.attemptStatus === 'IN_PROGRESS' && new Date() > attempt.serverDeadlineAt) {
       const autoSubmitted = await this.finalizeSubmission(attempt, 'AUTO_SUBMITTED', actor.userId);
-      return this.sanitizeAttemptForStudent(autoSubmitted);
+      return this.studentView(autoSubmitted);
     }
 
-    return this.sanitizeAttemptForStudent(attempt);
+    return this.studentView(attempt);
   }
 
   async saveAttemptAnswer(
@@ -445,13 +488,14 @@ export class AssessmentsService {
       throw new NotFoundException(`Question ${questionId} not part of this attempt.`);
     }
 
-    return this.repo.upsertAttemptAnswer({
+    const saved = await this.repo.upsertAttemptAnswer({
       attemptQuestionId: attemptQuestion.id,
       answerData: {
         ...dto.answerData,
         markedForReview: dto.markedForReview ?? false,
       },
     });
+    return this.withoutMarking(saved);
   }
 
   async submitAttempt(attemptId: string, actor: AuthenticatedUser) {
@@ -464,7 +508,7 @@ export class AssessmentsService {
     }
     const status = new Date() > attempt.serverDeadlineAt ? 'AUTO_SUBMITTED' : 'SUBMITTED';
     const finalized = await this.finalizeSubmission(attempt, status, actor.userId);
-    return this.sanitizeAttemptForStudent(finalized);
+    return this.studentView(finalized);
   }
 
   async getAttemptResult(attemptId: string, actor: AuthenticatedUser) {
@@ -476,7 +520,7 @@ export class AssessmentsService {
     if (attempt.resultStatus !== 'PUBLISHED' && !this.isAdmin(actor)) {
       throw new ForbiddenException('Examination results have not been published yet.');
     }
-    return attempt;
+    return this.isAdmin(actor) ? attempt : this.studentView(attempt);
   }
 
   async listPendingEvaluations(examId: string, actor: AuthenticatedUser) {
@@ -637,35 +681,63 @@ export class AssessmentsService {
     return (await this.repo.getAttemptById(attempt.id)) ?? updated;
   }
 
-  private sanitizeAttemptForStudent(attempt: ExaminationAttemptRecord): ExaminationAttemptRecord {
+  private async studentView(attempt: ExaminationAttemptRecord) {
+    return this.sanitizeAttemptForStudent(attempt, await this.getExamination(attempt.examinationId));
+  }
+
+  /**
+   * Scores are shown once a result is published. Answer keys, explanations and per-question marking
+   * wait until the examination window has also closed, so that nobody (this student on another
+   * attempt, or a classmate) can still sit the paper with the answers in hand.
+   */
+  private sanitizeAttemptForStudent(attempt: ExaminationAttemptRecord, exam: ExaminationRecord) {
     const isPublished = attempt.resultStatus === 'PUBLISHED';
+    const answersReleased = isPublished && new Date() > exam.endAt;
     return {
       ...attempt,
       marksObtained: isPublished ? attempt.marksObtained : 0,
+      result: isPublished ? attempt.result : null,
+      answersReleased,
+      answersReleaseAt: exam.endAt,
       questions: (attempt.questions ?? []).map((q) => {
         const snap = q.questionSnapshot as {
           questionType: QuestionType;
           questionText: string;
           questionData: Record<string, unknown>;
-          options: unknown[];
+          options?: Array<{ optionText: string; sequenceNumber: number }>;
           explanation?: string | null;
         };
+        // Option records carry free-form data of their own, which is never sent.
+        const options = (snap.options ?? []).map(({ optionText, sequenceNumber }) => ({
+          optionText,
+          sequenceNumber,
+        }));
         return {
           ...q,
-          questionSnapshot: isPublished
-            ? snap
+          answer: q.answer && !answersReleased ? this.withoutMarking(q.answer) : q.answer,
+          questionSnapshot: answersReleased
+            ? { ...snap, options }
             : {
                 questionType: snap.questionType,
                 questionText: snap.questionText,
                 questionData: this.validation.stripAnswerKeysForStudent(
                   snap.questionType,
                   snap.questionData ?? {},
+                  q.id,
                 ),
-                options: snap.options,
+                options,
               },
         };
       }),
     };
+  }
+
+  private withoutMarking(answer: ExaminationAnswerRecord): ExaminationAnswerRecord {
+    return { ...answer, awardedMarks: null, isCorrect: null, evaluatedAt: null };
+  }
+
+  private attemptLimit(exam: ExaminationRecord) {
+    return Number(exam.examinationPolicy?.attemptLimit ?? 1);
   }
 
   private async assertStudentTargetedForExam(examId: string, studentId: string) {

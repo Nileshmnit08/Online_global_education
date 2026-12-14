@@ -503,6 +503,21 @@ test.describe('assignments and submissions', () => {
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible({ timeout: 15_000 });
   });
 
+  test('summarises the work, shows descriptions and offers Under Review only when something is', async ({ page }) => {
+    await open(page, '/student/assignments');
+    const summary = page.getByRole('region', { name: 'Assignment summary' });
+    for (const text of ['4Total', '2Pending', '1Submitted', '1Evaluated', '1Overdue']) await expect(summary).toContainText(text);
+    await expect(titles(page)).toHaveCount(4);
+    await expect(page.getByRole('main').getByText('About this work')).toHaveCount(4);
+    await expect(page.getByRole('button', { name: /Under Review/ })).toHaveCount(0);
+
+    const reviewing = { ...waiting, attempts: undefined, resources: undefined, latestSubmission: { ...waiting.attempts[0], submissionStatus: 'UNDER_REVIEW' } };
+    await page.unroute('**/api/v1/**');
+    await open(page, '/student/assignments', { '/students/me/assignments': { data: [reviewing] } });
+    await page.getByRole('button', { name: 'Under Review (1)' }).click();
+    await expect(titles(page)).toHaveText(['Poster']);
+  });
+
   test('details show instructions, the deadline in the profile time zone and attachments', async ({ page }) => {
     await page.context().route('https://files.example.test/**', (route) => route.fulfill({ contentType: 'text/plain', body: 'file' }));
     await open(page, '/student/assignments/a1');
@@ -672,7 +687,11 @@ test.describe('examinations', () => {
   const instructions = () => ({ examinationId: 'e1', title: 'Biology mid-term', description: 'Answer every question.', durationMinutes: 30, totalMarks: 20, passingMarks: 9, startAt: at(-3.6e6), endAt: at(7.2e6), status: 'PUBLISHED' });
   const listed = (over: object = {}) => ({
     ...instructions(), id: 'e1', courseId: 'c1', subjectId: null,
-    examinationPolicy: { attemptLimit: 2, questions: Array.from({ length: 10 }, (_, i) => ({ marks: 2, negativeMarks: i === 0 ? 0.5 : 0 })) }, ...over,
+    attemptLimit: 2, questionCount: 10, maxNegativeMarks: 0.5, attempts: [], ...over,
+  });
+  const sat = (over: object = {}) => ({
+    id: 'at1', attemptNumber: 1, attemptStatus: 'SUBMITTED', resultStatus: 'PENDING', startedAt: at(-60e3), submittedAt: at(-30e3),
+    serverDeadlineAt: at(1.5e6), totalMarks: 20, marksObtained: null as number | null, ...over,
   });
   const LIST = [
     listed(),
@@ -698,7 +717,7 @@ test.describe('examinations', () => {
   ];
 
   /** A stand-in for the examination API: it owns the clock, the deadline, the answers and the closing of the attempt. */
-  async function server(page: Page, o: { deadlineMs?: number; skewMs?: number; failing?: 'abort' | 500 | null; result?: 'released' | 'pending' | 'refused'; extra?: Record<string, Reply> } = {}) {
+  async function server(page: Page, o: { deadlineMs?: number; skewMs?: number; failing?: 'abort' | 500 | null; result?: 'released' | 'withheld' | 'pending' | 'refused'; extra?: Record<string, Reply> } = {}) {
     const s = {
       status: 'IN_PROGRESS', skew: o.skewMs ?? 0, deadline: Date.now() + (o.skewMs ?? 0) + (o.deadlineMs ?? 25 * 60e3),
       answers: {} as Record<string, Record<string, unknown>>, saves: [] as { question: string; body: { answerData: object; markedForReview: boolean } }[],
@@ -728,9 +747,18 @@ test.describe('examinations', () => {
       if (url === '' ) return send(route, 200, view());
       if (url === '/result') {
         if (o.result === 'refused') return send(route, 403, 'You do not have access to this examination result.');
-        if (o.result !== 'released') return send(route, 403, 'Examination results have not been published yet.');
-        const questions = view().questions.map((q, i) => ({ ...q, answer: { answerData: {}, awardedMarks: i === 0 ? 2 : i === 1 ? -0.5 : i === 5 ? 1 : null, isCorrect: i === 0 ? true : i === 1 ? false : null } }));
-        return send(route, 200, { ...view(), attemptStatus: 'EVALUATED', resultStatus: 'PUBLISHED', marksObtained: 11.5, questions, result: { marksObtained: 11.5, totalMarks: 20, percentage: 57.5, passStatus: 'PASS', publishedAt: at(-3600e3) } });
+        if (o.result !== 'released' && o.result !== 'withheld') return send(route, 403, 'Examination results have not been published yet.');
+        const open = o.result === 'released';
+        const questions = view().questions.map((q, i) => ({
+          ...q,
+          questionSnapshot: open && i === 0 ? { ...q.questionSnapshot, questionData: { correctOptionSequence: 2 }, explanation: 'Mitochondria release energy.' } : q.questionSnapshot,
+          answer: {
+            answerData: i === 0 ? { selectedOptionSequence: 2 } : {},
+            awardedMarks: !open ? null : i === 0 ? 2 : i === 1 ? -0.5 : i === 5 ? 1 : null,
+            isCorrect: !open ? null : i === 0 ? true : i === 1 ? false : null,
+          },
+        }));
+        return send(route, 200, { ...view(), answersReleased: open, answersReleaseAt: at(7.2e6), submittedAt: at(-30e3), attemptStatus: 'EVALUATED', resultStatus: 'PUBLISHED', marksObtained: 11.5, questions, result: { marksObtained: 11.5, totalMarks: 20, percentage: 57.5, passStatus: 'PASS', publishedAt: at(-3600e3) } });
       }
       if (url === '/submit' && method === 'POST') {
         s.submits++;
@@ -775,8 +803,60 @@ test.describe('examinations', () => {
       await page.getByRole('button', { name }).click();
       await expect(titles).toHaveText([expected]);
     }
-    // Attempt state is not in the list API, so the filters that would need it are not offered.
-    await expect(page.getByRole('button', { name: /In Progress|Completed|Results Released/ })).toHaveCount(0);
+    for (const name of ['In Progress (0)', 'Completed (0)', 'Results Available (0)']) await expect(page.getByRole('button', { name })).toBeVisible();
+  });
+
+  test('shows where the student stands on each examination', async ({ page }) => {
+    const mine = [
+      listed({ attempts: [sat({ attemptStatus: 'IN_PROGRESS', submittedAt: null })] }),
+      listed({ id: 'e2', title: 'Algebra quiz', attemptLimit: 1, attempts: [sat({ id: 'at2', resultStatus: 'PUBLISHED', marksObtained: 14 })] }),
+    ];
+    await server(page, { extra: { '/students/me/examinations': { data: mine } } });
+    await page.goto('/student/examinations');
+    const card = (t: string) => page.getByRole('main').getByRole('listitem').filter({ hasText: t });
+    await expect(card('Biology mid-term')).toContainText('In Progress');
+    await expect(card('Biology mid-term')).toContainText('Attempts used1 of 2');
+    await expect(card('Biology mid-term').getByRole('link', { name: 'Resume Biology mid-term' })).toHaveAttribute('href', '/student/examinations/e1/attempt?attempt=at1');
+    await expect(card('Algebra quiz')).toContainText('Completed');
+    await expect(card('Algebra quiz').getByRole('link', { name: /^Open/ })).toHaveCount(0);
+    await expect(card('Algebra quiz').getByRole('link', { name: 'View result of Algebra quiz' })).toHaveAttribute('href', '/student/examinations/results/at2');
+    for (const [name, expected] of [['In Progress (1)', 'Biology mid-term'], ['Results Available (1)', 'Algebra quiz'], ['Completed (1)', 'Algebra quiz']]) {
+      await page.getByRole('button', { name }).click();
+      await expect(page.getByRole('main').getByRole('listitem').getByRole('heading')).toHaveText([expected]);
+    }
+
+    await page.goto('/student/examinations/results');
+    const row = (t: string) => page.getByRole('main').getByRole('row').filter({ hasText: t });
+    await expect(row('Algebra quiz')).toContainText('14 / 20');
+    await expect(row('Algebra quiz').getByRole('link')).toHaveAttribute('href', '/student/examinations/results/at2');
+    await expect(row('Biology mid-term')).toContainText('In progress');
+    await expect(row('Biology mid-term').getByRole('link')).toHaveCount(0);
+  });
+
+  test('a released score without released answers shows no marking or key', async ({ page }) => {
+    await server(page, { result: 'withheld' });
+    await page.goto('/student/examinations/results/at1');
+    const main = page.getByRole('main');
+    await expect(main.getByText('11.5 / 20')).toBeVisible();
+    await expect(main.getByRole('note')).toContainText('released after the examination closes');
+    await expect(main.getByText('Mitochondrion')).toBeVisible(); // the student's own answer
+    await expect(main.getByText(/Correct answer:|Explanation:/)).toHaveCount(0);
+    await expect(main.getByText(/^(Correct|Incorrect|Awarded)$/)).toHaveCount(0);
+  });
+
+  test('the question list can show only unanswered or marked questions', async ({ page }) => {
+    await server(page);
+    await page.goto(player);
+    const main = page.getByRole('main');
+    await main.getByRole('radio', { name: 'Mitochondrion' }).check();
+    await main.getByRole('checkbox', { name: 'Mark for review' }).check();
+    await expect(page.getByRole('progressbar', { name: 'Questions answered' })).toHaveAttribute('aria-valuenow', '1');
+    await nav(page).getByRole('button', { name: 'Unanswered' }).click();
+    await expect(nav(page).getByRole('listitem')).toHaveCount(9);
+    await nav(page).getByRole('button', { name: 'Marked' }).click();
+    await expect(nav(page).getByRole('listitem')).toHaveCount(1);
+    await nav(page).getByRole('button', { name: 'All' }).click();
+    await expect(nav(page).getByRole('listitem')).toHaveCount(10);
   });
 
   test('an empty list and a failing list are explained', async ({ page }) => {
@@ -1075,7 +1155,9 @@ test.describe('examinations', () => {
     await expect(main.getByText('Incorrect', { exact: true })).toBeVisible();
     await expect(main.getByText('Awarded', { exact: true })).toBeVisible();
     await expect(main.getByText('Not answered').first()).toBeVisible();
-    await expect(page.getByText(/correct answer|explanation/i)).toHaveCount(0);
+    await expect(main.getByText('Correct answer: Mitochondrion')).toBeVisible();
+    await expect(main.getByText('Explanation: Mitochondria release energy.')).toBeVisible();
+    await expect(main.getByText(/Time taken/)).toBeVisible();
   });
 
   test('a result that belongs to someone else is refused', async ({ page }) => {
@@ -1088,7 +1170,7 @@ test.describe('examinations', () => {
     await server(page);
     await page.goto('/student/examinations/results');
     await expect(page.getByText('No released results yet')).toBeVisible();
-    await expect(page.getByText('A list of your attempts is not available yet')).toBeVisible();
+    await expect(page.getByText('No attempts yet')).toBeVisible();
     await page.unroute('**/api/v1/**');
     await server(page, { extra: { '/analytics/students/me/examinations': { data: { attemptedCount: 2, averageScorePercentage: 63.89, highestScorePercentage: 70, lowestScorePercentage: 57.78, passPercentage: 100 } } } });
     await page.goto('/student/examinations/results');

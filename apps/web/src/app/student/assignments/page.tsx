@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Query } from '@/components/query';
 import { Badge } from '@/components/student/badge';
-import { Button, buttonClass, cx, EmptyState } from '@/components/ui';
+import { AlertTriangle, CheckCircle2, ClipboardList, Clock, Send } from 'lucide-react';
+import { Button, buttonClass, cx, EmptyState, StatCard } from '@/components/ui';
 import { useDeadline } from '@/hooks/assignment';
 import { useAssignments, useCourseSubjects } from '@/hooks/student';
 import { matchesFilter, releasedEvaluation, selectAssignments, type AssignmentFilter, type AssignmentSort } from '@/lib/assignment';
 import { assignmentStatus, isPending, type Assignment } from '@/lib/student';
 
-const FILTERS: [AssignmentFilter, string][] = [['ALL', 'All Assignments'], ['PENDING', 'Pending'], ['SUBMITTED', 'Submitted'], ['EVALUATED', 'Evaluated'], ['OVERDUE', 'Overdue']];
+const FILTERS: [AssignmentFilter, string][] = [['ALL', 'All Assignments'], ['PENDING', 'Pending'], ['SUBMITTED', 'Submitted'], ['UNDER_REVIEW', 'Under Review'], ['EVALUATED', 'Evaluated'], ['OVERDUE', 'Overdue']];
 
 function AssignmentList({ list }: { list: Assignment[] }) {
   const [search, setSearch] = useState('');
@@ -21,9 +22,18 @@ function AssignmentList({ list }: { list: Assignment[] }) {
   const courseText = (id: string) => `${metaOf(id)?.courseName ?? ''} ${metaOf(id)?.subjectName ?? ''}`;
   const shown = selectAssignments(list, { search, filter, sort, courseText });
 
+  const count = (value: AssignmentFilter) => list.filter((a) => matchesFilter(a, value)).length;
+
   if (!list.length) return <EmptyState title="No assignments yet">Work your tutors set appears here.</EmptyState>;
   return (
     <>
+      <section aria-label="Assignment summary" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <StatCard icon={ClipboardList} label="Total" value={list.length} />
+        <StatCard icon={Clock} label="Pending" value={count('PENDING')} />
+        <StatCard icon={Send} label="Submitted" value={count('SUBMITTED')} />
+        <StatCard icon={CheckCircle2} label="Evaluated" value={count('EVALUATED')} />
+        <StatCard icon={AlertTriangle} label="Overdue" value={count('OVERDUE')} />
+      </section>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title, course or subject" aria-label="Search assignments"
           className="min-h-11 w-full min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm" />
@@ -37,10 +47,11 @@ function AssignmentList({ list }: { list: Assignment[] }) {
         </label>
       </div>
       <div role="group" aria-label="Filter assignments" className="flex flex-wrap gap-2">
-        {FILTERS.map(([value, label]) => (
+        {/* Under Review is offered only when some work is in that state. */}
+        {FILTERS.filter(([value]) => value !== 'UNDER_REVIEW' || count(value) > 0).map(([value, label]) => (
           <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
             className={cx('min-h-11 rounded-full border px-4 text-sm font-semibold', filter === value ? 'border-(--accent) bg-(--accent) text-white' : 'border-slate-300 bg-white')}>
-            {label} ({list.filter((a) => matchesFilter(a, value)).length})
+            {label} ({count(value)})
           </button>
         ))}
       </div>
@@ -61,6 +72,7 @@ function AssignmentList({ list }: { list: Assignment[] }) {
                   <h2 className="min-w-0 text-sm font-bold break-words">{a.title}</h2>
                   <Badge {...assignmentStatus(a)} />
                 </div>
+                {a.description && <p className="line-clamp-2 text-xs break-words text-slate-600">{a.description}</p>}
                 <dl className="grid grid-cols-2 gap-2 text-xs">
                   {facts.map(([term, value]) => <div key={term}><dt className="text-slate-500">{term}</dt><dd className="font-semibold">{value}</dd></div>)}
                 </dl>

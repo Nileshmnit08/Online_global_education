@@ -50,6 +50,36 @@ async function mockApi(page: Page, override: Record<string, Reply> = {}, role: s
 const section = (page: Page, heading: string) => page.locator('section', { has: page.getByRole('heading', { name: heading, exact: true }) });
 const stat = (page: Page, label: string) => page.getByRole('main').getByRole('link', { name: new RegExp(label) }).first();
 
+test('summarises assignments and assessments with recent results and shortcuts', async ({ page }) => {
+  const at = (ms: number) => new Date(Date.now() + ms).toISOString();
+  const work = (id: string, dueAt: string, status?: string) => ({
+    id, courseId: 'c1', title: id, dueAt, latestSubmission: status ? { submissionStatus: status, submittedAt: dueAt, isLate: false, attemptNumber: 1 } : null,
+  });
+  const attempt = (id: string, over: object = {}) => ({
+    id, attemptNumber: 1, attemptStatus: 'SUBMITTED', resultStatus: 'PENDING', startedAt: at(-7.2e6), submittedAt: at(-7e6), serverDeadlineAt: at(-5e6), totalMarks: 20, marksObtained: null, ...over,
+  });
+  const exam = (id: string, startAt: string, attempts: object[] = []) => ({ id, courseId: 'c1', title: id, durationMinutes: 30, startAt, endAt: at(9e7), status: 'PUBLISHED', attemptLimit: 1, attempts });
+  await mockApi(page, {
+    '/students/me/assignments': { data: [work('due', at(8.64e7)), work('late', at(-8.64e7)), work('sent', at(8.64e7), 'SUBMITTED')] },
+    '/students/me/examinations': { data: [
+      exam('Next week', at(8.64e7)),
+      exam('Running', at(-3.6e6), [attempt('a1', { attemptStatus: 'IN_PROGRESS', serverDeadlineAt: at(9e5), submittedAt: null })]),
+      exam('Marked paper', at(-3.6e6), [attempt('a2', { resultStatus: 'PUBLISHED', marksObtained: 15 })]),
+    ] },
+  });
+  await page.goto('/student/dashboard');
+  const card = section(page, 'Assignments and assessments');
+  const counts = (name: string) => card.getByRole('group', { name, exact: true }).locator('dl > div');
+  await expect(counts('Assignments')).toHaveText(['Pending2', 'Submitted1', 'Overdue1']);
+  await expect(counts('Assessments')).toHaveText(['Opening later1', 'In progress1', 'Completed1']);
+  await expect(card.getByRole('link', { name: /Marked paper/ })).toHaveAttribute('href', '/student/examinations/results/a2');
+  await expect(card.getByRole('link', { name: /Marked paper/ })).toContainText('15 / 20');
+  const shortcuts = card.getByRole('navigation', { name: 'Work shortcuts' });
+  for (const [name, href] of [['View Assignments', '/student/assignments'], ['View Assessments', '/student/examinations'], ['Continue Learning', '/student/courses']]) {
+    await expect(shortcuts.getByRole('link', { name })).toHaveAttribute('href', href);
+  }
+});
+
 test('/dashboard greets the student with today’s date and live totals', async ({ page }) => {
   await mockApi(page);
   await page.goto('/dashboard');

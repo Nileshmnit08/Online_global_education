@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { QuestionType } from '../interfaces/assessments.interfaces';
 
@@ -70,7 +71,15 @@ export class QuestionValidationService {
   stripAnswerKeysForStudent(
     questionType: QuestionType,
     questionData: Record<string, unknown>,
+    seed = '',
   ): Record<string, unknown> {
+    // Authored order can be the answer. This order depends only on the seed and the item's own text,
+    // so it carries no information about the key and stays the same when the student reloads.
+    const mixed = (items: string[]) =>
+      items
+        .map((item) => [createHash('sha256').update(`${seed}\n${item}`).digest('hex'), item])
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([, item]) => item);
     const {
       correctOptionSequence: _c1,
       correctOptionSequences: _c2,
@@ -88,8 +97,12 @@ export class QuestionValidationService {
       return {
         ...safe,
         leftItems: pairs.map((p: { left?: string }) => p.left ?? ''),
-        rightItems: pairs.map((p: { right?: string }) => p.right ?? ''),
+        rightItems: mixed(pairs.map((p: { right?: string }) => p.right ?? '')),
       };
+    }
+
+    if (questionType === 'ORDERING' && Array.isArray(safe.items)) {
+      return { ...safe, items: mixed(safe.items.map(String)) };
     }
 
     return safe;

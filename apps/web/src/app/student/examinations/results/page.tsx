@@ -2,8 +2,11 @@
 
 import Link from 'next/link';
 import { Query } from '@/components/query';
-import { Card, EmptyState, StatCard, Unavailable } from '@/components/ui';
+import { Card, EmptyState, StatCard, Table } from '@/components/ui';
+import { useDeadline } from '@/hooks/assignment';
 import { useExamAnalytics, type ExamAnalytics } from '@/hooks/exam';
+import { useExaminations } from '@/hooks/student';
+import type { Examination } from '@/lib/student';
 import { BarChart3, Percent, Target, Trophy } from 'lucide-react';
 
 const pct = (n: number | null) => (n === null ? '—' : `${n}%`);
@@ -23,6 +26,23 @@ function Summary({ data }: { data: ExamAnalytics }) {
   );
 }
 
+function Attempts({ exams }: { exams: Examination[] }) {
+  const when = useDeadline();
+  const rows = exams.flatMap((e) => (e.attempts ?? []).map((a) => ({ e, a }))).sort((x, y) => y.a.startedAt.localeCompare(x.a.startedAt));
+  if (!rows.length) return <EmptyState title="No attempts yet">Examinations you have taken appear here.</EmptyState>;
+  return (
+    <Table head={['Examination', 'Attempt', 'Submitted', 'Marks', 'Result']} rows={rows.map(({ e, a }) => [
+      <span key="t" className="break-words">{e.title}</span>,
+      a.attemptNumber,
+      a.submittedAt ? when(a.submittedAt) : 'Not submitted',
+      a.marksObtained === null ? '—' : `${a.marksObtained} / ${a.totalMarks}`,
+      a.resultStatus === 'PUBLISHED'
+        ? <Link key="r" href={`/student/examinations/results/${a.id}`} className="inline-flex min-h-11 items-center font-semibold text-(--accent)" aria-label={`View result of ${e.title}, attempt ${a.attemptNumber}`}>View</Link>
+        : a.attemptStatus === 'IN_PROGRESS' ? 'In progress' : 'Pending',
+    ])} />
+  );
+}
+
 export default function ResultsPage() {
   return (
     <>
@@ -31,10 +51,8 @@ export default function ResultsPage() {
         <Query query={useExamAnalytics()}>{(data) => <Summary data={data} />}</Query>
         <p className="mt-3 text-xs text-slate-500">Figures cover formal examinations whose results have been released, as calculated by the platform.</p>
       </Card>
-      <Card title="Your results">
-        <Unavailable title="A list of your attempts is not available yet">
-          The platform has no way to list a student’s past attempts, so they cannot be shown here. A result opens from the page you land on after submitting.
-        </Unavailable>
+      <Card title="Your attempts">
+        <Query query={useExaminations()}>{(exams) => <Attempts exams={exams} />}</Query>
       </Card>
     </>
   );

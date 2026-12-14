@@ -21,6 +21,7 @@ export function ExamPlayer({ attempt, title, onSubmitted, onClosed }: {
   const questions = [...attempt.questions].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
   const [index, setIndex] = useState(0);
   const [showNav, setShowNav] = useState(false);
+  const [only, setOnly] = useState<'ALL' | 'UNANSWERED' | 'REVIEW'>('ALL');
   const [reviewing, setReviewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // State changes only after a re-render, so a quick double click needs a lock that is set at once.
@@ -72,8 +73,19 @@ export function ExamPlayer({ attempt, title, onSubmitted, onClosed }: {
 
   const navigation = (
     <nav aria-label="Question navigation">
+      <div className="mb-2 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={summary.answered}>
+        <div className="h-full bg-(--accent)" style={{ width: `${(summary.answered / (questions.length || 1)) * 100}%` }} />
+      </div>
+      <div role="group" aria-label="Show in the question list" className="mb-2 flex flex-wrap gap-1">
+        {([['ALL', 'All'], ['UNANSWERED', 'Unanswered'], ['REVIEW', 'Marked']] as const).map(([value, text]) => (
+          <button key={value} type="button" aria-pressed={only === value} onClick={() => setOnly(value)}
+            className={cx('min-h-11 rounded-lg border px-2 text-xs font-semibold', only === value ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white')}>
+            {text}
+          </button>
+        ))}
+      </div>
       <ul className="grid grid-cols-5 gap-2">
-        {summary.rows.map((r) => (
+        {summary.rows.filter((r) => only === 'ALL' || (only === 'REVIEW' ? r.review : !r.answered)).map((r) => (
           <li key={r.q.id}>
             <button type="button" onClick={() => go(r.number - 1)} aria-current={!reviewing && r.number - 1 === index ? 'true' : undefined}
               aria-label={`Question ${r.number}, ${r.answered ? 'answered' : 'not answered'}${r.review ? ', marked for review' : ''}`}
@@ -98,7 +110,7 @@ export function ExamPlayer({ attempt, title, onSubmitted, onClosed }: {
     <div className="flex min-h-screen flex-col bg-slate-50">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white px-3 py-2 sm:px-5">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1">
-          <h1 className="min-w-0 flex-1 truncate text-base font-bold">{title}</h1>
+          <h1 className="min-w-0 flex-1 truncate text-base font-bold max-sm:basis-full">{title}</h1>
           <div role="timer" aria-label={`Time remaining: ${spokenClock(remaining)}`}
             className={cx('flex items-center gap-1 rounded-lg px-3 py-1 text-lg font-bold tabular-nums', low ? 'bg-red-50 text-red-700' : 'bg-slate-100')}>
             <Clock className="size-4" aria-hidden /> <span aria-hidden>{formatClock(remaining)}</span>
@@ -112,7 +124,7 @@ export function ExamPlayer({ attempt, title, onSubmitted, onClosed }: {
         </p>
       </header>
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-4 p-3 sm:p-5 lg:grid-cols-[15rem_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-4 p-3 sm:p-5 max-lg:content-start lg:grid-cols-[15rem_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <button type="button" aria-expanded={showNav} onClick={() => setShowNav((o) => !o)}
             className="flex min-h-11 w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold lg:hidden">

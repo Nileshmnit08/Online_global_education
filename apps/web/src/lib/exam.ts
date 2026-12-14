@@ -27,6 +27,8 @@ export interface AttemptQuestion {
     questionText: string;
     questionData: Record<string, unknown>;
     options?: { optionText: string; sequenceNumber: number }[];
+    /** Only sent once answers are released. */
+    explanation?: string | null;
   };
   answer?: { answerData: AnswerData; awardedMarks: number | null; isCorrect: boolean | null; evaluationStatus?: string } | null;
 }
@@ -43,6 +45,9 @@ export interface Attempt {
   marksObtained: number;
   resultStatus: 'PENDING' | 'EVALUATED' | 'PUBLISHED' | string;
   questions: AttemptQuestion[];
+  /** True only once the API has released answer keys and per-question marking. */
+  answersReleased?: boolean;
+  answersReleaseAt?: string;
   result?: { marksObtained: number; totalMarks: number; percentage: number; passStatus: 'PASS' | 'FAIL'; publishedAt: string | null } | null;
 }
 
@@ -65,7 +70,7 @@ export const isInProgress = (a: Pick<Attempt, 'attemptStatus'>) => a.attemptStat
 // ---------------------------------------------------------------------------
 
 export type Availability = 'UPCOMING' | 'OPEN' | 'CLOSED';
-export type ExamFilter = 'ALL' | 'UPCOMING' | 'OPEN' | 'CLOSED';
+export type ExamFilter = 'ALL' | 'UPCOMING' | 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'RESULTS' | 'CLOSED';
 
 /** From the schedule only. Whether the student may still start is decided by the API when they try. */
 export function availability(e: Pick<Examination, 'startAt' | 'endAt'>, now = new Date()): Availability {
@@ -73,7 +78,29 @@ export function availability(e: Pick<Examination, 'startAt' | 'endAt'>, now = ne
   return new Date(e.startAt) <= now ? 'OPEN' : 'UPCOMING';
 }
 
-export const matchesExamFilter = (e: Examination, filter: ExamFilter, now = new Date()) => filter === 'ALL' || availability(e, now) === filter;
+/** Where the student stands, from their own attempts. An attempt past its deadline counts as finished. */
+export function progressOf(e: Examination, now = new Date()) {
+  const attempts = e.attempts ?? [];
+  const running = attempts.find((a) => a.attemptStatus === 'IN_PROGRESS' && new Date(a.serverDeadlineAt) > now) ?? null;
+  return {
+    running,
+    finished: attempts.filter((a) => a !== running).length,
+    released: attempts.filter((a) => a.resultStatus === 'PUBLISHED').sort((a, b) => b.attemptNumber - a.attemptNumber)[0] ?? null,
+    used: attempts.length,
+    // The API applies 1 when the policy sets no limit.
+    left: Math.max(0, (e.attemptLimit ?? 1) - attempts.length),
+  };
+}
+
+export function matchesExamFilter(e: Examination, filter: ExamFilter, now = new Date()) {
+  if (filter === 'ALL') return true;
+  const mine = progressOf(e, now);
+  if (filter === 'IN_PROGRESS') return mine.running !== null;
+  if (filter === 'COMPLETED') return mine.finished > 0;
+  if (filter === 'RESULTS') return mine.released !== null;
+  if (filter === 'OPEN') return availability(e, now) === 'OPEN' && !mine.running && mine.left > 0;
+  return availability(e, now) === filter;
+}
 
 /** Open first (soonest to close), then upcoming (soonest to open), then closed (most recent). */
 export function sortExams(list: Examination[], now = new Date()) {
@@ -86,15 +113,13 @@ export function sortExams(list: Examination[], now = new Date()) {
   });
 }
 
-/** Question count and negative marking, read from the policy the list endpoint returns. Absent means unknown. */
+/** Question count, negative marking and attempt limit from the list endpoint. Absent means unknown. */
 export function policyFacts(e: Examination) {
-  const questions = e.examinationPolicy?.questions;
-  const negative = questions?.filter((q) => q.negativeMarks > 0) ?? [];
+  const negative = e.maxNegativeMarks;
   return {
-    questionCount: Array.isArray(questions) ? questions.length : null,
-    negativeMarking: Array.isArray(questions) ? (negative.length ? `Some questions lose up to ${Math.max(...negative.map((q) => q.negativeMarks))} mark(s) for a wrong answer` : 'None') : null,
-    // The API applies 1 when the policy sets no limit.
-    attemptLimit: Number(e.examinationPolicy?.attemptLimit ?? 1),
+    questionCount: e.questionCount ?? null,
+    negativeMarking: negative == null ? null : negative > 0 ? `Some questions lose up to ${negative} mark(s) for a wrong answer` : 'None',
+    attemptLimit: e.attemptLimit ?? 1,
   };
 }
 
@@ -191,7 +216,36 @@ export function spokenClock(ms: number) {
 // Results
 // ---------------------------------------------------------------------------
 
-/** Per-question outcome for the result page, from what the API released. The answer key is never shown. */
+/** An answer in words, or null when there is none. */
+export function answerText(q: AttemptQuestion, data: AnswerData): string | null {
+  const option = (n: unknown) => q.questionSnapshot.options?.find((o) => o.sequenceNumber === n)?.optionText ?? `Option ${String(n)}`;
+  switch (q.questionSnapshot.questionType) {
+    case 'MCQ_SINGLE': return typeof data.selectedOptionSequence === 'number' ? option(data.selectedOptionSequence) : null;
+    case 'MCQ_MULTIPLE': return asList(data.selectedOptionSequences).map(option).join(', ') || null;
+    case 'TRUE_FALSE': return typeof data.selectedAnswer === 'boolean' ? (data.selectedAnswer ? 'True' : 'False') : null;
+    case 'NUMERICAL': return typeof data.numericValue === 'number' ? String(data.numericValue) : null;
+    case 'MATCH_FOLLOWING': return (asList(data.pairs) as { left: string; right: string }[]).map((p) => `${p.left} → ${p.right}`).join('; ') || null;
+    case 'ORDERING': return asList(data.orderedItems).join(' → ') || null;
+    default: return typeof data.textAnswer === 'string' && data.textAnswer.trim() ? data.textAnswer : null;
+  }
+}
+
+/** The answer key in words. Null unless the API released it, or for questions marked by a tutor. */
+export function correctAnswerText(q: AttemptQuestion): string | null {
+  const key = q.questionSnapshot.questionData;
+  switch (q.questionSnapshot.questionType) {
+    case 'MCQ_SINGLE': return answerText(q, { selectedOptionSequence: key.correctOptionSequence });
+    case 'MCQ_MULTIPLE': return answerText(q, { selectedOptionSequences: key.correctOptionSequences });
+    case 'TRUE_FALSE': return answerText(q, { selectedAnswer: key.correctAnswer });
+    case 'NUMERICAL': return typeof key.correctValue === 'number' ? `${key.correctValue}${key.tolerance ? ` (±${String(key.tolerance)})` : ''}` : null;
+    case 'FILL_BLANK': return asList(key.acceptedAnswers).join(' or ') || null;
+    case 'MATCH_FOLLOWING': return answerText(q, { pairs: key.pairs });
+    case 'ORDERING': return answerText(q, { orderedItems: key.correctOrder });
+    default: return null;
+  }
+}
+
+/** Per-question outcome for the result page, used once the API has released the marking. */
 export function outcome(q: AttemptQuestion): 'Correct' | 'Incorrect' | 'Awarded' | 'Awaiting marking' | 'Not answered' {
   const a = q.answer;
   if (!a || a.awardedMarks === null || a.awardedMarks === undefined) return Object.keys(a?.answerData ?? {}).filter((k) => k !== 'markedForReview').length ? 'Awaiting marking' : 'Not answered';

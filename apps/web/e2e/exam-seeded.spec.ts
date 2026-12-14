@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 
 /**
  * Examinations against a real API with seeded data. Skipped unless E2E_EXAM_IDS points to the JSON
- * written by seed-exams.js. Use a disposable database only: it starts and submits attempts, and the
- * seeding step removes the broken student foreign keys that otherwise make every start fail.
+ * written by seed-exams.js. Use a disposable database only: it starts and submits attempts.
+ * Migration 0030 must be applied, otherwise every start fails on a student foreign key.
  *
  * Expected data: student@ has "Chemistry unit test" (open, 9 questions of every supported type),
  * "Physics test" (submitted, marked and released), "Maths test" (submitted, not released), "Future
@@ -145,9 +145,10 @@ test('results show only when released', async ({ page }) => {
   await expect(main.getByText('3.5 / 6')).toBeVisible();
   await expect(main.getByText('58.33%')).toBeVisible();
   await expect(main.getByText('Not passed').first()).toBeVisible(); // the platform compared 3.5 with the passing marks of 5
-  await expect(main.getByText('Correct', { exact: true })).toBeVisible();
-  await expect(main.getByText('Incorrect', { exact: true })).toBeVisible();
-  await expect(page.getByText(/EXPLANATION-SECRET|RUBRIC-SECRET|correct answer/i)).toHaveCount(0);
+  // The paper is still open, so the score is shown but not which answers were right.
+  await expect(main.getByRole('note')).toContainText('released after the examination closes');
+  await expect(main.getByText(/^(Correct|Incorrect|Awarded)$/)).toHaveCount(0);
+  await expect(page.getByText(/EXPLANATION-SECRET|RUBRIC-SECRET|Correct answer:/)).toHaveCount(0);
   await capture(page, 'result');
 
   await page.goto(`/student/examinations/results/${ids.attemptWaiting}`);
@@ -157,7 +158,8 @@ test('results show only when released', async ({ page }) => {
 
   await page.goto('/student/examinations/results');
   await expect(page.getByText('Results counted')).toBeVisible();
-  await expect(page.getByText('A list of your attempts is not available yet')).toBeVisible();
+  await expect(main.getByRole('row').filter({ hasText: 'Physics test' })).toContainText('3.5 / 6');
+  await expect(main.getByRole('row').filter({ hasText: 'Maths test' })).toContainText('Pending');
   await capture(page, 'results');
 });
 

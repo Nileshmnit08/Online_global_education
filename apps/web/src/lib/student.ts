@@ -54,11 +54,25 @@ export interface Assignment {
   id: string;
   courseId: string;
   title: string;
+  description?: string | null;
   dueAt: string;
   startAt?: string;
   updatedAt?: string;
   maximumMarks?: number;
   latestSubmission: Submission | null;
+}
+/** One of the student's own attempts, as the examination list carries it. */
+export interface ExamAttemptSummary {
+  id: string;
+  attemptNumber: number;
+  attemptStatus: string;
+  resultStatus: string;
+  startedAt: string;
+  submittedAt: string | null;
+  serverDeadlineAt: string;
+  totalMarks: number;
+  /** Null until the result is released. */
+  marksObtained: number | null;
 }
 export interface Examination {
   id: string;
@@ -72,7 +86,10 @@ export interface Examination {
   description?: string | null;
   totalMarks?: number;
   passingMarks?: number;
-  examinationPolicy?: { attemptLimit?: number; questions?: { marks: number; negativeMarks: number }[] } | null;
+  attemptLimit?: number;
+  questionCount?: number | null;
+  maxNegativeMarks?: number | null;
+  attempts?: ExamAttemptSummary[];
 }
 export interface LearningEvent { id: string; courseId: string; lessonId?: string | null; eventType: string; occurredAt: string }
 export interface PlannerEvent { id: string; eventTitle: string; occurredAt: string }

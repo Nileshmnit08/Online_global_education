@@ -38,7 +38,7 @@ export const releasedEvaluation = (s: Submission | null | undefined) =>
 // List
 // ---------------------------------------------------------------------------
 
-export type AssignmentFilter = 'ALL' | 'PENDING' | 'SUBMITTED' | 'EVALUATED' | 'OVERDUE';
+export type AssignmentFilter = 'ALL' | 'PENDING' | 'SUBMITTED' | 'UNDER_REVIEW' | 'EVALUATED' | 'OVERDUE';
 export type AssignmentSort = 'deadline' | 'assigned' | 'updated';
 
 /** Pending includes overdue work, matching the dashboard figure. */
@@ -46,6 +46,7 @@ export function matchesFilter(a: Assignment, filter: AssignmentFilter, now = new
   const status = a.latestSubmission?.submissionStatus;
   if (filter === 'ALL') return true;
   if (filter === 'PENDING') return isPending(a);
+  if (filter === 'UNDER_REVIEW') return status === 'UNDER_REVIEW';
   if (filter === 'EVALUATED') return status === 'EVALUATED';
   if (filter === 'OVERDUE') return assignmentStatus(a, now).label === 'Overdue';
   return !isPending(a) && status !== 'EVALUATED';
