@@ -11,10 +11,10 @@ export class TutorWorkspaceService {
 
   async courses(tutorUserId: string) {
     const ids = await tutorCourseIds(this.prisma, tutorUserId);
-    const [courses, enrolments] = await Promise.all([
+    const [courses, enrolments, versions] = await Promise.all([
       this.prisma.course.findMany({
         where: { id: { in: ids } },
-        select: { id: true, title: true, status: true, updatedAt: true },
+        select: { id: true, title: true, status: true, updatedAt: true, estimatedDurationHours: true },
         orderBy: { title: 'asc' },
       }),
       this.prisma.studentCourseEnrolment.findMany({
@@ -22,13 +22,35 @@ export class TutorWorkspaceService {
         select: { courseId: true, studentId: true },
         distinct: ['courseId', 'studentId'],
       }),
+      this.prisma.courseVersion.findMany({
+        where: { courseId: { in: ids } },
+        select: { id: true, courseId: true, status: true },
+        orderBy: { versionNumber: 'desc' },
+      }),
     ]);
+    // Lessons of the published version; for a course not yet published, of its newest version.
+    const shown = new Map(
+      ids.map((id) => {
+        const own = versions.filter((v) => v.courseId === id);
+        return [id, (own.find((v) => v.status === 'PUBLISHED') ?? own[0])?.id];
+      }),
+    );
+    const lessonCounts = new Map(
+      await Promise.all(
+        [...shown].map(
+          async ([courseId, versionId]) =>
+            [courseId, versionId ? await this.prisma.courseLesson.count({ where: { module: { courseVersionId: versionId } } }) : 0] as const,
+        ),
+      ),
+    );
     return courses.map((c) => ({
       courseId: c.id,
       title: c.title,
       status: c.status,
       updatedAt: c.updatedAt,
       enrolledCount: enrolments.filter((e) => e.courseId === c.id).length,
+      lessonCount: lessonCounts.get(c.id) ?? 0,
+      estimatedDurationHours: Number(c.estimatedDurationHours),
     }));
   }
 

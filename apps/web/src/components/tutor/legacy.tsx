@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { TutorAssignmentsConsole } from '@public/assignments/TutorAssignmentsConsole';
 import { TutorAvailabilityCalendar } from '@public/tutors/TutorAvailabilityCalendar';
-import { TutorServicesDashboard } from '@public/tutors/TutorServicesDashboard';
 import { Query, useApi } from '@/components/query';
 import { TutorReady } from '@/components/sections/tutor-ready';
 import { Card, EmptyState } from '@/components/ui';
@@ -37,7 +36,3 @@ export function AvailabilityTool() {
   return <div className="embedded"><TutorReady>{() => <TutorAvailabilityCalendar apiBaseUrl="" accessToken={token} />}</TutorReady></div>;
 }
 
-export function ServicesTool() {
-  const { token } = useSession();
-  return <div className="embedded"><TutorReady>{() => <TutorServicesDashboard apiBaseUrl="" accessToken={token} />}</TutorReady></div>;
-}

@@ -152,7 +152,8 @@ test('the dashboard, courses and students screens show the tutor’s own records
   await expect(main(page)).toContainText('Algebra Basics');
   await expect(main(page)).not.toContainText(/PRIVATE-B|Chemistry/);
   await main(page).getByLabel('Status').selectOption('DRAFT');
-  await expect(main(page).getByRole('listitem')).toHaveCount(1);
+  // The page also lists teaching services (EDU-WEB-026), so count within the course list.
+  await expect(main(page).getByRole('list', { name: 'Your courses' }).getByRole('listitem')).toHaveCount(1);
   await shoot(page, 'courses');
 
   await ready(page, `/tutor/courses/${x.draftB}`);

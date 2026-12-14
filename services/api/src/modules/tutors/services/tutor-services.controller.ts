@@ -27,6 +27,7 @@ import { TutorServicesService } from './tutor-services.service';
 
 @ApiTags('Tutor Teaching Services & Pricing')
 @ApiBearerAuth()
+@Roles('TUTOR', 'TEACHER')
 @Controller('api/v1/tutors/me/services')
 export class TutorServicesController {
   constructor(private readonly servicesService: TutorServicesService) {}
@@ -88,6 +89,15 @@ export class TutorServicesController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.servicesService.deactivateService(user.userId, id);
+  }
+
+  @Post(':id/activate')
+  @ApiOperation({ summary: 'Reactivate an approved service that the tutor had deactivated' })
+  activateService(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.servicesService.activateService(user.userId, id);
   }
 
   @Get(':id/pricing')

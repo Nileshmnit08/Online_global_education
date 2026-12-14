@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { EmptyState, ErrorState, LoadingState, Table, cx } from '@/components/ui';
-import { useTutorCourses } from '@/hooks/tutor';
+import { useTutorCourses, useTutorStudentRecords } from '@/hooks/tutor';
+import { averageProgress } from '@/lib/teaching';
 import {
   distinct, filterCourses,
   type CourseSort,
@@ -30,6 +31,8 @@ export function TutorCourseList() {
   const [status, setStatus] = useState('');
   const [level, setLevel] = useState('');
   const [sort, setSort] = useState<CourseSort>('name');
+  const [layout, setLayout] = useState<'grid' | 'list'>('grid');
+  const records = useTutorStudentRecords();
   if (c.loading) return <LoadingState />;
   if (c.failed && !c.rows.length) return <ErrorState message={c.failed} onRetry={c.retry} />;
   if (!c.rows.length) return <EmptyState title="No courses are linked to you yet">Courses appear here once an administrator assigns you to them.</EmptyState>;
@@ -59,20 +62,34 @@ export function TutorCourseList() {
           <option value="students">Student count</option>
         </Select>
       </form>
+      <div role="group" aria-label="Show courses as" className="flex gap-2">
+        {(['grid', 'list'] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={layout === v} onClick={() => setLayout(v)}
+            className={cx('min-h-11 rounded-lg border px-4 text-sm font-semibold', layout === v ? 'border-(--accent) bg-(--accent) text-white' : 'border-slate-300 bg-white')}>
+            {v === 'grid' ? 'Grid' : 'List'}
+          </button>
+        ))}
+      </div>
       {shown.length ? (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul aria-label="Your courses" className={cx('grid gap-3', layout === 'grid' && 'lg:grid-cols-2')}>
           {shown.map((r) => (
             <li key={r.courseId} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="mb-2 flex h-16 items-center justify-center rounded-xl bg-purple-50 text-sm font-bold text-purple-700" aria-hidden>{(r.detail?.subjectName ?? 'Course').slice(0, 24)}</div>
+              {layout === 'grid' && <div className="mb-2 flex h-16 items-center justify-center rounded-xl bg-purple-50 text-sm font-bold text-purple-700" aria-hidden>{(r.detail?.subjectName ?? 'Course').slice(0, 24)}</div>}
               <h3 className="font-bold">{r.detail?.courseName ?? 'Course details unavailable'}</h3>
               <p className="text-xs text-slate-500">{[r.detail?.subjectName, r.detail?.educationLevelName, r.detail?.difficultyLevel].filter(Boolean).join(' · ') || 'No subject or level on record'}</p>
               {r.detail?.shortDescription && <p className="mt-2 text-sm text-slate-700">{r.detail.shortDescription}</p>}
               <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 <div><dt className="inline text-slate-500">Status: </dt><dd className="inline font-semibold">{r.detail?.status ?? 'Unavailable'}</dd></div>
                 <div><dt className="inline text-slate-500">Students: </dt><dd className="inline font-semibold">{r.learnerCount ?? 'Unavailable'}</dd></div>
+                {r.lessonCount !== undefined && <div><dt className="inline text-slate-500">Lessons: </dt><dd className="inline font-semibold">{r.lessonCount}</dd></div>}
+                {!!r.durationHours && <div><dt className="inline text-slate-500">Duration: </dt><dd className="inline font-semibold">{r.durationHours} hours</dd></div>}
+                {averageProgress(records.data ?? [], r.courseId) !== null && <div><dt className="inline text-slate-500">Average progress: </dt><dd className="inline font-semibold">{averageProgress(records.data ?? [], r.courseId)}%</dd></div>}
                 <div><dt className="inline text-slate-500">Last updated: </dt><dd className="inline font-semibold">{when(r.updatedAt ?? null)}</dd></div>
               </dl>
-              <Link href={`/tutor/courses/${r.courseId}`} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 text-sm font-semibold text-white">View course<span className="sr-only">: {r.detail?.courseName}</span></Link>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href={`/tutor/courses/${r.courseId}`} className="inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 text-sm font-semibold text-white">View course<span className="sr-only">: {r.detail?.courseName}</span></Link>
+                <Link href={`/tutor/courses/${r.courseId}/curriculum`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">{r.detail?.status === 'DRAFT' ? 'Continue editing' : 'Manage course'}<span className="sr-only">: {r.detail?.courseName}</span></Link>
+              </div>
             </li>
           ))}
         </ul>

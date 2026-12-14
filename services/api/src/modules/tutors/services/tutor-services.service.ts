@@ -4,7 +4,10 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { PrismaService } from '../../../database/prisma.service';
+import { tutorCourseIds } from '../../learning-content/tutor-course-access';
 import {
   ITutorAvailabilityRepository,
   TUTOR_AVAILABILITY_REPOSITORY,
@@ -30,12 +33,17 @@ export class TutorServicesService {
     @Inject(TUTORS_REPOSITORY) private readonly tutorsRepo: ITutorsRepository,
     @Inject(TUTOR_AVAILABILITY_REPOSITORY) private readonly availRepo: ITutorAvailabilityRepository,
     private readonly pricingService: TutorServicePricingService,
+    @Optional() private readonly prisma?: PrismaService,
   ) {}
 
   async listMyServices(userId: string) {
     const tutor = await this.requireTutorProfile(userId);
     const services = await this.servicesRepo.listServicesByTutor(tutor.id);
-    return { services };
+    return {
+      services: await Promise.all(
+        services.map(async (s) => ({ ...s, activePricing: (await this.pricingService.getServicePricing(s.id)).activePricing })),
+      ),
+    };
   }
 
   async createService(userId: string, dto: CreateTutorServiceDto) {
@@ -48,6 +56,13 @@ export class TutorServicesService {
       throw new BadRequestException(
         'Service pathway and subject must match verified tutor expertise',
       );
+    }
+    if (dto.courseId) {
+      // Only a course this tutor teaches. Without database access, fall back to the narrower expertise list.
+      const taught = this.prisma
+        ? await tutorCourseIds(this.prisma, userId, dto.courseId)
+        : expertise.map((e) => e.courseId).filter((id) => id === dto.courseId);
+      if (!taught.length) throw new ForbiddenException('You can only link a service to a course you teach');
     }
 
     const service = await this.servicesRepo.createService({
@@ -141,6 +156,16 @@ export class TutorServicesService {
     const tutor = await this.requireTutorProfile(userId);
     await this.requireOwnedService(tutor.id, serviceId);
     return this.servicesRepo.updateService(serviceId, { serviceStatus: 'INACTIVE' });
+  }
+
+  /** Undoes a tutor's own deactivation. It never approves anything: only an approved service can become active. */
+  async activateService(userId: string, serviceId: string) {
+    const tutor = await this.requireApprovedTutor(userId);
+    const service = await this.requireOwnedService(tutor.id, serviceId);
+    if (service.publicationStatus !== 'APPROVED' || service.serviceStatus !== 'INACTIVE') {
+      throw new BadRequestException('Only an approved, deactivated service can be activated');
+    }
+    return this.servicesRepo.updateService(serviceId, { serviceStatus: 'ACTIVE' });
   }
 
   async getPricing(userId: string, serviceId: string) {

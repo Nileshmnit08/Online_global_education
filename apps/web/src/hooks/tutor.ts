@@ -45,7 +45,7 @@ export function useTutorCourses() {
   const ids = useMemo(() => (list.data ?? []).map((c) => c.courseId), [list.data]);
   const details = useMany<CourseDetail>(ids.map((id) => `/courses/${id}`));
   const learners = useMany<CourseLearners>(ids.map((id) => `/analytics/tutors/me/courses/${id}`));
-  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: details[i]?.data ?? null, learnerCount: learners[i]?.data?.learnerCount ?? null, updatedAt: list.data?.[i]?.updatedAt ?? null }));
+  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: details[i]?.data ?? null, learnerCount: learners[i]?.data?.learnerCount ?? null, updatedAt: list.data?.[i]?.updatedAt ?? null, lessonCount: list.data?.[i]?.lessonCount, durationHours: list.data?.[i]?.estimatedDurationHours }));
   const learnersByCourse = new Map<string, string[]>(ids.flatMap((id, i) => (learners[i]?.data ? [[id, learners[i].data!.learners.map((l) => l.studentId)] as [string, string[]]] : [])));
   return {
     list, rows, learnersByCourse,

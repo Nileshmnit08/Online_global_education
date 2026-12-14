@@ -26,6 +26,12 @@ const DATA: Record<string, unknown> = {
   '/admin/classes': NO_CLASSES,
   '/admin/classes/summary': CLASS_SUMMARY,
   '/admin/classes/filters': { tutors: [], students: [], courses: [] },
+  '/tutors/me/services': { services: [] },
+  '/tutors/me/expertise': { expertise: [] },
+  '/tutors/me/availability': { rules: [] },
+  '/academic/subjects': { items: [] },
+  '/academic/pathways': { items: [] },
+  '/academic/levels': { items: [] },
   '/users/me/profile': { profile: { firstName: 'Test', lastName: 'Person' } },
   '/users/me/completion': { percentage: 40 },
   '/identity/verify/status': { emailVerifiedAt: null, mobileVerifiedAt: null },
@@ -1706,7 +1712,7 @@ test.describe('tutor portal', () => {
 
   test('courses: search, subject, status and sort', async ({ page }) => {
     await open(page, '/tutor/courses');
-    const items = main(page).getByRole('listitem');
+    const items = main(page).getByRole('list', { name: 'Your courses' }).getByRole('listitem');
     await expect(items.first()).toContainText('Algebra Basics'); // name order
     await main(page).getByLabel('Sort by').selectOption('students');
     await expect(items.first()).toContainText('Cell Biology'); // 5 students > 2

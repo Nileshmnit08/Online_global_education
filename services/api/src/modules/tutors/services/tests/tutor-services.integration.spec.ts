@@ -37,6 +37,7 @@ describe('EDU-027: Tutor Services & Pricing API Integration Tests', () => {
   let app: INestApplication;
   let tutorToken: string;
   let adminToken: string;
+  let studentToken: string;
   const pathwayId = randomUUID();
   const subjectId = randomUUID();
 
@@ -134,10 +135,24 @@ describe('EDU-027: Tutor Services & Pricing API Integration Tests', () => {
 
     tutorToken = await sign(tut.id, ['TUTOR']);
     adminToken = await sign(adm.id, ['PLATFORM_ADMIN']);
+    studentToken = await sign(adm.id, ['STUDENT']);
   });
 
   afterAll(async () => {
     await app.close();
+  });
+
+  it('lets only tutors use the tutor service routes', async () => {
+    const id = randomUUID();
+    const routes: ['get' | 'post' | 'put' | 'delete', string][] = [
+      ['get', ''], ['post', ''], ['get', `/${id}`], ['put', `/${id}`], ['delete', `/${id}`], ['post', `/${id}/publish`],
+      ['post', `/${id}/activate`], ['post', `/${id}/deactivate`], ['post', `/${id}/pricing`],
+    ];
+    for (const [method, path] of routes) {
+      const url = `/api/v1/tutors/me/services${path}`;
+      expect((await request(app.getHttpServer())[method](url)).status).toBe(401);
+      expect((await request(app.getHttpServer())[method](url).set('Authorization', `Bearer ${studentToken}`)).status).toBe(403);
+    }
   });
 
   it('creates service, configures pricing & durations, publishes, and approves via admin', async () => {
