@@ -66,6 +66,7 @@ export class PasswordRecoveryRepository implements IPasswordRecoveryRepository {
     requestId: string;
     userId: string;
     newPasswordHash: string;
+    activate?: boolean;
   }): Promise<void> {
     const now = new Date();
     await this.prisma.$transaction(async (tx) => {
@@ -88,6 +89,7 @@ export class PasswordRecoveryRepository implements IPasswordRecoveryRepository {
           passwordHash: input.newPasswordHash,
           passwordChangedAt: now,
           securityVersion: { increment: 1 },
+          ...(input.activate ? { accountStatus: 'ACTIVE', emailVerifiedAt: now } : {}),
         },
       });
 

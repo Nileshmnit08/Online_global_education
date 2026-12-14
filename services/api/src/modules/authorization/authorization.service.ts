@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
+import { assertMayManage, isLiveRole } from './account-access';
 import { AssignUserRoleDto } from './dto/authorization.dto';
 import {
   AUTHORIZATION_REPOSITORY,
@@ -28,6 +29,11 @@ export class AuthorizationService {
     return this.repo.getUserRoles(userId);
   }
 
+  private async assertMayManageTarget(actor: AuthenticatedUser, targetUserId: string, roleKey: string) {
+    const held = (await this.repo.getUserRoles(targetUserId)).filter((a) => isLiveRole(a));
+    assertMayManage(actor, [roleKey, ...held.map((a) => a.roleKey)]);
+  }
+
   async assignUserRole(
     actor: AuthenticatedUser,
     targetUserId: string,
@@ -47,6 +53,8 @@ export class AuthorizationService {
     if (role.roleKey === 'SUPER_ADMIN' && !actor.roles.includes('SUPER_ADMIN')) {
       throw new ForbiddenException('Only SUPER_ADMIN can assign SUPER_ADMIN');
     }
+
+    await this.assertMayManageTarget(actor, targetUserId, role.roleKey);
 
     if (dto.scopeType === 'INSTITUTION' && !dto.institutionId) {
       throw new BadRequestException('institutionId is required for INSTITUTION scope');
@@ -94,6 +102,7 @@ export class AuthorizationService {
     if (role?.roleKey === 'SUPER_ADMIN' && actor.userId === targetUserId) {
       throw new ForbiddenException('SUPER_ADMIN cannot revoke their own SUPER_ADMIN role');
     }
+    await this.assertMayManageTarget(actor, targetUserId, role?.roleKey ?? 'UNKNOWN');
 
     const revoked = await this.repo.revokeUserRole(targetUserId, roleId);
     if (!revoked) {

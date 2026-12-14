@@ -42,6 +42,8 @@ export interface IPasswordRecoveryRepository {
     requestId: string;
     userId: string;
     newPasswordHash: string;
+    /** Set when an invitation is accepted: the account becomes ACTIVE with a verified email. */
+    activate?: boolean;
   }): Promise<void>;
   recordSecurityEvent(input: {
     userId: string;

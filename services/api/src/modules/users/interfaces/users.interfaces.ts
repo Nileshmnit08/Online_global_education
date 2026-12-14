@@ -84,6 +84,7 @@ export interface AdminUserSummary {
   firstName: string | null;
   lastName: string | null;
   createdAt: Date;
+  lastLoginAt?: Date | null;
 }
 
 export const USERS_REPOSITORY = Symbol('USERS_REPOSITORY');
@@ -110,6 +111,8 @@ export interface IUsersRepository {
     query?: string;
     role?: string;
     status?: string;
+    group?: string;
     limit?: number;
+    offset?: number;
   }): Promise<AdminUserSummary[]>;
 }

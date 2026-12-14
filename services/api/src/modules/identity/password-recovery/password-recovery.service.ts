@@ -287,7 +287,9 @@ export class PasswordRecoveryService {
     }
 
     const user = await this.identityRepo.findUserById(record.userId);
-    if (!user || user.accountStatus !== 'ACTIVE') {
+    // An invited account is PENDING and has never had a password; this link is what activates it.
+    const invited = user?.accountStatus === 'PENDING' && !user.passwordHash;
+    if (!user || (!invited && user.accountStatus !== 'ACTIVE')) {
       throw new BadRequestException('Account is unavailable for password reset');
     }
 
@@ -298,6 +300,7 @@ export class PasswordRecoveryService {
       requestId: record.id,
       userId: user.id,
       newPasswordHash,
+      activate: invited,
     });
 
     await this.recoveryRepo.recordSecurityEvent({
@@ -322,6 +325,40 @@ export class PasswordRecoveryService {
     }
 
     return { reset: true };
+  }
+
+  /**
+   * For administrators: emails the account holder a single-use link. The link is never returned,
+   * so whoever asked for it cannot set the password themselves. The caller authorises the request.
+   */
+  async sendAccountLink(
+    user: { id: string; email: string },
+    purpose: 'INVITE' | 'RESET',
+  ): Promise<'SENT' | 'FAILED' | 'NOT_CONFIGURED'> {
+    const seconds =
+      purpose === 'INVITE' ? this.recoveryPolicy.inviteExpirySeconds : this.recoveryPolicy.resetExpirySeconds;
+    await this.recoveryRepo.revokeActiveRequests(user.id, 'EMAIL');
+    const rawToken = randomBytes(32).toString('hex');
+    await this.recoveryRepo.createResetRequest({
+      userId: user.id,
+      recoveryMethod: 'EMAIL',
+      destination: this.maskDestination(user.email),
+      tokenHash: this.hashToken(rawToken),
+      expiresAt: new Date(Date.now() + seconds * 1000),
+      maxAttempts: 1,
+    });
+
+    const url = `${this.recoveryPolicy.resetBaseUrl}?token=${rawToken}`;
+    try {
+      const result =
+        purpose === 'INVITE'
+          ? await this.emailService.sendAccountInvitationEmail(user.email, url, Math.round(seconds / 3600))
+          : await this.emailService.sendPasswordResetEmail(user.email, url, Math.round(seconds / 60));
+      if (!this.emailService.deliversMail) return 'NOT_CONFIGURED';
+      return result.status === 'FAILED' ? 'FAILED' : 'SENT';
+    } catch {
+      return 'FAILED';
+    }
   }
 
   async getOwnSecurityEvents(

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../../database/prisma.service';
 import {
@@ -123,6 +124,11 @@ export class UsersRepository implements IUsersRepository {
           where: { userId, revokedAt: null },
           data: { revokedAt: new Date() },
         });
+        // An unused reset or invitation link must not outlive the deactivation.
+        await tx.passwordResetRequest.updateMany({
+          where: { userId, consumedAt: null, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
       }
     });
   }
@@ -131,10 +137,21 @@ export class UsersRepository implements IUsersRepository {
     query?: string;
     role?: string;
     status?: string;
+    group?: string;
     limit?: number;
+    offset?: number;
   }): Promise<AdminUserSummary[]> {
+    const holds = (codes: string[]) => ({ userRoles: { some: { status: 'ACTIVE', role: { code: { in: codes } } } } });
+    const groups: Record<string, Prisma.UserWhereInput> = {
+      administrators: holds(['SUPER_ADMIN', 'PLATFORM_ADMIN', 'INSTITUTION_ADMIN', 'FINANCE_ADMIN']),
+      tutors: holds(['TUTOR', 'TEACHER']),
+      students: holds(['STUDENT']),
+      pending: { accountStatus: 'PENDING' },
+      deactivated: { accountStatus: { in: ['SUSPENDED', 'LOCKED', 'CLOSED'] } },
+    };
     const rows = await this.prisma.user.findMany({
       where: {
+        AND: filter.group && groups[filter.group] ? [groups[filter.group]] : [],
         deletedAt: null,
         ...(filter.status ? { accountStatus: filter.status } : {}),
         ...(filter.query
@@ -142,6 +159,8 @@ export class UsersRepository implements IUsersRepository {
               OR: [
                 { normalizedEmail: { contains: filter.query.toLowerCase() } },
                 { normalizedMobile: { contains: filter.query } },
+                { profile: { is: { firstName: { contains: filter.query, mode: 'insensitive' as const } } } },
+                { profile: { is: { lastName: { contains: filter.query, mode: 'insensitive' as const } } } },
               ],
             }
           : {}),
@@ -153,11 +172,20 @@ export class UsersRepository implements IUsersRepository {
         profile: true,
         userRoles: { where: { status: 'ACTIVE' }, include: { role: true } },
       },
+      skip: filter.offset ?? 0,
       take: filter.limit ?? 50,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
     });
 
+    const logins = await this.prisma.authenticationEvent.groupBy({
+      by: ['userId'],
+      where: { eventType: 'LOGIN_SUCCEEDED', userId: { in: rows.map((u) => u.id) } },
+      _max: { createdAt: true },
+    });
+    const lastLogin = new Map(logins.map((l) => [l.userId, l._max.createdAt]));
+
     return rows.map((u) => ({
+      lastLoginAt: lastLogin.get(u.id) ?? null,
       id: u.id,
       email: u.email,
       mobileNumber: u.mobileNumber,

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
+import { isLiveRole } from '../authorization/account-access';
 import {
   AuthEventInput,
   CreateUserInput,
@@ -32,7 +33,8 @@ export class IdentityRepository implements IIdentityRepository {
       securityVersion: row.securityVersion,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
-      roles: row.userRoles.map((ur) => ur.role.code),
+      // Revoked and expired assignments stay in the table for history but grant nothing.
+      roles: row.userRoles.filter((ur) => isLiveRole(ur)).map((ur) => ur.role.code),
     };
   }
 

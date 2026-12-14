@@ -202,19 +202,29 @@ export class AuthorizationRepository implements IAuthorizationRepository {
     expiresAt: Date | null;
     assignedBy: string;
   }): Promise<UserRoleAssignmentRecord> {
-    const ur = await this.prisma.userRole.create({
-      data: {
-        userId: input.userId,
-        roleId: input.roleId,
-        scopeType: input.scopeType,
-        institutionId: input.institutionId,
-        organisationId: input.organisationId,
-        expiresAt: input.expiresAt,
-        assignedBy: input.assignedBy,
-        status: 'ACTIVE',
-      },
-      include: { role: true },
+    const data = {
+      userId: input.userId,
+      roleId: input.roleId,
+      scopeType: input.scopeType,
+      institutionId: input.institutionId,
+      organisationId: input.organisationId,
+      expiresAt: input.expiresAt,
+      assignedBy: input.assignedBy,
+      status: 'ACTIVE',
+    };
+    // A revoked assignment keeps its row and the table is unique on user, role and institution,
+    // so assigning the same role again revives that row.
+    const earlier = await this.prisma.userRole.findFirst({
+      where: { userId: input.userId, roleId: input.roleId, institutionId: input.institutionId },
+      select: { id: true },
     });
+    const ur = earlier
+      ? await this.prisma.userRole.update({
+          where: { id: earlier.id },
+          data: { ...data, assignedAt: new Date() },
+          include: { role: true },
+        })
+      : await this.prisma.userRole.create({ data, include: { role: true } });
     return {
       id: ur.id,
       userId: ur.userId,

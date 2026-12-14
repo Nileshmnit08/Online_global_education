@@ -30,6 +30,7 @@ import { LearningAnalyticsModule } from './modules/learning-analytics/learning-a
 import { LearningContentModule } from './modules/learning-content/learning-content.module';
 import { LearningDeliveryModule } from './modules/learning-delivery/learning-delivery.module';
 import { UsersModule } from './modules/users/users.module';
+import { AccountAdminModule } from './modules/account-admin/account-admin.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { UsersModule } from './modules/users/users.module';
     IdentityModule,
     AuthorizationModule,
     UsersModule,
+    AccountAdminModule,
     AcademicModule,
     EnrolmentModule,
     StudentsModule,

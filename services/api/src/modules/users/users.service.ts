@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Inject,
   Injectable,
   ForbiddenException,
@@ -13,6 +14,7 @@ import {
   AUTHORIZATION_REPOSITORY,
   IAuthorizationRepository,
 } from '../authorization/interfaces/authorization.interfaces';
+import { assertMayManage } from '../authorization/account-access';
 import {
   AuthenticatedUser,
   IDENTITY_REPOSITORY,
@@ -197,8 +199,9 @@ export class UsersService {
     if (targetUserId === actor.userId) {
       throw new ForbiddenException('You cannot change the status of your own account.');
     }
-    if (target.roles.includes('SUPER_ADMIN') && !actor.roles.includes('SUPER_ADMIN')) {
-      throw new ForbiddenException('Only a super administrator can change a super administrator’s account.');
+    assertMayManage(actor, target.roles);
+    if (dto.status === 'ACTIVE' && !target.passwordHash) {
+      throw new BadRequestException('This person has not set a password yet. Resend the invitation instead.');
     }
 
     const revokeSessions = ['SUSPENDED', 'LOCKED', 'CLOSED'].includes(dto.status);

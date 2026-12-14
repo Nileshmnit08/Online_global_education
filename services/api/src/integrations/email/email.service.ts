@@ -6,6 +6,7 @@ import {
   EmailSendResult,
 } from './email-provider.interface';
 import {
+  renderAccountInvitationEmail,
   renderPasswordChangedNotificationEmail,
   renderPasswordResetRequestEmail,
   renderSuspiciousRecoveryActivityEmail,
@@ -38,6 +39,23 @@ export class EmailService {
       'SUPPORT_EMAIL',
       'support@globaledu.example.com',
     );
+  }
+
+  /** False while only the mock adapter is bound, so callers never claim that mail was delivered. */
+  get deliversMail(): boolean {
+    return !this.provider.providerName.startsWith('mock');
+  }
+
+  async sendAccountInvitationEmail(to: string, setupUrl: string, expiryHours: number): Promise<EmailSendResult> {
+    const rendered = renderAccountInvitationEmail({
+      platformName: this.platformName,
+      brandPrimaryColor: this.brandColor,
+      supportEmail: this.supportEmail,
+      language: 'en',
+      resetUrl: setupUrl,
+      expiryMinutes: expiryHours * 60,
+    });
+    return this.provider.sendEmail({ to, from: this.fromAddress, ...rendered });
   }
 
   async sendVerificationEmail(

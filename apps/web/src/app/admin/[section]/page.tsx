@@ -1,6 +1,5 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
 import { notFound, useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type ReactNode } from 'react';
 import { AdminAnalyticsDashboard } from '@admin/analytics/AdminAnalyticsDashboard';
@@ -11,45 +10,17 @@ import { AdminReviewModerationQueue } from '@admin/tutors/AdminReviewModerationQ
 import { AdminTutorPublicationQueue } from '@admin/tutors/AdminTutorPublicationQueue';
 import { AdminTutorServicesQueue } from '@admin/tutors/AdminTutorServicesQueue';
 import { AdminTutorVerificationConsole } from '@admin/tutors/AdminTutorVerificationConsole';
-import { AdminUserManagementPage, type AdminUserRow } from '@admin/users/AdminUserManagementPage';
-import { Query, useApi } from '@/components/query';
+import { Accounts } from '@/components/admin-users/accounts';
 import { ProfileSection } from '@/components/sections/profile';
 import { Button, ComingSoon, cx, Field, Unavailable } from '@/components/ui';
-import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
-
-function UserList() {
-  const queryClient = useQueryClient();
-  const [filter, setFilter] = useState('');
-  const users = useApi<AdminUserRow[]>(`/admin/users${filter}`);
-  return (
-    <>
-      <Query query={users}>
-        {(rows) => (
-          <AdminUserManagementPage
-            users={rows}
-            onSearch={async (f) => {
-              const q = new URLSearchParams(Object.entries(f).filter((e): e is [string, string] => !!e[1])).toString();
-              setFilter(q ? `?${q}` : '');
-            }}
-            onUpdateStatus={async (userId, status) => {
-              await api(`/admin/users/${userId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
-              await queryClient.invalidateQueries();
-            }}
-          />
-        )}
-      </Query>
-      <p className="text-xs text-slate-500">The list shows at most 50 accounts; use search to find others. Role assignment screens are not connected yet.</p>
-    </>
-  );
-}
 
 function Users({ token }: { token: string }) {
   const initial = useSearchParams().get('tab') ?? 'users';
   const [tab, setTab] = useState(initial);
   const props = { apiBaseUrl: '', accessToken: token };
   const tabs: [string, string, () => ReactNode][] = [
-    ['users', 'Users', () => <UserList />],
+    ['users', 'Users', () => <Accounts />],
     ['verification', 'Tutor verification', () => <AdminTutorVerificationConsole {...props} />],
     ['services', 'Services', () => <AdminTutorServicesQueue {...props} />],
     ['publications', 'Publications', () => <AdminTutorPublicationQueue {...props} />],

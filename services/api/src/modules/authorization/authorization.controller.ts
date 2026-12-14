@@ -15,7 +15,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { CurrentUser } from '../../common/decorators/auth.decorators';
+import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import { AuthorizationService } from './authorization.service';
 import { RequirePermissions } from './decorators/authorization.decorators';
@@ -51,6 +51,8 @@ export class AuthorizationController {
     return this.roleService.listRoles();
   }
 
+  // Editing what a role may do is a way to promote oneself, so it is for Super Admins only.
+  @Roles('SUPER_ADMIN')
   @RequirePermissions('role.manage')
   @Post('roles')
   @ApiOperation({ summary: 'Create a custom role' })
@@ -70,6 +72,8 @@ export class AuthorizationController {
     return this.roleService.getRole(id);
   }
 
+  // Editing what a role may do is a way to promote oneself, so it is for Super Admins only.
+  @Roles('SUPER_ADMIN')
   @RequirePermissions('role.manage')
   @Put('roles/:id')
   @ApiOperation({ summary: 'Update role metadata or status' })
@@ -82,6 +86,8 @@ export class AuthorizationController {
     return this.roleService.updateRole(user.userId, id, dto);
   }
 
+  // Editing what a role may do is a way to promote oneself, so it is for Super Admins only.
+  @Roles('SUPER_ADMIN')
   @RequirePermissions('role.manage')
   @Delete('roles/:id')
   @ApiOperation({ summary: 'Deactivate a custom role' })
@@ -100,6 +106,8 @@ export class AuthorizationController {
     return this.permissionService.listAllPermissions();
   }
 
+  // Editing what a role may do is a way to promote oneself, so it is for Super Admins only.
+  @Roles('SUPER_ADMIN')
   @RequirePermissions('role.manage')
   @Put('roles/:id/permissions')
   @ApiOperation({ summary: 'Assign permissions to a role' })

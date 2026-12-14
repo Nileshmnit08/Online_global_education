@@ -1,14 +1,20 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDateString,
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
   MinLength,
 } from 'class-validator';
 import { ACCOUNT_LIFECYCLE_STATUSES } from '../interfaces/users.interfaces';
+
+export const ADMIN_USER_GROUPS = ['administrators', 'tutors', 'students', 'pending', 'deactivated'] as const;
 
 export class UpdateProfileDto {
   @ApiPropertyOptional({ example: 'Aarav' })
@@ -158,4 +164,24 @@ export class SearchUsersQueryDto {
   @IsOptional()
   @IsIn(ACCOUNT_LIFECYCLE_STATUSES)
   status?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_USER_GROUPS })
+  @IsOptional()
+  @IsIn(ADMIN_USER_GROUPS)
+  group?: string;
+
+  @ApiPropertyOptional({ default: 50, maximum: 100 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+
+  @ApiPropertyOptional({ default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  offset?: number;
 }

@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 @Injectable()
 export class PasswordRecoveryPolicy {
   readonly resetExpirySeconds: number;
+  readonly inviteExpirySeconds: number;
   readonly resetBaseUrl: string;
   readonly mobileRecoveryEnabled: boolean;
   readonly minPasswordLength: number;
@@ -14,6 +15,9 @@ export class PasswordRecoveryPolicy {
   constructor(configService: ConfigService) {
     this.resetExpirySeconds = Number(
       configService.get<number>('PASSWORD_RESET_EXPIRY_SECONDS', 900),
+    );
+    this.inviteExpirySeconds = Number(
+      configService.get<number>('INVITE_EXPIRY_SECONDS', 259200),
     );
     this.resetBaseUrl = configService.get<string>(
       'PASSWORD_RESET_BASE_URL',

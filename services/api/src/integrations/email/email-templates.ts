@@ -82,6 +82,25 @@ export function renderPasswordResetRequestEmail(ctx: EmailTemplateContext) {
   return { subject, htmlBody, textBody };
 }
 
+export function renderAccountInvitationEmail(ctx: EmailTemplateContext) {
+  const hours = Math.round((ctx.expiryMinutes ?? 4320) / 60);
+  const subject = `Set up your account — ${ctx.platformName}`;
+  const htmlBody = `
+<!DOCTYPE html>
+<html lang="${ctx.language}">
+<body style="font-family: Arial, sans-serif; background: #f6f8fb; padding: 24px; color: #1f2937;">
+  <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 32px;">
+    <h2 style="color: ${ctx.brandPrimaryColor}; margin-top: 0;">Your account is ready to set up</h2>
+    <p>An administrator created a ${ctx.platformName} account for this address. Choose your password to activate it. This link works once and expires in ${hours} hours.</p>
+    <p><a href="${ctx.resetUrl}" style="display:inline-block;padding:12px 20px;background:${ctx.brandPrimaryColor};color:#fff;text-decoration:none;border-radius:6px;">Choose a password</a></p>
+    <p style="font-size: 12px; color: #6b7280;">If you were not expecting this, ignore it or contact ${ctx.supportEmail ?? 'support'}.</p>
+  </div>
+</body>
+</html>`.trim();
+  const textBody = `Set up your ${ctx.platformName} account: ${ctx.resetUrl} (works once, expires in ${hours} hours).`;
+  return { subject, htmlBody, textBody };
+}
+
 export function renderPasswordChangedNotificationEmail(ctx: EmailTemplateContext) {
   const subject = `Your password was changed — ${ctx.platformName}`;
   const htmlBody = `

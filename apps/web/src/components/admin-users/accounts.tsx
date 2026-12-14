@@ -1,0 +1,294 @@
+'use client';
+
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState, type FormEvent } from 'react';
+import { control, ConfirmButton, Labelled, Problem } from '@/components/admin-courses/shared';
+import { Query, useApi } from '@/components/query';
+import { Button, Card, cx, EmptyState, Table } from '@/components/ui';
+import {
+  assignableRoles, deliveryMessage, fullName, GROUPS, mayManage, PAGE_SIZE, roleLabel,
+  type Account, type AccountEvent, type AccountRow, type Delivery,
+} from '@/lib/accounts';
+import { api } from '@/lib/api';
+import { words } from '@/lib/discovery';
+import { ACCOUNT_STATUSES, day } from '@/lib/oversight';
+import { useSession } from '@/lib/session';
+
+const send = <T,>(method: string, path: string, body?: unknown) =>
+  api<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+const Notice = ({ notice }: { notice: { ok: boolean; text: string } | null }) =>
+  notice ? (
+    <p role="status" className={cx('rounded-lg px-3 py-2 text-sm', notice.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900')}>{notice.text}</p>
+  ) : null;
+
+export function Accounts() {
+  const { user } = useSession();
+  const [group, setGroup] = useState('');
+  const [text, setText] = useState('');
+  const [search, setSearch] = useState('');
+  const [role, setRole] = useState('');
+  const [status, setStatus] = useState('');
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => { setSearch(text.trim()); setPage(1); }, 300);
+    return () => clearTimeout(t);
+  }, [text]);
+
+  // One row more than a page, so we know whether there is a next page.
+  const params = new URLSearchParams({ limit: String(PAGE_SIZE + 1), offset: String((page - 1) * PAGE_SIZE) });
+  if (group) params.set('group', group);
+  if (search) params.set('query', search);
+  if (role) params.set('role', role);
+  if (status) params.set('status', status);
+  const list = useApi<AccountRow[]>(`/admin/users?${params}`);
+  const actorRoles = user?.roles ?? [];
+
+  if (selected) return <AccountDetail id={selected} onBack={() => setSelected(null)} />;
+
+  const reset = (apply: () => void) => { apply(); setPage(1); };
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">User and credential management</h2>
+        {!creating && <Button variant="accent" onClick={() => { setCreating(true); setNotice(null); }}>Create user</Button>}
+      </div>
+      <Notice notice={notice} />
+      {creating && <CreateAccount roles={assignableRoles(actorRoles)} onClose={() => setCreating(false)} onCreated={(n) => { setCreating(false); setNotice(n); }} />}
+      <div role="group" aria-label="Account groups" className="flex flex-wrap gap-2">
+        {GROUPS.map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={group === id} onClick={() => reset(() => setGroup(id))} className={cx('min-h-11 rounded-lg px-3 text-sm font-semibold', group === id ? 'bg-slate-900 text-white' : 'border border-slate-300 bg-white')}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <Card>
+        <div className="mb-3 grid gap-3 sm:grid-cols-3">
+          <Labelled label="Search by name, email or phone">
+            <input type="search" className={control} value={text} maxLength={100} onChange={(e) => setText(e.target.value)} />
+          </Labelled>
+          <Labelled label="Role">
+            <select className={control} value={role} onChange={(e) => reset(() => setRole(e.target.value))}>
+              <option value="">Any role</option>
+              {['SUPER_ADMIN', 'PLATFORM_ADMIN', 'TUTOR', 'STUDENT', 'PARENT'].map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+            </select>
+          </Labelled>
+          <Labelled label="Account status">
+            <select className={control} value={status} onChange={(e) => reset(() => setStatus(e.target.value))}>
+              <option value="">Any status</option>
+              {ACCOUNT_STATUSES.map((s) => <option key={s} value={s}>{words(s)}</option>)}
+            </select>
+          </Labelled>
+        </div>
+        <Query query={list}>
+          {(rows) => (
+            <>
+              {rows.length ? (
+                <Table
+                  head={['Name', 'Email', 'Role', 'Status', 'Registered', 'Last sign-in', 'Actions']}
+                  rows={rows.slice(0, PAGE_SIZE).map((a) => [
+                    fullName(a),
+                    <span key="e" className="break-all">{a.email ?? '—'}</span>,
+                    a.roles.map(roleLabel).join(', ') || 'No role',
+                    words(a.accountStatus),
+                    day(a.createdAt),
+                    a.lastLoginAt ? day(a.lastLoginAt) : 'Never',
+                    <button key="v" type="button" className="min-h-11 font-semibold text-(--accent) underline" onClick={() => setSelected(a.id)}>
+                      View<span className="sr-only"> {fullName(a)}</span>
+                    </button>,
+                  ])}
+                />
+              ) : <EmptyState title="No accounts match" />}
+              <div className="mt-3 flex items-center gap-2">
+                <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
+                <span className="text-sm">Page {page}</span>
+                <Button variant="outline" disabled={rows.length <= PAGE_SIZE} onClick={() => setPage(page + 1)}>Next</Button>
+              </div>
+            </>
+          )}
+        </Query>
+      </Card>
+    </div>
+  );
+}
+
+function CreateAccount({ roles, onClose, onCreated }: {
+  roles: string[]; onClose: () => void; onCreated: (notice: { ok: boolean; text: string }) => void;
+}) {
+  const client = useQueryClient();
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', role: 'STUDENT', mobileNumber: '' });
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value });
+  const create = useMutation({
+    mutationFn: () => send<{ delivery: Delivery }>('POST', '/admin/users', {
+      firstName: form.firstName.trim(), email: form.email.trim(), role: form.role,
+      lastName: form.lastName.trim() || undefined, mobileNumber: form.mobileNumber.trim() || undefined,
+    }),
+    onSuccess: ({ delivery }) => {
+      void client.invalidateQueries();
+      const mail = deliveryMessage(delivery, 'invitation');
+      onCreated({ ok: mail.ok, text: `Account created and waiting for the person to set a password. ${mail.text}` });
+    },
+  });
+  const submit = (e: FormEvent) => { e.preventDefault(); create.mutate(); };
+  return (
+    <Card title="Create user">
+      <form aria-label="Create user" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        <Labelled label="First name"><input className={control} required maxLength={100} value={form.firstName} onChange={set('firstName')} /></Labelled>
+        <Labelled label="Last name"><input className={control} maxLength={100} value={form.lastName} onChange={set('lastName')} /></Labelled>
+        <Labelled label="Email address"><input type="email" className={control} required maxLength={255} value={form.email} onChange={set('email')} /></Labelled>
+        <Labelled label="Phone (optional)"><input type="tel" className={control} value={form.mobileNumber} onChange={set('mobileNumber')} /></Labelled>
+        <Labelled label="Role of the new account">
+          <select className={control} value={form.role} onChange={set('role')}>
+            {roles.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+          </select>
+        </Labelled>
+        <p className="self-end text-xs text-slate-600">You do not choose a password. The person sets their own from a single-use link, and the account becomes active then.</p>
+        <div className="flex gap-2 sm:col-span-2">
+          <Button type="submit" variant="accent" busy={create.isPending}>Create and invite</Button>
+          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+        </div>
+        <div className="sm:col-span-2"><Problem error={create.error} /></div>
+      </form>
+    </Card>
+  );
+}
+
+function AccountDetail({ id, onBack }: { id: string; onBack: () => void }) {
+  const account = useApi<Account>(`/admin/users/${id}`, { refetchOnMount: 'always' });
+  return (
+    <div className="space-y-4">
+      <button type="button" className="min-h-11 text-sm font-semibold text-(--accent) underline" onClick={onBack}>Back to all users</button>
+      <Query query={account}>{(a) => <AccountCards account={a} />}</Query>
+    </div>
+  );
+}
+
+function AccountCards({ account: a }: { account: Account }) {
+  const { user } = useSession();
+  const client = useQueryClient();
+  const actorRoles = user?.roles ?? [];
+  const self = user?.id === a.id;
+  const allowed = mayManage(actorRoles, a.roles);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [name, setName] = useState({ firstName: a.firstName ?? '', lastName: a.lastName ?? '', mobileNumber: a.mobileNumber ?? '', email: a.email ?? '' });
+  const [role, setRole] = useState(a.roles[0] ?? 'STUDENT');
+  const [reason, setReason] = useState('');
+  const history = useApi<AccountEvent[]>(`/admin/users/${a.id}/audit-logs`, { refetchOnMount: 'always' });
+
+  const act = useMutation({
+    mutationFn: (run: () => Promise<{ ok: boolean; text: string }>) => run(),
+    onMutate: () => setNotice(null),
+    onSuccess: (result) => { setNotice(result); setReason(''); void client.invalidateQueries(); },
+  });
+  const done = (text: string) => ({ ok: true, text });
+  const path = `/admin/users/${a.id}`;
+  const setStatus = (status: string, text: string) =>
+    act.mutate(async () => { await send('PATCH', `${path}/status`, { status, reason: reason.trim() || undefined }); return done(text); });
+
+  const saveProfile = (e: FormEvent) => {
+    e.preventDefault();
+    act.mutate(async () => {
+      await send('PATCH', path, {
+        ...(name.firstName.trim() ? { firstName: name.firstName.trim() } : {}),
+        lastName: name.lastName.trim(),
+        ...(name.mobileNumber.trim() !== (a.mobileNumber ?? '') ? { mobileNumber: name.mobileNumber.trim() || undefined } : {}),
+        ...(a.invitationPending && name.email.trim() !== a.email ? { email: name.email.trim() } : {}),
+      });
+      return done('Profile saved.');
+    });
+  };
+
+  return (
+    <>
+      <Card title={fullName(a)}>
+        <dl className="grid gap-3 text-sm sm:grid-cols-3">
+          {[
+            ['Email', a.email ?? '—'],
+            ['Role', a.roles.map(roleLabel).join(', ') || 'No role'],
+            ['Status', words(a.accountStatus)],
+            ['Registered', day(a.createdAt)],
+            ['Last sign-in', a.lastLoginAt ? day(a.lastLoginAt) : 'Never'],
+            ['Signed-in devices', a.activeSessions],
+          ].map(([label, value]) => (
+            <div key={label}><dt className="text-xs uppercase text-slate-500">{label}</dt><dd className="break-all font-semibold">{value}</dd></div>
+          ))}
+        </dl>
+        {a.invitationPending && <p className="mt-3 text-sm text-slate-600">No password has been set yet.</p>}
+      </Card>
+      <Notice notice={notice} />
+      <Problem error={act.error} />
+      {!allowed ? (
+        <p className="text-sm text-slate-600">Only a super administrator can manage this account.</p>
+      ) : (
+        <>
+          <Card title="Edit profile">
+            <form aria-label="Edit profile" onSubmit={saveProfile} className="grid gap-3 sm:grid-cols-2">
+              <Labelled label="First name"><input className={control} maxLength={100} value={name.firstName} onChange={(e) => setName({ ...name, firstName: e.target.value })} /></Labelled>
+              <Labelled label="Last name"><input className={control} maxLength={100} value={name.lastName} onChange={(e) => setName({ ...name, lastName: e.target.value })} /></Labelled>
+              <Labelled label="Phone"><input type="tel" className={control} value={name.mobileNumber} onChange={(e) => setName({ ...name, mobileNumber: e.target.value })} /></Labelled>
+              {a.invitationPending && (
+                <Labelled label="Email (can change until the invitation is accepted)"><input type="email" className={control} value={name.email} onChange={(e) => setName({ ...name, email: e.target.value })} /></Labelled>
+              )}
+              <div className="sm:col-span-2"><Button type="submit" variant="outline" busy={act.isPending}>Save profile</Button></div>
+            </form>
+          </Card>
+
+          <Card title="Password and sign-in">
+            <p className="mb-3 text-sm text-slate-600">Passwords cannot be viewed or set here. Links go to the account’s own email address.</p>
+            <div className="flex flex-wrap gap-2">
+              {a.invitationPending && a.accountStatus === 'PENDING' && (
+                <ConfirmButton label="Resend invitation" question="Send a new link? The old one stops working." busy={act.isPending}
+                  onConfirm={() => act.mutate(async () => deliveryMessage((await send<{ delivery: Delivery }>('POST', `${path}/invite`)).delivery, 'invitation'))} />
+              )}
+              {!a.invitationPending && a.accountStatus === 'ACTIVE' && (
+                <ConfirmButton label="Reset password" question="Email this person a password reset link?" busy={act.isPending}
+                  onConfirm={() => act.mutate(async () => deliveryMessage((await send<{ delivery: Delivery }>('POST', `${path}/reset-password`)).delivery, 'password reset'))} />
+              )}
+              <ConfirmButton label="Sign out everywhere" question="End every session on this account?" busy={act.isPending}
+                onConfirm={() => act.mutate(async () => { await send('POST', `${path}/revoke-sessions`); return done('Signed out everywhere.'); })} />
+            </div>
+          </Card>
+
+          {!self && (
+            <Card title="Role and access">
+              <div className="mb-4 flex flex-wrap items-end gap-2">
+                <Labelled label="Change role to" className="w-56">
+                  <select className={control} value={role} onChange={(e) => setRole(e.target.value)}>
+                    {assignableRoles(actorRoles).map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+                  </select>
+                </Labelled>
+                <ConfirmButton label="Change role" question={`Make this account ${roleLabel(role)}?`} busy={act.isPending}
+                  onConfirm={() => act.mutate(async () => { await send('PUT', `${path}/role`, { role }); return done('Role changed.'); })} />
+              </div>
+              {a.accountStatus === 'ACTIVE' || a.accountStatus === 'PENDING' ? (
+                <div className="space-y-2">
+                  <Labelled label="Reason for deactivating" className="max-w-md">
+                    <input className={control} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+                  </Labelled>
+                  {reason.trim()
+                    ? <ConfirmButton label="Deactivate account" question="They are signed out and cannot sign in. Their records are kept." busy={act.isPending}
+                        onConfirm={() => setStatus('SUSPENDED', 'Account deactivated.')} />
+                    : <p className="text-xs text-slate-500">Give a reason to deactivate this account.</p>}
+                </div>
+              ) : (
+                <ConfirmButton label="Activate account" question="Let this person use the account again?" busy={act.isPending}
+                  onConfirm={() => setStatus(a.invitationPending ? 'PENDING' : 'ACTIVE', a.invitationPending ? 'Restored. Resend the invitation so they can set a password.' : 'Account activated.')} />
+              )}
+            </Card>
+          )}
+        </>
+      )}
+      <Card title="Account history">
+        <Query query={history}>
+          {(rows) => rows.length
+            ? <Table head={['When', 'What', 'By']} rows={rows.map((e) => [new Date(e.createdAt).toLocaleString(), words(e.action), e.actorEmail ?? 'System'])} />
+            : <EmptyState title="No administrative changes recorded" />}
+        </Query>
+      </Card>
+    </>
+  );
+}
