@@ -62,7 +62,7 @@ export function CourseGate({ courseId, children }: { courseId: string; children:
     return (
       <div role="alert" className="rounded-2xl border border-slate-200 bg-white p-6 text-center">
         <h2 className="text-lg font-bold">This course is not available to you</h2>
-        <p className="mt-1 text-sm text-slate-600">It is not one of the courses linked to your teaching profile. Courses of other tutors cannot be opened.</p>
+        <p className="mt-1 text-sm text-slate-600">It is not one of the courses assigned to you. Courses of other tutors cannot be opened.</p>
         <Link href="/tutor/courses" className="mt-3 inline-block font-semibold text-(--accent) underline">Back to my courses</Link>
       </div>
     );

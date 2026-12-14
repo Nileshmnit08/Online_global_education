@@ -19,6 +19,7 @@ import { RolesGuard } from '../../identity/guards/roles.guard';
 import { IDENTITY_REPOSITORY } from '../../identity/interfaces/identity.interfaces';
 import { JwtStrategy } from '../../identity/strategies/jwt.strategy';
 import { InMemoryIdentityRepository } from '../../identity/tests/in-memory-identity.repository';
+import { LEARNING_CONTENT_REPOSITORY } from '../../learning-content/learning-content.service';
 import { PrivateObjectStorageAdapter } from '../../learning-content/storage/private-object-storage.adapter';
 import { AssessmentsController } from '../assessments.controller';
 import { ASSESSMENTS_REPOSITORY, AssessmentsService } from '../assessments.service';
@@ -56,6 +57,10 @@ describe('EDU-034: Assessments & Examinations API Integration Tests', () => {
         AnswerEvaluationService,
         { provide: ASSESSMENTS_REPOSITORY, useValue: repo },
         AssessmentsService,
+        {
+          provide: LEARNING_CONTENT_REPOSITORY,
+          useValue: { isTutorAssignedToCourse: async () => true, isUserEnrolledInCourse: async () => true },
+        },
         { provide: IDENTITY_REPOSITORY, useValue: identityRepo },
         { provide: AUTHORIZATION_REPOSITORY, useValue: authzRepo },
         PermissionService,
@@ -149,6 +154,7 @@ describe('EDU-034: Assessments & Examinations API Integration Tests', () => {
       .set('Authorization', `Bearer ${tutorToken}`)
       .send({
         title: 'Cell Biology Quiz Exam',
+        courseId: '6f1c2b9e-1111-4222-8333-444455556666',
         durationMinutes: 30,
         startAt: new Date(Date.now() - 60_000).toISOString(),
         endAt: new Date(Date.now() + 3600_000).toISOString(),

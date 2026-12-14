@@ -5,6 +5,7 @@
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../../../database/prisma.service';
 import { PrismaLearningContentRepository } from '../learning-content.repository';
+import { tutorCourseIds } from '../tutor-course-access';
 
 const url = process.env.TEST_DATABASE_URL;
 if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
@@ -119,6 +120,21 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     const archived = await tutor();
     await instruct(archived.userId, await group(courseA, 'ARCHIVED'));
     for (const t of [ended, inactive, archived]) expect(await can(t.userId, courseA)).toBe(false);
+  });
+
+  it('lists exactly the courses it grants, from all three kinds of link', async () => {
+    const t = await tutor();
+    await instruct(t.userId, await group(courseA));
+    const g = await group(courseA);
+    await prisma.$executeRawUnsafe(
+      `insert into group_subjects (group_id, subject_id, course_id, instructor_id) values ($1::uuid,$2::uuid,$3::uuid,$4::uuid)`,
+      g,
+      subjectId,
+      courseB,
+      t.userId,
+    );
+    expect((await tutorCourseIds(prisma, t.userId)).sort()).toEqual([courseA, courseB].sort());
+    expect(await tutorCourseIds(prisma, (await tutor()).userId)).toEqual([]);
   });
 
   it('gives no access to an unknown user', async () => {

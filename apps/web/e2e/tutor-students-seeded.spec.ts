@@ -44,13 +44,13 @@ const both = async (page: Page, name: string) => {
 };
 const card = (page: Page, text: string) => main(page).getByText(text, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
 
-test('the tutor sees only the student enrolled in their own course, by id, with dashes for what is not recorded', async ({ page }) => {
+test('the tutor sees only the student enrolled in their own course, by name, with dashes for what is not recorded', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, '/tutor/students');
   const rows = main(page).getByRole('row').filter({ has: page.getByRole('cell') });
   await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText(label(ids.a));
+  await expect(rows.first()).toContainText('Demo Student');
   await expect(rows.first()).toContainText('Algebra Basics');
   await expect(main(page)).not.toContainText(label(ids.b)); // the other tutor's student
   await expect(main(page)).not.toContainText(/Second Student|student2@|student@example/);
@@ -58,11 +58,11 @@ test('the tutor sees only the student enrolled in their own course, by id, with 
   await expect(card(page, 'Active Students')).toContainText('—');
   await expect(card(page, 'Attendance Rate')).toContainText('—');
   await expect(card(page, 'Pending Academic Activities')).toContainText(/[0-9]/);
-  await main(page).getByLabel('Search by student ID or course').fill('ffffffff');
+  await main(page).getByLabel('Search by name, ID or course').fill('ffffffff');
   await expect(main(page).getByText('No students match these filters')).toBeVisible();
-  await main(page).getByLabel('Search by student ID or course').fill(ids.a.slice(0, 6));
+  await main(page).getByLabel('Search by name, ID or course').fill(ids.a.slice(0, 6));
   await expect(rows).toHaveCount(1);
-  await main(page).getByLabel('Search by student ID or course').fill('');
+  await main(page).getByLabel('Search by name, ID or course').fill('');
   await both(page, 'students');
 });
 
@@ -70,7 +70,7 @@ test('the profile and progress page show only permitted, explained figures', asy
   await page.setViewportSize({ width: 1440, height: 900 });
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, `/tutor/students/${ids.a}`);
-  await expect(main(page).getByRole('heading', { name: label(ids.a) })).toBeVisible();
+  await expect(main(page).getByRole('heading', { name: 'Demo Student' })).toBeVisible();
   await expect(main(page)).toContainText('Not shown to tutors');
   await expect(main(page)).toContainText('Course progress');
   await expect(main(page)).not.toContainText(/Overall performance|student@example|parent@/i);
@@ -108,7 +108,7 @@ test('examinations, attendance and activity are honest about what exists', async
   await expect(main(page).getByRole('button', { name: /record|present|absent|save/i })).toHaveCount(0);
   await both(page, 'student-attendance');
   await ready(page, `/tutor/students/${ids.a}/activity`);
-  await expect(main(page).getByRole('listitem').first()).toContainText(/Submitted|Evaluation released|Revision requested/);
+  await expect(main(page).getByRole('listitem').filter({ hasText: /Submitted|Evaluation released|Revision requested/ }).first()).toBeVisible();
   await expect(main(page)).toContainText('have no tutor-facing record');
   await both(page, 'student-activity');
 });
@@ -131,6 +131,7 @@ test('a second tutor with no linked courses sees no students and cannot open thi
   await logIn(page, 'tutor2', /\/tutor\/dashboard/);
   await ready(page, '/tutor/students');
   await expect(main(page)).not.toContainText(label(ids.a));
+  await expect(main(page)).not.toContainText('Demo Student');
   await ready(page, `/tutor/students/${ids.a}`);
   await expect(main(page)).toContainText(/outside your assigned academic scope|not available|not found/i);
   await expect(main(page)).not.toContainText('Course progress');

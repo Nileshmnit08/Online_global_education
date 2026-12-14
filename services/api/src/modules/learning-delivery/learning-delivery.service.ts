@@ -36,6 +36,7 @@ import { VideoPlaybackDescriptor } from './interfaces/video-provider.interface';
 export const LEARNING_DELIVERY_REPOSITORY = 'LEARNING_DELIVERY_REPOSITORY';
 
 const MAX_HEARTBEAT_DELTA_SECONDS = 60;
+const WATCH_CLOCK_TOLERANCE_SECONDS = 5;
 const VIDEO_COMPLETION_THRESHOLD_RATIO = 0.8;
 
 const ADMIN_ROLES = new Set([
@@ -333,7 +334,18 @@ export class LearningDeliveryService {
       Math.max(dto.deltaWatchedSeconds ?? 0, 0),
       MAX_HEARTBEAT_DELTA_SECONDS,
     );
-    const nextWatchedSeconds = (existing?.watchedSeconds ?? 0) + cappedDelta;
+    // Watch time is credited no faster than real time: the total can never exceed the time since
+    // the server first saw this student open the lesson. Without this, claims could be replayed
+    // as fast as requests can be sent.
+    const receivedAt = new Date();
+    const previousSeconds = existing?.watchedSeconds ?? 0;
+    const elapsedSeconds =
+      Math.floor((receivedAt.getTime() - (existing?.firstAccessedAt ?? receivedAt).getTime()) / 1000) +
+      WATCH_CLOCK_TOLERANCE_SECONDS;
+    const nextWatchedSeconds = Math.max(
+      previousSeconds,
+      Math.min(previousSeconds + cappedDelta, elapsedSeconds),
+    );
 
     const nextVideoPos = isNewerThanLastClient
       ? (dto.videoPositionSeconds ?? existing?.lastVideoPositionSeconds ?? 0)
@@ -383,7 +395,7 @@ export class LearningDeliveryService {
       deviceId: dto.deviceId ?? null,
       eventPayload: {
         videoPositionSeconds: dto.videoPositionSeconds ?? null,
-        deltaWatchedSeconds: cappedDelta,
+        deltaWatchedSeconds: nextWatchedSeconds - previousSeconds,
         documentPage: dto.documentPage ?? null,
         staleIgnored: !isNewerThanLastClient,
       },

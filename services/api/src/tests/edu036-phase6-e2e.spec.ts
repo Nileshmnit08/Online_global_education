@@ -351,6 +351,7 @@ describe('EDU-036: Phase 6 End-to-End Integration & Release Gate Suite', () => {
         .set('Authorization', `Bearer ${tutorToken}`)
         .send({
           title: `Formal Exam ${e + 1}`,
+          courseId,
           durationMinutes: 20,
           startAt: new Date(Date.now() - 60_000).toISOString(),
           endAt: new Date(Date.now() + 3600_000).toISOString(),

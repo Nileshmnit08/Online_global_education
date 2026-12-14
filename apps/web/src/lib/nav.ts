@@ -1,6 +1,6 @@
 import {
   Activity, Award, BarChart3, Bell, BookOpen, Building2, ClipboardList, Compass, FileText, GraduationCap,
-  LayoutDashboard, Library, LineChart, Settings, Star, UserCircle, Users, Video, Wallet, type LucideIcon,
+  LayoutDashboard, Library, LineChart, ListChecks, Settings, Star, Trophy, UserCheck, UserCircle, Users, Video, Wallet, type LucideIcon,
 } from 'lucide-react';
 import type { Portal } from './access';
 
@@ -14,6 +14,7 @@ export const NAV: Record<Portal, NavEntry[]> = {
   student: [
     dashboard, n('courses', 'My Courses', BookOpen), n('explore', 'Explore Courses', Compass), n('assignments', 'Assignments', ClipboardList),
     n('examinations', 'Examinations', FileText), n('live-classes', 'Live Classes', Video),
+    n('certificates', 'Certificates', Award), n('achievements', 'Achievements', Trophy),
     n('analytics', 'Progress & Analytics', LineChart), n('notifications', 'Notifications', Bell),
     n('profile', 'My Profile', UserCircle), n('settings', 'Settings', Settings),
   ],
@@ -28,8 +29,9 @@ export const NAV: Record<Portal, NavEntry[]> = {
     n('live-classes', 'Live Classes', Video), n('reports', 'Reports', BarChart3), settings,
   ],
   admin: [
-    dashboard, n('users', 'Users & Roles', Users), n('courses', 'Course Management', Library), n('content', 'Courses & Content', BookOpen),
-    n('live-classes', 'Live Classes', Video), n('assessments', 'Assessments', GraduationCap),
+    dashboard, n('users', 'Users & Roles', Users), n('students', 'Students', GraduationCap), n('tutors', 'Tutors', UserCheck), n('courses', 'Course Management', Library), n('enrolments', 'Enrolments', ListChecks), n('content', 'Courses & Content', BookOpen),
+    n('live-classes', 'Live Classes', Video), n('performance', 'Academic Performance', BarChart3),
+    n('certificates', 'Certificates', Award),
     n('institutions', 'Institutions', Building2), n('reports', 'Reports & Analytics', Activity),
     n('settings', 'System Settings', Settings),
   ],

@@ -11,6 +11,8 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { ParentsModule } from './modules/parents/parents.module';
 import { StudentsModule } from './modules/students/students.module';
 import { TutorsModule } from './modules/tutors/tutors.module';
+import { AcademicOversightModule } from './modules/academic-oversight/academic-oversight.module';
+import { TutorWorkspaceModule } from './modules/tutor-workspace/tutor-workspace.module';
 import { PermissionGuard } from './modules/authorization/permission.guard';
 import { PolicyGuard } from './modules/authorization/policy.guard';
 import { JwtAuthGuard } from './modules/identity/guards/jwt-auth.guard';
@@ -19,6 +21,7 @@ import { IdentityModule } from './modules/identity/identity.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health.controller';
 import { AssessmentsModule } from './modules/assessments/assessments.module';
+import { CertificatesModule } from './modules/certificates/certificates.module';
 import { CourseAdminModule } from './modules/course-admin/course-admin.module';
 import { AssignmentsModule } from './modules/assignments/assignments.module';
 import { LearningAnalyticsModule } from './modules/learning-analytics/learning-analytics.module';
@@ -48,12 +51,15 @@ import { UsersModule } from './modules/users/users.module';
     ParentsModule,
     NotificationsModule,
     TutorsModule,
+    TutorWorkspaceModule,
+    AcademicOversightModule,
     LearningContentModule,
     LearningDeliveryModule,
     AssignmentsModule,
     AssessmentsModule,
     LearningAnalyticsModule,
     CourseAdminModule,
+    CertificatesModule,
   ],
   controllers: [HealthController],
   providers: [

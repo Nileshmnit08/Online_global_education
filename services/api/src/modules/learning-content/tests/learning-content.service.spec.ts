@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { AuthenticatedUser } from '../../identity/interfaces/identity.interfaces';
 import { LearningContentService } from '../learning-content.service';
@@ -63,6 +63,22 @@ describe('EDU-031: LearningContentService Unit Tests', () => {
     courseId = course.id;
     repo.seedTutorAssignment(assignedTutor.userId, courseId);
     repo.seedEnrolment(enrolledStudent.userId, courseId);
+  });
+
+  it('lets only a tutor of the course send its modules and lessons for review', async () => {
+    const draft = await service.createDraftVersion(courseId, {}, assignedTutor);
+    const mod = await service.createModule(
+      courseId,
+      { courseVersionId: draft.id, title: 'M', estimatedDurationMinutes: 1 },
+      assignedTutor,
+    );
+    const outsider: AuthenticatedUser = { ...assignedTutor, userId: randomUUID() };
+
+    await expect(service.submitForReview(mod.id, { contentType: 'MODULE' }, outsider)).rejects.toThrow(ForbiddenException);
+    await expect(service.submitForReview(randomUUID(), { contentType: 'LESSON' }, outsider)).rejects.toThrow(NotFoundException);
+    // A version id passed off as a module must not file a review that shadows the real one.
+    await expect(service.submitForReview(draft.id, { contentType: 'MODULE' }, outsider)).rejects.toThrow(NotFoundException);
+    await expect(service.submitForReview(mod.id, { contentType: 'MODULE' }, assignedTutor)).resolves.toMatchObject({ decision: 'PENDING' });
   });
 
   it('creates draft version, modules, lessons with sanitized content blocks, publishes, and enforces immutability', async () => {

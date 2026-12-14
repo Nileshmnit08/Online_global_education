@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
+import { tutorCourseIds } from '../learning-content/tutor-course-access';
 import {
   AnalyticsCalculationRunRecord,
   AnalyticsRecommendationItem,
@@ -11,26 +12,34 @@ import {
 export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getStudentSourceData(studentId: string): Promise<StudentAnalyticsSourceData> {
+  listCourseIdsForTutor(tutorUserId: string): Promise<string[]> {
+    return tutorCourseIds(this.prisma, tutorUserId);
+  }
+
+  async getStudentSourceData(studentId: string, courseIds?: string[]): Promise<StudentAnalyticsSourceData> {
+    const inCourses = courseIds && { in: courseIds };
+    const lessonIds = courseIds
+      ? (await this.prisma.courseLesson.findMany({ where: { module: { courseId: inCourses } }, select: { id: true } })).map((l) => l.id)
+      : undefined;
     const [courseProgress, lessonProgress, submissions, examResults, learningEvents] =
       await Promise.all([
-        this.prisma.studentCourseProgress.findMany({ where: { studentId } }),
-        this.prisma.studentLessonProgress.findMany({ where: { studentId } }),
+        this.prisma.studentCourseProgress.findMany({ where: { studentId, courseId: inCourses } }),
+        this.prisma.studentLessonProgress.findMany({ where: { studentId, lessonId: lessonIds && { in: lessonIds } } }),
         this.prisma.assignmentSubmission.findMany({
-          where: { studentId },
+          where: { studentId, assignment: courseIds && { courseId: inCourses } },
           include: {
             assignment: true,
             evaluations: { where: { evaluationStatus: 'PUBLISHED' } },
           },
         }),
         this.prisma.examinationResult.findMany({
-          where: { studentId, publishedAt: { not: null } },
+          where: { studentId, publishedAt: { not: null }, attempt: courseIds && { examination: { courseId: inCourses } } },
           include: {
             attempt: { include: { examination: true } },
           },
         }),
         this.prisma.studentLearningEvent.findMany({
-          where: { studentId },
+          where: { studentId, courseId: inCourses },
           orderBy: { occurredAt: 'desc' },
           take: 500,
         }),
@@ -81,16 +90,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
   }
 
   async listStudentIdsForTutor(tutorUserId: string): Promise<string[]> {
-    const tutorProfile = await this.prisma.tutorProfile.findUnique({
-      where: { userId: tutorUserId },
-      select: { id: true },
-    });
-    if (!tutorProfile) return [];
-    const expertise = await this.prisma.tutorSubjectExpertise.findMany({
-      where: { tutorId: tutorProfile.id, courseId: { not: null } },
-      select: { courseId: true },
-    });
-    const courseIds = expertise.map((e) => e.courseId!).filter(Boolean);
+    const courseIds = await this.listCourseIdsForTutor(tutorUserId);
     if (courseIds.length === 0) return [];
     const enrolments = await this.prisma.studentCourseEnrolment.findMany({
       where: { courseId: { in: courseIds }, status: { in: ['ACTIVE', 'IN_PROGRESS', 'COMPLETED'] } },

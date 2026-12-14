@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, BookOpen, CalendarCheck, CalendarClock, ClipboardCheck, Users } from 'lucide-react';
+import { Bell, BookOpen, CalendarCheck, CalendarClock, ClipboardCheck, FileCheck, FilePen, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Query, useApi } from '@/components/query';
 import { Card, CardLink, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
-import { useTutorCourses, useTutorLearners, useTutorProfile, useTutorSubmissions } from '@/hooks/tutor';
+import { useTutorCourses, useTutorLearners, useTutorProfile, useTutorStudentRecords, useTutorSubmissions } from '@/hooks/tutor';
 import {
   activityEvents, categoryName, isVerified, pendingRows, studentLabel, verificationLabel,
 } from '@/lib/tutor';
@@ -46,9 +46,12 @@ export function TutorStatistics() {
   const learners = useTutorLearners();
   const subs = useTutorSubmissions();
   const pending = pendingRows(subs.rows).length;
+  const count = (status?: string) => num(courses.list.isPending, courses.list.isError, (courses.list.data ?? []).filter((c) => !status || c.status === status).length);
   return (
-    <section aria-label="Statistics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-      <StatCard icon={BookOpen} label="Active Courses" href="/tutor/courses" value={num(courses.profile.isPending, courses.profile.isError, courses.rows.length)} note="Courses linked to your expertise" />
+    <section aria-label="Statistics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard icon={BookOpen} label="Assigned Courses" href="/tutor/courses" value={count()} note="Courses you are assigned to teach" />
+      <StatCard icon={FileCheck} label="Published Courses" href="/tutor/courses" value={count('PUBLISHED')} />
+      <StatCard icon={FilePen} label="Draft Courses" href="/tutor/courses" value={count('DRAFT')} />
       <StatCard icon={Users} label="Total Students" href="/tutor/students" value={learners.isError ? '—' : learners.data ? learners.data.length : '…'} note="Includes students who finished a course" />
       <StatCard icon={CalendarClock} label="Upcoming Classes" href="/tutor/classes" value="—" note="Class scheduling is not available yet" />
       <StatCard icon={ClipboardCheck} label="Pending Evaluations" href="/tutor/assignments" value={num(subs.loading, !!subs.failed && subs.rows.length === 0, pending)} note={subs.failed && subs.rows.length ? 'Some assignments could not be read' : undefined} />
@@ -77,12 +80,13 @@ export function TutorCoursePreview() {
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{r.detail?.courseName ?? 'Course details unavailable'}</span>
                   <span className="text-xs text-slate-500">{[r.detail?.subjectName, r.detail?.educationLevelName, r.detail?.status].filter(Boolean).join(' · ') || 'No subject or level on record'}</span>
+                  {r.updatedAt && <span className="block text-xs text-slate-500">Course record updated {when(r.updatedAt)}</span>}
                 </span>
                 <span className="text-xs text-slate-600">{r.learnerCount === null ? 'Students unavailable' : `${r.learnerCount} student${r.learnerCount === 1 ? '' : 's'}`}</span>
               </li>
             ))}
           </ul>
-        ) : <EmptyState title="No courses are linked to you yet">Add a course to your teaching expertise in settings.</EmptyState>}
+        ) : <EmptyState title="No courses are linked to you yet">An administrator assigns courses to tutors.</EmptyState>}
     </Card>
   );
 }
@@ -124,7 +128,7 @@ export function TutorActivityTimeline() {
             ))}
           </ol>
         ) : <EmptyState title="No teaching activity yet" />}
-      <p className="mt-3 text-xs text-slate-500">Taken from submissions and evaluations on your assignments. Completed classes, course updates and new enrolments are not recorded by the platform.</p>
+      <p className="mt-3 text-xs text-slate-500">Taken from submissions and evaluations on your assignments. Completed classes are not recorded by the platform.</p>
     </Card>
   );
 }
@@ -140,16 +144,48 @@ function StudentsPreview() {
   );
 }
 
+export function TutorRecentEnrolments() {
+  const records = useTutorStudentRecords();
+  return (
+    <Card title="Recent student enrolments" action={<CardLink href="/tutor/students" />}>
+      <Query query={records}>
+        {(list) => list.length ? (
+          <ul className="space-y-2">
+            {[...list].sort((a, b) => Date.parse(b.enrolledAt) - Date.parse(a.enrolledAt)).slice(0, 5).map((r) => (
+              <li key={`${r.studentId}:${r.courseId}`} className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-slate-200 p-3 text-sm">
+                <span className="min-w-0"><span className="font-semibold">{r.name ?? studentLabel(r.studentId)}</span> · {r.courseTitle}</span>
+                <time dateTime={r.enrolledAt} className="text-xs text-slate-500">{when(r.enrolledAt)}</time>
+              </li>
+            ))}
+          </ul>
+        ) : <EmptyState title="No enrolments on your courses yet" />}
+      </Query>
+    </Card>
+  );
+}
+
+const QUICK: [string, string][] = [['/tutor/courses', 'Manage my courses'], ['/tutor/assignments', 'Review assignments'], ['/tutor/students', 'View students'], ['/tutor/availability', 'Set availability'], ['/tutor/profile', 'My profile']];
+
+export function TutorQuickActions() {
+  return (
+    <nav aria-label="Quick actions" className="flex flex-wrap gap-2">
+      {QUICK.map(([href, label]) => <Link key={href} href={href} className="flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold hover:bg-slate-50">{label}</Link>)}
+    </nav>
+  );
+}
+
 export function TutorDashboardView(): ReactNode {
   return (
     <>
       <TutorWelcome />
       <TutorStatistics />
+      <TutorQuickActions />
       <div className="grid gap-4 xl:grid-cols-2">
         <TutorSchedulePreview />
         <TutorPendingEvaluations />
         <TutorCoursePreview />
         <StudentsPreview />
+        <TutorRecentEnrolments />
         <TutorActivityTimeline />
       </div>
     </>

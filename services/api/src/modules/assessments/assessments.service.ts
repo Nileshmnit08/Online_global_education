@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import { PrivateObjectStorageAdapter } from '../learning-content/storage/private-object-storage.adapter';
+import { LEARNING_CONTENT_REPOSITORY } from '../learning-content/learning-content.service';
+import { LearningContentRepository } from '../learning-content/interfaces/learning-content.interfaces';
 import {
   ApproveQuestionDto,
   CreateExaminationDto,
@@ -46,6 +48,8 @@ export class AssessmentsService {
     private readonly validation: QuestionValidationService,
     private readonly evaluator: AnswerEvaluationService,
     private readonly storage: PrivateObjectStorageAdapter,
+    @Inject(LEARNING_CONTENT_REPOSITORY)
+    private readonly courses: Pick<LearningContentRepository, 'isTutorAssignedToCourse' | 'isUserEnrolledInCourse'>,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -53,6 +57,11 @@ export class AssessmentsService {
   // ---------------------------------------------------------------------------
 
   async createQuestionBank(dto: CreateQuestionBankDto, actor: AuthenticatedUser) {
+    await this.assertCourseScope(dto.courseId, actor);
+    // A platform bank is readable and usable by every tutor, so only an administrator can declare one.
+    if (dto.ownershipType === 'PLATFORM' && !this.isAdmin(actor)) {
+      throw new ForbiddenException('Only an administrator can create a platform question bank.');
+    }
     return this.repo.createQuestionBank({
       name: dto.name.trim(),
       description: dto.description?.trim() ?? null,
@@ -85,6 +94,7 @@ export class AssessmentsService {
       throw new ForbiddenException('You do not own this question bank.');
     }
 
+    await this.assertCourseScope(dto.courseId ?? bank.courseId, actor);
     this.validation.validateQuestionSchema(dto.questionType, dto.questionData, dto.options);
 
     return this.repo.createQuestion({
@@ -178,11 +188,13 @@ export class AssessmentsService {
   // ---------------------------------------------------------------------------
 
   async createQuiz(dto: CreateQuizDto, actor: AuthenticatedUser) {
+    await this.assertCourseScope(dto.courseId, actor);
     const quizQuestions = [];
     let totalMarks = 0;
     for (const item of dto.questions) {
       const q = await this.repo.getQuestionById(item.questionId);
       if (!q) throw new NotFoundException(`Question ${item.questionId} not found.`);
+      await this.assertUsableQuestion(q, actor);
       totalMarks += item.marks;
       quizQuestions.push({
         questionId: q.id,
@@ -222,11 +234,25 @@ export class AssessmentsService {
     return quiz;
   }
 
+  /** For staff screens: the record holds question and target IDs, so it is limited to the course's tutors. */
+  async viewQuiz(quizId: string, actor: AuthenticatedUser) {
+    const quiz = await this.getQuiz(quizId);
+    await this.assertCanView(quiz, actor);
+    return quiz;
+  }
+
+  async viewExamination(examId: string, actor: AuthenticatedUser) {
+    const exam = await this.getExamination(examId);
+    await this.assertCanView(exam, actor);
+    return exam;
+  }
+
   async publishQuiz(quizId: string, actor: AuthenticatedUser) {
     const quiz = await this.getQuiz(quizId);
     if (!this.isAdmin(actor) && quiz.createdBy !== actor.userId) {
       throw new ForbiddenException('You do not own this quiz.');
     }
+    await this.assertCourseScope(quiz.courseId, actor);
     return this.repo.updateQuiz(quizId, { status: 'PUBLISHED' });
   }
 
@@ -240,12 +266,14 @@ export class AssessmentsService {
     if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt) {
       throw new BadRequestException('endAt must be strictly after startAt.');
     }
+    await this.assertExaminationScope(dto, actor);
 
     const questionDefs = [];
     let totalMarks = 0;
     for (const item of dto.questions) {
       const q = await this.repo.getQuestionById(item.questionId);
       if (!q) throw new NotFoundException(`Question ${item.questionId} not found.`);
+      await this.assertUsableQuestion(q, actor);
       totalMarks += item.marks;
       questionDefs.push({
         questionId: q.id,
@@ -299,6 +327,7 @@ export class AssessmentsService {
     if (!this.isAdmin(actor) && exam.createdBy !== actor.userId) {
       throw new ForbiddenException('You do not own this examination.');
     }
+    await this.assertCourseScope(exam.courseId, actor);
     const updated = await this.repo.updateExamination(examId, { status: 'PUBLISHED' });
     await this.repo.appendExamAuditLog({
       examinationId: examId,
@@ -313,6 +342,7 @@ export class AssessmentsService {
     if (!this.isAdmin(actor) && exam.createdBy !== actor.userId) {
       throw new ForbiddenException('You do not own this examination.');
     }
+    await this.assertCourseScope(exam.courseId, actor);
     return this.repo.updateExamination(examId, { status: 'CANCELLED' });
   }
 
@@ -528,6 +558,7 @@ export class AssessmentsService {
     if (!this.isAdmin(actor) && exam.createdBy !== actor.userId) {
       throw new ForbiddenException('Only assigned examiner or admin can view pending evaluations.');
     }
+    await this.assertCourseScope(exam.courseId, actor);
     return this.repo.listPendingEvaluationAttempts(examId);
   }
 
@@ -542,6 +573,7 @@ export class AssessmentsService {
     if (!this.isAdmin(actor) && exam.createdBy !== actor.userId) {
       throw new ForbiddenException('Only authorised examiner or admin can evaluate.');
     }
+    await this.assertCourseScope(exam.courseId, actor);
 
     for (const item of dto.evaluations) {
       const aq = (attempt.questions ?? []).find((q) => q.id === item.attemptQuestionId);
@@ -578,6 +610,7 @@ export class AssessmentsService {
     if (!this.isAdmin(actor) && exam.createdBy !== actor.userId) {
       throw new ForbiddenException('Only authorised examiner or admin can publish results.');
     }
+    await this.assertCourseScope(exam.courseId, actor);
 
     const percentage =
       attempt.totalMarks > 0
@@ -755,6 +788,42 @@ export class AssessmentsService {
       throw new ForbiddenException('You are not allocated to this examination.');
     }
     return exam;
+  }
+
+  // A tutor's reach is decided by their course assignment on record, never by an ID in the request.
+
+  private async assertCourseScope(courseId: string | null | undefined, actor: AuthenticatedUser) {
+    if (!courseId || this.isAdmin(actor)) return;
+    if (!(await this.courses.isTutorAssignedToCourse(actor.userId, courseId))) {
+      throw new ForbiddenException('You are not assigned to this course.');
+    }
+  }
+
+  private async assertCanView(record: { courseId?: string | null; createdBy: string }, actor: AuthenticatedUser) {
+    if (this.isAdmin(actor)) return;
+    if (record.courseId) return this.assertCourseScope(record.courseId, actor);
+    if (record.createdBy !== actor.userId) throw new ForbiddenException('You do not have access to this assessment.');
+  }
+
+  /** A tutor may use their own questions and the platform's. */
+  private async assertUsableQuestion(question: { createdBy: string; questionBankId: string }, actor: AuthenticatedUser) {
+    if (this.isAdmin(actor) || question.createdBy === actor.userId) return;
+    const bank = await this.repo.getQuestionBankById(question.questionBankId);
+    if (bank?.ownershipType !== 'PLATFORM') throw new ForbiddenException('You cannot use another tutor’s question.');
+  }
+
+  /** A tutor sets an examination for one of their courses, aimed only at that course or students enrolled on it. */
+  private async assertExaminationScope(dto: CreateExaminationDto, actor: AuthenticatedUser) {
+    if (this.isAdmin(actor)) return;
+    const { courseId } = dto;
+    if (!courseId) throw new ForbiddenException('Choose one of your courses for this examination.');
+    await this.assertCourseScope(courseId, actor);
+    for (const target of dto.targets ?? []) {
+      const inCourse =
+        (target.targetType === 'COURSE_ENROLMENT' && target.targetId === courseId) ||
+        (target.targetType === 'STUDENT' && (await this.courses.isUserEnrolledInCourse(target.targetId, courseId)));
+      if (!inCourse) throw new ForbiddenException('An examination can only be set for students of its course.');
+    }
   }
 
   private isAdmin(actor: AuthenticatedUser): boolean {

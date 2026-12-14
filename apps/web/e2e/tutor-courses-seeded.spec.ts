@@ -83,14 +83,15 @@ test('a course that is not linked to this tutor cannot be opened, and nothing is
   expect(status).toBe(403);
 });
 
-test('students tab lists the enrolled student by id and says what is not available', async ({ page }) => {
+test('students tab lists the enrolled student by name, with enrolment and progress and no contact details', async ({ page }) => {
   await logIn(page);
   await ready(page, `${course}/students`);
   await expect(main(page).getByRole('row')).toHaveCount(2);
-  await expect(main(page)).toContainText(/Student [0-9a-f]{8}/);
-  await expect(main(page)).toContainText('does not give tutors student names');
+  await expect(main(page)).toContainText('Demo Student');
+  await expect(main(page)).toContainText('2 of 2');
+  await expect(main(page)).toContainText('no contact details');
   await expect(main(page)).not.toContainText(/student@example|Second Student/);
-  await main(page).getByLabel('Search by student ID').fill('ffffffff');
+  await main(page).getByLabel('Search by name or student ID').fill('ffffffff');
   await expect(main(page).getByText('No students match this search')).toBeVisible();
   await both(page, 'students');
 });

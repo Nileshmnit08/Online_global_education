@@ -1,8 +1,9 @@
-// Pure rules for the tutor's student pages (EDU-WEB-012). The platform tells a tutor very little about a student:
-// no name, photo, grade level or enrolment status, no attendance, no per-course progress, no per-exam results and
-// no activity feed. Everything here is built from what it does give (the analytics overview, and the submissions of
-// the tutor's own assignments). A value the API does not supply stays null and the screens say it is unavailable.
-import { studentLabel, type Learner, type SubmissionEvaluation, type SubmissionRow, type TutorSubmission } from '@/lib/tutor';
+// Pure rules for the tutor's student pages (EDU-WEB-012, EDU-WEB-021). The platform tells a tutor little about a
+// student: their name and, for each of the tutor's courses, the enrolment date and lesson progress. No email, photo
+// or grade level, no attendance, no per-exam results and no activity feed. Everything else here is built from the
+// analytics overview and the submissions of the tutor's own assignments. A value the API does not supply stays null
+// and the screens say it is unavailable.
+import { studentLabel, type Learner, type SubmissionEvaluation, type SubmissionRow, type TutorStudentRecord, type TutorSubmission } from '@/lib/tutor';
 
 export interface StudentOverview extends Learner {
   lessonsCompleted: number; assignmentSubmissionRate: number | null; assignmentAveragePercentage: number | null; examinationAveragePercentage: number | null;
@@ -26,13 +27,15 @@ export const progressBand = (completion: number | null): ProgressBand => (comple
 
 export interface RosterRow {
   studentId: string; label: string; courseIds: string[]; completion: number | null; lessonsCompleted: number | null; band: ProgressBand;
+  records: TutorStudentRecord[]; // one per course of this tutor's that the student is on
   attention: Indicator[] | null; // null: the submissions needed to judge could not be loaded
 }
-export function rosterRows(learners: Learner[], byCourse: Map<string, string[]>, work: SubmissionRow[] | null, now: number): RosterRow[] {
+export function rosterRows(learners: Learner[], byCourse: Map<string, string[]>, work: SubmissionRow[] | null, now: number, records: TutorStudentRecord[] = []): RosterRow[] {
   return learners.map((l) => {
     const o = l as Partial<StudentOverview>;
+    const own = records.filter((r) => r.studentId === l.studentId);
     return {
-      studentId: l.studentId, label: studentLabel(l.studentId),
+      studentId: l.studentId, label: own.find((r) => r.name)?.name ?? studentLabel(l.studentId), records: own,
       courseIds: [...byCourse].filter(([, ids]) => ids.includes(l.studentId)).map(([id]) => id),
       completion: l.courseCompletionPercentage, lessonsCompleted: o.lessonsCompleted ?? null, band: progressBand(l.courseCompletionPercentage),
       attention: work ? attentionFor(workOf(work, l.studentId), now) : null,
@@ -56,7 +59,7 @@ export function filterRoster(rows: RosterRow[], f: RosterFilter, courseName: (id
   return list.sort((a, b) => {
     if (f.sort === 'progress') return (b.completion ?? -1) - (a.completion ?? -1) || a.studentId.localeCompare(b.studentId);
     if (f.sort === 'attention') return flagged(b) - flagged(a) || a.studentId.localeCompare(b.studentId);
-    return a.studentId.localeCompare(b.studentId);
+    return a.label.localeCompare(b.label) || a.studentId.localeCompare(b.studentId);
   });
 }
 

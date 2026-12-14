@@ -139,9 +139,10 @@ export class AssessmentsController {
   }
 
   @Get('quizzes/:quizId')
+  @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN', 'INSTITUTION_ADMIN')
   @ApiOperation({ summary: 'Get quiz metadata' })
-  getQuiz(@Param('quizId', ParseUUIDPipe) quizId: string) {
-    return this.assessmentsService.getQuiz(quizId);
+  getQuiz(@Param('quizId', ParseUUIDPipe) quizId: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.assessmentsService.viewQuiz(quizId, user);
   }
 
   @Post('quizzes/:quizId/publish')
@@ -175,8 +176,8 @@ export class AssessmentsController {
   @Get('examinations/:examId')
   @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN', 'INSTITUTION_ADMIN')
   @ApiOperation({ summary: 'Get examination details' })
-  getExamination(@Param('examId', ParseUUIDPipe) examId: string) {
-    return this.assessmentsService.getExamination(examId);
+  getExamination(@Param('examId', ParseUUIDPipe) examId: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.assessmentsService.viewExamination(examId, user);
   }
 
   @Post('examinations/:examId/publish')

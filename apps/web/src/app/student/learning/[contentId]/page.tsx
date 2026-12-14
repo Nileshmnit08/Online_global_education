@@ -82,7 +82,7 @@ function Lesson({ data }: { data: LessonPayload }) {
           {complete.isError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{complete.error.message}</p>}
           {start.isError && <ErrorState message="Your progress could not be recorded." onRetry={() => start.mutate()} />}
           {!completed && lesson.lessonType === 'VIDEO' && lesson.durationMinutes > 0 && (
-            <p className="text-xs text-slate-500">A video lesson can be completed after 80% of its length has been watched here. Videos opened on another site are not counted.</p>
+            <p className="text-xs text-slate-500">A video lesson can be completed after 80% of its length has been watched here. Watching faster than normal speed does not count the extra, and videos opened on another site are not counted.</p>
           )}
           {lesson.description && <p className="text-sm text-slate-600 wrap-anywhere">{lesson.description}</p>}
           {objectives.length > 0 && (

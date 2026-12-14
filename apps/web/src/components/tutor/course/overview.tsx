@@ -6,7 +6,8 @@ import { Card, EmptyState, ErrorState, LoadingState, StatCard, Table, Unavailabl
 import { BookOpen, ClipboardList, Layers, Paperclip, Users } from 'lucide-react';
 import { useContentTree, useCourse, useCourseAssignments, useCourseLearners, usePublishedTree, useVersions } from '@/hooks/course-content';
 import { accessLabel, bySequence, editState, fileSize, RESOURCE_LABEL, studentVisible, treeCounts } from '@/lib/course-content';
-import { studentLabel } from '@/lib/tutor';
+import { useTutorStudentRecords } from '@/hooks/tutor';
+import { COMPLETION_LABEL, studentLabel } from '@/lib/tutor';
 import { Labelled, field } from './shared';
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'Not recorded');
@@ -65,30 +66,38 @@ export function TutorCourseDetails({ courseId }: { courseId: string }) {
 export function EnrolledStudentTable({ courseId }: { courseId: string }) {
   const learners = useCourseLearners(courseId);
   const [q, setQ] = useState('');
+  const records = useTutorStudentRecords();
   if (learners.isError) return <ErrorState message={learners.error.message} onRetry={() => void learners.refetch()} />;
   if (!learners.data) return <LoadingState />;
-  const rows = learners.data.learners.filter((l) => !q.trim() || studentLabel(l.studentId).toLowerCase().includes(q.trim().toLowerCase()) || l.studentId.startsWith(q.trim().toLowerCase()));
+  const record = (studentId: string) => records.data?.find((r) => r.studentId === studentId && r.courseId === courseId);
+  const label = (studentId: string) => record(studentId)?.name ?? studentLabel(studentId);
+  const needle = q.trim().toLowerCase();
+  const rows = learners.data.learners.filter((l) => !needle || label(l.studentId).toLowerCase().includes(needle) || l.studentId.startsWith(needle));
   return (
     <Card title={`Enrolled students (${learners.data.learnerCount})`}>
       {!learners.data.learners.length ? <EmptyState title="No students are enrolled in this course yet" /> : (
         <div className="space-y-3">
           <form role="search" aria-label="Search students" onSubmit={(e) => e.preventDefault()} className="max-w-sm">
-            <Labelled id="course-student-search" label="Search by student ID"><input id="course-student-search" type="search" className={field} value={q} onChange={(e) => setQ(e.target.value)} /></Labelled>
+            <Labelled id="course-student-search" label="Search by name or student ID"><input id="course-student-search" type="search" className={field} value={q} onChange={(e) => setQ(e.target.value)} /></Labelled>
           </form>
           {rows.length ? (
             <Table
-              head={['Student', 'Completion', 'Performance', 'Details']}
-              rows={rows.map((l) => [
-                studentLabel(l.studentId),
-                l.courseCompletionPercentage === null ? 'Not available' : `${l.courseCompletionPercentage}%`,
-                l.hasSufficientData && l.overallPerformanceScore !== null ? String(l.overallPerformanceScore) : 'Not enough data',
+              head={['Student', 'Enrolled', 'Lessons', 'Status', 'Details']}
+              rows={rows.map((l) => {
+                const r = record(l.studentId);
+                return [
+                label(l.studentId),
+                r ? when(r.enrolledAt) : 'Not available',
+                r ? `${r.completedLessons} of ${r.totalLessons}` : 'Not available',
+                r ? COMPLETION_LABEL[r.completionStatus] : 'Not available',
                 <Link key="v" href={`/tutor/students/${l.studentId}`} className="font-semibold text-(--accent) underline">View student</Link>,
-              ])}
+                ];
+              })}
             />
           ) : <EmptyState title="No students match this search" />}
         </div>
       )}
-      <p className="mt-3 text-xs text-slate-500">The platform does not give tutors student names, photos, academic level, enrolment status or enrolment date, so those columns are not shown. Counts include students who completed the course.</p>
+      <p className="mt-3 text-xs text-slate-500">Tutors see a student&apos;s name, enrolment date and lesson progress on this course, and no contact details. Counts include students who completed the course.</p>
     </Card>
   );
 }

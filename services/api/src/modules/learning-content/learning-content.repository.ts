@@ -24,6 +24,7 @@ import {
   ReviewDecision,
   ScanStatus,
 } from './interfaces/learning-content.interfaces';
+import { tutorCourseIds } from './tutor-course-access';
 
 @Injectable()
 export class PrismaLearningContentRepository implements LearningContentRepository {
@@ -180,34 +181,7 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
   }
 
   async isTutorAssignedToCourse(userId: string, courseId: string): Promise<boolean> {
-    const tutorProfile = await this.prisma.tutorProfile.findUnique({ where: { userId } });
-    if (!tutorProfile) return false;
-    const expertiseCount = await this.prisma.tutorSubjectExpertise.count({
-      where: {
-        tutorId: tutorProfile.id,
-        courseId,
-      },
-    });
-    if (expertiseCount > 0) return true;
-
-    // A group gives access to the course it is for, and to no other.
-    const today = new Date(new Date().toISOString().slice(0, 10));
-    const liveGroup = { status: { not: 'ARCHIVED' } };
-    const [groupCount, subjectCount] = await Promise.all([
-      this.prisma.groupInstructor.count({
-        where: {
-          instructorId: userId,
-          status: 'ACTIVE',
-          assignedFrom: { lte: today },
-          OR: [{ assignedTo: null }, { assignedTo: { gte: today } }],
-          group: { ...liveGroup, courseId },
-        },
-      }),
-      this.prisma.groupSubject.count({
-        where: { instructorId: userId, courseId, status: 'ACTIVE', group: liveGroup },
-      }),
-    ]);
-    return groupCount + subjectCount > 0;
+    return (await tutorCourseIds(this.prisma, userId, courseId)).length > 0;
   }
 
   async getUserInstitutionIds(userId: string): Promise<string[]> {

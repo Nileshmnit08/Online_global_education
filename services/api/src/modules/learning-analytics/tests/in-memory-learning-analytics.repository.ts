@@ -37,7 +37,16 @@ export class InMemoryLearningAnalyticsRepository implements LearningAnalyticsRep
     this.userInstitutions.set(userId, institutionIds);
   }
 
-  async getStudentSourceData(studentId: string): Promise<StudentAnalyticsSourceData> {
+  public tutorCourses = new Map<string, string[]>();
+  /** The course filter each read was asked for, so tests can see that tutors are scoped. */
+  public sourceReads: Array<{ studentId: string; courseIds?: string[] }> = [];
+
+  async listCourseIdsForTutor(tutorUserId: string): Promise<string[]> {
+    return this.tutorCourses.get(tutorUserId) ?? [];
+  }
+
+  async getStudentSourceData(studentId: string, courseIds?: string[]): Promise<StudentAnalyticsSourceData> {
+    this.sourceReads.push({ studentId, courseIds });
     return (
       this.sourceData.get(studentId) ?? {
         enrolledCoursesCount: 0,

@@ -116,11 +116,22 @@ export function refreshSession(): Promise<AuthResult | null> {
   return refreshing;
 }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request(path: string, init: RequestInit): Promise<Response> {
   let res = await send(path, init);
   // A 401 on an authenticated call means the access token expired: refresh once and retry.
   if (res.status === 401 && accessToken && !path.startsWith('/identity/login')) {
     if (await refreshSession()) res = await send(path, init);
   }
-  return unwrap<T>(res);
+  return res;
+}
+
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return unwrap<T>(await request(path, init));
+}
+
+/** A file from the API, such as a certificate PDF. A failure still arrives in the usual envelope and throws. */
+export async function apiFile(path: string): Promise<Blob> {
+  const res = await request(path, {});
+  if (!res.ok) await unwrap(res);
+  return res.blob();
 }

@@ -50,7 +50,7 @@ test('the dashboard shows this tutor’s real figures and is honest about missin
   await ready(page, '/tutor/dashboard');
   await expect(main(page).getByRole('heading', { name: 'Welcome, Demo Tutor!' })).toBeVisible();
   await expect(main(page)).toContainText(/Pending|Not submitted for verification/);
-  await expect(card(page, 'Active Courses')).toContainText('1');
+  await expect(card(page, 'Assigned Courses')).toContainText('1');
   await expect(card(page, 'Total Students')).toContainText('1');
   const pendingText = await card(page, 'Pending Evaluations').innerText();
   const pending = Number(/^(\d+)/.exec(pendingText)?.[1]);
@@ -99,17 +99,17 @@ test('courses show only the linked course, with filters', async ({ page }) => {
   await both(page, 'courses');
 });
 
-test('students lists the enrolled student by id only and opens an authorised detail page', async ({ page }) => {
+test('students lists only the tutor’s own enrolled student and opens an authorised detail page', async ({ page }) => {
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, '/tutor/students');
   const rows = main(page).getByRole('row');
   await expect(rows).toHaveCount(2); // header + one student
-  await expect(rows.nth(1)).toContainText(/Student [0-9a-f]{8}/);
+  await expect(rows.nth(1)).toContainText('Demo Student');
   await expect(rows.nth(1)).toContainText('Algebra Basics');
   await expect(main(page)).not.toContainText(/Second Student|student2@/);
-  await main(page).getByLabel('Search by student ID').fill('ffffffff');
+  await main(page).getByLabel('Search by name, ID or course').fill('ffffffff');
   await expect(main(page).getByText('No students match these filters')).toBeVisible();
-  await main(page).getByLabel('Search by student ID').fill('');
+  await main(page).getByLabel('Search by name, ID or course').fill('');
   await both(page, 'students');
   await main(page).getByRole('link', { name: 'View student' }).click();
   await expect(page).toHaveURL(/\/tutor\/students\/[0-9a-f-]{36}$/);

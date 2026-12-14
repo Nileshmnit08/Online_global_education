@@ -1,6 +1,7 @@
 import {
   Inject,
   Injectable,
+  ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -193,6 +194,12 @@ export class UsersService {
   ): Promise<{ updated: true; status: string }> {
     const target = await this.identityRepo.findUserById(targetUserId);
     if (!target) throw new NotFoundException('User not found');
+    if (targetUserId === actor.userId) {
+      throw new ForbiddenException('You cannot change the status of your own account.');
+    }
+    if (target.roles.includes('SUPER_ADMIN') && !actor.roles.includes('SUPER_ADMIN')) {
+      throw new ForbiddenException('Only a super administrator can change a super administrator’s account.');
+    }
 
     const revokeSessions = ['SUSPENDED', 'LOCKED', 'CLOSED'].includes(dto.status);
     await this.usersRepo.updateAccountStatus(targetUserId, dto.status, revokeSessions);

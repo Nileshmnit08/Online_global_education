@@ -67,8 +67,9 @@ export class LearningAnalyticsService {
   async getStudentOverview(
     studentId: string,
     query?: AnalyticsFilterQueryDto,
+    courseIds?: string[],
   ): Promise<StudentAnalyticsOverview> {
-    const source = await this.repo.getStudentSourceData(studentId);
+    const source = await this.repo.getStudentSourceData(studentId, courseIds);
     const courseCompletion =
       source.totalRequiredLessons > 0
         ? Number(((source.completedRequiredLessons / source.totalRequiredLessons) * 100).toFixed(2))
@@ -156,8 +157,8 @@ export class LearningAnalyticsService {
     };
   }
 
-  async getStudentSubjectAnalytics(studentId: string): Promise<SubjectAnalyticsItem[]> {
-    const source = await this.repo.getStudentSourceData(studentId);
+  async getStudentSubjectAnalytics(studentId: string, courseIds?: string[]): Promise<SubjectAnalyticsItem[]> {
+    const source = await this.repo.getStudentSourceData(studentId, courseIds);
     return source.subjectBreakdown.map((sub) => {
       const subExams = source.examinations.filter(
         (e) => e.subjectId === sub.subjectId && e.assessmentType === 'FORMAL_EXAM',
@@ -216,8 +217,8 @@ export class LearningAnalyticsService {
     return items;
   }
 
-  async getStudentAssignmentAnalytics(studentId: string) {
-    const source = await this.repo.getStudentSourceData(studentId);
+  async getStudentAssignmentAnalytics(studentId: string, courseIds?: string[]) {
+    const source = await this.repo.getStudentSourceData(studentId, courseIds);
     const eligible = source.assignments.filter((a) => a.status !== 'CANCELLED');
     const submitted = eligible.filter((a) => a.isSubmitted);
     const late = submitted.filter((a) => a.isLate);
@@ -248,8 +249,9 @@ export class LearningAnalyticsService {
   async getStudentExaminationAnalytics(
     studentId: string,
     assessmentType: 'FORMAL_EXAM' | 'PRACTICE_QUIZ' | 'ALL' = 'FORMAL_EXAM',
+    courseIds?: string[],
   ) {
-    const source = await this.repo.getStudentSourceData(studentId);
+    const source = await this.repo.getStudentSourceData(studentId, courseIds);
     const formalExams = source.examinations.filter((e) => e.assessmentType === 'FORMAL_EXAM');
     const practiceQuizzes = source.examinations.filter((e) => e.assessmentType === 'PRACTICE_QUIZ');
     const target =
@@ -318,20 +320,19 @@ export class LearningAnalyticsService {
     return { overview, assignments, examinations, engagement };
   }
 
-  // Tutor endpoints
+  // Tutor endpoints. A tutor sees what happened on their own courses, not the student's whole record.
   async getTutorStudentsSummary(actor: AuthenticatedUser) {
+    const courseIds = await this.repo.listCourseIdsForTutor(actor.userId);
     const studentIds = await this.repo.listStudentIdsForTutor(actor.userId);
-    return Promise.all(studentIds.map((sid) => this.getStudentOverview(sid)));
+    return Promise.all(studentIds.map((sid) => this.getStudentOverview(sid, undefined, courseIds)));
   }
 
   async getTutorCourseAnalytics(courseId: string, actor: AuthenticatedUser) {
-    const allowedStudents = new Set(await this.repo.listStudentIdsForTutor(actor.userId));
-    const courseStudents = await this.repo.listStudentIdsForCourse(courseId);
-    const visibleStudents = this.isAdmin(actor)
-      ? courseStudents
-      : courseStudents.filter((sid) => allowedStudents.has(sid));
-
-    const overviews = await Promise.all(visibleStudents.map((sid) => this.getStudentOverview(sid)));
+    if (!this.isAdmin(actor) && !(await this.repo.listCourseIdsForTutor(actor.userId)).includes(courseId)) {
+      throw new ForbiddenException('You are not assigned to this course.');
+    }
+    const students = await this.repo.listStudentIdsForCourse(courseId);
+    const overviews = await Promise.all(students.map((sid) => this.getStudentOverview(sid, undefined, [courseId])));
     return {
       courseId,
       learnerCount: overviews.length,
@@ -340,17 +341,19 @@ export class LearningAnalyticsService {
   }
 
   async getTutorStudentDetail(studentId: string, actor: AuthenticatedUser) {
+    let courseIds: string[] | undefined;
     if (!this.isAdmin(actor)) {
       const allowedStudents = await this.repo.listStudentIdsForTutor(actor.userId);
       if (!allowedStudents.includes(studentId)) {
         throw new ForbiddenException('Student is outside your assigned academic scope.');
       }
+      courseIds = await this.repo.listCourseIdsForTutor(actor.userId);
     }
     const [overview, subjects, assignments, examinations] = await Promise.all([
-      this.getStudentOverview(studentId),
-      this.getStudentSubjectAnalytics(studentId),
-      this.getStudentAssignmentAnalytics(studentId),
-      this.getStudentExaminationAnalytics(studentId, 'ALL'),
+      this.getStudentOverview(studentId, undefined, courseIds),
+      this.getStudentSubjectAnalytics(studentId, courseIds),
+      this.getStudentAssignmentAnalytics(studentId, courseIds),
+      this.getStudentExaminationAnalytics(studentId, 'ALL', courseIds),
     ]);
     return { overview, subjects, assignments, examinations };
   }

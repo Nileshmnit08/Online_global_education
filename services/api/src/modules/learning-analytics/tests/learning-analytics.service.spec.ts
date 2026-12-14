@@ -175,4 +175,25 @@ describe('EDU-035: LearningAnalyticsService Unit Tests', () => {
       ForbiddenException,
     );
   });
+
+  it('shows a tutor only what happened on their own courses (EDU-WEB-021)', async () => {
+    const mine = randomUUID();
+    const studentId = randomUUID();
+    repo.tutorCourses.set(tutor.userId, [mine]);
+    repo.seedTutorStudents(tutor.userId, [studentId]);
+    repo.seedCourseStudents(mine, [studentId]);
+
+    await service.getTutorStudentDetail(studentId, tutor);
+    await service.getTutorStudentsSummary(tutor);
+    await service.getTutorCourseAnalytics(mine, tutor);
+    expect(repo.sourceReads.length).toBeGreaterThan(0);
+    for (const read of repo.sourceReads) expect(read.courseIds).toEqual([mine]);
+
+    repo.sourceReads = [];
+    await expect(service.getTutorCourseAnalytics(randomUUID(), tutor)).rejects.toThrow(ForbiddenException);
+    expect(repo.sourceReads).toHaveLength(0);
+
+    await service.getTutorStudentDetail(studentId, admin);
+    for (const read of repo.sourceReads) expect(read.courseIds).toBeUndefined();
+  });
 });

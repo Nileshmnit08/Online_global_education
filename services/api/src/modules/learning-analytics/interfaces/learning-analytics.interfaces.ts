@@ -114,7 +114,9 @@ export interface StudentAnalyticsSourceData {
 }
 
 export interface LearningAnalyticsRepository {
-  getStudentSourceData(studentId: string): Promise<StudentAnalyticsSourceData>;
+  /** With `courseIds`, only records belonging to those courses: what a tutor of them may see. */
+  getStudentSourceData(studentId: string, courseIds?: string[]): Promise<StudentAnalyticsSourceData>;
+  listCourseIdsForTutor(tutorUserId: string): Promise<string[]>;
   listStudentIdsForTutor(tutorUserId: string): Promise<string[]>;
   listStudentIdsForCourse(courseId: string): Promise<string[]>;
   listStudentIdsForInstitution(institutionId: string): Promise<string[]>;

@@ -19,6 +19,12 @@ export interface TutorProfileData {
 export interface CourseDetail { id: string; courseName: string; shortDescription: string | null; subjectName: string | null; educationLevelName: string | null; difficultyLevel: string | null; status: string }
 export interface Learner { studentId: string; hasSufficientData: boolean; overallPerformanceScore: number | null; overallCategory: string | null; courseCompletionPercentage: number | null; totalCoursesEnrolled: number | null }
 export interface CourseLearners { courseId: string; learnerCount: number; learners: Learner[] }
+export interface TutorWorkspaceCourse { courseId: string; title: string; status: string; updatedAt: string; enrolledCount: number }
+export interface TutorStudentRecord {
+  studentId: string; name: string | null; courseId: string; courseTitle: string; enrolledAt: string;
+  completedLessons: number; totalLessons: number; completionStatus: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
+}
+export const COMPLETION_LABEL = { NOT_STARTED: 'Not started', IN_PROGRESS: 'In progress', COMPLETED: 'Completed' } as const;
 export interface TutorAssignment {
   id: string; courseId: string; title: string; status: string; dueAt: string | null; maximumMarks: number | null;
   description?: string | null; instructions?: string | null; assignmentType?: string; passingMarks?: number | null; startAt?: string | null;
@@ -84,7 +90,7 @@ export function activityEvents(rows: SubmissionRow[], limit = 8): ActivityEvent[
 
 // ------------------------------------------------------------------ courses and students
 
-export interface CourseRow { courseId: string; detail: CourseDetail | null; learnerCount: number | null }
+export interface CourseRow { courseId: string; detail: CourseDetail | null; learnerCount: number | null; updatedAt?: string | null }
 export type CourseSort = 'name' | 'students';
 export interface CourseFilter { q: string; subject: string; status: string; sort: CourseSort }
 

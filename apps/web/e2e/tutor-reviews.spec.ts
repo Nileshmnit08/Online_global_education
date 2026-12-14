@@ -60,6 +60,8 @@ async function start(page: Page, opts: Opts = {}) {
       list = list.map((r) => (r.id === m![1] ? { ...r, response: { responseText: text, responseStatus: 'PUBLISHED', publishedAt: '2026-06-10T12:00:00Z', updatedAt: '2026-06-10T12:00:00Z' } } : r));
       return send(req.method() === 'POST' ? 201 : 200, { id: 'resp' });
     }
+    if (path === '/tutors/me/courses') return send(200, ['c1', 'c2'].map((courseId) => ({ courseId, title: courseId, status: 'PUBLISHED', updatedAt: '2026-06-02T10:00:00Z', enrolledCount: 1 })));
+    if (path === '/tutors/me/students') return send(200, []);
     if (path === '/tutors/me/profile') return send(200, { profile: { id: 'tp', professionalDisplayName: 'T', headline: null, professionalBio: null, experienceYears: 1, verificationStatus: 'VERIFIED', profileStatus: 'PUBLISHED', currentDesignation: null, organisationName: null, city: null, timezone: null, profilePhotoReference: null, profileCompletionPercentage: 80 }, categories: [], qualifications: [], experiences: [], languages: [], documents: [], completion: { percentage: 80, missingItems: [] }, expertise: [{ id: 'x1', subjectId: 's', courseId: 'c1', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }, { id: 'x2', subjectId: 's', courseId: 'c2', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }] });
     if ((m = path.match(/^\/courses\/(c\d)$/))) return send(200, course(m[1], m[1] === 'c1' ? 'Algebra Basics' : 'Cell Biology'));
     if ((m = path.match(/^\/analytics\/tutors\/me\/courses\/(c\d)$/))) return send(200, { courseId: m[1], learnerCount: m[1] === 'c1' ? 3 : 1, learners: [] });

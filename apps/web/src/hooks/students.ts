@@ -1,7 +1,7 @@
 'use client';
 
 import { useApi } from '@/components/query';
-import { failed, useTutorCourses, useTutorLearners, useTutorSubmissions, waiting } from '@/hooks/tutor';
+import { failed, useTutorCourses, useTutorLearners, useTutorStudentRecords, useTutorSubmissions, waiting } from '@/hooks/tutor';
 import { ApiError } from '@/lib/api';
 import { workOf, type StudentDetail } from '@/lib/students';
 
@@ -20,15 +20,17 @@ export function useRoster() {
   const learners = useTutorLearners();
   const courses = useTutorCourses();
   const work = useTutorSubmissions();
-  const courseName = (id: string) => courses.rows.find((r) => r.courseId === id)?.detail?.courseName ?? 'Course';
+  const records = useTutorStudentRecords();
+  const courseName = (id: string) => courses.rows.find((r) => r.courseId === id)?.detail?.courseName ?? records.data?.find((r) => r.courseId === id)?.courseTitle ?? 'Course';
   return {
-    learners: learners.data, courses, work,
+    learners: learners.data, courses, work, records: records.data,
+    recordsFailed: failed(records),
     // Without every submission an indicator could be wrong, so none is judged until all have loaded
     workRows: work.loading || work.failed ? null : work.rows,
-    loading: waiting(learners) || courses.loading,
+    loading: waiting(learners) || courses.loading || waiting(records),
     error: failed(learners) ? (learners.error as Error | null) : null,
     courseName,
-    retry: () => { void learners.refetch(); courses.retry(); work.retry(); },
+    retry: () => { void learners.refetch(); void records.refetch(); courses.retry(); work.retry(); },
   };
 }
 

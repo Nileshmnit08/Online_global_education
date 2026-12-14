@@ -1,11 +1,13 @@
 'use client';
 
-import { BookOpen, CheckCircle2, ClipboardCheck, FilePen, GraduationCap, UserCheck } from 'lucide-react';
+import { Award, BookOpen, CheckCircle2, ClipboardCheck, ClipboardList, FilePen, GraduationCap, ListChecks, UserCheck } from 'lucide-react';
 import Link from 'next/link';
+import { AcademicActivity } from '@/components/admin-academic/records';
 import { StatusBadge } from '@/components/admin-courses/shared';
 import { figure, useApi } from '@/components/query';
 import { Card, CardLink, ComingSoon, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
 import { useCourseSummary } from '@/hooks/courseAdmin';
+import { OVERSIGHT, type Summary } from '@/lib/oversight';
 
 function Queue({ label, href, path, pick }: { label: string; href: string; path: string; pick: (data: never) => unknown[] }) {
   const q = useApi<never>(path);
@@ -21,6 +23,7 @@ function Queue({ label, href, path, pick }: { label: string; href: string; path:
 
 export default function AdminDashboard() {
   const summary = useCourseSummary();
+  const academic = useApi<Summary>(`${OVERSIGHT}/summary`);
   const health = useApi<{ database: { connected: boolean } }>('/health');
 
   return (
@@ -29,9 +32,12 @@ export default function AdminDashboard() {
         <StatCard icon={BookOpen} label="Total Courses" href="/admin/courses" value={figure(summary, (s) => s.courses.total)} />
         <StatCard icon={CheckCircle2} label="Published Courses" href="/admin/courses" value={figure(summary, (s) => s.courses.published)} />
         <StatCard icon={FilePen} label="Draft Courses" href="/admin/courses" value={figure(summary, (s) => s.courses.draft)} />
-        <StatCard icon={ClipboardCheck} label="Pending Review" href="/admin/content" value={figure(summary, (s) => s.pendingReview)} />
-        <StatCard icon={GraduationCap} label="Total Students" href="/admin/users" value={figure(summary, (s) => s.students)} />
-        <StatCard icon={UserCheck} label="Total Tutors" href="/admin/users" value={figure(summary, (s) => s.tutors)} />
+        <StatCard icon={ClipboardCheck} label="Pending Course Approvals" href="/admin/content" value={figure(summary, (s) => s.pendingReview)} />
+        <StatCard icon={GraduationCap} label="Total Students" href="/admin/students" value={figure(summary, (s) => s.students)} />
+        <StatCard icon={UserCheck} label="Total Tutors" href="/admin/tutors" value={figure(summary, (s) => s.tutors)} />
+        <StatCard icon={ListChecks} label="Active Enrollments" href="/admin/enrolments" value={figure(academic, (s) => s.activeEnrolments)} />
+        <StatCard icon={Award} label="Completed Courses" href="/admin/performance" value={figure(academic, (s) => s.completedCourses)} note="One per student and course" />
+        <StatCard icon={ClipboardList} label="Pending Assignment Reviews" href="/admin/performance" value={figure(academic, (s) => s.pendingAssignmentReviews)} />
       </div>
       <Card title="Recent course activity" action={<CardLink href="/admin/courses">Manage courses</CardLink>}>
         {summary.isError ? <ErrorState message={summary.error.message} onRetry={() => void summary.refetch()} />
@@ -50,6 +56,9 @@ export default function AdminDashboard() {
             </ul>
           )}
       </Card>
+      {academic.isError ? <ErrorState message={academic.error.message} onRetry={() => void academic.refetch()} />
+        : !academic.data ? <LoadingState />
+        : <AcademicActivity summary={academic.data} />}
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="User Growth">
           <Unavailable>No endpoint reports sign-ups over time, so no chart is drawn.</Unavailable>

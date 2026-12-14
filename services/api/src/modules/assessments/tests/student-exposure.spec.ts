@@ -90,6 +90,7 @@ function setup({ resultStatus = 'PUBLISHED', windowClosed = false, attemptStatus
     new QuestionValidationService(),
     new AnswerEvaluationService(),
     new PrivateObjectStorageAdapter(),
+    { isTutorAssignedToCourse: async () => true, isUserEnrolledInCourse: async () => true },
   );
   return { service, exam, attempt };
 }

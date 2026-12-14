@@ -121,4 +121,14 @@ describe('UsersService (Unit & Security Tests)', () => {
     expect(identityRepo.sessions[0].revokedAt).not.toBeNull();
     expect(authzRepo.auditLogs[0].action).toBe('ACCOUNT_STATUS_UPDATED');
   });
+
+  it('refuses a change to one’s own status, and to a super administrator by anyone else', async () => {
+    const actor = (id: string, role: string): AuthenticatedUser => ({ userId: id, sessionId: 's', roles: [role], email: 'a@example.com', mobileNumber: null });
+    await expect(service.updateAccountStatus(actor(userId, 'SUPER_ADMIN'), userId, { status: 'SUSPENDED' })).rejects.toThrow(/your own account/);
+
+    identityRepo.users[0].roles = ['SUPER_ADMIN'];
+    await expect(service.updateAccountStatus(actor('manager-1', 'PLATFORM_ADMIN'), userId, { status: 'SUSPENDED' })).rejects.toThrow(/super administrator/);
+    expect(identityRepo.users[0].accountStatus).not.toBe('SUSPENDED');
+    expect(authzRepo.auditLogs).toHaveLength(0);
+  });
 });

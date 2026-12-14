@@ -126,6 +126,40 @@ describe('EDU-032: LearningDeliveryService Unit Tests', () => {
     optionalLessonId = optionalLesson.id;
   });
 
+  /** Stands in for time passing since the student first opened the lesson. */
+  const openedSecondsAgo = async (lessonId: string, seconds: number) => {
+    const progress = await deliveryRepo.getLessonProgress(student.userId, lessonId);
+    progress!.firstAccessedAt = new Date(Date.now() - seconds * 1000);
+  };
+
+  it('credits watch time no faster than real time, however many claims are sent', async () => {
+    await service.startLesson(videoLessonId, { eventId: 'burst-start' }, student);
+    for (let i = 0; i < 10; i++) {
+      await service.heartbeatLesson(
+        videoLessonId,
+        { eventId: `burst-${i}`, occurredAt: new Date().toISOString(), deltaWatchedSeconds: 60 },
+        student,
+      );
+    }
+    const burst = await deliveryRepo.getLessonProgress(student.userId, videoLessonId);
+    expect(burst!.watchedSeconds).toBeLessThanOrEqual(6);
+    await expect(
+      service.completeLesson(videoLessonId, { eventId: 'burst-done', occurredAt: new Date().toISOString() }, student),
+    ).rejects.toThrow(BadRequestException);
+
+    // Once that much time has really passed, the same claim is accepted.
+    await openedSecondsAgo(videoLessonId, 300);
+    for (let i = 0; i < 2; i++) {
+      await service.heartbeatLesson(
+        videoLessonId,
+        { eventId: `later-${i}`, occurredAt: new Date().toISOString(), deltaWatchedSeconds: 60 },
+        student,
+      );
+    }
+    const later = await deliveryRepo.getLessonProgress(student.userId, videoLessonId);
+    expect(later!.watchedSeconds).toBeGreaterThanOrEqual(120);
+  });
+
   it('tracks video watch time, rejects forged completion without sufficient watch time, and ignores stale older-device updates', async () => {
     await service.startLesson(videoLessonId, { deviceId: 'android-1', eventId: 'evt-start-1' }, student);
 
@@ -137,6 +171,8 @@ describe('EDU-032: LearningDeliveryService Unit Tests', () => {
         student,
       ),
     ).rejects.toThrow(BadRequestException);
+
+    await openedSecondsAgo(videoLessonId, 200);
 
     // Heartbeat 1 at t=+60s (delta capped at 60s -> watched=60s, pos=70s)
     const tNewer = new Date(Date.now() + 60_000).toISOString();
@@ -206,6 +242,10 @@ describe('EDU-032: LearningDeliveryService Unit Tests', () => {
     expect(optComplete.courseProgress?.totalRequiredLessons).toBe(2);
     expect(optComplete.courseProgress?.completedLessons).toBe(0);
     expect(optComplete.courseProgress?.progressPercentage).toBe(0);
+
+    // The video was opened online earlier: offline watch time cannot exceed the time since then.
+    await service.startLesson(videoLessonId, { eventId: 'vid-online-start' }, student);
+    await openedSecondsAgo(videoLessonId, 200);
 
     // Sync offline batch completing both required lessons
     const syncRes = await service.syncProgressBatch(

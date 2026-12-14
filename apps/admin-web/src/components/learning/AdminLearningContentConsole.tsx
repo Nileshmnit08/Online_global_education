@@ -57,6 +57,7 @@ export function AdminLearningContentConsole({
   };
 
   const decideReview = async (contentId: string, action: 'approve' | 'reject') => {
+    if (!window.confirm(`${action === 'approve' ? 'Approve' : 'Reject'} this submission? The decision is recorded against your account.`)) return;
     setError(null);
     try {
       const res = await fetch(`${apiBaseUrl}/content/${contentId}/${action}`, {

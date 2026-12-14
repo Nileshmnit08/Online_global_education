@@ -114,6 +114,7 @@ test('completing a lesson is saved and counted', async () => {
 });
 
 test('a video plays, cannot be completed early, and counts once watched', async () => {
+  test.setTimeout(150_000);
   await main(page).getByRole('link', { name: 'Next lesson →' }).click();
   await expect(page).toHaveURL(`/student/learning/${lessons[1]}`);
   const video = page.locator('video');
@@ -122,9 +123,9 @@ test('a video plays, cannot be completed early, and counts once watched', async 
   await expect(main(page).getByRole('alert')).toContainText('48 watched seconds');
   await shot(page, 'video-lesson');
 
-  // Real playback, sped up; a minute of the clip takes about fifteen seconds.
-  await video.evaluate((v: HTMLVideoElement) => { v.muted = true; v.playbackRate = 4; return v.play(); });
-  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 40_000 }).toBeGreaterThan(55);
+  // Real playback at normal speed: the server credits watch time no faster than real time (EDU-WEB-020).
+  await video.evaluate((v: HTMLVideoElement) => { v.muted = true; return v.play(); });
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 75_000 }).toBeGreaterThan(55);
   await video.evaluate((v: HTMLVideoElement) => v.pause());
   await expect.poll(async () => (await call('get', `/learning/progress/lessons/${lessons[1]}`, tokens.a)).data.watchedSeconds).toBeGreaterThanOrEqual(48);
 });

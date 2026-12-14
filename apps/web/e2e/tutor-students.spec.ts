@@ -46,6 +46,8 @@ async function start(page: Page, opts: Opts = {}) {
     let m: RegExpMatchArray | null;
     if (path === '/identity/refresh') return send(200, { accessToken: 't', expiresInSeconds: 900, user: { id: ME, email: 'x@example.test', mobileNumber: null, accountStatus: 'ACTIVE', roles: ['TUTOR'] } });
     if (path === '/students/me/notifications') return send(200, { unreadCount: 0, notifications: [] });
+    if (path === '/tutors/me/courses') return send(200, ['c1', 'c2'].map((courseId) => ({ courseId, title: courseId, status: 'PUBLISHED', updatedAt: '2026-06-02T10:00:00Z', enrolledCount: 1 })));
+    if (path === '/tutors/me/students') return send(200, []);
     if (path === '/tutors/me/profile') return send(200, { profile: { id: 'tp', professionalDisplayName: 'T', headline: null, professionalBio: null, experienceYears: 1, verificationStatus: 'VERIFIED', profileStatus: 'PUBLISHED', currentDesignation: null, organisationName: null, city: null, timezone: null, profilePhotoReference: null, profileCompletionPercentage: 80 }, categories: [], qualifications: [], experiences: [], languages: [], documents: [], completion: { percentage: 80, missingItems: [] }, expertise: [{ id: 'x1', subjectId: 's', courseId: 'c1', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }, { id: 'x2', subjectId: 's', courseId: 'c2', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }] });
     if ((m = path.match(/^\/courses\/(c\d)$/))) return send(200, course(m[1], m[1] === 'c1' ? 'Algebra Basics' : 'Cell Biology'));
     if (path === '/analytics/tutors/me/students') return opts.failStudents ? send(500, undefined, 'boom') : send(200, opts.students ?? LEARNERS);
@@ -89,18 +91,19 @@ test.describe('students dashboard', () => {
     await settle(page, '/tutor/students');
     await expect(dataRows(page)).toHaveCount(4);
     const one = dataRows(page).filter({ hasText: 'Student s1000000' });
-    await expect(one).toContainText('Algebra Basics, Cell Biology');
+    await expect(one).toContainText('Algebra Basics');
+    await expect(one).toContainText('Cell Biology');
     await expect(one.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
     await expect(dataRows(page).filter({ hasText: 'Student s4000000' })).toContainText('Not available'); // null progress is not 0%
     await expect(one).toContainText('overdue');
-    await expect(main(page)).toContainText('does not give tutors student names');
+    await expect(main(page)).toContainText('no contact details');
     await expect(main(page).getByRole('img')).toHaveCount(0);
   });
 
   test('search, course, progress and attention filters, and sorting, all work on the real rows', async ({ page }) => {
     await start(page);
     await settle(page, '/tutor/students');
-    const search = main(page).getByLabel('Search by student ID or course');
+    const search = main(page).getByLabel('Search by name, ID or course');
     await search.fill('s2000');
     await expect(dataRows(page)).toHaveCount(1);
     await search.fill('cell bio');

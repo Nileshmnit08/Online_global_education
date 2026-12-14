@@ -164,7 +164,7 @@ export function LoadingState({ label = 'Loading' }: { label?: string }) {
 
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[32rem] text-left text-sm">
         <thead className="text-xs uppercase text-slate-500">
           <tr>{head.map((h) => <th key={h} className="border-b border-slate-200 py-2 pr-3">{h}</th>)}</tr>

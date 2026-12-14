@@ -7,12 +7,14 @@ import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import {
   submissionRows, type CourseDetail, type CourseLearners, type CourseRow, type Learner, type TutorAssignment,
-  type TutorProfileData, type TutorSubmission,
+  type TutorProfileData, type TutorStudentRecord, type TutorSubmission, type TutorWorkspaceCourse,
 } from '@/lib/tutor';
 
 export const TUTOR_PROFILE = '/tutors/me/profile';
 export const TUTOR_STUDENTS = '/analytics/tutors/me/students';
 export const TUTOR_ASSIGNMENTS = '/assignments';
+export const TUTOR_COURSES = '/tutors/me/courses';
+export const TUTOR_STUDENT_RECORDS = '/tutors/me/students';
 const MAX_ASSIGNMENTS = 30; // one request per assignment: the API has no tutor-wide submission list
 
 /** Reading /tutors/me/profile creates a draft profile for a tutor who has none. */
@@ -34,19 +36,22 @@ export function useMany<T>(paths: string[]) {
   return results;
 }
 
-/** Courses the tutor is linked to through declared expertise, with detail and learner counts. */
+/** Name, enrolment date and progress of each student on each of the tutor's courses. */
+export const useTutorStudentRecords = () => useApi<TutorStudentRecord[]>(TUTOR_STUDENT_RECORDS);
+
+/** The courses the API says this tutor is assigned to (the same rule it enforces), with detail and learner counts. */
 export function useTutorCourses() {
-  const profile = useTutorProfile();
-  const ids = useMemo(() => [...new Set((profile.data?.expertise ?? []).map((e) => e.courseId).filter((c): c is string => !!c))], [profile.data]);
+  const list = useApi<TutorWorkspaceCourse[]>(TUTOR_COURSES);
+  const ids = useMemo(() => (list.data ?? []).map((c) => c.courseId), [list.data]);
   const details = useMany<CourseDetail>(ids.map((id) => `/courses/${id}`));
   const learners = useMany<CourseLearners>(ids.map((id) => `/analytics/tutors/me/courses/${id}`));
-  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: details[i]?.data ?? null, learnerCount: learners[i]?.data?.learnerCount ?? null }));
+  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: details[i]?.data ?? null, learnerCount: learners[i]?.data?.learnerCount ?? null, updatedAt: list.data?.[i]?.updatedAt ?? null }));
   const learnersByCourse = new Map<string, string[]>(ids.flatMap((id, i) => (learners[i]?.data ? [[id, learners[i].data!.learners.map((l) => l.studentId)] as [string, string[]]] : [])));
   return {
-    profile, rows, learnersByCourse,
-    loading: waiting(profile) || details.some(waiting) || learners.some(waiting),
-    failed: failed(profile) ? (profile.error?.message ?? 'The profile could not be loaded.') : details.some(failed) || learners.some(failed) ? 'Some course details could not be loaded.' : '',
-    retry: () => { void profile.refetch(); details.forEach((d) => void d.refetch()); learners.forEach((l) => void l.refetch()); },
+    list, rows, learnersByCourse,
+    loading: waiting(list) || details.some(waiting) || learners.some(waiting),
+    failed: failed(list) ? (list.error?.message ?? 'Your courses could not be loaded.') : details.some(failed) || learners.some(failed) ? 'Some course details could not be loaded.' : '',
+    retry: () => { void list.refetch(); details.forEach((d) => void d.refetch()); learners.forEach((l) => void l.refetch()); },
   };
 }
 

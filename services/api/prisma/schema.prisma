@@ -2945,3 +2945,45 @@ model AnalyticsAuditLog {
 
   @@map("analytics_audit_logs")
 }
+
+model CourseCertificateRule {
+  courseId               String   @id @map("course_id") @db.Uuid
+  isEnabled              Boolean  @default(false) @map("is_enabled")
+  requiredExaminationIds String[] @default([]) @map("required_examination_ids") @db.Uuid
+  requiredAssignmentIds  String[] @default([]) @map("required_assignment_ids") @db.Uuid
+  updatedBy              String   @map("updated_by") @db.Uuid
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("course_certificate_rules")
+}
+
+model Certificate {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  certificateNumber String             @unique @map("certificate_number") @db.VarChar(40)
+  studentId         String             @map("student_id") @db.Uuid
+  courseId          String             @map("course_id") @db.Uuid
+  recipientName     String             @map("recipient_name") @db.VarChar(320)
+  courseTitle       String             @map("course_title") @db.VarChar(200)
+  issuerName        String             @map("issuer_name") @db.VarChar(150)
+  completedAt       DateTime           @map("completed_at") @db.Timestamptz(6)
+  issuedAt          DateTime           @default(now()) @map("issued_at") @db.Timestamptz(6)
+  status            String             @default("ISSUED") @db.VarChar(16)
+  revokedAt         DateTime?          @map("revoked_at") @db.Timestamptz(6)
+  revocationReason  String?            @map("revocation_reason") @db.VarChar(500)
+  events            CertificateEvent[]
+
+  @@unique([studentId, courseId], map: "uq_certificate_student_course")
+  @@map("certificates")
+}
+
+model CertificateEvent {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  certificateId String      @map("certificate_id") @db.Uuid
+  eventType     String      @map("event_type") @db.VarChar(16)
+  actorUserId   String      @map("actor_user_id") @db.Uuid
+  reason        String?     @db.VarChar(500)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  certificate   Certificate @relation(fields: [certificateId], references: [id], onDelete: Restrict)
+
+  @@map("certificate_events")
+}

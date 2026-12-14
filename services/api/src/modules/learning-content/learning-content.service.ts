@@ -872,6 +872,8 @@ export class LearningContentService {
         throw new ConflictException('Published or archived versions cannot be submitted for review.');
       }
       await this.repo.updateCourseVersionStatus(version.id, 'IN_REVIEW');
+    } else {
+      await this.assertOwnContent(dto.contentType, contentId, actor);
     }
 
     const review = await this.repo.createPublicationReview({
@@ -1091,6 +1093,26 @@ export class LearningContentService {
     // Unpublishing or archiving hides a course from the public; learners already enrolled keep it.
     if (actor && (await this.repo.isUserEnrolledInCourse(actor.userId, course.id))) return;
     throw new ForbiddenException('Unpublished courses are not visible in the catalogue.');
+  }
+
+  /** A module or lesson must belong to a course the actor may edit; a file must be their own. */
+  private async assertOwnContent(
+    contentType: 'MODULE' | 'LESSON' | 'RESOURCE',
+    contentId: string,
+    actor: AuthenticatedUser,
+  ): Promise<void> {
+    if (contentType === 'RESOURCE') {
+      const resource = await this.repo.getLearningResourceById(contentId);
+      if (!resource || (!this.isAdmin(actor) && resource.ownerUserId !== actor.userId)) {
+        throw new NotFoundException(`Resource ${contentId} not found.`);
+      }
+      return;
+    }
+    const lesson = contentType === 'LESSON' ? await this.repo.getLessonById(contentId) : null;
+    const moduleId = contentType === 'LESSON' ? lesson?.moduleId : contentId;
+    const mod = moduleId ? await this.repo.getModuleById(moduleId) : null;
+    if (!mod?.courseId) throw new NotFoundException(`Content ${contentId} not found.`);
+    await this.assertCanEditCourse(mod.courseId, actor);
   }
 
   private async assertCanEditCourse(courseId: string, actor: AuthenticatedUser): Promise<void> {

@@ -32,7 +32,7 @@ export function TutorCourseList() {
   const [sort, setSort] = useState<CourseSort>('name');
   if (c.loading) return <LoadingState />;
   if (c.failed && !c.rows.length) return <ErrorState message={c.failed} onRetry={c.retry} />;
-  if (!c.rows.length) return <EmptyState title="No courses are linked to you yet">Courses appear here when they are part of your teaching expertise.</EmptyState>;
+  if (!c.rows.length) return <EmptyState title="No courses are linked to you yet">Courses appear here once an administrator assigns you to them.</EmptyState>;
   const shown = filterCourses(c.rows, { q, subject, status, sort }).filter((r) => !level || r.detail?.educationLevelName === level);
   return (
     <div className="space-y-4">
@@ -70,14 +70,14 @@ export function TutorCourseList() {
               <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 <div><dt className="inline text-slate-500">Status: </dt><dd className="inline font-semibold">{r.detail?.status ?? 'Unavailable'}</dd></div>
                 <div><dt className="inline text-slate-500">Students: </dt><dd className="inline font-semibold">{r.learnerCount ?? 'Unavailable'}</dd></div>
-                <div><dt className="inline text-slate-500">Last updated: </dt><dd className="inline font-semibold">Not recorded</dd></div>
+                <div><dt className="inline text-slate-500">Last updated: </dt><dd className="inline font-semibold">{when(r.updatedAt ?? null)}</dd></div>
               </dl>
               <Link href={`/tutor/courses/${r.courseId}`} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 text-sm font-semibold text-white">View course<span className="sr-only">: {r.detail?.courseName}</span></Link>
             </li>
           ))}
         </ul>
       ) : <EmptyState title="No courses match these filters" />}
-      <p className="text-xs text-slate-500">Student counts include everyone enrolled as active, in progress or completed. Course creation and curriculum editing are not part of this release.</p>
+      <p className="text-xs text-slate-500">Student counts include everyone enrolled as active, in progress or completed. Open a course to manage its curriculum and materials. Course title, description and metadata are changed by an administrator.</p>
     </div>
   );
 }

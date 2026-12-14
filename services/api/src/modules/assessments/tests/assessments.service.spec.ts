@@ -7,6 +7,8 @@ import { AnswerEvaluationService } from '../services/answer-evaluation.service';
 import { QuestionValidationService } from '../services/question-validation.service';
 import { InMemoryAssessmentsRepository } from './in-memory-assessments.repository';
 
+const COURSE = randomUUID();
+
 describe('EDU-034: AssessmentsService Unit Tests', () => {
   let repo: InMemoryAssessmentsRepository;
   let service: AssessmentsService;
@@ -40,6 +42,8 @@ describe('EDU-034: AssessmentsService Unit Tests', () => {
       new QuestionValidationService(),
       new AnswerEvaluationService(),
       new PrivateObjectStorageAdapter(),
+      // The tutor here teaches the course; scope rules have their own tests in tutor-scope.spec.ts.
+      { isTutorAssignedToCourse: async () => true, isUserEnrolledInCourse: async () => true },
     );
   });
 
@@ -99,6 +103,7 @@ describe('EDU-034: AssessmentsService Unit Tests', () => {
     const exam = await service.createExamination(
       {
         title: 'Midterm Assessment',
+        courseId: COURSE,
         durationMinutes: 60,
         startAt: new Date(Date.now() - 60_000).toISOString(),
         endAt: new Date(Date.now() + 3600_000).toISOString(),
@@ -179,6 +184,7 @@ describe('EDU-034: AssessmentsService Unit Tests', () => {
     const exam = await service.createExamination(
       {
         title: 'Timed Quiz',
+        courseId: COURSE,
         durationMinutes: 10,
         startAt: new Date(Date.now() - 60_000).toISOString(),
         endAt: new Date(Date.now() + 3600_000).toISOString(),

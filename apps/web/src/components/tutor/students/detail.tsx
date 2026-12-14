@@ -6,11 +6,12 @@ import type { ReactNode } from 'react';
 import { UserRound } from 'lucide-react';
 import { Card, EmptyState, ErrorState, LoadingState, Progress, Table, Unavailable, buttonClass, cx } from '@/components/ui';
 import { useStudentDetail, useStudentWork } from '@/hooks/students';
+import { useTutorStudentRecords } from '@/hooks/tutor';
 import {
   attentionFor, dateOnly, dateTime, evaluationStatus, isSubmitted, NOT_ASSESSABLE, pct, publishedEvaluation, RULES, submissionLabel, timeline,
   type ExamStats, type Indicator, type StudentDetail, type SubjectProgress,
 } from '@/lib/students';
-import { studentLabel } from '@/lib/tutor';
+import { COMPLETION_LABEL, studentLabel } from '@/lib/tutor';
 
 const TABS: [string, string][] = [['', 'Overview'], ['/progress', 'Progress'], ['/assignments', 'Assignments'], ['/examinations', 'Examinations'], ['/attendance', 'Attendance'], ['/activity', 'Activity']];
 
@@ -20,6 +21,7 @@ const TABS: [string, string][] = [['', 'Overview'], ['/progress', 'Progress'], [
  */
 export function StudentFrame({ studentId, title, children }: { studentId: string; title: string; children: (d: StudentDetail) => ReactNode }) {
   const d = useStudentDetail(studentId);
+  const records = useTutorStudentRecords().data?.filter((r) => r.studentId === studentId) ?? [];
   const path = usePathname();
   const base = `/tutor/students/${studentId}`;
   const back = <Link href="/tutor/students" className="text-sm font-semibold text-(--accent) underline">Back to my students</Link>;
@@ -40,8 +42,18 @@ export function StudentFrame({ studentId, title, children }: { studentId: string
       {back}
       <div className="flex items-center gap-3">
         <span className="flex size-12 items-center justify-center rounded-full bg-(--accent-soft) text-(--accent)" aria-hidden><UserRound className="size-6" /></span>
-        <div><h1 className="text-xl font-bold">{studentLabel(studentId)}</h1><p className="text-xs text-slate-500">{title}</p></div>
+        <div><h1 className="text-xl font-bold">{records.find((r) => r.name)?.name ?? studentLabel(studentId)}</h1><p className="text-xs text-slate-500">{title}</p></div>
       </div>
+      {!!records.length && (
+        <ul aria-label="Enrolments on your courses" className="grid gap-2 sm:grid-cols-2">
+          {records.map((r) => (
+            <li key={r.courseId} className="rounded-lg border border-slate-200 bg-white p-3 text-sm">
+              <span className="block font-semibold">{r.courseTitle}</span>
+              <span className="text-xs text-slate-600">{COMPLETION_LABEL[r.completionStatus]} · {r.completedLessons} of {r.totalLessons} lessons · enrolled {dateOnly(r.enrolledAt)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <nav aria-label="Student sections" className="-mx-1 flex gap-1 overflow-x-auto px-1">
         {TABS.map(([suffix, label]) => {
           const href = base + suffix;

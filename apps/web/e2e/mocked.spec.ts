@@ -27,11 +27,18 @@ const DATA: Record<string, unknown> = {
   '/students/me/learning-activity': { events: [] },
   '/students/me/notifications': { unreadCount: 0, notifications: [] },
   '/analytics/tutors/me/students': [],
+  '/tutors/me/courses': [],
+  '/tutors/me/students': [],
   '/tutors/me/profile': { profile: { id: 'tp1', verificationStatus: 'DRAFT' }, qualifications: [], experiences: [], expertise: [], documents: [], completion: { percentage: 0, missingItems: [] } },
   '/tutors/me/reputation': { averageRating: 0, totalPublishedReviews: 0 },
   '/tutors/me/availability/calendar': { availableSlots: [] },
   '/parents/me/dashboard': { children: [], selectedChild: null, summary: null },
   '/admin/users': [],
+  '/admin/oversight/summary': { students: 0, tutors: 0, courses: { total: 0, published: 0, draft: 0 }, activeEnrolments: 0, completedCourses: 0, pendingApprovals: 0, pendingAssignmentReviews: 0, recentRegistrations: [], recentEnrolments: [], recentCourses: [], activity: [] },
+  '/admin/oversight/students': { items: [], total: 0, page: 1, limit: 20 },
+  '/admin/oversight/tutors': { items: [], total: 0, page: 1, limit: 20 },
+  '/admin/oversight/enrolments': { items: [], total: 0, page: 1, limit: 20 },
+  '/admin/oversight/performance': { items: [] },
   '/courses/catalogue': { items: [], total: 0 },
   '/discovery/tutors/search': { tutors: [], total: 0 },
   '/health': { status: 'ok', database: { configured: true, connected: true } },
@@ -1620,8 +1627,12 @@ test.describe('tutor portal', () => {
   const learner = (id: string, extra: Record<string, unknown> = {}) => ({ studentId: id, hasSufficientData: true, overallPerformanceScore: 61, overallCategory: 'ON_TRACK', courseCompletionPercentage: 40, totalCoursesEnrolled: 2, ...extra });
   const sub = (id: string, assignmentId: string, status: string, over: Record<string, unknown> = {}) => ({ id, assignmentId, studentId: `${id}0000000-aaaa`, attemptNumber: 1, submissionStatus: status, submittedAt: '2026-06-01T10:00:00Z', isLate: false, evaluations: [], ...over });
   const asg = (id: string, courseId: string, title: string, status = 'PUBLISHED') => ({ id, courseId, title, status, dueAt: null, maximumMarks: 10 });
+  const MINE = (courseId: string, title: string, status: string) => ({ courseId, title, status, updatedAt: '2026-06-02T10:00:00Z', enrolledCount: 2 });
+  const record = (studentId: string, name: string | null, courseId: string, courseTitle: string, enrolledAt: string) => ({ studentId, name, courseId, courseTitle, enrolledAt, completedLessons: 1, totalLessons: 4, completionStatus: 'IN_PROGRESS' });
   const FULL: Record<string, Reply> = {
     '/tutors/me/profile': { data: PROFILE(['c1', 'c2']) },
+    '/tutors/me/courses': { data: [MINE('c1', 'Algebra Basics', 'PUBLISHED'), MINE('c2', 'Cell Biology', 'DRAFT')] },
+    '/tutors/me/students': { data: [record('s1000000-aaaa', 'Ravi Kumar', 'c1', 'Algebra Basics', '2026-05-01T10:00:00Z'), record('s1000000-aaaa', 'Ravi Kumar', 'c2', 'Cell Biology', '2026-05-09T10:00:00Z'), record('s2000000-aaaa', null, 'c1', 'Algebra Basics', '2026-05-03T10:00:00Z')] },
     '/users/me/profile': { data: { email: 'meera@example.test', mobileNumber: '+910000000001', emailVerified: true, mobileVerified: false, profile: { firstName: 'Meera', lastName: 'Nair', displayName: 'Meera Nair' } } },
     '/courses/c1': { data: COURSE('c1', 'Algebra Basics', 'Mathematics', 'PUBLISHED') },
     '/courses/c2': { data: COURSE('c2', 'Cell Biology', 'Biology', 'DRAFT') },
@@ -1647,8 +1658,14 @@ test.describe('tutor portal', () => {
     await expect(main(page).getByRole('heading', { name: /Welcome, / })).toBeVisible();
     await expect(main(page)).toContainText('Verified');
     await expect(main(page)).toContainText('School tutor');
-    await expect(card(page, 'Active Courses')).toContainText('2');
+    await expect(card(page, 'Assigned Courses')).toContainText('2');
+    await expect(card(page, 'Published Courses')).toContainText('1');
+    await expect(card(page, 'Draft Courses')).toContainText('1');
     await expect(card(page, 'Total Students')).toContainText('2');
+    const recent = main(page).getByText('Recent student enrolments').locator('xpath=ancestor::*[.//li][1]');
+    await expect(recent.getByRole('listitem').first()).toContainText('Ravi Kumar'); // newest enrolment first
+    await expect(recent.getByRole('listitem').first()).toContainText('Cell Biology');
+    await expect(main(page).getByRole('navigation', { name: 'Quick actions' }).getByRole('link', { name: 'Review assignments' })).toHaveAttribute('href', '/tutor/assignments');
     await expect(card(page, 'Pending Evaluations')).toContainText('2'); // SUBMITTED + LATE_SUBMITTED; not the draft, not the evaluated one, not the DRAFT assignment
     await expect(card(page, 'Upcoming Classes')).not.toContainText(/\b0\b/);
     await expect(card(page, 'Completed Classes')).toContainText('—');
@@ -1656,7 +1673,7 @@ test.describe('tutor portal', () => {
   });
 
   test('a new tutor sees explained empty states, not zeros dressed as data', async ({ page }) => {
-    await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/analytics/tutors/me/students': { data: [] }, '/assignments': { data: [] } });
+    await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/students': { data: [] }, '/analytics/tutors/me/students': { data: [] }, '/assignments': { data: [] } });
     await expect(main(page)).toContainText('No courses are linked to you yet');
     await expect(main(page)).toContainText('No students are enrolled in your courses yet');
     await expect(main(page)).toContainText('No submissions are waiting for evaluation');
@@ -1687,14 +1704,17 @@ test.describe('tutor portal', () => {
     await expect(main(page).getByText('No courses match these filters')).toBeVisible();
   });
 
-  test('students: listed by id, filtered by course, detail opens, and the limits are stated', async ({ page }) => {
+  test('students: named where known, filtered by course, detail opens, and the limits are stated', async ({ page }) => {
     await open(page, '/tutor/students');
     await expect(main(page).getByRole('row')).toHaveCount(3);
     await expect(main(page).getByRole('row').nth(2)).not.toContainText('Not enough data'); // no overall score is shown any more
     await main(page).getByLabel('Course', { exact: true }).selectOption('c2');
     await expect(main(page).getByRole('row')).toHaveCount(2); // header + the one student in Cell Biology
-    await expect(main(page)).toContainText('does not give tutors student names');
+    await expect(main(page).getByRole('row').nth(1)).toContainText('Ravi Kumar');
+    await expect(main(page).getByRole('row').nth(1)).toContainText('1 of 4 lessons');
+    await expect(main(page)).toContainText('no contact details');
     await main(page).getByRole('link', { name: 'View student' }).click();
+    await expect(main(page).getByRole('heading', { name: 'Ravi Kumar' })).toBeVisible();
     await expect(page).toHaveURL(/\/tutor\/students\/s1000000-aaaa/);
     await expect(main(page)).toContainText('Course progress');
     await expect(main(page)).toContainText('40%');
@@ -1814,6 +1834,8 @@ test.describe('tutor courses', () => {
         const draftTree = versions.some((v: any) => v.status === 'DRAFT') ? tree('v2', 'DRAFT') : tree('v1', 'PUBLISHED');
         if (path === '/identity/refresh') reply = { data: auth(role) };
         else if (path === '/tutors/me/profile') reply = { data: PROFILE(['c1']) };
+        else if (path === '/tutors/me/courses') reply = { data: [{ courseId: 'c1', title: 'Algebra Basics', status: 'PUBLISHED', updatedAt: '2026-06-02T10:00:00Z', enrolledCount: 2 }] };
+        else if (path === '/tutors/me/students') reply = { data: [] };
         else if (path === '/courses/c1') reply = { data: course('c1', 'Algebra Basics', { moduleCount: 2, lessonCount: 2 }) };
         else if (path === '/courses/c9') reply = { data: course('c9', 'Not mine') };
         else if (path === '/courses/c1/versions') reply = { data: versions };
@@ -1963,7 +1985,7 @@ test.describe('tutor courses', () => {
     await start(page);
     await settle(page, '/tutor/courses/c1/students');
     await expect(main(page).getByRole('row')).toHaveCount(3);
-    await main(page).getByLabel('Search by student ID').fill('bbbb');
+    await main(page).getByLabel('Search by name or student ID').fill('bbbb');
     await expect(main(page).getByRole('row')).toHaveCount(2);
     const p2 = await page.context().newPage();
     await start(p2, undefined, { 'GET /analytics/tutors/me/courses/c1': () => ({ data: { courseId: 'c1', learnerCount: 0, learners: [] } }) });
