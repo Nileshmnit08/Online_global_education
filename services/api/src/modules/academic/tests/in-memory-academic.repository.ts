@@ -139,7 +139,7 @@ export class InMemoryAcademicRepository implements IAcademicRepository {
   }
 
   async listCourses(filter: AcademicQueryFilter) {
-    return this.paginate(this.courses, filter);
+    return this.paginate(this.courses.filter((c) => c.status === 'PUBLISHED'), filter);
   }
   async findCourseById(id: string) {
     return this.courses.find((c) => c.id === id) ?? null;

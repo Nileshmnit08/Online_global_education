@@ -459,6 +459,8 @@ export class LearningContentService {
     if (!mod || !mod.courseId || !mod.courseVersionId) {
       throw new NotFoundException(`Module ${moduleId} not found.`);
     }
+    // A published version of an unpublished or archived course stays hidden from people without access to it.
+    await this.getCourseDetail(mod.courseId, actor);
     const version = await this.repo.getCourseVersionById(mod.courseVersionId);
     const canEdit =
       this.isAdmin(actor) || (await this.repo.isTutorAssignedToCourse(actor.userId, mod.courseId));

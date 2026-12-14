@@ -215,7 +215,9 @@ export class AcademicRepository implements IAcademicRepository {
 
   async listCourses(filter: AcademicQueryFilter): Promise<PaginatedResult<CourseRecord>> {
     const { page, limit, skip } = this.paginate(filter);
+    // This list serves the public endpoint, so only published courses. Staff read other statuses at /admin/courses.
     const where: Prisma.CourseWhereInput = {
+      status: 'PUBLISHED',
       ...(filter.subjectId ? { subjectId: filter.subjectId } : {}),
       ...(filter.educationLevelId ? { educationLevelId: filter.educationLevelId } : {}),
       ...(filter.search ? { title: { contains: filter.search, mode: 'insensitive' } } : {}),
