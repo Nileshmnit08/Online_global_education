@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * EDU-WEB-011 against the real API on a disposable database. Skipped unless E2E_SCHEDULE=1.
  * Run after fresh.ps1 and seed-avail.js (approves tutor@, registers tutor2@ without a profile). WRITES availability,
- * so run it once per fresh database. There are no class records to seed: the platform has no class API.
+ * so run it once per fresh database. No classes are seeded here (classes-seeded.spec.ts covers them), so lists are empty.
  */
 test.skip(!process.env.E2E_SCHEDULE, 'Set E2E_SCHEDULE=1 and E2E_PASSWORD to run against a seeded disposable backend');
 test.describe.configure({ mode: 'serial' });
@@ -40,20 +40,20 @@ const both = async (page: Page, name: string) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 };
 
-test('class pages are honest: dashes, no classes, no actions', async ({ page }) => {
+test('class pages show empty lists from the class records, and no class that does not exist', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, '/tutor/classes');
-  await expect(main(page)).toContainText('Class scheduling is not connected yet');
+  await expect(main(page)).toContainText('No classes today');
   await expect(main(page).getByText('Today’s classes', { exact: true })).toBeVisible();
   await both(page, 'classes');
   await ready(page, '/tutor/classes/upcoming');
-  await expect(main(page)).toContainText('No class list is available');
+  await expect(main(page)).toContainText('No upcoming classes');
   await both(page, 'upcoming');
   await ready(page, '/tutor/classes/history');
   await both(page, 'history');
   await ready(page, '/tutor/classes/11111111-2222-3333-4444-555555555555');
-  await expect(main(page)).toContainText('This class cannot be shown');
+  await expect(main(page)).toContainText('Class not found');
   await both(page, 'class-details');
 });
 
@@ -131,7 +131,7 @@ test('the calendar shows the saved availability in the chosen time zone', async 
   await page.setViewportSize({ width: 1440, height: 900 });
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, '/tutor/classes/calendar');
-  await expect(main(page)).toContainText('Classes are not on this calendar');
+  await expect(main(page)).toContainText('Booked classes are on the My classes calendar');
   await expect(main(page).getByRole('gridcell').filter({ hasText: '9:00 AM–12:00 PM' }).first()).toBeVisible();
   await both(page, 'calendar-month');
   await main(page).getByRole('button', { name: 'week', exact: true }).click();

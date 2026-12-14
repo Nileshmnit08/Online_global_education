@@ -1,7 +1,6 @@
-'use client';
-
-import { UpcomingClasses } from '@/components/tutor/schedule/classes';
+import { Suspense } from 'react';
+import { TutorClasses } from '@/components/classes/tutor';
 
 export default function Page() {
-  return <UpcomingClasses />;
+  return <Suspense><TutorClasses initial="upcoming" /></Suspense>;
 }

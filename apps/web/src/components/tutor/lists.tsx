@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Card, EmptyState, ErrorState, LoadingState, Table, Unavailable, cx } from '@/components/ui';
+import { EmptyState, ErrorState, LoadingState, Table, cx } from '@/components/ui';
 import { useTutorCourses } from '@/hooks/tutor';
 import {
   distinct, filterCourses,
@@ -81,16 +81,3 @@ export function TutorCourseList() {
     </div>
   );
 }
-
-// ------------------------------------------------------------------ classes
-
-export function TutorClassSchedule() {
-  return (
-    <Card title="Class schedule">
-      <Unavailable title="Class scheduling is not connected yet">
-        The platform has no class or live-session records, so there are no today’s, upcoming, completed or cancelled classes to list, and no calendar to build from them. Your open availability, which students can book against, is shown below.
-      </Unavailable>
-    </Card>
-  );
-}
-

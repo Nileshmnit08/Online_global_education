@@ -1,7 +1,6 @@
-'use client';
-
-import { CompletedClasses } from '@/components/tutor/schedule/classes';
+import { Suspense } from 'react';
+import { TutorClasses } from '@/components/classes/tutor';
 
 export default function Page() {
-  return <CompletedClasses />;
+  return <Suspense><TutorClasses initial="completed" /></Suspense>;
 }

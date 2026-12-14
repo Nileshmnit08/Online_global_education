@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Card, ErrorState, LoadingState, Unavailable, cx } from '@/components/ui';
@@ -18,7 +19,7 @@ const TONE: Record<CalendarEntry['kind'], string> = {
   LEAVE_PENDING: 'border-amber-300 bg-amber-50 text-amber-900',
 };
 
-/** One block on the calendar. Only availability, blocked time and leave exist; there are no class records to show. */
+/** One block on the calendar. This calendar holds availability, blocked time and leave; booked classes have their own. */
 export function CalendarSessionCard({ e, tz }: { e: CalendarEntry & { from: number; to: number }; tz: string }) {
   const when = e.allDay ? 'All day' : `${formatTime(e.from, tz)}–${formatTime(e.to, tz)}`;
   return (
@@ -87,9 +88,7 @@ export function TutorCalendar() {
   const month = anchor.slice(0, 7);
   return (
     <ScheduleFrame title="Calendar">
-      <Unavailable title="Classes are not on this calendar">
-        The platform has no class or live-session records, so no classes can be shown and there are no course or status filters to apply. This calendar shows your real availability, blocked time and leave.
-      </Unavailable>
+      <p className="text-sm text-slate-600">This calendar shows your availability, blocked time and leave. Booked classes are on the <Link href="/tutor/classes" className="font-semibold text-(--accent) underline">My classes</Link> calendar.</p>
       <Card>
         <div className="space-y-4">
           <CalendarToolbar view={view} setView={setView} label={labelFor(view, anchor, tz)} tz={tz} setTz={setTz}

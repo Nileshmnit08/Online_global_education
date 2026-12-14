@@ -55,11 +55,10 @@ test('the dashboard shows this tutor’s real figures and is honest about missin
   const pendingText = await card(page, 'Pending Evaluations').innerText();
   const pending = Number(/^(\d+)/.exec(pendingText)?.[1]);
   expect(pending).toBeGreaterThanOrEqual(1); // Number patterns is submitted; other suites may add more
-  // Nothing backs these two, so they are a dash with a reason, never a zero
-  await expect(card(page, 'Upcoming Classes')).toContainText('—');
-  await expect(card(page, 'Upcoming Classes')).not.toContainText(/\b0\b/);
-  await expect(card(page, 'Completed Classes')).toContainText('Class records are not available yet');
-  await expect(main(page)).toContainText('Class scheduling is not connected yet');
+  // No class is seeded, and the class records confirm it
+  await expect(card(page, 'Upcoming Classes')).toContainText('0');
+  await expect(card(page, 'Completed Classes')).toContainText('0');
+  await expect(main(page)).toContainText('No classes today');
   await expect(main(page).getByText('Number patterns').first()).toBeVisible();
   await expect(main(page)).toContainText(/Student [0-9a-f]{8}/);
   await expect(main(page)).toContainText('Assignment submitted');
@@ -122,11 +121,12 @@ test('students lists only the tutor’s own enrolled student and opens an author
   await expect(main(page)).not.toContainText('Course progress');
 });
 
-test('class schedule says plainly that no classes exist and still offers availability', async ({ page }) => {
+test('class schedule says plainly that no classes exist and still offers availability and creation', async ({ page }) => {
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, '/tutor/classes');
-  await expect(main(page)).toContainText('Class scheduling is not connected yet');
-  await expect(main(page).getByRole('link', { name: 'Manage availability' })).toBeVisible();
+  await expect(main(page)).toContainText('No classes today');
+  await expect(main(page).getByRole('link', { name: 'Availability', exact: true })).toBeVisible();
+  await expect(main(page).getByRole('link', { name: 'Create class' })).toBeVisible();
   await both(page, 'classes');
 });
 

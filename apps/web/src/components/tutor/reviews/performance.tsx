@@ -13,6 +13,8 @@ import {
   validRange, writtenCount, type Insight, type TutorReview,
 } from '@/lib/reviews';
 import { wallClock } from '@/lib/schedule';
+import { useClassSummary } from '@/components/classes/dashboard';
+import { figure } from '@/components/query';
 
 const DASH = '—';
 
@@ -37,13 +39,14 @@ export function TeachingInsights({ items, waiting }: { items: Insight[]; waiting
   );
 }
 
-/** Attendance needs authorized class sessions, which the platform does not have yet. Said plainly rather than charted. */
+/** Attendance is not recorded. Said plainly rather than charted. */
 export function AttendanceTrendChart() {
-  return <Unavailable title="Attendance trend is not available">Attendance is recorded against class sessions and the platform has no class or attendance records yet. Nothing is estimated in its place.</Unavailable>;
+  return <Unavailable title="Attendance trend is not available">The platform does not record who attended a class. Nothing is estimated in its place.</Unavailable>;
 }
 
 export function TutorPerformanceOverview() {
   const d = usePerformance();
+  const classes = useClassSummary('tutor');
   if (!d.reviews) return <GateStates loading={d.loading} error={d.error} status={d.status} retry={d.retry} />;
   const summary = ratingSummary(d.reviews, d.reputation);
   const five = summary.rows.find((r) => r.stars === 5)?.count ?? 0;
@@ -59,7 +62,7 @@ export function TutorPerformanceOverview() {
         <StatCard label="Total reviews" icon={MessageSquare} value={summary.count} note="Published only" />
         <StatCard label="Five-star reviews" icon={ThumbsUp} value={summary.count ? five : DASH} note={summary.count ? `${Math.round((five / summary.count) * 100)}% of published reviews` : 'No published ratings yet'} />
         <StatCard label="Average class attendance" icon={Users} value={DASH} note="Not available: no attendance records" />
-        <StatCard label="Completed classes" icon={CheckCircle2} value={DASH} note="Not available: no class records" />
+        <StatCard label="Completed classes" icon={CheckCircle2} value={figure(classes, (c) => c.completed)} note="Classes you marked completed" />
         <StatCard label="Student feedback" icon={BookOpen} value={written} note={written ? 'Published reviews with written feedback' : 'No written feedback yet'} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -80,7 +83,7 @@ export function TutorPerformanceOverview() {
       </Card>
       <Card title="Engagement">
         {d.courses.failed ? <p role="alert" className="text-sm text-red-700">{d.courses.failed}</p> : d.courses.loading ? <LoadingState label="Loading courses" /> : (
-          <p className="text-sm">{d.courses.rows.length ? `${d.courses.rows.length} ${d.courses.rows.length === 1 ? 'course' : 'courses'} linked to your profile with ${new Set(means).size} distinct ${new Set(means).size === 1 ? 'student' : 'students'}. ` : 'No courses are linked to your profile yet. '}Class participation and engagement scores are not available because there are no class records.</p>
+          <p className="text-sm">{d.courses.rows.length ? `${d.courses.rows.length} ${d.courses.rows.length === 1 ? 'course' : 'courses'} linked to your profile with ${new Set(means).size} distinct ${new Set(means).size === 1 ? 'student' : 'students'}. ` : 'No courses are linked to your profile yet. '}Class participation and engagement scores are not available because attendance is not recorded.</p>
         )}
       </Card>
       <Card title="Feedback themes"><Unavailable title="Themes are not generated">The platform does not analyse review text, and none is inferred here. Read the reviews directly.</Unavailable></Card>
@@ -109,7 +112,7 @@ export function CoursePerformanceTable() {
         ])}
       />
       <p className="text-xs text-slate-500">
-        “—” means the platform has no data for that cell, not zero. Ratings and reviews are not tied to a course, so a course rating cannot be worked out. There are no class or attendance records. Assignment figures come from your own assignments. Only your courses are listed, and no one else’s are compared.
+        “—” means the platform has no data for that cell, not zero. Ratings and reviews are not tied to a course, so a course rating cannot be worked out. Classes are not broken down by course here, and attendance is not recorded. Assignment figures come from your own assignments. Only your courses are listed, and no one else’s are compared.
         {d.work.failed ? ` ${d.work.failed}` : ''}{d.work.truncated ? ' Only your 30 newest assignments are counted.' : ''}
       </p>
     </div>
@@ -148,7 +151,7 @@ export function TutorTrends() {
       </Card>
       <div className="grid gap-4 lg:grid-cols-2">
         <AttendanceTrendChart />
-        <Unavailable title="Completed classes and course-wise rating trends are not available">There are no class records, and reviews are not linked to courses, so these are not charted.</Unavailable>
+        <Unavailable title="Class and course-wise rating trends are not available">Classes are not charted over time yet, and reviews are not linked to courses.</Unavailable>
       </div>
     </div>
   );

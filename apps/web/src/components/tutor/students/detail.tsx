@@ -219,7 +219,7 @@ export const StudentProgressPage = ({ studentId }: { studentId: string }) => (
 export function StudentAttendanceSummary() {
   return (
     <Unavailable title="Attendance is not recorded yet">
-      Attendance has to be linked to a real class session, and the platform has no class or live-session records, so there is nothing to show and nothing to record. No attendance rate, history or monthly view is built from guesses, and no tutor can record or correct attendance until the platform supports it.
+      Attendance has to be linked to a real class session, and the platform records classes but not who attended them, so there is nothing to show and nothing to record. No attendance rate, history or monthly view is built from guesses, and no tutor can record or correct attendance until the platform supports it.
     </Unavailable>
   );
 }

@@ -2987,3 +2987,60 @@ model CertificateEvent {
 
   @@map("certificate_events")
 }
+
+// Live classes (tables from 0001, made usable by 0033). EDU-WEB-025.
+model LiveClass {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId           String?  @map("course_id") @db.Uuid
+  tutorId            String   @map("tutor_id") @db.Uuid
+  title              String   @db.VarChar(200)
+  description        String?
+  startAt            DateTime @map("scheduled_start_at") @db.Timestamptz
+  endAt              DateTime @map("scheduled_end_at") @db.Timestamptz
+  timezone           String   @default("UTC") @db.VarChar(64)
+  providerCode       String   @map("provider_code") @db.VarChar(32)
+  meetingUrl         String?  @map("meeting_url")
+  status             String   @default("SCHEDULED") @db.VarChar(32)
+  cancellationReason String?  @map("cancellation_reason")
+  createdBy          String?  @map("created_by") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  participants LiveClassParticipant[]
+  events       LiveClassEvent[]
+
+  @@map("live_classes")
+}
+
+model LiveClassParticipant {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  liveClassId     String   @map("live_class_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  participantRole String   @default("ATTENDEE") @map("participant_role") @db.VarChar(32)
+  status          String   @default("INVITED") @db.VarChar(32)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  liveClass LiveClass @relation(fields: [liveClassId], references: [id], onDelete: Cascade)
+
+  @@unique([liveClassId, userId])
+  @@index([userId])
+  @@map("live_class_participants")
+}
+
+model LiveClassEvent {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  liveClassId     String    @map("live_class_id") @db.Uuid
+  actorUserId     String?   @map("actor_user_id") @db.Uuid
+  eventType       String    @map("event_type") @db.VarChar(32)
+  previousStartAt DateTime? @map("previous_start_at") @db.Timestamptz
+  previousEndAt   DateTime? @map("previous_end_at") @db.Timestamptz
+  newStartAt      DateTime? @map("new_start_at") @db.Timestamptz
+  newEndAt        DateTime? @map("new_end_at") @db.Timestamptz
+  reason          String?
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  liveClass LiveClass @relation(fields: [liveClassId], references: [id], onDelete: Cascade)
+
+  @@map("live_class_events")
+}

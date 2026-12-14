@@ -42,7 +42,7 @@ test('dashboard shows this student’s own figures', async ({ page }) => {
   await expect(card(page, 'Overall Progress')).toContainText('2 of 20 required lessons');
   await expect(card(page, 'Pending Assignments')).toContainText('3');
   await expect(card(page, 'Upcoming Exams')).toContainText('1');
-  await expect(card(page, 'Upcoming Classes')).toContainText('—');
+  await expect(card(page, 'Upcoming Classes')).toContainText('0'); // confirmed by the class records: none is seeded
 
   const courses = section(page, 'My Courses');
   await expect(courses).toContainText('Algebra Basics');

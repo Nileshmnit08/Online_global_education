@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, BookOpen, CalendarCheck, CalendarClock, ClipboardCheck, FileCheck, FilePen, Users } from 'lucide-react';
+import { Bell, BookOpen, ClipboardCheck, FileCheck, FilePen, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ClassOverviewCard, ClassStatCards } from '@/components/classes/dashboard';
 import { Query, useApi } from '@/components/query';
 import { Card, CardLink, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
 import { useTutorCourses, useTutorLearners, useTutorProfile, useTutorStudentRecords, useTutorSubmissions } from '@/hooks/tutor';
@@ -53,19 +54,14 @@ export function TutorStatistics() {
       <StatCard icon={FileCheck} label="Published Courses" href="/tutor/courses" value={count('PUBLISHED')} />
       <StatCard icon={FilePen} label="Draft Courses" href="/tutor/courses" value={count('DRAFT')} />
       <StatCard icon={Users} label="Total Students" href="/tutor/students" value={learners.isError ? '—' : learners.data ? learners.data.length : '…'} note="Includes students who finished a course" />
-      <StatCard icon={CalendarClock} label="Upcoming Classes" href="/tutor/classes" value="—" note="Class scheduling is not available yet" />
       <StatCard icon={ClipboardCheck} label="Pending Evaluations" href="/tutor/assignments" value={num(subs.loading, !!subs.failed && subs.rows.length === 0, pending)} note={subs.failed && subs.rows.length ? 'Some assignments could not be read' : undefined} />
-      <StatCard icon={CalendarCheck} label="Completed Classes" href="/tutor/classes" value="—" note="Class records are not available yet" />
+      <ClassStatCards audience="tutor" />
     </section>
   );
 }
 
 export function TutorSchedulePreview() {
-  return (
-    <Card title="Today’s schedule" action={<CardLink href="/tutor/classes">Class schedule</CardLink>}>
-      <Unavailable title="Class scheduling is not connected yet">The platform stores no scheduled or completed classes, so nothing can be shown for today. Your open availability is on the class schedule page.</Unavailable>
-    </Card>
-  );
+  return <ClassOverviewCard audience="tutor" />;
 }
 
 export function TutorCoursePreview() {
@@ -128,7 +124,7 @@ export function TutorActivityTimeline() {
             ))}
           </ol>
         ) : <EmptyState title="No teaching activity yet" />}
-      <p className="mt-3 text-xs text-slate-500">Taken from submissions and evaluations on your assignments. Completed classes are not recorded by the platform.</p>
+      <p className="mt-3 text-xs text-slate-500">Taken from submissions and evaluations on your assignments. Classes are listed under Class Schedule.</p>
     </Card>
   );
 }

@@ -13,7 +13,7 @@ const settings = n('settings', 'Profile & Settings', Settings);
 export const NAV: Record<Portal, NavEntry[]> = {
   student: [
     dashboard, n('courses', 'My Courses', BookOpen), n('explore', 'Explore Courses', Compass), n('assignments', 'Assignments', ClipboardList),
-    n('examinations', 'Examinations', FileText), n('live-classes', 'Live Classes', Video),
+    n('examinations', 'Examinations', FileText), n('classes', 'My Classes', Video),
     n('certificates', 'Certificates', Award), n('achievements', 'Achievements', Trophy),
     n('analytics', 'Progress & Analytics', LineChart), n('messages', 'Messages', MessageSquare), n('notifications', 'Notifications', Bell),
     n('profile', 'My Profile', UserCircle), n('settings', 'Settings', Settings),
@@ -30,7 +30,7 @@ export const NAV: Record<Portal, NavEntry[]> = {
   ],
   admin: [
     dashboard, n('users', 'Users & Roles', Users), n('students', 'Students', GraduationCap), n('tutors', 'Tutors', UserCheck), n('courses', 'Course Management', Library), n('enrolments', 'Enrolments', ListChecks), n('content', 'Courses & Content', BookOpen),
-    n('live-classes', 'Live Classes', Video), n('performance', 'Academic Performance', BarChart3),
+    n('classes', 'Classes', Video), n('performance', 'Academic Performance', BarChart3),
     n('certificates', 'Certificates', Award), n('communication', 'Communication', MessageSquare),
     n('institutions', 'Institutions', Building2), n('reports', 'Reports & Analytics', Activity),
     n('settings', 'System Settings', Settings),

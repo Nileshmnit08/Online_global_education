@@ -1,7 +1,10 @@
 'use client';
 
-import { ClassDetails } from '@/components/tutor/schedule/classes';
+import { useParams } from 'next/navigation';
+import { Suspense } from 'react';
+import { ClassDetail } from '@/components/classes/detail';
 
 export default function Page() {
-  return <ClassDetails manage />;
+  const { classId } = useParams<{ classId: string }>();
+  return <Suspense><ClassDetail audience="tutor" id={classId} /></Suspense>;
 }

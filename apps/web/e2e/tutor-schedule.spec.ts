@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // EDU-WEB-011. The API is mocked with a small in-memory server, so these tests cover the web app's behaviour:
 // what is shown, what is sent, and that success appears only after the API has confirmed it.
-// The platform has NO class or session API, so the class pages are checked for honesty, not for data.
+// Class pages (EDU-WEB-025) show what the class API returns: the records below are test data for this file only.
 type Hit = { method: string; path: string; body: any };
 type Opts = { status?: string; empty?: boolean; delay?: number; fail?: Record<string, { status: number; message: string }>; noProfile?: boolean };
 
@@ -13,6 +13,15 @@ const rule = (id: string, name: string, over: Record<string, unknown> = {}) => (
   id, ruleName: name, recurrenceType: 'WEEKLY', effectiveFrom: '2026-12-01T00:00:00.000Z', effectiveUntil: null, timezone: 'Asia/Kolkata', ruleStatus: 'ACTIVE',
   windows: [{ id: `${id}w`, weekday: 1, startTime: '09:00:00', endTime: '12:00:00' }], ...over,
 });
+
+const CLASS = {
+  id: 'c1', title: 'Fractions revision', description: null, courseId: 'co1', courseTitle: 'Algebra Basics',
+  tutor: { id: 'tp1', name: 'Meera Nair' }, student: { id: ME, name: 'Ravi Kumar' },
+  startAt: '2026-12-15T03:30:00.000Z', endAt: '2026-12-15T04:30:00.000Z', timezone: 'Asia/Kolkata', status: 'SCHEDULED', cancellationReason: null,
+  inProgress: false, awaitingReview: false, hasMeetingLink: false, meetingUrl: null, canJoin: false, joinOpensAt: '2026-12-15T03:15:00.000Z',
+  canReschedule: true, canCancel: true, canComplete: false, canEditLink: true,
+};
+const CANCELLED = { ...CLASS, id: 'c2', title: 'Dropped lesson', status: 'CANCELLED', cancellationReason: 'Student unwell', canReschedule: false, canCancel: false, canEditLink: false };
 
 function seed(opts: Opts) {
   return {
@@ -45,6 +54,13 @@ async function start(page: Page, opts: Opts = {}) {
     let m: RegExpMatchArray | null;
     if (path === '/identity/refresh') return send(200, { accessToken: 't', expiresInSeconds: 900, user: { id: ME, email: 'x@example.test', mobileNumber: null, accountStatus: 'ACTIVE', roles: ['TUTOR'] } });
     if (path === '/students/me/notifications') return send(200, { unreadCount: 0, notifications: [] });
+    if (path === '/tutors/me/classes/summary') return send(200, { today: 1, upcoming: 2, completed: 3, cancelled: 0, review: 0, scheduled: 3, total: 6, next: CLASS, recentCompleted: [] });
+    if (path === '/tutors/me/classes/options') return send(200, { durations: [60], courses: [{ courseId: 'co1', title: 'Algebra Basics', students: [] }] });
+    if (path === '/tutors/me/classes') return send(200, { items: [CLASS], total: 1, page: 1, limit: 20 });
+    if (path === '/tutors/me/classes/c1') return send(200, { ...CLASS, history: [{ type: 'CREATED', at: '2026-12-01T10:00:00Z', by: 'Meera Nair', previousStartAt: null, newStartAt: CLASS.startAt, reason: null }] });
+    if (path === '/tutors/me/classes/c2') return send(200, { ...CANCELLED, history: [] });
+    if (path === '/tutors/me/classes/c1/cancel' && hit.method === 'POST') return send(200, {});
+    if (path.startsWith('/tutors/me/classes')) return send(404, undefined, 'Class not found');
     if (!path.startsWith('/tutors/me/')) return send(404, undefined, 'Not mocked');
     // The real API serves leave and preferences beside, not under, /availability
     const sub = path.replace('/tutors/me/availability', '').replace('/tutors/me', '');
@@ -94,32 +110,69 @@ const classCalls = (hits: Hit[]) => hits.filter((h) => /live-classes|\/classes|\
 const card = (page: Page, label: string) => main(page).getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
-test.describe('class pages are honest about the missing class API', () => {
-  test('the dashboard shows a dash with a reason, never zero, and calls no class API', async ({ page }) => {
-    const { hits } = await start(page);
+test.describe('class pages show the class records', () => {
+  test('the overview shows the figures and the classes the API returned', async ({ page }) => {
+    await start(page);
     await settle(page, '/tutor/classes');
-    for (const label of ['Today’s classes', 'Upcoming classes', 'Completed classes', 'Cancelled classes', 'Teaching hours']) {
-      await expect(card(page, label)).toContainText('—');
-      await expect(card(page, label)).toContainText('No class or live-session API exists yet');
-      await expect(card(page, label)).not.toContainText(/\b0\b/);
+    for (const [label, value] of [['Today’s classes', '1'], ['Upcoming classes', '2'], ['Completed classes', '3'], ['Cancelled classes', '0']]) {
+      await expect(card(page, label)).toContainText(value);
     }
-    await expect(main(page)).toContainText('Class scheduling is not connected yet');
-    await expect(main(page).getByRole('link', { name: 'Manage availability' })).toBeVisible();
-    expect(classCalls(hits)).toEqual([]);
+    await expect(main(page)).toContainText('Fractions revision');
+    await expect(main(page)).toContainText('Student: Ravi Kumar');
+    await expect(main(page).getByRole('link', { name: 'Create class' })).toHaveAttribute('href', '/tutor/classes/create');
+    await expect(main(page).getByRole('link', { name: /join class/i })).toHaveCount(0); // the API says it cannot be joined yet
   });
 
-  for (const [path, text] of [['/tutor/classes/upcoming', 'No class list is available'], ['/tutor/classes/history', 'No class history is available'], ['/tutor/classes/abc-123', 'This class cannot be shown'], ['/tutor/classes/abc-123/manage', 'This class cannot be shown']] as const) {
-    test(`${path} offers no data and no actions`, async ({ page }) => {
+  test('a failed summary shows a dash and never zero', async ({ page }) => {
+    await start(page, { fail: { 'GET /tutors/me/classes/summary': { status: 403, message: 'Classes unavailable.' } } });
+    await settle(page, '/tutor/classes');
+    for (const label of ['Today’s classes', 'Upcoming classes', 'Completed classes', 'Cancelled classes']) {
+      await expect(card(page, label)).toContainText('—');
+      await expect(card(page, label)).not.toContainText(/\b0\b/);
+    }
+  });
+
+  for (const [path, tab] of [['/tutor/classes/upcoming', 'Upcoming (2)'], ['/tutor/classes/history', 'Completed (3)']] as const) {
+    test(`${path} opens its own list and changes nothing`, async ({ page }) => {
       const { hits } = await start(page);
       await settle(page, path);
-      await expect(main(page)).toContainText(text);
-      await expect(main(page).getByRole('button', { name: /reschedule|cancel|join|start|create/i })).toHaveCount(0);
-      await expect(main(page).getByRole('link', { name: /join|start class/i })).toHaveCount(0);
-      expect(classCalls(hits)).toEqual([]);
+      await expect(main(page).getByRole('button', { name: tab })).toHaveAttribute('aria-pressed', 'true');
+      await expect(main(page)).toContainText('Fractions revision');
       expect(writes(hits)).toEqual([]);
     });
   }
 
+  for (const path of ['/tutor/classes/abc-123', '/tutor/classes/abc-123/manage']) {
+    test(`${path} for an unknown class offers no data and no actions`, async ({ page }) => {
+      const { hits } = await start(page);
+      await settle(page, path);
+      await expect(main(page)).toContainText('Class not found');
+      await expect(main(page).getByRole('button', { name: /reschedule|cancel|join|complete|save/i })).toHaveCount(0);
+      await expect(main(page).getByRole('link', { name: /join/i })).toHaveCount(0);
+      expect(writes(hits)).toEqual([]);
+    });
+  }
+
+  test('a cancelled class can be neither joined nor changed', async ({ page }) => {
+    await start(page);
+    await settle(page, '/tutor/classes/c2');
+    await expect(main(page)).toContainText('Student unwell');
+    await expect(main(page).getByRole('button', { name: /reschedule|cancel|join|complete|save/i })).toHaveCount(0);
+    await expect(main(page).getByRole('link', { name: /join/i })).toHaveCount(0);
+  });
+
+  test('cancelling needs a reason and a confirmation before anything is sent', async ({ page }) => {
+    const { hits } = await start(page);
+    await settle(page, '/tutor/classes/c1');
+    await main(page).getByRole('button', { name: 'Cancel class' }).click();
+    await expect(main(page).getByRole('button', { name: 'Cancel this class' })).toBeDisabled();
+    await main(page).getByLabel('Reason for cancelling').fill('Tutor unwell');
+    await main(page).getByRole('button', { name: 'Cancel this class' }).click();
+    expect(writes(hits)).toEqual([]);
+    await main(page).getByRole('button', { name: 'Yes, cancel this class' }).click();
+    await expect(main(page)).toContainText('Class cancelled.');
+    expect(writes(hits).map((h) => [h.path, h.body])).toEqual([['/tutors/me/classes/c1/cancel', { reason: 'Tutor unwell' }]]);
+  });
   test('the section tabs reach every page', async ({ page }) => {
     await start(page);
     await settle(page, '/tutor/classes');
@@ -370,16 +423,16 @@ test.describe('availability', () => {
 });
 
 test.describe('calendar', () => {
-  test('month view shows real availability, blocked time and leave, and says classes are not on it', async ({ page }) => {
+  test('month view shows real availability, blocked time and leave, and points to the class calendar', async ({ page }) => {
     const { hits } = await start(page);
     await settle(page, '/tutor/classes/calendar');
-    await expect(main(page)).toContainText('Classes are not on this calendar');
+    await expect(main(page)).toContainText('Booked classes are on the My classes calendar');
     await expect(main(page).getByRole('heading', { name: 'December 2026' })).toBeVisible();
     await expect(main(page).getByRole('gridcell', { name: '2026-12-07' })).toContainText('9:00 AM–12:00 PM');
     await expect(main(page).getByRole('gridcell', { name: '2026-12-14' })).toContainText(/Blocked time: Dentist/);
     await expect(main(page).getByRole('gridcell', { name: '2026-12-21' })).toContainText('Leave (pending)'.replace('Leave (pending)', 'Leave'));
     await expect(main(page).getByRole('gridcell', { name: '2026-12-10' })).toHaveClass(/border-\(--accent\)/); // today
-    await expect(main(page).getByLabel('Course')).toHaveCount(0); // no class filters without classes
+    await expect(main(page).getByLabel('Course')).toHaveCount(0); // availability only: class filters live on My classes
     await expect(main(page).getByLabel('Status')).toHaveCount(0);
     expect(classCalls(hits)).toEqual([]);
   });

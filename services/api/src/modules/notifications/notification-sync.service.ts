@@ -12,7 +12,7 @@ const DUE_SOON_MS = 2 * DAY;
 export interface EventNotice {
   key: string;
   type: string;
-  category: 'ACADEMIC' | 'ASSIGNMENT' | 'EXAMINATION' | 'INSTITUTION';
+  category: 'ACADEMIC' | 'ASSIGNMENT' | 'EXAMINATION' | 'INSTITUTION' | 'LIVE_CLASS';
   title: string;
   message: string;
   at: Date;
@@ -44,7 +44,7 @@ export class NotificationSyncService {
       if (!account) return;
       const now = new Date();
       const since = new Date(Math.max(account.createdAt.getTime(), now.getTime() - WINDOW_DAYS * DAY));
-      const sources: Promise<EventNotice[]>[] = [this.announcements(user, account.createdAt, now)];
+      const sources: Promise<EventNotice[]>[] = [this.announcements(user, account.createdAt, now), this.classReminders(user.userId, now)];
       if (user.roles.includes('STUDENT')) {
         sources.push(this.enrolments(user.userId, since), this.assignments(user.userId, since, now), this.examinations(user.userId, since, now), this.results(user.userId, since), this.certificates(user.userId, since));
       }
@@ -78,6 +78,18 @@ export class NotificationSyncService {
     } catch (error) {
       this.logger.warn(`Notification sync failed: ${String(error).slice(0, 200)}`);
     }
+  }
+
+  /** A day's notice of a class the person takes part in. The start time is in the key, so a moved class reminds again. */
+  private async classReminders(userId: string, now: Date): Promise<EventNotice[]> {
+    const rows = await this.prisma.liveClass.findMany({
+      where: { status: 'SCHEDULED', startAt: { gt: now, lte: new Date(now.getTime() + DAY) }, participants: { some: { userId } } },
+    });
+    return rows.map((c) => ({
+      key: `class-reminder:${c.id}:${c.startAt.getTime()}`, type: 'CLASS_REMINDER', category: 'LIVE_CLASS', title: 'Class starting soon',
+      message: `"${c.title}" starts ${when(c.startAt)}.`, at: now, sourceModule: 'CLASS_REMINDERS', sourceRecordId: c.id,
+      link: ['CLASS', c.id], expiresAt: c.endAt,
+    }));
   }
 
   private async announcements(user: AuthenticatedUser, joined: Date, now: Date): Promise<EventNotice[]> {

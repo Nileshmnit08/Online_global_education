@@ -19,10 +19,12 @@ const STUDENT_LINKS: Record<string, (id: string) => string> = {
   RESULT: (id) => `/student/examinations/results/${id}`,
   CERTIFICATE: (id) => `/student/certificates/${id}`,
   CONVERSATION: (id) => `/student/messages?c=${id}`,
+  CLASS: (id) => `/student/classes/${id}`,
 };
 const TUTOR_LINKS: Record<string, (id: string) => string> = {
   COURSE: (id) => `/tutor/courses/${id}`,
   CONVERSATION: (id) => `/tutor/messages?c=${id}`,
+  CLASS: (id) => `/tutor/classes/${id}`,
 };
 
 /** Where a notification leads. Only known kinds with a plain identifier become links. */

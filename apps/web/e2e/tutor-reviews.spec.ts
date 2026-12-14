@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 // EDU-WEB-013. The API is mocked with a small in-memory server, so these tests cover the web app's behaviour: what
 // is shown, what is withheld and what is sent. The fixture reviews are test data for this file only. The platform
-// has no attendance or class API, and reviews carry no course, so those figures are checked for honesty.
+// records no attendance and reviews carry no course, so those figures are checked for honesty.
 test.use({ timezoneId: 'UTC' });
 
 type Hit = { method: string; path: string; body?: string };
-type Opts = { reviews?: unknown[]; failReviews?: boolean; failReputation?: boolean; reviewsStatus?: number; respondStatus?: number; noRep?: boolean };
+type Opts = { reviews?: unknown[]; failClasses?: boolean; failReviews?: boolean; failReputation?: boolean; reviewsStatus?: number; respondStatus?: number; noRep?: boolean };
 
 const ME = 'u1';
 const rev = (id: string, rating: number, publishedAt: string, over: Record<string, unknown> = {}) => ({
@@ -62,6 +62,7 @@ async function start(page: Page, opts: Opts = {}) {
     }
     if (path === '/tutors/me/courses') return send(200, ['c1', 'c2'].map((courseId) => ({ courseId, title: courseId, status: 'PUBLISHED', updatedAt: '2026-06-02T10:00:00Z', enrolledCount: 1 })));
     if (path === '/tutors/me/students') return send(200, []);
+    if (path === '/tutors/me/classes/summary') return opts.failClasses ? send(403, undefined, 'boom') : send(200, { today: 0, upcoming: 1, completed: 7, cancelled: 0, review: 0, scheduled: 1, total: 8, next: null, recentCompleted: [] });
     if (path === '/tutors/me/profile') return send(200, { profile: { id: 'tp', professionalDisplayName: 'T', headline: null, professionalBio: null, experienceYears: 1, verificationStatus: 'VERIFIED', profileStatus: 'PUBLISHED', currentDesignation: null, organisationName: null, city: null, timezone: null, profilePhotoReference: null, profileCompletionPercentage: 80 }, categories: [], qualifications: [], experiences: [], languages: [], documents: [], completion: { percentage: 80, missingItems: [] }, expertise: [{ id: 'x1', subjectId: 's', courseId: 'c1', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }, { id: 'x2', subjectId: 's', courseId: 'c2', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }] });
     if ((m = path.match(/^\/courses\/(c\d)$/))) return send(200, course(m[1], m[1] === 'c1' ? 'Algebra Basics' : 'Cell Biology'));
     if ((m = path.match(/^\/analytics\/tutors\/me\/courses\/(c\d)$/))) return send(200, { courseId: m[1], learnerCount: m[1] === 'c1' ? 3 : 1, learners: [] });
@@ -82,7 +83,7 @@ const noOverflow = async (page: Page) => expect(await page.evaluate(() => docume
 const cards = (page: Page) => main(page).getByRole('listitem').filter({ hasText: /Student: name not shown/ });
 
 test.describe('performance overview', () => {
-  test('cards come from published reviews; classes and attendance are dashes, never zero', async ({ page }) => {
+  test('cards come from published reviews and class records; attendance is a dash, never zero', async ({ page }) => {
     const { hits } = await start(page);
     await settle(page, '/tutor/performance');
     await expect(stat(page, 'Overall rating')).toContainText('3.83 / 5');
@@ -91,11 +92,17 @@ test.describe('performance overview', () => {
     await expect(stat(page, 'Five-star reviews')).toContainText('5');
     await expect(stat(page, 'Five-star reviews')).toContainText('42%');
     await expect(stat(page, 'Student feedback')).toContainText('3');
-    for (const l of ['Average class attendance', 'Completed classes']) {
-      await expect(stat(page, l)).toContainText('—');
-      await expect(stat(page, l)).toContainText(/Not available/);
-    }
+    await expect(stat(page, 'Average class attendance')).toContainText('—');
+    await expect(stat(page, 'Average class attendance')).toContainText(/Not available/);
+    await expect(stat(page, 'Completed classes')).toContainText('7');
     expect(writes(hits)).toEqual([]);
+  });
+
+  test('a failed class summary shows a dash for completed classes, not zero', async ({ page }) => {
+    await start(page, { failClasses: true });
+    await settle(page, '/tutor/performance');
+    await expect(stat(page, 'Completed classes')).toContainText('—');
+    await expect(stat(page, 'Completed classes')).not.toContainText(/\b0\b/);
   });
 
   test('the distribution has a chart label, a table alternative, and counts that add up', async ({ page }) => {

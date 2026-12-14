@@ -3,6 +3,7 @@
 import { Award, BookOpen, CheckCircle2, ClipboardCheck, ClipboardList, FilePen, GraduationCap, ListChecks, UserCheck } from 'lucide-react';
 import Link from 'next/link';
 import { AcademicActivity } from '@/components/admin-academic/records';
+import { ClassStatCards } from '@/components/classes/dashboard';
 import { StatusBadge } from '@/components/admin-courses/shared';
 import { figure, useApi } from '@/components/query';
 import { Card, CardLink, ComingSoon, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
@@ -39,6 +40,9 @@ export default function AdminDashboard() {
         <StatCard icon={Award} label="Completed Courses" href="/admin/performance" value={figure(academic, (s) => s.completedCourses)} note="One per student and course" />
         <StatCard icon={ClipboardList} label="Pending Assignment Reviews" href="/admin/performance" value={figure(academic, (s) => s.pendingAssignmentReviews)} />
       </div>
+      <section aria-label="Class sessions" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ClassStatCards audience="admin" />
+      </section>
       <Card title="Recent course activity" action={<CardLink href="/admin/courses">Manage courses</CardLink>}>
         {summary.isError ? <ErrorState message={summary.error.message} onRetry={() => void summary.refetch()} />
           : !summary.data ? <LoadingState />
@@ -68,7 +72,7 @@ export default function AdminDashboard() {
             {health.isError ? <ErrorState message={health.error.message} onRetry={() => void health.refetch()} /> : !health.data ? <LoadingState /> : (
               <p className="flex justify-between rounded-lg border border-slate-200 p-3 text-sm"><span>API and database</span>{health.data.database.connected ? <strong className="text-green-700">Connected</strong> : <strong className="text-red-700">Database not connected</strong>}</p>
             )}
-            <ComingSoon title="Live classes, uptime and assessment totals">No monitoring or totals endpoint exists yet.</ComingSoon>
+            <ComingSoon title="Uptime and assessment totals">No monitoring or totals endpoint exists yet.</ComingSoon>
           </div>
         </Card>
         <Card title="Pending Administrative Activities" action={<CardLink href="/admin/users">Open queues</CardLink>} className="xl:col-span-2">

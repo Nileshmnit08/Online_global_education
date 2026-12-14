@@ -13,7 +13,19 @@ const auth = (role: string) => ({
   user: { id: 'u1', email: 'person@example.test', mobileNumber: null, accountStatus: 'ACTIVE', roles: [role] },
 });
 
+const CLASS_SUMMARY = { today: 0, upcoming: 0, completed: 0, cancelled: 0, review: 0, scheduled: 0, total: 0, next: null, recentCompleted: [] };
+const NO_CLASSES = { items: [], total: 0, page: 1, limit: 20 };
+
 const DATA: Record<string, unknown> = {
+  '/students/me/classes': NO_CLASSES,
+  '/students/me/classes/summary': CLASS_SUMMARY,
+  '/students/me/classes/options': { courses: [] },
+  '/tutors/me/classes': NO_CLASSES,
+  '/tutors/me/classes/summary': CLASS_SUMMARY,
+  '/tutors/me/classes/options': { durations: [60], courses: [] },
+  '/admin/classes': NO_CLASSES,
+  '/admin/classes/summary': CLASS_SUMMARY,
+  '/admin/classes/filters': { tutors: [], students: [], courses: [] },
   '/users/me/profile': { profile: { firstName: 'Test', lastName: 'Person' } },
   '/users/me/completion': { percentage: 40 },
   '/identity/verify/status': { emailVerifiedAt: null, mobileVerifiedAt: null },
@@ -151,7 +163,7 @@ test.describe('loading, empty and error states', () => {
     await mockApi(page, 'STUDENT', { '/learning/courses': { data: [], delay: 1500 } });
     await page.goto('/student/dashboard');
     await expect(page.getByRole('status').first()).toBeVisible();
-    for (const message of ['No courses enrolled yet', 'No assignments pending', 'No upcoming examinations', 'No activity yet', 'No subject progress yet', 'Live classes are not available yet']) {
+    for (const message of ['No courses enrolled yet', 'No assignments pending', 'No upcoming examinations', 'No activity yet', 'No subject progress yet', 'No classes today']) {
       await expect(page.getByText(message).first()).toBeVisible();
     }
   });
@@ -167,7 +179,7 @@ test.describe('loading, empty and error states', () => {
       await mockApi(page, 'STUDENT', { [path]: { status: 500 } });
       await page.goto('/student/dashboard');
       await expect(page.getByRole('link', { name: new RegExp(card) }).first()).toContainText('—', { timeout: 15_000 });
-      await expect(page.getByRole('heading', { name: 'Upcoming Live Classes' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'My classes' })).toBeVisible();
     });
   }
 
@@ -1647,6 +1659,7 @@ test.describe('tutor portal', () => {
     '/assignments/a1/submissions': { data: [sub('p1', 'a1', 'SUBMITTED'), sub('p2', 'a1', 'IN_PROGRESS', { submittedAt: null }), sub('p3', 'a1', 'EVALUATED', { evaluations: [{ evaluatedAt: '2026-06-05T10:00:00Z' }] })] },
     '/assignments/a2/submissions': { data: [sub('p4', 'a2', 'LATE_SUBMITTED', { isLate: true })] },
     '/students/me/notifications': { data: { unreadCount: 2, notifications: [] } },
+    '/tutors/me/classes/summary': { data: { ...CLASS_SUMMARY, upcoming: 3, completed: 4, cancelled: 1, scheduled: 3, total: 8 } },
   };
   const open = async (page: Page, path: string, over: Record<string, Reply> = {}) => {
     await mockApi(page, 'TUTOR', { ...FULL, ...over });
@@ -1670,8 +1683,8 @@ test.describe('tutor portal', () => {
     await expect(recent.getByRole('listitem').first()).toContainText('Cell Biology');
     await expect(main(page).getByRole('navigation', { name: 'Quick actions' }).getByRole('link', { name: 'Review assignments' })).toHaveAttribute('href', '/tutor/assignments');
     await expect(card(page, 'Pending Evaluations')).toContainText('2'); // SUBMITTED + LATE_SUBMITTED; not the draft, not the evaluated one, not the DRAFT assignment
-    await expect(card(page, 'Upcoming Classes')).not.toContainText(/\b0\b/);
-    await expect(card(page, 'Completed Classes')).toContainText('—');
+    await expect(card(page, 'Upcoming Classes')).toContainText('3');
+    await expect(card(page, 'Completed Classes')).toContainText('4');
     await expect(main(page)).toContainText('Assignment evaluated');
   });
 
@@ -1728,13 +1741,20 @@ test.describe('tutor portal', () => {
     await expect(main(page)).toContainText('outside your assigned academic scope');
   });
 
-  test('class schedule is honest that nothing is scheduled', async ({ page }) => {
+  test('class figures come from the class records', async ({ page }) => {
     await open(page, '/tutor/classes');
-    await expect(main(page)).toContainText('Class scheduling is not connected yet');
-    for (const label of ['Today’s classes', 'Upcoming classes', 'Completed classes', 'Cancelled classes', 'Teaching hours']) {
+    for (const [label, value] of [['Today’s classes', '0'], ['Upcoming classes', '3'], ['Completed classes', '4'], ['Cancelled classes', '1']]) {
+      await expect(card(page, label)).toContainText(value);
+    }
+  });
+
+  test('class figures that cannot be loaded show a dash and the error, never a zero', async ({ page }) => {
+    await open(page, '/tutor/classes', { '/tutors/me/classes/summary': { status: 403, message: 'Classes unavailable.' } });
+    for (const label of ['Today’s classes', 'Upcoming classes', 'Completed classes', 'Cancelled classes']) {
       await expect(card(page, label)).toContainText('—');
       await expect(card(page, label)).not.toContainText(/\b0\b/);
     }
+    await expect(main(page)).toContainText('Classes unavailable.');
   });
 
   test('assignments: the evaluation dashboard counts submissions and links to the queue', async ({ page }) => {

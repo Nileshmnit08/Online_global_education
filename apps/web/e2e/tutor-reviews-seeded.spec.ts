@@ -53,7 +53,7 @@ test('the overview is computed from the tutor’s ten published reviews only', a
   await expect(stat(page, 'Five-star reviews')).toContainText('40%');
   await expect(stat(page, 'Student feedback')).toContainText('4');
   await expect(stat(page, 'Average class attendance')).toContainText('—');
-  await expect(stat(page, 'Completed classes')).toContainText('—');
+  await expect(stat(page, 'Completed classes')).toContainText('0'); // confirmed by the class records: none is seeded
   await expect(main(page)).not.toContainText(/UNPUBLISHED-SECRET|OTHER-TUTOR/);
   await expect(main(page)).toContainText('Students rate “Punctuality” lower than “Clarity”');
   await both(page, 'performance');

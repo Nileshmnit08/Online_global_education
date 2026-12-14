@@ -3,6 +3,7 @@
 import { Activity, Award, BarChart3, BookOpen, CalendarClock, ClipboardList, Video } from 'lucide-react';
 import { useAssignments, useCourseEnrolments, useExaminations, useLearningCourses } from '@/hooks/student';
 import { courseState } from '@/lib/course';
+import { useClassSummary } from '../classes/dashboard';
 import { enrolledCourseCount, lessonProgress, pendingAssignments, upcomingExams } from '@/lib/student';
 import { figure } from '../query';
 import { StatCard } from '../ui';
@@ -12,6 +13,7 @@ export function StudentOverviewCards() {
   const courses = useLearningCourses();
   const assignments = useAssignments();
   const exams = useExaminations();
+  const classes = useClassSummary('student');
   const progress = courses.data ? lessonProgress(courses.data) : null;
 
   return (
@@ -28,7 +30,7 @@ export function StudentOverviewCards() {
       />
       <StatCard icon={ClipboardList} label="Pending Assignments" href="/student/assignments" value={figure(assignments, (a) => pendingAssignments(a).length)} />
       <StatCard icon={CalendarClock} label="Upcoming Exams" href="/student/examinations" value={figure(exams, (e) => upcomingExams(e).length)} />
-      <StatCard icon={Video} label="Upcoming Classes" href="/student/live-classes" value="—" note="Live classes not available yet" />
+      <StatCard icon={Video} label="Upcoming Classes" href="/student/classes?tab=upcoming" value={figure(classes, (s) => s.upcoming)} note={classes.data ? `${classes.data.today} today` : undefined} />
     </div>
   );
 }

@@ -94,7 +94,6 @@ export default function AdminSection() {
   const sections: Record<string, () => ReactNode> = {
     users: () => <Suspense><Users token={token} /></Suspense>,
     content: () => <AdminLearningContentConsole authToken={token} />,
-    'live-classes': () => <ComingSoon title="Live classes are not available yet" />,
     institutions: () => <Unavailable title="Institutions are not connected yet">The API has no endpoint that lists or manages institutions.</Unavailable>,
     reports: () => <Reports token={token} />,
     settings: () => (

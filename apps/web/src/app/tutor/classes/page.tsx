@@ -1,7 +1,6 @@
-'use client';
-
-import { TutorScheduleDashboard } from '@/components/tutor/schedule/classes';
+import { Suspense } from 'react';
+import { TutorClasses } from '@/components/classes/tutor';
 
 export default function Page() {
-  return <TutorScheduleDashboard />;
+  return <Suspense><TutorClasses /></Suspense>;
 }
