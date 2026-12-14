@@ -74,7 +74,8 @@ export class ClassesService {
   // ---------------------------------------------------------------- reading
 
   async list(scope: Scope, query: ClassListQueryDto) {
-    if (scope.audience !== 'admin' && (query.tutorId || query.studentId || query.q)) {
+    // A filter only ever narrows the caller's own rows. Naming another student is still for administrators.
+    if ((scope.audience !== 'admin' && query.studentId) || (scope.audience === 'tutor' && query.tutorId)) {
       throw new BadRequestException('Those filters are for administrators');
     }
     const zone = this.zone(query.timezone);
@@ -90,7 +91,8 @@ export class ClassesService {
 
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
-    const newestFirst = query.tab === 'completed' || query.tab === 'cancelled' || query.tab === 'review' || scope.audience === 'admin';
+    // Upcoming and today read forwards; history, including "all", reads from the latest.
+    const newestFirst = (query.tab !== 'upcoming' && query.tab !== 'today') || scope.audience === 'admin';
     const [rows, total] = await Promise.all([
       this.prisma.liveClass.findMany({
         where: { AND: where }, include: withPeople, orderBy: [{ startAt: newestFirst ? 'desc' : 'asc' }, { id: 'asc' }],
@@ -171,12 +173,13 @@ export class ClassesService {
     };
   }
 
-  /** The tutors, students and courses that appear on any class, for the administrator's filter lists. */
-  async filters() {
+  /** The tutors, students and courses that appear on the caller's classes (any class for an administrator), for the filter lists. */
+  async filters(scope: Scope) {
+    const mine = this.mine(scope);
     const [tutors, people, courses] = await Promise.all([
-      this.prisma.liveClassParticipant.findMany({ where: { participantRole: 'TUTOR' }, distinct: ['userId'], select: { userId: true, liveClass: { select: { tutorId: true } } } }),
-      this.prisma.liveClassParticipant.findMany({ where: { participantRole: 'STUDENT' }, distinct: ['userId'], select: { userId: true } }),
-      this.prisma.liveClass.findMany({ distinct: ['courseId'], select: { courseId: true } }),
+      this.prisma.liveClassParticipant.findMany({ where: { participantRole: 'TUTOR', liveClass: mine }, distinct: ['userId'], select: { userId: true, liveClass: { select: { tutorId: true } } } }),
+      this.prisma.liveClassParticipant.findMany({ where: { participantRole: 'STUDENT', liveClass: mine }, distinct: ['userId'], select: { userId: true } }),
+      this.prisma.liveClass.findMany({ where: mine, distinct: ['courseId'], select: { courseId: true } }),
     ]);
     const names = await this.names([...tutors, ...people].map((p) => p.userId));
     const named = await this.prisma.course.findMany({
@@ -558,11 +561,12 @@ export class ClassesService {
     const from = new Date(startOfDay(today, zone));
     const until = new Date(startOfDay(addDays(today, 1), zone));
     if (tab === 'today') return { status: { not: 'CANCELLED' }, startAt: { gte: from, lt: until } };
-    if (tab === 'upcoming') return { status: 'SCHEDULED', startAt: { gte: until } };
+    // Upcoming, completed, cancelled and review never overlap and together make up every class.
+    if (tab === 'upcoming') return { status: 'SCHEDULED', endAt: { gt: now } };
     if (tab === 'completed') return { status: 'COMPLETED' };
     if (tab === 'cancelled') return { status: 'CANCELLED' };
-    // Before today and never confirmed: not counted as completed until the tutor says so.
-    return { status: 'SCHEDULED', startAt: { lt: from } };
+    // Ended and never confirmed: not counted as completed until the tutor says so.
+    return { status: 'SCHEDULED', endAt: { lte: now } };
   }
 
   private zone(value?: string): string {

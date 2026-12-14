@@ -17,7 +17,7 @@ export function ClassStatCards({ audience }: { audience: Audience }) {
     <>
       {audience === 'admin' && <StatCard icon={CalendarRange} label="Scheduled Sessions" href={href} value={figure(s, (d) => d.scheduled)} />}
       <StatCard icon={CalendarClock} label="Today’s Classes" href={href} value={figure(s, (d) => d.today)} />
-      {audience !== 'admin' && <StatCard icon={CalendarCheck} label="Upcoming Classes" href={`${href}?tab=upcoming`} value={figure(s, (d) => d.upcoming)} note="After today" />}
+      {audience !== 'admin' && <StatCard icon={CalendarCheck} label="Upcoming Classes" href={`${href}?tab=upcoming`} value={figure(s, (d) => d.upcoming)} />}
       <StatCard icon={CheckCircle2} label="Completed Classes" href={`${href}?tab=completed`} value={figure(s, (d) => d.completed)} />
       {audience !== 'student' && <StatCard icon={CalendarX} label="Cancelled Classes" href={`${href}?tab=cancelled`} value={figure(s, (d) => d.cancelled)} />}
     </>

@@ -212,6 +212,41 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     expect(await classes.detail(asha.scope, made.id)).toEqual(expect.objectContaining({ canJoin: true, meetingUrl: 'https://meet.example.test/secret-room' }));
   });
 
+  it('keeps today’s classes in upcoming, and splits every class into exactly one of four lists', async () => {
+    const later = await book(asha, meera, at(15, '10:00'));
+    const ended = await book(asha, meera, at(15, '14:00'));
+    const move = (classId: string, startsIn: number) =>
+      prisma.liveClass.update({ where: { id: classId }, data: { startAt: new Date(Date.now() + startsIn), endAt: new Date(Date.now() + startsIn + 60_000 * 30) } });
+    await move(later.id, 60_000 * 2); // later today (or just past midnight)
+    await move(ended.id, -60_000 * 31); // ended a minute ago and not marked
+
+    const ids = async (query: object) => (await classes.list(asha.scope, { limit: 200, timezone: zone, ...query })).items.map((c) => c.id);
+    expect(await ids({ tab: 'upcoming' })).toContain(later.id);
+    expect(await ids({ tab: 'upcoming' })).not.toContain(ended.id);
+    expect(await ids({ tab: 'review' })).toContain(ended.id);
+    const parts = (await Promise.all(['upcoming', 'completed', 'cancelled', 'review'].map((tab) => ids({ tab })))).flat();
+    expect(parts.sort()).toEqual((await ids({})).sort());
+    const s = await classes.summary(asha.scope, zone);
+    expect(s.upcoming + s.completed + s.cancelled + s.review).toBe(s.total);
+  });
+
+  it('lets a student or tutor search and filter their own classes, and nobody else’s', async () => {
+    const own = (await classes.list(asha.scope, { limit: 200 })).items.map((c) => c.id);
+    const byTutor = (await classes.list(asha.scope, { tutorId: ravi.tutorId, limit: 200 })).items;
+    expect(byTutor.length).toBeGreaterThan(0);
+    expect(byTutor.every((c) => c.tutor.id === ravi.tutorId && own.includes(c.id))).toBe(true);
+    const named = (await classes.list(asha.scope, { q: 'Vikram', limit: 200 })).items;
+    expect(named).toEqual([]);
+    expect((await classes.list(meera.scope, { q: 'Vikram', limit: 200 })).items.every((c) => c.tutor.id === meera.tutorId)).toBe(true);
+    await expect(classes.list(meera.scope, { tutorId: ravi.tutorId })).rejects.toThrow('administrators');
+
+    const mine = await classes.filters(asha.scope);
+    expect(mine.students).toEqual(expect.not.arrayContaining([expect.objectContaining({ id: vikram.user.userId })]));
+    expect(mine.tutors.map((t) => t.id).sort()).toEqual([meera.tutorId, ravi.tutorId].sort());
+    expect((await classes.filters(outsider.scope))).toEqual({ tutors: [], students: [], courses: [] });
+    expect((await classes.filters(ravi.scope)).tutors.map((t) => t.id)).toEqual([ravi.tutorId]);
+  });
+
   it('counts a class as completed only when the tutor says so, and reminds once', async () => {
     const made = await book(vikram, ravi, at(13, '10:00'));
     await expect(classes.complete(ravi.scope, made.id)).rejects.toThrow('before it starts');

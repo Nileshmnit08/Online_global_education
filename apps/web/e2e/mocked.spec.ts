@@ -1760,7 +1760,7 @@ test.describe('tutor portal', () => {
       await expect(card(page, label)).toContainText('—');
       await expect(card(page, label)).not.toContainText(/\b0\b/);
     }
-    await expect(main(page)).toContainText('Classes unavailable.');
+    await expect(main(page)).toContainText('Unable to load class history. Please try again.');
   });
 
   test('assignments: the evaluation dashboard counts submissions and links to the queue', async ({ page }) => {

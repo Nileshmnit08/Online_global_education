@@ -110,6 +110,42 @@ const classCalls = (hits: Hit[]) => hits.filter((h) => /live-classes|\/classes|\
 const card = (page: Page, label: string) => main(page).getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
+test.describe('class history states', () => {
+  const list = /\/api\/v1\/tutors\/me\/classes\?/;
+  const emptyText = 'No class history is available yet. Your completed and cancelled classes will appear here.';
+
+  test('offers the four history tabs and says when there is none', async ({ page }) => {
+    await start(page);
+    await page.route(list, (route) => route.fulfill({ json: { data: { items: [], total: 0, page: 1, limit: 20 }, meta: {}, error: null } }));
+    await settle(page, '/tutor/classes?tab=all');
+    for (const name of [/^Upcoming \(2\)/, /^Completed \(3\)/, /^Cancelled \(0\)/, /^All History \(6\)/]) await expect(main(page).getByRole('button', { name })).toBeVisible();
+    await expect(main(page)).toContainText(emptyText);
+  });
+
+  for (const [status, text] of [[500, 'Unable to load class history. Please try again.'], [503, 'Class history is temporarily unavailable.']] as const) {
+    test(`a ${status} is reported, never shown as an empty history`, async ({ page }) => {
+      await start(page);
+      await page.route(list, (route) => route.fulfill({ status, json: { data: null, error: { code: 'X', message: 'INTERNAL-DETAIL' } } }));
+      await page.goto('/tutor/classes?tab=all');
+      await expect(main(page)).toContainText(text, { timeout: 20000 });
+      await expect(main(page)).not.toContainText(emptyText);
+      await expect(main(page)).not.toContainText('INTERNAL-DETAIL');
+      await expect(main(page).getByRole('button', { name: /retry|try again/i })).toBeVisible();
+    });
+  }
+
+  test('says it is loading, then shows each card with its length', async ({ page }) => {
+    await start(page);
+    let release = () => {};
+    const held = new Promise<void>((done) => { release = done; });
+    await page.route(list, async (route) => { await held; await route.fallback(); });
+    await page.goto('/tutor/classes?tab=upcoming');
+    await expect(main(page).getByText('Loading your class history...')).toBeVisible();
+    release();
+    await expect(main(page).getByRole('list', { name: 'Upcoming' })).toContainText('60 minutes');
+  });
+});
+
 test.describe('class pages show the class records', () => {
   test('the overview shows the figures and the classes the API returned', async ({ page }) => {
     await start(page);
