@@ -923,6 +923,9 @@ export class LearningContentService {
     if (!latest) {
       throw new NotFoundException(`No pending review found for content ${contentId}.`);
     }
+    if (latest.submittedBy === actor.userId) {
+      throw new ForbiddenException('Submitters cannot approve their own course submission.');
+    }
 
     const updated = await this.repo.updatePublicationReview(latest.id, {
       reviewedBy: actor.userId,
@@ -956,6 +959,9 @@ export class LearningContentService {
     const latest = reviews[0];
     if (!latest) {
       throw new NotFoundException(`No pending review found for content ${contentId}.`);
+    }
+    if (latest.submittedBy === actor.userId) {
+      throw new ForbiddenException('Submitters cannot review their own course submission.');
     }
 
     const updated = await this.repo.updatePublicationReview(latest.id, {

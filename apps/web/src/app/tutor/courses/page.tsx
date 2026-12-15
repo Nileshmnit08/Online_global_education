@@ -12,7 +12,10 @@ const RELATED = [['Classes & schedule', '/tutor/classes'], ['Students', '/tutor/
 export default function TutorCoursesPage() {
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">My courses</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold">My courses</h1>
+        <Link href="/tutor/courses/new" className={buttonClass('accent')}>+ Create New Course</Link>
+      </div>
       <TeachingStatus />
       <CourseStats />
       <TeachingServices />

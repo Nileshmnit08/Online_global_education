@@ -1,0 +1,275 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { randomUUID } from 'crypto';
+import { PrismaService } from '../../database/prisma.service';
+import { PENDING_IN_DATABASE } from '../learning-content/review-decision';
+import { tutorCourseIds } from '../learning-content/tutor-course-access';
+import { readinessIssues } from './course-readiness';
+import { CreateTutorCourseDto, SubmitTutorCourseDto } from './dto/tutor-courses.dto';
+
+function slugify(title: string): string {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 80) || 'course';
+  return `${base}-${randomUUID().slice(0, 6)}`;
+}
+
+@Injectable()
+export class TutorCoursesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async options(userId: string) {
+    const profile = await this.prisma.tutorProfile.findUnique({
+      where: { userId },
+      include: {
+        languages: { orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }] },
+        subjectExpertise: true,
+      },
+    });
+
+    const subjectIds = [...new Set((profile?.subjectExpertise ?? []).map((e) => e.subjectId))];
+    const [subjects, levels] = await Promise.all([
+      subjectIds.length
+        ? this.prisma.subject.findMany({ where: { id: { in: subjectIds } }, orderBy: { name: 'asc' } })
+        : Promise.resolve([]),
+      this.prisma.educationLevel.findMany({ orderBy: { name: 'asc' } }),
+    ]);
+
+    const subjectMap = new Map(subjects.map((s) => [s.id, s]));
+    const levelMap = new Map(levels.map((l) => [l.id, l]));
+
+    const expertise = (profile?.subjectExpertise ?? []).map((e) => ({
+      id: e.id,
+      subjectId: e.subjectId,
+      subjectName: subjectMap.get(e.subjectId)?.name ?? 'Subject',
+      educationLevelId: e.educationLevelId,
+      educationLevelName: e.educationLevelId ? levelMap.get(e.educationLevelId)?.name ?? null : null,
+      experienceYears: e.experienceYears,
+      expertiseDescription: e.expertiseDescription,
+    }));
+
+    return {
+      hasProfile: !!profile,
+      hasExpertise: expertise.length > 0,
+      expertise,
+      educationLevels: levels.map((l) => ({ id: l.id, name: l.name })),
+      languages: (profile?.languages ?? []).map((l) => l.languageCode),
+    };
+  }
+
+  async createDraft(userId: string, dto: CreateTutorCourseDto) {
+    const profile = await this.prisma.tutorProfile.findUnique({
+      where: { userId },
+      include: { subjectExpertise: true },
+    });
+    if (!profile) {
+      throw new ForbiddenException('Complete your tutor profile before creating a course.');
+    }
+
+    const matchingExpertise = profile.subjectExpertise.find((e) => e.subjectId === dto.subjectId);
+    if (!matchingExpertise) {
+      throw new ForbiddenException(
+        'Selected subject is not in your declared tutor expertise. Update your teaching profile first.',
+      );
+    }
+
+    const slug = slugify(dto.title);
+
+    return this.prisma.$transaction(async (tx) => {
+      // Server always forces DRAFT status; tutors can never self-publish.
+      const course = await tx.course.create({
+        data: {
+          title: dto.title.trim(),
+          slug,
+          subjectId: dto.subjectId,
+          educationLevelId: dto.educationLevelId ?? matchingExpertise.educationLevelId ?? null,
+          description: dto.description?.trim() ?? null,
+          difficultyLevel: dto.difficultyLevel ?? 'BEGINNER',
+          estimatedDurationHours: dto.estimatedDurationHours ?? 4,
+          languageCode: dto.languageCode ?? 'en',
+          version: 1,
+          status: 'DRAFT',
+        },
+      });
+
+      const version = await tx.courseVersion.create({
+        data: {
+          courseId: course.id,
+          versionNumber: 1,
+          status: 'DRAFT',
+          createdBy: userId,
+          changeSummary: 'Initial tutor draft',
+        },
+      });
+
+      if (matchingExpertise.courseId === null) {
+        await tx.tutorSubjectExpertise.update({
+          where: { id: matchingExpertise.id },
+          data: { courseId: course.id },
+        });
+      } else {
+        await tx.tutorSubjectExpertise.create({
+          data: {
+            tutorId: profile.id,
+            educationPathwayId: matchingExpertise.educationPathwayId,
+            subjectId: matchingExpertise.subjectId,
+            courseId: course.id,
+            educationLevelId: dto.educationLevelId ?? matchingExpertise.educationLevelId,
+            expertiseDescription: matchingExpertise.expertiseDescription,
+            experienceYears: matchingExpertise.experienceYears,
+          },
+        });
+      }
+
+      if (dto.learningOutcomes?.length) {
+        const unit = await tx.academicUnit.create({
+          data: {
+            courseId: course.id,
+            unitType: 'OUTCOMES',
+            unitName: 'Course Learning Outcomes',
+            sequenceOrder: 1,
+            status: 'DRAFT',
+          },
+        });
+        for (let i = 0; i < dto.learningOutcomes.length; i++) {
+          const text = dto.learningOutcomes[i].trim();
+          if (!text) continue;
+          await tx.learningObjective.create({
+            data: {
+              academicUnitId: unit.id,
+              code: `LO-${i + 1}`,
+              statement: text,
+            },
+          });
+        }
+      }
+
+      if (dto.modules?.length) {
+        for (let mIdx = 0; mIdx < dto.modules.length; mIdx++) {
+          const m = dto.modules[mIdx];
+          const mod = await tx.courseModule.create({
+            data: {
+              courseVersionId: version.id,
+              title: m.title.trim(),
+              description: m.description?.trim() ?? null,
+              sequenceOrder: mIdx + 1,
+              status: 'DRAFT',
+            },
+          });
+          if (m.lessons?.length) {
+            for (let lIdx = 0; lIdx < m.lessons.length; lIdx++) {
+              const l = m.lessons[lIdx];
+              await tx.courseLesson.create({
+                data: {
+                  moduleId: mod.id,
+                  title: l.title.trim(),
+                  description: l.summary?.trim() ?? null,
+                  lessonType: 'TEXT',
+                  durationMinutes: l.durationMinutes ?? 15,
+                  sequenceNumber: lIdx + 1,
+                  createdBy: userId,
+                  status: 'DRAFT',
+                },
+              });
+            }
+          }
+        }
+      }
+
+      await tx.contentAuditLog.create({
+        data: {
+          actorUserId: userId,
+          actionType: 'TUTOR_COURSE_CREATED',
+          entityType: 'COURSE',
+          entityId: course.id,
+          details: { versionId: version.id, subjectId: dto.subjectId },
+        },
+      });
+
+      return {
+        courseId: course.id,
+        versionId: version.id,
+        title: course.title,
+        status: course.status,
+      };
+    });
+  }
+
+  async submitForApproval(userId: string, courseId: string, dto: SubmitTutorCourseDto) {
+    const owned = await tutorCourseIds(this.prisma, userId, courseId);
+    if (!owned.includes(courseId)) {
+      throw new ForbiddenException('You are not authorized to submit this course.');
+    }
+
+    const course = await this.prisma.course.findUnique({
+      where: { id: courseId },
+      include: {
+        versions: {
+          orderBy: { versionNumber: 'desc' },
+          take: 1,
+          include: {
+            modules: {
+              orderBy: { sequenceOrder: 'asc' },
+              include: {
+                lessons: {
+                  orderBy: { sequenceNumber: 'asc' },
+                  include: {
+                    contentBlocks: true,
+                    resourceLinks: { include: { resource: { select: { title: true, scanStatus: true } } } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!course) throw new NotFoundException('Course not found.');
+    const latestVersion = course.versions[0];
+    if (!latestVersion) throw new BadRequestException('Course has no draft version to submit.');
+
+    const issues = readinessIssues({
+      title: course.title,
+      description: course.description,
+      subjectId: course.subjectId,
+      educationLevelId: course.educationLevelId,
+      modules: latestVersion.modules,
+    });
+    if (issues.length > 0) {
+      throw new BadRequestException(issues[0]);
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.courseVersion.update({
+        where: { id: latestVersion.id },
+        data: { status: 'IN_REVIEW' },
+      });
+      const review = await tx.contentPublicationReview.create({
+        data: {
+          contentType: 'VERSION',
+          contentId: latestVersion.id,
+          courseVersionId: latestVersion.id,
+          submittedBy: userId,
+          decision: PENDING_IN_DATABASE,
+          reviewNotes: dto.notes?.trim() || null,
+        },
+      });
+      await tx.contentAuditLog.create({
+        data: {
+          actorUserId: userId,
+          actionType: 'SUBMIT_CONTENT_REVIEW',
+          entityType: 'VERSION',
+          entityId: latestVersion.id,
+          details: { courseId, reviewId: review.id },
+        },
+      });
+      return { submitted: true, courseId, versionId: latestVersion.id, reviewId: review.id, status: 'IN_REVIEW' };
+    });
+  }
+}

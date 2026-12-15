@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, BookOpen, ClipboardCheck, FileCheck, FilePen, Users } from 'lucide-react';
+import { Bell, BookOpen, ClipboardCheck, FileCheck, FilePen, Plus, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ClassOverviewCard, ClassStatCards } from '@/components/classes/dashboard';
 import { Query, useApi } from '@/components/query';
-import { Card, CardLink, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
+import { buttonClass, Card, CardLink, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
 import { useTutorCourses, useTutorLearners, useTutorProfile, useTutorStudentRecords, useTutorSubmissions } from '@/hooks/tutor';
 import {
   activityEvents, categoryName, isVerified, pendingRows, studentLabel, verificationLabel,
@@ -35,9 +35,14 @@ export function TutorWelcome() {
             : <span className="text-slate-500">Checking verification…</span>}
         </p>
       </div>
-      <Link href="/tutor/notifications" className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:bg-slate-50">
-        <Bell className="size-4" aria-hidden />{unread.isError ? 'Notifications' : count ? `${count} unread` : 'Notifications'}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href="/tutor/courses/new" className={buttonClass('accent')}>
+          <Plus className="size-4" aria-hidden />Create New Course
+        </Link>
+        <Link href="/tutor/notifications" className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:bg-slate-50">
+          <Bell className="size-4" aria-hidden />{unread.isError ? 'Notifications' : count ? `${count} unread` : 'Notifications'}
+        </Link>
+      </div>
     </section>
   );
 }
@@ -82,7 +87,14 @@ export function TutorCoursePreview() {
               </li>
             ))}
           </ul>
-        ) : <EmptyState title="No courses are linked to you yet">An administrator assigns courses to tutors.</EmptyState>}
+        ) : (
+          <EmptyState title="Start sharing your expertise with students.">
+            <p className="mt-1">Create your first course, organize your curriculum and submit it for approval.</p>
+            <div className="mt-3">
+              <Link href="/tutor/courses/new" className={buttonClass('accent')}>Create Your First Course</Link>
+            </div>
+          </EmptyState>
+        )}
     </Card>
   );
 }

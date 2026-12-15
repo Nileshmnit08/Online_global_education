@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { EmptyState, ErrorState, LoadingState, Table, cx } from '@/components/ui';
+import { buttonClass, EmptyState, ErrorState, LoadingState, Table, cx } from '@/components/ui';
 import { useTutorCourses, useTutorStudentRecords } from '@/hooks/tutor';
 import { averageProgress } from '@/lib/teaching';
 import {
@@ -35,7 +35,16 @@ export function TutorCourseList() {
   const records = useTutorStudentRecords();
   if (c.loading) return <LoadingState />;
   if (c.failed && !c.rows.length) return <ErrorState message={c.failed} onRetry={c.retry} />;
-  if (!c.rows.length) return <EmptyState title="No courses are linked to you yet">Courses appear here once an administrator assigns you to them.</EmptyState>;
+  if (!c.rows.length) {
+    return (
+      <EmptyState title="Start sharing your expertise with students.">
+        <p className="mt-1">Create your first course, organize your curriculum and submit it for approval.</p>
+        <div className="mt-3">
+          <Link href="/tutor/courses/new" className={buttonClass('accent')}>Create Your First Course</Link>
+        </div>
+      </EmptyState>
+    );
+  }
   const shown = filterCourses(c.rows, { q, subject, status, sort }).filter((r) => !level || r.detail?.educationLevelName === level);
   return (
     <div className="space-y-4">
