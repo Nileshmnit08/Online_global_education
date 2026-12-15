@@ -59,6 +59,7 @@ async function start(page: Page, opts: Opts = {}) {
     if (path === '/tutors/me/classes') return send(200, { items: [CLASS], total: 1, page: 1, limit: 20 });
     if (path === '/tutors/me/classes/c1') return send(200, { ...CLASS, history: [{ type: 'CREATED', at: '2026-12-01T10:00:00Z', by: 'Meera Nair', previousStartAt: null, newStartAt: CLASS.startAt, reason: null }] });
     if (path === '/tutors/me/classes/c2') return send(200, { ...CANCELLED, history: [] });
+    if (path === '/tutors/me/classes/c3') return send(200, { ...CLASS, id: 'c3', joinBlocked: true, canEditLink: false, history: [] });
     if (path === '/tutors/me/classes/c1/cancel' && hit.method === 'POST') return send(200, {});
     if (path.startsWith('/tutors/me/classes')) return send(404, undefined, 'Class not found');
     if (!path.startsWith('/tutors/me/')) return send(404, undefined, 'Not mocked');
@@ -532,4 +533,12 @@ test.describe('mobile', () => {
     await main(page).getByRole('button', { name: 'Add period' }).click();
     await noOverflow(page);
   });
+});
+
+test('a class that can no longer be joined says so and offers no link to open or change', async ({ page }) => {
+  await start(page);
+  await page.goto('/tutor/classes/c3');
+  await expect(page.getByText('Joining is not available for this class.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Join class/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Save link' })).toHaveCount(0);
 });

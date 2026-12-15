@@ -61,7 +61,7 @@ export function ClassDetail({ audience, id }: { audience: Audience; id: string }
             <div className="sm:col-span-2">
               <dt className="text-xs text-slate-500">Meeting</dt>
               <dd className="break-all">
-                {c.meetingUrl ?? (!c.hasMeetingLink ? 'No meeting link has been added.' : audience === 'student' ? 'The link appears here 15 minutes before the start.' : 'A meeting link has been added.')}
+                {c.joinBlocked ? 'Joining is not available for this class.' : c.meetingUrl ?? (!c.hasMeetingLink ? 'No meeting link has been added.' : audience === 'student' ? 'The link appears here 15 minutes before the start.' : 'A meeting link has been added.')}
               </dd>
             </div>
           )}

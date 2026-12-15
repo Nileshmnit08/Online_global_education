@@ -12,7 +12,7 @@ export interface ClassItem {
   id: string; title: string; description: string | null; courseId: string | null; courseTitle: string | null;
   tutor: { id: string; name: string }; student: { id: string | null; name: string };
   startAt: string; endAt: string; timezone: string; status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'; cancellationReason: string | null;
-  inProgress: boolean; awaitingReview: boolean; hasMeetingLink: boolean; meetingUrl: string | null; canJoin: boolean; joinOpensAt: string;
+  inProgress: boolean; awaitingReview: boolean; hasMeetingLink: boolean; meetingUrl: string | null; canJoin: boolean; joinOpensAt: string; joinBlocked?: boolean;
   canReschedule: boolean; canCancel: boolean; canComplete: boolean; canEditLink: boolean;
 }
 export interface ClassDetailItem extends ClassItem {

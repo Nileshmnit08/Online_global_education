@@ -40,7 +40,7 @@ export function ClassCard({ audience, item, compact }: { audience: Audience; ite
       <p className="text-xs text-slate-600">{[withWho(audience, item), item.courseTitle].filter(Boolean).join(' · ')}</p>
       {!compact && item.status === 'SCHEDULED' && !item.awaitingReview && (
         <p className="text-xs text-slate-500">
-          {item.hasMeetingLink ? (item.canJoin || audience !== 'student' ? 'Meeting link added' : 'The meeting link appears 15 minutes before the start') : 'No meeting link yet'}
+          {item.joinBlocked ? 'Joining is not available' : item.hasMeetingLink ? (item.canJoin || audience !== 'student' ? 'Meeting link added' : 'The meeting link appears 15 minutes before the start') : 'No meeting link yet'}
         </p>
       )}
       {item.cancellationReason && <p className="text-xs text-slate-600">Reason: {item.cancellationReason}</p>}

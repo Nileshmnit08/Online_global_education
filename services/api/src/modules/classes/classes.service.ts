@@ -225,18 +225,38 @@ export class ClassesService {
     if (scope.audience === 'student' && named.studentId && named.studentId !== scope.userId) throw new ForbiddenException('You can only book for yourself');
     if (!tutorId || !studentId) throw new BadRequestException(scope.audience === 'student' ? 'Choose a tutor' : 'Choose a student');
 
-    const tutor = await this.prisma.tutorProfile.findUnique({ where: { id: tutorId }, select: { id: true, userId: true, verificationStatus: true } });
-    if (!tutor || tutor.verificationStatus !== 'APPROVED' || tutor.userId === studentId || !(await tutorCourseIds(this.prisma, tutor.userId, courseId)).length) {
+    const { refused, tutorUserId } = await this.eligibility(tutorId, studentId, courseId);
+    if (refused === 'tutor') {
       throw new ForbiddenException(scope.audience === 'tutor' ? 'You are not assigned to this course' : 'This tutor cannot be booked for this course');
+    }
+    if (refused === 'student') {
+      throw new ForbiddenException(scope.audience === 'student' ? 'You are not enrolled in this course' : 'This student is not enrolled in the course');
+    }
+    return { tutorId, tutorUserId: tutorUserId!, studentId };
+  }
+
+  /**
+   * Whether a tutor and a student may meet on a course today, and if not, which side rules it out.
+   * Booking and joining both ask this, so access to a class ends when the relationship behind it ends.
+   */
+  private async eligibility(tutorId: string, studentId: string, courseId: string): Promise<{ refused: 'tutor' | 'student' | null; tutorUserId?: string }> {
+    const active = async (id: string) => (await this.prisma.user.findUnique({ where: { id }, select: { accountStatus: true } }))?.accountStatus === 'ACTIVE';
+    const tutor = await this.prisma.tutorProfile.findUnique({ where: { id: tutorId }, select: { userId: true, verificationStatus: true } });
+    if (!tutor || tutor.verificationStatus !== 'APPROVED' || tutor.userId === studentId || !(await active(tutor.userId)) || !(await tutorCourseIds(this.prisma, tutor.userId, courseId)).length) {
+      return { refused: 'tutor' };
     }
     const enrolled = await this.prisma.studentCourseEnrolment.findFirst({
       where: { studentId, courseId, status: { in: ENROLLED } }, select: { id: true },
     });
-    const account = await this.prisma.user.findUnique({ where: { id: studentId }, select: { accountStatus: true } });
-    if (!enrolled || account?.accountStatus !== 'ACTIVE') {
-      throw new ForbiddenException(scope.audience === 'student' ? 'You are not enrolled in this course' : 'This student is not enrolled in the course');
-    }
-    return { tutorId: tutor.id, tutorUserId: tutor.userId, studentId };
+    if (!enrolled || !(await active(studentId))) return { refused: 'student' };
+    return { refused: null, tutorUserId: tutor.userId };
+  }
+
+  /** Fails closed: a class without a course or a student cannot be joined. */
+  private async mayMeet(row: ClassRow): Promise<boolean> {
+    const studentId = row.participants.find((p) => p.participantRole === 'STUDENT')?.userId;
+    if (!studentId || !row.courseId) return false;
+    return !(await this.eligibility(row.tutorId, studentId, row.courseId)).refused;
   }
 
   private async assertPublished(tutorId: string) {
@@ -461,6 +481,8 @@ export class ClassesService {
   async setMeetingLink(scope: Scope, id: string, dto: MeetingLinkDto) {
     const row = await this.find(scope, id);
     if (row.status !== 'SCHEDULED' || row.endAt.getTime() <= Date.now()) throw new BadRequestException('The link can be changed only before a scheduled class ends');
+    // One answer for every reason, so it says nothing about the other person's account or enrolment.
+    if (!(await this.mayMeet(row))) throw new ForbiddenException('Joining is no longer available for this class');
     const meetingUrl = this.meetingUrl(dto.meetingUrl);
     if (meetingUrl === row.meetingUrl) return this.detail(scope, id);
     const event = await this.prisma.$transaction(async (tx) => {
@@ -526,6 +548,16 @@ export class ClassesService {
     if (scope.audience === 'student') {
       for (const id of new Set(rows.map((r) => r.tutorId))) notice.set(id, (await this.preferences(id)).minimumNoticeMinutes * MINUTE);
     }
+    // Whether each class that could still be joined may be, asked once for each tutor, student and course.
+    const asked = new Map<string, Promise<boolean>>();
+    const blocked = new Set<string>();
+    if (scope.audience !== 'admin') {
+      await Promise.all(rows.filter((r) => r.status === 'SCHEDULED' && r.endAt.getTime() > now).map(async (r) => {
+        const key = `${r.tutorId}:${r.participants.find((p) => p.participantRole === 'STUDENT')?.userId}:${r.courseId}`;
+        if (!asked.has(key)) asked.set(key, this.mayMeet(r));
+        if (!(await asked.get(key))) blocked.add(r.id);
+      }));
+    }
     return rows.map((r) => {
       const person = (role: string) => r.participants.find((p) => p.participantRole === role)?.userId;
       const tutorUserId = person('TUTOR');
@@ -534,8 +566,10 @@ export class ClassesService {
       const end = r.endAt.getTime();
       const scheduled = r.status === 'SCHEDULED';
       const inWindow = scheduled && now >= start - JOIN_EARLY_MS && now < end;
-      // The tutor manages the link; the student gets it only while the class can be joined; an administrator never needs it.
-      const link = r.status === 'CANCELLED' ? null : scope.audience === 'tutor' ? r.meetingUrl : scope.audience === 'student' && inWindow ? r.meetingUrl : null;
+      // The tutor manages the link until the class ends; the student gets it only while the class can be joined; an
+      // administrator never needs it. Neither gets it once the relationship behind the class has ended.
+      const open = scheduled && now < end && !blocked.has(r.id);
+      const link = open && (scope.audience === 'tutor' || (scope.audience === 'student' && inWindow)) ? r.meetingUrl : null;
       return {
         id: r.id, title: r.title, description: r.description, courseId: r.courseId,
         courseTitle: courses.find((c) => c.id === r.courseId)?.title ?? null,
@@ -544,14 +578,15 @@ export class ClassesService {
         startAt: r.startAt, endAt: r.endAt, timezone: r.timezone, status: r.status, cancellationReason: r.cancellationReason,
         inProgress: scheduled && now >= start && now < end,
         awaitingReview: scheduled && now >= end,
-        hasMeetingLink: !!r.meetingUrl && r.status !== 'CANCELLED',
+        hasMeetingLink: !!r.meetingUrl && r.status !== 'CANCELLED' && !blocked.has(r.id),
+        joinBlocked: blocked.has(r.id),
         meetingUrl: link,
-        canJoin: inWindow && !!r.meetingUrl && scope.audience !== 'admin',
+        canJoin: inWindow && !!link,
         joinOpensAt: new Date(start - JOIN_EARLY_MS),
         canReschedule: scheduled && now < start && (scope.audience !== 'student' || start - now >= (notice.get(r.tutorId) ?? 0)),
         canCancel: scheduled && (scope.audience !== 'student' || now < start),
         canComplete: scope.audience === 'tutor' && scheduled && now >= start,
-        canEditLink: scope.audience === 'tutor' && scheduled && now < end,
+        canEditLink: scope.audience === 'tutor' && open,
       };
     });
   }
