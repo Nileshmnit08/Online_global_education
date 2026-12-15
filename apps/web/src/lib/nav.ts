@@ -25,7 +25,8 @@ const n = (slug: string, label: string, labelKey: MessageKey, icon: LucideIcon, 
 });
 const dashboard = n('dashboard', 'Dashboard', 'portal.nav.dashboard', LayoutDashboard);
 const settings = n('settings', 'Profile & Settings', 'portal.nav.profileSettings', Settings);
-const liveClasses: NavEntry = { slug: 'live-classes', label: 'Live Classes', labelKey: 'portal.nav.liveClasses', icon: Radio, preview: true };
+const adminLiveClasses: NavEntry = { slug: 'live-classes', label: 'Live Classes', labelKey: 'portal.nav.liveClasses', icon: Radio, preview: true };
+const liveClasses: NavEntry = n('live-classes', 'Live Classes', 'portal.nav.liveClasses', Radio);
 
 export const NAV: Record<Portal, NavEntry[]> = {
   student: [
@@ -78,7 +79,7 @@ export const NAV: Record<Portal, NavEntry[]> = {
     n('enrolments', 'Enrolments', 'portal.nav.enrolments', ListChecks),
     n('content', 'Courses & Content', 'portal.nav.content', BookOpen),
     n('classes', 'Classes', 'portal.nav.adminClasses', Video),
-    liveClasses,
+    adminLiveClasses,
     n('performance', 'Academic Performance', 'portal.nav.performance', BarChart3),
     n('certificates', 'Certificates', 'portal.nav.certificates', Award),
     n('communication', 'Communication', 'portal.nav.communication', MessageSquare),

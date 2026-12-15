@@ -34,8 +34,8 @@ describe('parent classes', () => {
     expect(isUnavailable(null)).toBe(false);
   });
 
-  it('marks live classes as coming soon for everyone but parents', () => {
+  it('marks live classes as coming soon only for admin', () => {
     const preview = (portal: keyof typeof NAV) => NAV[portal].find((e) => e.slug === 'live-classes')!.preview ?? false;
-    expect([preview('parent'), preview('student'), preview('tutor'), preview('admin')]).toEqual([false, true, true, true]);
+    expect([preview('parent'), preview('student'), preview('tutor'), preview('admin')]).toEqual([false, false, false, true]);
   });
 });
