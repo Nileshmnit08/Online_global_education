@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
-import { BootstrapRefused, bootstrapAdmin, describeTarget, validateAdminInput } from '../bootstrap-admin';
+import { BootstrapRefused, bootstrapAdmin, describeTarget, generateStrongAdminPassword, validateAdminInput } from '../bootstrap-admin';
 
 const PASSWORD = 'Unit-Test-Passw0rd';
 
@@ -55,5 +55,14 @@ describe('first administrator provisioning', () => {
     const target = describeTarget('postgresql://db_user:s3cret@db.example.test:6543/postgres?sslmode=require');
     expect(target).toBe('db.example.test:6543/postgres');
     expect(target).not.toContain('s3cret');
+  });
+
+  it('generates a cryptographically strong >=20-char password passing validation', () => {
+    const p1 = generateStrongAdminPassword();
+    const p2 = generateStrongAdminPassword();
+    expect(p1.length).toBeGreaterThanOrEqual(20);
+    expect(p1).not.toBe(p2);
+    expect(/[A-Z]/.test(p1) && /[a-z]/.test(p1) && /\d/.test(p1) && /[^A-Za-z0-9]/.test(p1)).toBe(true);
+    expect(validateAdminInput('nileshmnit08@gmail.com', p1)).toBe('nileshmnit08@gmail.com');
   });
 });

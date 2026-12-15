@@ -12,6 +12,7 @@ import { ConfigModule } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { Prisma, PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
+import { randomInt } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { normalizeEmail } from '../common/validators/identifier.normalizer';
@@ -19,7 +20,33 @@ import { DatabaseModule } from '../database/database.module';
 import { PrismaService } from '../database/prisma.service';
 
 export const ADMIN_PASSWORD_MIN_LENGTH = 12;
+export const GENERATED_ADMIN_PASSWORD_LENGTH = 24;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const LOWER = 'abcdefghijkmnopqrstuvwxyz';
+const DIGITS = '23456789';
+const SYMBOLS = '!@#$%^&*-_=+?';
+const ALL_CHARS = UPPER + LOWER + DIGITS + SYMBOLS;
+
+/** Generates a cryptographically strong, unbiased >= 20-char password with all 4 character classes. */
+export function generateStrongAdminPassword(length = GENERATED_ADMIN_PASSWORD_LENGTH): string {
+  const targetLen = Math.max(20, Math.min(128, length));
+  const chars = [
+    UPPER[randomInt(UPPER.length)],
+    LOWER[randomInt(LOWER.length)],
+    DIGITS[randomInt(DIGITS.length)],
+    SYMBOLS[randomInt(SYMBOLS.length)],
+  ];
+  while (chars.length < targetLen) {
+    chars.push(ALL_CHARS[randomInt(ALL_CHARS.length)]);
+  }
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join('');
+}
 
 export class BootstrapRefused extends Error {}
 
@@ -131,10 +158,14 @@ async function main() {
 
     let email = process.env.BOOTSTRAP_ADMIN_EMAIL ?? '';
     let password = process.env.BOOTSTRAP_ADMIN_PASSWORD ?? '';
+    const generateFlag = process.argv.includes('--generate-password');
+    if (generateFlag && !password) {
+      password = generateStrongAdminPassword();
+    }
     if (!email || !password) {
       if (!process.stdin.isTTY) {
         throw new BootstrapRefused(
-          'Not an interactive terminal: set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD.',
+          'Not an interactive terminal: set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD (or pass --generate-password).',
         );
       }
       email ||= await ask('Administrator email: ');
@@ -156,6 +187,9 @@ async function main() {
       throw new Error('The account was written but could not be verified.');
     }
     console.log(`Administrator created and verified: ${normalizeEmail(email)}. Sign in at /admin/login.`);
+    if (generateFlag) {
+      console.log(`One-time generated password (store securely, will not be shown again): ${password}`);
+    }
   } finally {
     await app.close();
   }
