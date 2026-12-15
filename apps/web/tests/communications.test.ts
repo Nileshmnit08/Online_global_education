@@ -6,13 +6,14 @@ const link = (deepLinkType: string, deepLinkReference: string) => ({ deepLinkTyp
 
 describe('notification tabs', () => {
   it('puts each category in one tab besides All', () => {
-    for (const [category, tab] of [['TUTOR', 'Messages'], ['INSTITUTION', 'Announcements'], ['ASSIGNMENT', 'Course Updates'], ['SECURITY', 'System Alerts']] as const) {
+    for (const [category, tab] of [['TUTOR', 'Messages'], ['INSTITUTION', 'System Updates'], ['ASSIGNMENT', 'Assignments'], ['SECURITY', 'System Updates'], ['LIVE_CLASS', 'Classes'], ['ACADEMIC', 'Courses']] as const) {
       expect(TABS.filter((t) => inTab({ category }, t))).toEqual(['All', tab]);
     }
   });
 
-  it('keeps an unknown category visible under System Alerts', () => {
-    expect(inTab({ category: 'SOMETHING_NEW' }, 'System Alerts')).toBe(true);
+  it('keeps an unknown category visible under System Updates', () => {
+    expect(inTab({ category: 'SOMETHING_NEW' }, 'System Updates')).toBe(true);
+    expect(inTab({ category: 'INSTITUTION', deepLinkType: 'COURSE' }, 'Courses')).toBe(true);
   });
 });
 

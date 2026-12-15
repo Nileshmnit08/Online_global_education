@@ -8,12 +8,12 @@ import { Outcome, message } from '@/components/tutor/account/shared';
 import { useCountries } from '@/hooks/account';
 import { useTutorProfile } from '@/hooks/tutor';
 import {
-  useAddQualification, useOwnAccount, useRemoveQualification, useSaveLanguages, useSaveOwnProfile, useSaveTutorProfile, useUpdateQualification,
+  useAddExperience, useAddQualification, useOwnAccount, useRemoveExperience, useRemoveQualification, useSaveLanguages, useSaveOwnProfile, useSaveTutorProfile, useUpdateExperience, useUpdateQualification,
 } from '@/hooks/tutorAccount';
 import { LANGUAGES, timeZones } from '@/lib/account';
-import { verificationLabel, type Qualification, type TeachingLanguage, type TutorProfile } from '@/lib/tutor';
+import { verificationLabel, type Experience, type Qualification, type TeachingLanguage, type TutorProfile } from '@/lib/tutor';
 import {
-  ADMIN_CONTROLLED, BIO_LIMIT, EMPTY_QUALIFICATION, isLocked, personalPatch, personalValues, PROFICIENCY, profilePatch, profileValues, qualificationBody,
+  ADMIN_CONTROLLED, BIO_LIMIT, EMPTY_EXPERIENCE, EMPTY_QUALIFICATION, experienceBody, experienceValues, isLocked, validateExperience, type ExperienceErrors, type ExperienceValues, personalPatch, personalValues, PROFICIENCY, profilePatch, profileValues, qualificationBody,
   qualificationValues, sameLanguages, validateLanguages, validatePersonal, validateProfile, validateQualification,
   type OwnAccount, type PersonalErrors, type PersonalValues, type ProfileErrors, type ProfileValues, type QualificationErrors, type QualificationValues,
 } from '@/lib/tutorAccount';
@@ -30,7 +30,7 @@ function PersonalForm({ account }: { account: OwnAccount }) {
   const [done, setDone] = useState('');
   const save = useSaveOwnProfile();
   const countries = useCountries();
-  const list = (Array.isArray(countries.data) ? countries.data : countries.data?.items) ?? [];
+  const list = countries.data;
   const patch = personalPatch(v, saved);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,7 +69,10 @@ function PersonalForm({ account }: { account: OwnAccount }) {
         <div><dt className="text-xs text-slate-500">Mobile number</dt><dd className="font-semibold">{account.mobileNumber ?? 'Not provided'}</dd><dd className="text-xs text-slate-600">{account.mobileNumber ? (account.mobileVerified ? 'Verified' : 'Not verified') : ''}</dd></div>
       </dl>
       <Outcome failure={failure} done={done} />
-      <Button type="submit" busy={save.isPending} disabled={!Object.keys(patch).length}>{save.isPending ? 'Saving…' : 'Save personal information'}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" busy={save.isPending} disabled={!Object.keys(patch).length}>{save.isPending ? 'Saving…' : 'Save personal information'}</Button>
+        {!!Object.keys(patch).length && <Button type="button" variant="outline" disabled={save.isPending} onClick={() => { setV(saved); setErrors({}); setFailure(''); }}>Discard changes</Button>}
+      </div>
     </form>
   );
 }
@@ -116,7 +119,10 @@ function ProfessionalForm({ profile }: { profile: TutorProfile }) {
         <textarea id="pr-bio" rows={6} className={`${text} py-2`} value={v.bio} onChange={(e) => set('bio', e.target.value)} />
       </Labelled>
       <Outcome failure={failure} done={done} />
-      <Button type="submit" busy={save.isPending} disabled={!Object.keys(patch).length}>{save.isPending ? 'Saving…' : 'Save professional information'}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" busy={save.isPending} disabled={!Object.keys(patch).length}>{save.isPending ? 'Saving…' : 'Save professional information'}</Button>
+        {!!Object.keys(patch).length && <Button type="button" variant="outline" disabled={save.isPending} onClick={() => { setV(saved); setErrors({}); setFailure(''); }}>Discard changes</Button>}
+      </div>
     </form>
   );
 }
@@ -169,7 +175,10 @@ function LanguagesForm({ saved }: { saved: TeachingLanguage[] }) {
       </div>
       {shown && problem && <p role="alert" className="text-sm font-semibold text-red-700">{problem}</p>}
       <Outcome failure={failure} done={done} />
-      <Button type="submit" busy={save.isPending} disabled={!dirty}>{save.isPending ? 'Saving…' : 'Save teaching languages'}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" busy={save.isPending} disabled={!dirty}>{save.isPending ? 'Saving…' : 'Save teaching languages'}</Button>
+        {dirty && <Button type="button" variant="outline" disabled={save.isPending} onClick={() => { setRows(saved); setShown(false); setFailure(''); }}>Discard changes</Button>}
+      </div>
     </form>
   );
 }
@@ -260,6 +269,88 @@ function QualificationsManager({ list }: { list: Qualification[] }) {
   );
 }
 
+// ---------------------------------------------------------------- teaching experience
+
+function ExperienceForm({ id, initial, submitLabel, onCancel, onDone }: { id: string; initial: ExperienceValues; submitLabel: string; onCancel?: () => void; onDone: (v: ExperienceValues) => Promise<void> }) {
+  const [v, setV] = useState(initial);
+  const [errors, setErrors] = useState<ExperienceErrors>({});
+  const [failure, setFailure] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof ExperienceValues, val: string | boolean) => setV({ ...v, [k]: val });
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFailure('');
+    const found = validateExperience(v);
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    setBusy(true);
+    try { await onDone(v); setV(initial); }
+    catch (err) { setFailure(message(err, 'The experience entry could not be saved.')); }
+    finally { setBusy(false); }
+  };
+  return (
+    <form noValidate onSubmit={submit} aria-label={submitLabel} className="space-y-3 rounded-xl border border-slate-200 p-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Labelled id={`${id}-role`} label="Role" error={errors.designation}><input id={`${id}-role`} className={text} value={v.designation} onChange={(e) => set('designation', e.target.value)} /></Labelled>
+        <Labelled id={`${id}-org`} label="School or organisation" error={errors.organisationName}><input id={`${id}-org`} className={text} value={v.organisationName} onChange={(e) => set('organisationName', e.target.value)} /></Labelled>
+        <Labelled id={`${id}-start`} label="Start date" error={errors.startDate}><input id={`${id}-start`} type="date" className={text} value={v.startDate} onChange={(e) => set('startDate', e.target.value)} /></Labelled>
+        <Labelled id={`${id}-end`} label="End date" error={errors.endDate}><input id={`${id}-end`} type="date" className={text} disabled={v.currentlyWorking} value={v.currentlyWorking ? '' : v.endDate} onChange={(e) => set('endDate', e.target.value)} /></Labelled>
+      </div>
+      <label className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><input type="checkbox" className="size-5" checked={v.currentlyWorking} onChange={(e) => set('currentlyWorking', e.target.checked)} />I still work here</label>
+      {failure && <p role="alert" className="text-sm font-semibold text-red-700">{failure}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" busy={busy}>{busy ? 'Saving…' : submitLabel}</Button>
+        {onCancel && <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>Cancel</Button>}
+      </div>
+    </form>
+  );
+}
+
+function ExperienceManager({ list }: { list: Experience[] }) {
+  const add = useAddExperience();
+  const update = useUpdateExperience();
+  const remove = useRemoveExperience();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<Experience | null>(null);
+  const [removeError, setRemoveError] = useState('');
+  const [done, setDone] = useState('');
+  return (
+    <div className="space-y-3">
+      {!list.length && <p className="text-sm text-slate-600">No teaching experience added yet.</p>}
+      <ul className="space-y-2">
+        {list.map((x) => (
+          <li key={x.id} className="rounded-xl border border-slate-200 p-3 text-sm">
+            {editing === x.id ? (
+              <ExperienceForm id="xe" initial={experienceValues(x)} submitLabel="Save experience" onCancel={() => setEditing(null)}
+                onDone={async (v) => { await update.mutateAsync({ id: x.id, data: experienceBody(v) }); setEditing(null); setDone('Experience updated.'); }} />
+            ) : (
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold">{x.designation} at {x.organisationName}</p>
+                  <p className="text-xs text-slate-600">{x.startDate.slice(0, 10)} to {x.currentlyWorking ? 'now' : (x.endDate?.slice(0, 10) ?? 'not recorded')}</p>
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => { setEditing(x.id); setDone(''); }} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-semibold">Edit<span className="sr-only"> {x.designation}</span></button>
+                  <button type="button" onClick={() => { setRemoving(x); setRemoveError(''); }} className="min-h-11 rounded-lg border border-red-300 px-3 text-sm font-semibold text-red-700">Remove<span className="sr-only"> {x.designation}</span></button>
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <h3 className="text-sm font-bold">Add experience</h3>
+      <ExperienceForm id="xn" initial={EMPTY_EXPERIENCE} submitLabel="Add experience" onDone={async (v) => { await add.mutateAsync(experienceBody(v)); setDone('Experience added.'); }} />
+      <Outcome failure="" done={done} />
+      {removing && (
+        <ConfirmDialog title="Remove this experience?" confirm="Remove experience" busy={remove.isPending} error={removeError} onCancel={() => setRemoving(null)}
+          onConfirm={() => { setRemoveError(''); remove.mutateAsync(removing.id).then(() => { setRemoving(null); setDone('Experience removed.'); }).catch((e) => setRemoveError(message(e, 'It could not be removed.'))); }}>
+          <p><strong>{removing.designation}</strong> at {removing.organisationName} will be removed from your profile.</p>
+        </ConfirmDialog>
+      )}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- page
 
 export function EditProfile() {
@@ -274,6 +365,7 @@ export function EditProfile() {
             <Card title="Professional information"><ProfessionalForm profile={p.profile} /></Card>
             <Card title="Languages of instruction"><LanguagesForm saved={p.languages ?? []} /></Card>
             <Card title="Qualifications and certifications"><QualificationsManager list={p.qualifications ?? []} /></Card>
+            <Card title="Teaching experience"><ExperienceManager list={p.experiences ?? []} /></Card>
             <Card title="Subjects and specialisations">
               <p className="text-sm">{p.expertise?.length ? `${p.expertise.length} subject or course ${p.expertise.length === 1 ? 'entry is' : 'entries are'} on your profile.` : 'No subjects are on your profile yet.'}</p>
               <p className="mt-2 text-xs text-slate-500">Subjects come from the platform’s academic catalogue and are linked to your courses. Adding or removing them is not offered on this page yet.</p>

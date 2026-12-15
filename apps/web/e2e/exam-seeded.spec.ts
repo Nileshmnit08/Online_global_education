@@ -178,8 +178,9 @@ test('one student cannot open another’s examinations, attempts or results', as
   await logIn(page, 'student2@example.test');
   await page.goto('/student/examinations');
   const heads = page.getByRole('main').getByRole('listitem').getByRole('heading');
-  await expect(heads).toHaveCount(3);
-  expect((await heads.allTextContents()).sort()).toEqual(['Mid-term mathematics', 'PRIVATE-B chemistry test', 'PRIVATE-B exam']); // hers, plus the one shared with student@
+  await expect(heads).toHaveCount(2);
+  // Hers only. The mid-term is also aimed at her, but it belongs to Algebra, a course she is not enrolled on (EDU-E2E-002 D6).
+  expect((await heads.allTextContents()).sort()).toEqual(['PRIVATE-B chemistry test', 'PRIVATE-B exam']);
   for (const path of [
     `/student/examinations/${ids.examDone}/attempt?attempt=${ids.attemptDone}`, `/student/examinations/results/${ids.attemptDone}`,
     `/student/examinations/${ids.examOpen}/instructions`,

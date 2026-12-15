@@ -5,7 +5,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
-  IsInt,
+  IsInt, IsIn,
   IsNotEmpty,
   IsObject,
   IsOptional,
@@ -65,6 +65,8 @@ export const SCAN_STATUSES = ['PENDING', 'CLEAN', 'INFECTED', 'FAILED'] as const
 
 export const REVIEW_CONTENT_TYPES = ['VERSION', 'MODULE', 'LESSON', 'RESOURCE'] as const;
 
+export const CATALOGUE_SORTS = ['newest', 'title', 'shortest'] as const;
+
 export class CourseCatalogueQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
@@ -113,6 +115,11 @@ export class CourseCatalogueQueryDto {
   @IsOptional()
   @IsUUID()
   tutorId?: string;
+
+  @ApiPropertyOptional({ enum: CATALOGUE_SORTS, default: 'newest' })
+  @IsOptional()
+  @IsIn(CATALOGUE_SORTS)
+  sort?: (typeof CATALOGUE_SORTS)[number];
 
   @ApiPropertyOptional()
   @IsOptional()

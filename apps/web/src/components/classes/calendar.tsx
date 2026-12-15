@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useApi } from '@/components/query';
 import { Button, cx, EmptyState, ErrorState, LoadingState } from '@/components/ui';
-import { addDays, addMonths, API_BASE, type Audience, type ClassPage, dayKey, dayLabel, monthGrid, statusLabel, viewerZone } from '@/lib/classes';
+import { addDays, addMonths, API_BASE, type Audience, type ClassPage, dayKey, dayLabel, monthGrid, statusLabel, viewerZone, historyError } from '@/lib/classes';
 import { ClassCard } from './shared';
 
 const DOT: Record<string, string> = { Scheduled: 'bg-blue-600', 'In progress': 'bg-emerald-600', Completed: 'bg-slate-500', Cancelled: 'bg-red-600', 'Not yet marked': 'bg-amber-500' };
@@ -26,7 +26,7 @@ export function ClassCalendar({ audience, filters }: { audience: Audience; filte
         <h3 className="text-sm font-bold" aria-live="polite">{title}</h3>
         <Button variant="outline" onClick={() => move(1)} aria-label="Next month">›</Button>
       </div>
-      {list.isError ? <ErrorState message={list.error.message} onRetry={() => void list.refetch()} /> : !list.data ? <LoadingState /> : (
+      {list.isError ? <ErrorState message={historyError(list.error)} onRetry={() => void list.refetch()} /> : !list.data ? <LoadingState /> : (
         <>
           <div className="grid grid-cols-7 gap-1 text-center text-xs">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <div key={d} className="font-semibold text-slate-500">{d}</div>)}

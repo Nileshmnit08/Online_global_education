@@ -7,6 +7,7 @@
     "build": "prisma generate && nest build",
     "start": "node dist/main.js",
     "admin:bootstrap": "node dist/cli/bootstrap-admin.js",
+    "admin:reset-password": "node dist/cli/reset-admin-password.js",
     "start:dev": "nest start --watch",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",

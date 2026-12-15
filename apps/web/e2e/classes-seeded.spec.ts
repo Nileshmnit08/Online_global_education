@@ -214,7 +214,7 @@ test('the administrator finds any class, sees its history and moves it only with
   await page.getByRole('navigation').getByRole('link', { name: 'Classes', exact: true }).first().click();
   await ready(page);
   await main(page).getByLabel('Search').fill('Fractions');
-  await expect(main(page).getByRole('list', { name: 'All sessions' }).getByRole('listitem')).toHaveCount(1);
+  await expect(main(page).getByRole('list', { name: 'All History' }).getByRole('listitem')).toHaveCount(1);
   await shoot(page, 'admin-classes');
   await main(page).getByRole('link', { name: 'View details: Fractions practice' }).click();
   await ready(page);

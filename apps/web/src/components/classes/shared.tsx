@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Video } from 'lucide-react';
 import { buttonClass, cx } from '@/components/ui';
-import { type Audience, type ClassItem, dateTimeRange, statusLabel } from '@/lib/classes';
+import { type Audience, type ClassItem, dateTimeRange, durationOf, statusLabel } from '@/lib/classes';
 
 const TONE: Record<string, string> = {
   Scheduled: 'bg-blue-50 text-blue-800', 'In progress': 'bg-emerald-50 text-emerald-800', Completed: 'bg-slate-100 text-slate-700',
@@ -36,11 +36,11 @@ export function ClassCard({ audience, item, compact }: { audience: Audience; ite
         <h3 className="min-w-0 break-words text-sm font-bold">{item.title}</h3>
         <ClassStatus item={item} />
       </div>
-      <p className="text-sm">{dateTimeRange(item.startAt, item.endAt)}</p>
+      <p className="text-sm">{dateTimeRange(item.startAt, item.endAt)} · {durationOf(item)} minutes</p>
       <p className="text-xs text-slate-600">{[withWho(audience, item), item.courseTitle].filter(Boolean).join(' · ')}</p>
       {!compact && item.status === 'SCHEDULED' && !item.awaitingReview && (
         <p className="text-xs text-slate-500">
-          {item.hasMeetingLink ? (item.canJoin || audience !== 'student' ? 'Meeting link added' : 'The meeting link appears 15 minutes before the start') : 'No meeting link yet'}
+          {item.joinBlocked ? 'Joining is not available' : item.hasMeetingLink ? (item.canJoin || audience !== 'student' ? 'Meeting link added' : 'The meeting link appears 15 minutes before the start') : 'No meeting link yet'}
         </p>
       )}
       {item.cancellationReason && <p className="text-xs text-slate-600">Reason: {item.cancellationReason}</p>}

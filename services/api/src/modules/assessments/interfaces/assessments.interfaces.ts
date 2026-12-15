@@ -356,6 +356,19 @@ export interface AssessmentsRepository {
       resultStatus: 'PENDING' | 'EVALUATED' | 'PUBLISHED';
     }>,
   ): Promise<ExaminationAttemptRecord>;
+  /**
+   * Applies the patch only while the attempt is in the given states, in one statement, so two requests
+   * cannot both act on the same state. Returns whether it applied.
+   */
+  transitionAttempt(
+    attemptId: string,
+    when: { attemptStatus?: AttemptStatus[]; resultStatus?: Array<'PENDING' | 'EVALUATED' | 'PUBLISHED'> },
+    patch: Partial<{
+      attemptStatus: AttemptStatus;
+      submittedAt: Date | null;
+      resultStatus: 'PENDING' | 'EVALUATED' | 'PUBLISHED';
+    }>,
+  ): Promise<boolean>;
   upsertExaminationResult(input: {
     attemptId: string;
     studentId: string;

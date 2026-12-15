@@ -4,23 +4,28 @@ import { BookOpen, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '@/i18n/client';
+import { difficultyLabel } from '@/i18n/labels';
+import { useApi } from '../query';
 import { useCatalogue, useSubjects, useTutors } from '@/hooks/discovery';
 import { useCourseEnrolments } from '@/hooks/student';
 import {
-  DIFFICULTIES, enrolmentFor, filterQuery, hasFilters, PAGE_SIZE, parseFilters, SEARCH_MAX, subjectGroups, tutorsOf, words,
+  enrolmentFor, filterQuery, hasFilters, NO_FILTERS, PAGE_SIZE, parseFilters, SEARCH_MAX, tutorsOf,
   type CatalogueCourse, type Filters,
 } from '@/lib/discovery';
 import { Badge } from '../student/badge';
 import { Button, cx, EmptyState, ErrorState } from '../ui';
+import { FilterFields, type Level } from './filters';
 
 export const SEARCH_DELAY_MS = 400;
 const control = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm';
 const grid = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3';
 
 export function Skeleton() {
+  const t = useT();
   return (
     <div role="status">
-      <span className="sr-only">Loading courses…</span>
+      <span className="sr-only">{t('catalogue.loading')}</span>
       <ul className={grid} aria-hidden>
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <li key={i} className="animate-pulse space-y-3 rounded-xl border border-slate-200 bg-white p-3">
@@ -36,6 +41,7 @@ export function Skeleton() {
 }
 
 export function ExploreCard({ course, category, tutors, enrolled, href }: { course: CatalogueCourse; category?: string | null; tutors: string; enrolled: boolean; href: string }) {
+  const t = useT();
   return (
     <li className="relative flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 hover:shadow-md focus-within:ring-2 focus-within:ring-(--accent)">
       {/* The API has no course images; a neutral panel stands in. */}
@@ -47,13 +53,13 @@ export function ExploreCard({ course, category, tutors, enrolled, href }: { cour
           {/* The link covers the whole card, so the card is one target with one name. */}
           <Link href={href} className="after:absolute after:inset-0">{course.courseName}</Link>
         </h3>
-        {enrolled && <Badge label="Enrolled" tone="good" />}
+        {enrolled && <Badge label={t('catalogue.enrolled')} tone="good" />}
       </div>
-      <p className="line-clamp-3 text-xs text-slate-600">{course.shortDescription ?? 'No description yet.'}</p>
-      <p className="text-xs text-slate-500">{[category, course.subjectName].filter(Boolean).join(' · ') || 'No subject'}</p>
-      {tutors && <p className="text-xs text-slate-500">Tutor: {tutors}</p>}
+      <p className="line-clamp-3 text-xs text-slate-600">{course.shortDescription ?? t('catalogue.noDescription')}</p>
+      <p className="text-xs text-slate-500">{[category, course.subjectName].filter(Boolean).join(' · ') || t('catalogue.noSubject')}</p>
+      {tutors && <p className="text-xs text-slate-500">{t('catalogue.tutor', { names: tutors })}</p>}
       <p className="mt-auto text-xs font-semibold text-slate-700">
-        {[words(course.difficultyLevel), course.estimatedHours ? `${course.estimatedHours} hours` : null, course.educationLevelName, `${course.lessonCount} ${course.lessonCount === 1 ? 'lesson' : 'lessons'}`]
+        {[difficultyLabel(t, course.difficultyLevel), course.estimatedHours ? t('catalogue.hours', { count: course.estimatedHours }) : null, course.educationLevelName, t('catalogue.lessons', { count: course.lessonCount })]
           .filter(Boolean).join(' · ')}
       </p>
     </li>
@@ -63,6 +69,7 @@ export function ExploreCard({ course, category, tutors, enrolled, href }: { cour
 /** The box holds what is typed; the address bar and the request follow once typing pauses. */
 export function SearchBox({ value, onSearch }: { value: string; onSearch: (next: string) => void }) {
   const [text, setText] = useState(value);
+  const t = useT();
   const sent = useRef(value);
   // Follow changes made elsewhere (back button, "Clear all") without overwriting what is being typed.
   useEffect(() => {
@@ -84,10 +91,10 @@ export function SearchBox({ value, onSearch }: { value: string; onSearch: (next:
   return (
     <div className="relative min-w-0">
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
-      <input type="search" value={text} maxLength={SEARCH_MAX} onChange={(e) => setText(e.target.value)} aria-label="Search courses"
-        placeholder="Search by title, code or description" className={cx(control, 'pl-9 pr-12 [&::-webkit-search-cancel-button]:hidden')} />
+      <input type="search" value={text} maxLength={SEARCH_MAX} onChange={(e) => setText(e.target.value)} aria-label={t('catalogue.search')}
+        placeholder={t('catalogue.searchPlaceholder')} className={cx(control, 'pl-9 pr-12 [&::-webkit-search-cancel-button]:hidden')} />
       {text && (
-        <button type="button" aria-label="Clear search" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center"
+        <button type="button" aria-label={t('catalogue.clearSearch')} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center"
           onClick={() => { setText(''); sent.current = ''; onSearch(''); }}>
           <X className="size-4" aria-hidden />
         </button>
@@ -103,6 +110,8 @@ export function ExploreCatalogue() {
   const subjects = useSubjects();
   const tutors = useTutors();
   const enrolments = useCourseEnrolments();
+  const levels = useApi<{ items: Level[] }>('/academic/levels?limit=100');
+  const t = useT();
 
   // A ref keeps the callback stable, so a filter change does not restart the search delay. The history API
   // updates the address bar at once (the router can lag on a slow network and overwrite what is being typed).
@@ -112,7 +121,7 @@ export function ExploreCatalogue() {
     window.history.replaceState(null, '', `${pathname}${filterQuery({ ...latest.current, page: 1, ...patch })}`));
   const [setSearch] = useState(() => (search: string) => set({ search }));
 
-  const clear = () => set({ search: '', subjectId: '', difficulty: '' });
+  const clear = () => set(NO_FILTERS);
   const subjectById = new Map((subjects.data?.items ?? []).map((s) => [s.id, s]));
   const data = catalogue.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
@@ -123,22 +132,22 @@ export function ExploreCatalogue() {
     if (!data.items.length) {
       if (data.total > 0) {
         return (
-          <EmptyState title="There are no courses on this page">
-            <Button variant="outline" onClick={() => set({ page: 1 })}>Go to the first page</Button>
+          <EmptyState title={t('catalogue.emptyPage')}>
+            <Button variant="outline" onClick={() => set({ page: 1 })}>{t('catalogue.firstPage')}</Button>
           </EmptyState>
         );
       }
       return hasFilters(filters) ? (
-        <EmptyState title="No courses match your search">
-          <p className="mb-2">Try another word or remove a filter.</p>
-          <Button variant="outline" onClick={clear}>Clear search and filters</Button>
+        <EmptyState title={t('catalogue.noMatch')}>
+          <p className="mb-2">{t('catalogue.noMatchHint')}</p>
+          <Button variant="outline" onClick={clear}>{t('catalogue.clearAll')}</Button>
         </EmptyState>
-      ) : <EmptyState title="No courses published yet">Published courses will appear here.</EmptyState>;
+      ) : <EmptyState title={t('catalogue.nonePublished')}>{t('catalogue.noneYetHint')}</EmptyState>;
     }
     return (
       <div aria-busy={catalogue.isPlaceholderData} className={cx('space-y-3', catalogue.isPlaceholderData && 'opacity-60')}>
         <p className="text-xs text-slate-500" role="status">
-          {data.total} {data.total === 1 ? 'course' : 'courses'}{pages > 1 ? ` · page ${data.page} of ${pages}` : ''}
+          {t('catalogue.count', { count: data.total })}{pages > 1 ? ` · ${t('catalogue.pageOf', { page: data.page, pages })}` : ''}
         </p>
         <ul className={grid}>
           {data.items.map((c) => (
@@ -149,10 +158,10 @@ export function ExploreCatalogue() {
           ))}
         </ul>
         {pages > 1 && (
-          <nav aria-label="Pages" className="flex items-center justify-center gap-3">
-            <Button variant="outline" disabled={filters.page <= 1} onClick={() => set({ page: filters.page - 1 })}>Previous</Button>
+          <nav aria-label={t('common.pages')} className="flex items-center justify-center gap-3">
+            <Button variant="outline" disabled={filters.page <= 1} onClick={() => set({ page: filters.page - 1 })}>{t('common.previous')}</Button>
             <span className="text-sm">{filters.page} / {pages}</span>
-            <Button variant="outline" disabled={filters.page >= pages} onClick={() => set({ page: filters.page + 1 })}>Next</Button>
+            <Button variant="outline" disabled={filters.page >= pages} onClick={() => set({ page: filters.page + 1 })}>{t('common.next')}</Button>
           </nav>
         )}
       </div>
@@ -161,24 +170,12 @@ export function ExploreCatalogue() {
 
   return (
     <>
-      <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_14rem_12rem]">
-        <SearchBox value={filters.search} onSearch={setSearch} />
-        <select aria-label="Subject" value={filters.subjectId} onChange={(e) => set({ subjectId: e.target.value })} className={control}>
-          <option value="">All subjects</option>
-          {subjectGroups(subjects.data?.items ?? []).map(([category, list]) => (
-            <optgroup key={category} label={category}>
-              {list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </optgroup>
-          ))}
-        </select>
-        <select aria-label="Difficulty level" value={filters.difficulty} onChange={(e) => set({ difficulty: e.target.value })} className={control}>
-          <option value="">All levels</option>
-          {DIFFICULTIES.map((d) => <option key={d} value={d}>{words(d)}</option>)}
-        </select>
-      </div>
+      <SearchBox value={filters.search} onSearch={setSearch} />
+      <FilterFields filters={filters} set={set} subjects={subjects.data?.items ?? []} levels={levels.data?.items ?? []}
+        languages={data?.languages ?? []} tutors={tutors.data?.tutors ?? []} />
       {subjects.isError && <ErrorState message="Subjects could not be loaded, so the subject filter is incomplete." onRetry={() => void subjects.refetch()} />}
       {hasFilters(filters) && !!data?.items.length && (
-        <button type="button" onClick={clear} className="min-h-11 text-sm font-semibold text-(--accent)">Clear search and filters</button>
+        <button type="button" onClick={clear} className="min-h-11 text-sm font-semibold text-(--accent)">{t('catalogue.clearAll')}</button>
       )}
       {results()}
     </>

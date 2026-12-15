@@ -7,9 +7,9 @@ import { useState } from 'react';
 import { ConfirmButton, Problem } from '@/components/admin-courses/shared';
 import { field } from '@/components/tutor/course/shared';
 import { useApi } from '@/components/query';
-import { Button, Card, ErrorState, LoadingState } from '@/components/ui';
+import { Button, buttonClass, Card, ErrorState, LoadingState } from '@/components/ui';
 import { api } from '@/lib/api';
-import { API_BASE, type Audience, type ClassDetailItem, dateTimeRange, durationOf } from '@/lib/classes';
+import { API_BASE, type Audience, calendarFile, type ClassDetailItem, dateTimeRange, durationOf } from '@/lib/classes';
 import { ClassStatus, JoinLink, withWho } from './shared';
 import { SlotPicker } from './slot-picker';
 
@@ -61,13 +61,16 @@ export function ClassDetail({ audience, id }: { audience: Audience; id: string }
             <div className="sm:col-span-2">
               <dt className="text-xs text-slate-500">Meeting</dt>
               <dd className="break-all">
-                {c.meetingUrl ?? (!c.hasMeetingLink ? 'No meeting link has been added.' : audience === 'student' ? 'The link appears here 15 minutes before the start.' : 'A meeting link has been added.')}
+                {c.joinBlocked ? 'Joining is not available for this class.' : c.meetingUrl ?? (!c.hasMeetingLink ? 'No meeting link has been added.' : audience === 'student' ? 'The link appears here 15 minutes before the start.' : 'A meeting link has been added.')}
               </dd>
             </div>
           )}
         </dl>
         <div className="mt-3 flex flex-wrap gap-2">
           <JoinLink item={c} />
+          {c.status === 'SCHEDULED' && Date.parse(c.endAt) > Date.now() && (
+            <a className={buttonClass('outline')} download="class.ics" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(calendarFile(c))}`}>Add to calendar</a>
+          )}
           {c.canReschedule && <Button variant="outline" aria-expanded={open === 'reschedule'} onClick={() => setOpen(open === 'reschedule' ? null : 'reschedule')}>Reschedule</Button>}
           {c.canCancel && <Button variant="outline" aria-expanded={open === 'cancel'} onClick={() => setOpen(open === 'cancel' ? null : 'cancel')}>Cancel class</Button>}
           {c.canComplete && <ConfirmButton label="Mark completed" question="Did this class take place?" keep="Not yet" busy={save.isPending} onConfirm={() => save.mutate({ path: 'complete', message: 'Class marked completed.' })} />}

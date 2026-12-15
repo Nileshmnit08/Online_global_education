@@ -5,18 +5,21 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useCourse, useCourseContent, useEnrol, useSubjects, useTutors } from '@/hooks/discovery';
+import { useT } from '@/i18n/client';
+import { lessonTypeLabel } from '@/i18n/labels';
 import { useCourseEnrolments } from '@/hooks/student';
 import { ApiError } from '@/lib/api';
 import {
-  enrolmentFor, enrolProblem, filterQuery, outcomesOf, parseFilters, words,
+  enrolmentFor, enrolProblem, filterQuery, languageName, outcomesOf, parseFilters, previewText, words,
   type CatalogueCourse, type CourseContent,
 } from '@/lib/discovery';
 import { enrolmentLabel, formatDay, openEnrolment } from '@/lib/student';
 import { Badge } from '../student/badge';
 import { CancelEnrolment } from '../student/CancelEnrolment';
 import { Button, buttonClass, Card, EmptyState, ErrorState, LoadingState } from '../ui';
+import { TutorSummaries } from './tutor-summary';
 
-function Enrolment({ course }: { course: CatalogueCourse }) {
+export function Enrolment({ course }: { course: CatalogueCourse }) {
   const mine = useCourseEnrolments();
   const enrol = useEnrol(course.id);
   const [confirming, setConfirming] = useState(false);
@@ -35,7 +38,15 @@ function Enrolment({ course }: { course: CatalogueCourse }) {
   if (state === 'ENROLLED') {
     return (
       <div className="space-y-2">
-        {enrol.isSuccess && <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">Enrolment confirmed. The course is now in My Courses.</p>}
+        {enrol.isSuccess && (
+          <div className="rounded-xl border border-green-200 bg-green-50 p-3 text-green-900">
+            <p role="status" className="flex items-center gap-2 text-sm font-semibold"><CheckCircle2 className="size-5 shrink-0" aria-hidden />Enrolment confirmed. The course is now in My Courses.</p>
+            <p className="mt-1 break-words text-xs">
+              {[course.courseName, `${course.lessonCount} ${course.lessonCount === 1 ? 'lesson' : 'lessons'}`, course.estimatedHours ? `${course.estimatedHours} hours` : null, `${words(course.difficultyLevel)} level`].filter(Boolean).join(' · ')}
+            </p>
+            <Link href="/courses" className="inline-flex min-h-11 items-center text-sm font-semibold underline">Continue browsing</Link>
+          </div>
+        )}
         <p role="status" className="text-sm font-semibold">You are enrolled in this course.</p>
         {recorded}
         <div className="flex flex-wrap items-center gap-3">
@@ -85,7 +96,8 @@ function Enrolment({ course }: { course: CatalogueCourse }) {
 }
 
 export function Curriculum({ content }: { content: CourseContent }) {
-  if (!content.modules.length) return <EmptyState title="No modules published yet" />;
+  const t = useT();
+  if (!content.modules.length) return <EmptyState title={t('catalogue.details.noModules')} />;
   return (
     <ol className="space-y-2">
       {content.modules.map((m, i) => (
@@ -93,14 +105,22 @@ export function Curriculum({ content }: { content: CourseContent }) {
           <details open={i === 0} className="rounded-xl border border-slate-200">
             <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm font-semibold">
               <span className="min-w-0 break-words">{m.title}</span>
-              <span className="shrink-0 text-xs font-normal text-slate-500">{m.lessons.length} {m.lessons.length === 1 ? 'lesson' : 'lessons'}</span>
+              <span className="shrink-0 text-xs font-normal text-slate-500">{t('catalogue.lessons', { count: m.lessons.length })}</span>
             </summary>
             {m.description && <p className="px-3 pb-2 text-xs text-slate-600">{m.description}</p>}
             <ul className="divide-y divide-slate-100 border-t border-slate-100">
               {m.lessons.map((l) => (
-                <li key={l.id} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
-                  <span className="min-w-0 break-words">{l.title}</span>
-                  <span className="shrink-0 text-xs text-slate-500">{[words(l.lessonType), l.durationMinutes ? `${l.durationMinutes} min` : null].filter(Boolean).join(' · ')}</span>
+                <li key={l.id} className="px-3 py-2 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 break-words">{l.title}{l.isPreview && <span className="ml-2"><Badge label={t('catalogue.details.freePreview')} tone="good" /></span>}</span>
+                    <span className="shrink-0 text-xs text-slate-500">{[lessonTypeLabel(t, l.lessonType), l.durationMinutes ? t('catalogue.minutes', { count: l.durationMinutes }) : null].filter(Boolean).join(' · ')}</span>
+                  </div>
+                  {l.isPreview && previewText(l) && (
+                    <details className="mt-1">
+                      <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-(--accent)">{t('catalogue.details.readPreview')}<span className="sr-only">{t('catalogue.details.previewOf', { title: l.title })}</span></summary>
+                      <p className="whitespace-pre-line break-words text-sm text-slate-700">{previewText(l)}</p>
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>
@@ -113,26 +133,11 @@ export function Curriculum({ content }: { content: CourseContent }) {
 
 function Tutors({ courseId }: { courseId: string }) {
   const tutors = useTutors(courseId);
+  const subjects = useSubjects();
   if (tutors.isError) return <ErrorState message={tutors.error.message} onRetry={() => void tutors.refetch()} />;
   if (!tutors.data) return <LoadingState label="Loading tutors" />;
   if (!tutors.data.tutors.length) return <EmptyState title="No published tutor profile is linked to this course yet" />;
-  return (
-    <ul className="space-y-3">
-      {tutors.data.tutors.map((t) => (
-        <li key={t.tutorId} className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-bold">{t.displayName}</p>
-            {t.verified && <Badge label="Verified" tone="good" />}
-          </div>
-          {t.headline && <p className="text-sm text-slate-600">{t.headline}</p>}
-          {t.biography && <p className="mt-1 line-clamp-4 text-xs text-slate-600">{t.biography}</p>}
-          <p className="mt-1 text-xs text-slate-500">
-            {[t.experienceYears ? `${t.experienceYears} years’ experience` : null, t.languages.length ? `Teaches in ${t.languages.join(', ').toUpperCase()}` : null].filter(Boolean).join(' · ')}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
+  return <TutorSummaries tutors={tutors.data.tutors} subjects={subjects.data?.items ?? []} />;
 }
 
 function Details({ course }: { course: CatalogueCourse }) {
@@ -147,7 +152,7 @@ function Details({ course }: { course: CatalogueCourse }) {
     ['Academic level', course.educationLevelName ?? 'Not specified'],
     ['Duration', course.estimatedHours ? `${course.estimatedHours} hours` : 'Not specified'],
     ['Lessons', `${course.lessonCount} in ${course.moduleCount} ${course.moduleCount === 1 ? 'module' : 'modules'}`],
-    ['Language', course.languageCode.toUpperCase()],
+    ['Language', languageName(course.languageCode)],
     ['Price', 'Not published'],
     ['Availability', course.status === 'PUBLISHED' && course.publishedVersionId ? 'Open for enrolment' : 'Not open'],
   ];
@@ -174,6 +179,13 @@ function Details({ course }: { course: CatalogueCourse }) {
             <div key={term} className="min-w-0"><dt className="text-xs text-slate-500">{term}</dt><dd className="break-words font-semibold">{value}</dd></div>
           ))}
         </dl>
+        {!!course.prerequisites?.length && (
+          <p className="mb-3 text-sm text-slate-600">
+            Requires: {course.prerequisites.map((p, i) => (
+              <span key={p.id}>{i > 0 && ', '}{p.title ? <Link href={`/student/explore/${p.id}`} className="font-semibold underline">{p.title}</Link> : 'a course that is not currently available'}</span>
+            ))}
+          </p>
+        )}
         <Enrolment course={course} />
       </Card>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

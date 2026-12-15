@@ -84,13 +84,25 @@ export class TutorsRepository implements ITutorsRepository {
     const categories = await this.prisma.tutorCategory.findMany({
       where: { categoryCode: { in: categoryCodes }, isActive: true },
     });
-    await this.prisma.tutorCategoryAssignment.deleteMany({ where: { tutorId } });
-    for (const cat of categories) {
-      await this.prisma.tutorCategoryAssignment.create({
-        data: { tutorId, categoryId: cat.id },
-      });
-    }
+    // Together or not at all, so a failure cannot leave the tutor with none.
+    await this.prisma.$transaction([
+      this.prisma.tutorCategoryAssignment.deleteMany({ where: { tutorId } }),
+      this.prisma.tutorCategoryAssignment.createMany({ data: categories.map((cat) => ({ tutorId, categoryId: cat.id })) }),
+    ]);
     return categories;
+  }
+
+  /** One transaction: the six reads share a connection and one round of transaction overhead. */
+  async getProfileSections(tutorId: string) {
+    const [assigned, qualifications, experiences, expertise, languages, documents] = await this.prisma.$transaction([
+      this.prisma.tutorCategoryAssignment.findMany({ where: { tutorId }, include: { category: true } }),
+      this.prisma.tutorQualification.findMany({ where: { tutorId }, orderBy: { createdAt: 'desc' } }),
+      this.prisma.tutorExperience.findMany({ where: { tutorId }, orderBy: { startDate: 'desc' } }),
+      this.prisma.tutorSubjectExpertise.findMany({ where: { tutorId }, orderBy: { createdAt: 'desc' } }),
+      this.prisma.tutorLanguage.findMany({ where: { tutorId }, orderBy: { isPrimary: 'desc' } }),
+      this.prisma.tutorDocument.findMany({ where: { tutorId }, orderBy: { uploadedAt: 'desc' } }),
+    ]);
+    return { categories: assigned.map((r) => r.category), qualifications, experiences, expertise, languages, documents };
   }
 
   async getTutorCategories(tutorId: string): Promise<TutorCategoryRecord[]> {
@@ -134,6 +146,10 @@ export class TutorsRepository implements ITutorsRepository {
       where: { tutorId },
       orderBy: { startDate: 'desc' },
     });
+  }
+
+  async deleteExperience(id: string): Promise<void> {
+    await this.prisma.tutorExperience.delete({ where: { id } });
   }
 
   async findExperienceById(id: string): Promise<TutorExperienceRecord | null> {
@@ -185,18 +201,19 @@ export class TutorsRepository implements ITutorsRepository {
     tutorId: string,
     items: Array<{ languageCode: string; proficiencyLevel: string; isPrimary: boolean }>,
   ): Promise<TutorLanguageRecord[]> {
-    await this.prisma.tutorLanguage.deleteMany({ where: { tutorId } });
-    for (const item of items) {
-      await this.prisma.tutorLanguage.create({
-        data: {
+    const [, , saved] = await this.prisma.$transaction([
+      this.prisma.tutorLanguage.deleteMany({ where: { tutorId } }),
+      this.prisma.tutorLanguage.createMany({
+        data: items.map((item) => ({
           tutorId,
           languageCode: item.languageCode,
           proficiencyLevel: item.proficiencyLevel,
           isPrimary: item.isPrimary,
-        },
-      });
-    }
-    return this.listLanguages(tutorId);
+        })),
+      }),
+      this.prisma.tutorLanguage.findMany({ where: { tutorId }, orderBy: { isPrimary: 'desc' } }),
+    ]);
+    return saved;
   }
 
   async listDocuments(tutorId: string): Promise<TutorDocumentRecord[]> {

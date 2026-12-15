@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
+import * as argon2 from 'argon2';
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'crypto';
 import {
   normalizeEmail,
@@ -19,6 +20,7 @@ import {
   IIdentityRepository,
 } from '../interfaces/identity.interfaces';
 import {
+  ChangePasswordDto,
   ForgotPasswordDto,
   ResetPasswordDto,
   SendRecoveryOtpDto,
@@ -37,6 +39,9 @@ import {
 } from './interfaces/password-recovery.interfaces';
 import { PasswordPolicyService } from './password-policy.service';
 import { PasswordRecoveryPolicy } from './password-recovery.policy';
+
+const CHANGE_WINDOW_MS = 15 * 60_000;
+const CHANGE_MAX_FAILURES = 5;
 
 const GENERIC_ACK: GenericRecoveryAckView = {
   accepted: true,
@@ -325,6 +330,54 @@ export class PasswordRecoveryService {
     }
 
     return { reset: true };
+  }
+
+  /**
+   * For a signed-in account. The current password is asked for again, so a borrowed session cannot take the account
+   * over. The session that asked stays signed in; every other one is signed out. A wrong current password is a 400,
+   * not a 401, which would tell the browser its session had ended.
+   */
+  async changePassword(
+    authUser: AuthenticatedUser,
+    dto: ChangePasswordDto,
+    meta: RequestContextMeta,
+  ): Promise<{ changed: true }> {
+    if (dto.newPassword !== dto.confirmPassword) {
+      throw new BadRequestException('Password and confirmation do not match');
+    }
+    const user = await this.identityRepo.findUserById(authUser.userId);
+    if (!user?.passwordHash) {
+      throw new BadRequestException('This account has no password to change');
+    }
+
+    const event = (eventType: string) =>
+      this.recoveryRepo.recordSecurityEvent({ userId: user.id, eventType, ipAddress: meta.ipAddress, userAgent: meta.userAgent });
+
+    // Counted per account: the request throttle sees only the proxy's address.
+    const since = Date.now() - CHANGE_WINDOW_MS;
+    const failures = (await this.recoveryRepo.listSecurityEvents(user.id, 20))
+      .filter((e) => e.eventType === 'PASSWORD_CHANGE_FAILED' && e.createdAt.getTime() > since);
+    if (failures.length >= CHANGE_MAX_FAILURES) {
+      throw new HttpException('Too many incorrect attempts. Try again later.', HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    if (!(await argon2.verify(user.passwordHash, dto.currentPassword))) {
+      await event('PASSWORD_CHANGE_FAILED');
+      throw new BadRequestException('Your current password is not correct');
+    }
+
+    await this.passwordPolicy.validateNewPassword(dto.newPassword, user.passwordHash);
+    await this.recoveryRepo.changePassword({
+      userId: user.id,
+      newPasswordHash: await this.passwordPolicy.hashPassword(dto.newPassword),
+      keepSessionId: authUser.sessionId,
+    });
+    await event('PASSWORD_CHANGED');
+
+    if (user.email && user.emailVerifiedAt) {
+      await this.emailService.sendPasswordChangedNotification(user.email, meta.userAgent ?? undefined);
+    }
+    return { changed: true };
   }
 
   /**

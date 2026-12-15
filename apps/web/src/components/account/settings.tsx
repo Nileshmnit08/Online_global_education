@@ -11,7 +11,7 @@ import {
   useSaveNotificationPreferences, useSaveUserPreferences, useSecurityEvents, useUserPreferences,
 } from '@/hooks/account';
 import {
-  CATEGORY_LABEL, channelEnabled, DATE_FORMATS, LANGUAGES, LEARNING_FORMATS, preferenceChanges, STUDY_TIMES, SWITCHABLE, timeZones,
+  CATEGORY_LABEL, channelEnabled, DATE_FORMATS, LANGUAGES, LEARNING_FORMATS, PREFERENCE_LABEL, preferenceChanges, STUDY_TIMES, SWITCHABLE, timeZones,
   type LearningPreferences, type PreferenceRow, type UserPreferences,
 } from '@/lib/account';
 import { applyAuth } from '@/lib/api';
@@ -126,7 +126,7 @@ export function PreferenceSettings() {
 
 // ---------------------------------------------------------------- notification preferences
 
-export function PreferenceMatrix({ rows, timezone, categories = SWITCHABLE, labels = CATEGORY_LABEL }: { rows: PreferenceRow[]; timezone: string; categories?: readonly string[]; labels?: Record<string, string> }) {
+export function PreferenceMatrix({ rows, timezone, categories = SWITCHABLE, labels = PREFERENCE_LABEL }: { rows: PreferenceRow[]; timezone: string; categories?: readonly string[]; labels?: Record<string, string> }) {
   const initial = useMemo(() => Object.fromEntries(categories.map((c) => [c, channelEnabled(rows, c, 'IN_APP')])), [rows]);
   const [wanted, setWanted] = useState<Record<string, boolean>>(initial);
   const [failure, setFailure] = useState('');

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
+import { PENDING_IN_DATABASE } from '../learning-content/review-decision';
 import { tutorCourseIds } from '../learning-content/tutor-course-access';
 import { EnrolmentListQueryDto, PageQueryDto, StudentListQueryDto, TutorListQueryDto } from './academic-oversight.dto';
 import {
@@ -64,7 +65,7 @@ export class AcademicOversightService {
           select: { studentId: true, courseId: true },
           distinct: ['studentId', 'courseId'],
         }),
-        this.prisma.contentPublicationReview.count({ where: { decision: 'PENDING' } }),
+        this.prisma.contentPublicationReview.count({ where: { decision: PENDING_IN_DATABASE } }),
         this.prisma.assignmentSubmission.count({
           where: { submissionStatus: { in: AWAITING_REVIEW }, evaluations: { none: { evaluationStatus: 'PUBLISHED' } } },
         }),
@@ -384,7 +385,7 @@ export class AcademicOversightService {
       this.prisma.groupInstructor.findMany({ where: { group: { courseId } }, select: { instructorId: true } }),
       this.prisma.groupSubject.findMany({ where: { courseId }, select: { instructorId: true } }),
       this.prisma.contentPublicationReview.count({
-        where: { decision: 'PENDING', contentType: 'VERSION', contentId: { in: course.versions.map((v) => v.id) } },
+        where: { decision: PENDING_IN_DATABASE, contentType: 'VERSION', contentId: { in: course.versions.map((v) => v.id) } },
       }),
     ]);
     const direct = new Set(expertise.map((e) => e.tutor.userId));

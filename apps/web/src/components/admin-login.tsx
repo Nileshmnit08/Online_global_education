@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useT } from '@/i18n/client';
 import { canAccess, safeNext } from '@/lib/access';
 import { useSession } from '@/lib/session';
 import { loginSchema, type LoginValues } from '@/lib/validation';
@@ -19,6 +20,7 @@ export function AdminLoginForm() {
   const next = useSearchParams().get('next');
   const [failure, setFailure] = useState('');
   const signingIn = useRef(false);
+  const t = useT();
   const { register, handleSubmit, formState } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
   const isAdmin = status === 'authenticated' && canAccess('admin', user!.roles);
 
@@ -49,8 +51,9 @@ export function AdminLoginForm() {
         {status === 'authenticated' && !isAdmin && !signingIn.current && !failure && (
           <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">You are signed in without administrator access. Signing in here replaces that session.</p>
         )}
-        <Field label="Email" type="email" autoComplete="username" error={formState.errors.identifier?.message} {...register('identifier')} />
-        <PasswordField label="Password" autoComplete="current-password" error={formState.errors.password?.message} {...register('password')} />
+        {/* The admin portal is not translated yet (Phase 4); the shared validation messages are. */}
+        <Field label="Email" type="email" autoComplete="username" error={t.maybe(formState.errors.identifier?.message)} {...register('identifier')} />
+        <PasswordField label="Password" autoComplete="current-password" error={t.maybe(formState.errors.password?.message)} {...register('password')} />
         <Button type="submit" className="w-full" busy={formState.isSubmitting}>Sign in</Button>
       </form>
     </AuthCard>

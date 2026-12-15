@@ -21,7 +21,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
     const lessonIds = courseIds
       ? (await this.prisma.courseLesson.findMany({ where: { module: { courseId: inCourses } }, select: { id: true } })).map((l) => l.id)
       : undefined;
-    const [courseProgress, lessonProgress, submissions, examResults, learningEvents] =
+    const [courseProgress, lessonProgress, submissions, examResults, learningEvents, setWork] =
       await Promise.all([
         this.prisma.studentCourseProgress.findMany({ where: { studentId, courseId: inCourses } }),
         this.prisma.studentLessonProgress.findMany({ where: { studentId, lessonId: lessonIds && { in: lessonIds } } }),
@@ -31,6 +31,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
             assignment: true,
             evaluations: { where: { evaluationStatus: 'PUBLISHED' } },
           },
+          orderBy: { attemptNumber: 'desc' },
         }),
         this.prisma.examinationResult.findMany({
           where: { studentId, publishedAt: { not: null }, attempt: courseIds && { examination: { courseId: inCourses } } },
@@ -43,6 +44,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
           orderBy: { occurredAt: 'desc' },
           take: 500,
         }),
+        this.listAssignmentsSetForStudent(studentId, courseIds),
       ]);
 
     const totalRequiredLessons = courseProgress.reduce((s, c) => s + c.totalRequiredLessons, 0);
@@ -52,18 +54,41 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
       learningEvents.map((e) => e.occurredAt.toISOString().slice(0, 10)),
     );
 
-    const assignments = submissions.map((s) => {
-      const latestEval = s.evaluations[0];
-      return {
-        assignmentId: s.assignmentId,
-        subjectId: null,
-        status: s.assignment.status,
-        dueAt: s.assignment.dueAt,
-        isSubmitted: s.submittedAt !== null,
-        isLate: s.isLate,
-        publishedPercentage: latestEval ? Number(latestEval.percentage) : null,
-      };
-    });
+    // One entry per assignment, not per attempt. An assignment counts once it was handed in or its due
+    // date has passed: work set for the student and never opened counts as not submitted.
+    const now = new Date();
+    const byAssignment = new Map<string, typeof submissions>();
+    for (const s of submissions) {
+      byAssignment.set(s.assignmentId, [...(byAssignment.get(s.assignmentId) ?? []), s]);
+    }
+    const assignments = [
+      ...Array.from(byAssignment.values()).map((attempts) => {
+        // Attempts are newest first.
+        const handedIn = attempts.find((s) => s.submittedAt !== null);
+        const graded = attempts.find((s) => s.evaluations.length > 0);
+        const a = attempts[0].assignment;
+        return {
+          assignmentId: a.id,
+          subjectId: null,
+          status: a.status,
+          dueAt: a.dueAt,
+          isSubmitted: handedIn !== undefined,
+          isLate: handedIn?.isLate ?? false,
+          publishedPercentage: graded ? Number(graded.evaluations[0].percentage) : null,
+        };
+      }),
+      ...setWork
+        .filter((a) => !byAssignment.has(a.id) && a.dueAt <= now)
+        .map((a) => ({
+          assignmentId: a.id,
+          subjectId: null,
+          status: a.status,
+          dueAt: a.dueAt,
+          isSubmitted: false,
+          isLate: false,
+          publishedPercentage: null,
+        })),
+    ];
 
     const examinations = examResults.map((r) => ({
       examinationId: r.attempt.examinationId,
@@ -87,6 +112,40 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
       subjectBreakdown: [],
       topicAssessments: [],
     };
+  }
+
+  /** Published assignments set for the student on courses they are enrolled in, by the same targeting the student's list uses. */
+  private async listAssignmentsSetForStudent(studentId: string, courseIds?: string[]) {
+    const [enrolments, memberships, classAssignments] = await Promise.all([
+      this.prisma.studentCourseEnrolment.findMany({
+        where: { studentId, status: { in: ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'] } },
+        select: { courseId: true },
+      }),
+      this.prisma.academicGroupMembership.findMany({ where: { studentId, status: 'ACTIVE' }, select: { groupId: true } }),
+      this.prisma.studentClassAssignment.findMany({
+        where: { studentEnrolment: { studentId }, status: 'ACTIVE' },
+        select: { classId: true },
+      }),
+    ]);
+    const enrolled = enrolments.map((e) => e.courseId).filter((id) => !courseIds || courseIds.includes(id));
+    if (enrolled.length === 0) return [];
+    const groupIds = [...memberships.map((m) => m.groupId), ...classAssignments.map((c) => c.classId)];
+    return this.prisma.assignment.findMany({
+      where: {
+        status: 'PUBLISHED',
+        courseId: { in: enrolled },
+        targets: {
+          some: {
+            OR: [
+              { targetType: 'STUDENT', targetId: studentId },
+              { targetType: 'COURSE_ENROLMENT', targetId: { in: enrolled } },
+              ...(groupIds.length > 0 ? [{ targetType: { in: ['ACADEMIC_GROUP', 'CLASS'] }, targetId: { in: groupIds } }] : []),
+            ],
+          },
+        },
+      },
+      select: { id: true, status: true, dueAt: true },
+    });
   }
 
   async listStudentIdsForTutor(tutorUserId: string): Promise<string[]> {

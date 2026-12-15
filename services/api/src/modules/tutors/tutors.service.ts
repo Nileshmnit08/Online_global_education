@@ -53,15 +53,8 @@ export class TutorsService {
 
   async getFullTutorProfile(userId: string) {
     const profile = await this.ensureTutorProfile(userId);
-    const [categories, qualifications, experiences, expertise, languages, documents] =
-      await Promise.all([
-        this.repo.getTutorCategories(profile.id),
-        this.repo.listQualifications(profile.id),
-        this.repo.listExperiences(profile.id),
-        this.repo.listExpertise(profile.id),
-        this.repo.listLanguages(profile.id),
-        this.repo.listDocuments(profile.id),
-      ]);
+    const { categories, qualifications, experiences, expertise, languages, documents } =
+      await this.repo.getProfileSections(profile.id);
 
     const completion = this.computeCompletion(
       profile,
@@ -94,19 +87,21 @@ export class TutorsService {
     const profile = await this.ensureTutorProfile(userId);
     this.assertNotSuspended(profile);
 
+    // A field that was not sent is left alone; one sent empty was cleared, and is stored as absent.
+    const cleared = (v: string) => (v.trim() ? v : null);
     await this.repo.upsertProfile(userId, {
       ...(dto.professionalDisplayName !== undefined
-        ? { professionalDisplayName: dto.professionalDisplayName }
+        ? { professionalDisplayName: cleared(dto.professionalDisplayName) }
         : {}),
-      ...(dto.headline !== undefined ? { headline: dto.headline } : {}),
-      ...(dto.professionalBio !== undefined ? { professionalBio: dto.professionalBio } : {}),
+      ...(dto.headline !== undefined ? { headline: cleared(dto.headline) } : {}),
+      ...(dto.professionalBio !== undefined ? { professionalBio: cleared(dto.professionalBio) } : {}),
       ...(dto.countryId !== undefined ? { countryId: dto.countryId } : {}),
-      ...(dto.city !== undefined ? { city: dto.city } : {}),
-      ...(dto.timezone !== undefined ? { timezone: dto.timezone } : {}),
+      ...(dto.city !== undefined ? { city: cleared(dto.city) } : {}),
+      ...(dto.timezone !== undefined ? { timezone: cleared(dto.timezone) } : {}),
       ...(dto.currentDesignation !== undefined
-        ? { currentDesignation: dto.currentDesignation }
+        ? { currentDesignation: cleared(dto.currentDesignation) }
         : {}),
-      ...(dto.organisationName !== undefined ? { organisationName: dto.organisationName } : {}),
+      ...(dto.organisationName !== undefined ? { organisationName: cleared(dto.organisationName) } : {}),
       ...(dto.experienceYears !== undefined ? { experienceYears: dto.experienceYears } : {}),
       ...(dto.profilePhotoReference !== undefined
         ? { profilePhotoReference: dto.profilePhotoReference }
@@ -174,12 +169,13 @@ export class TutorsService {
   async addExperience(userId: string, dto: CreateTutorExperienceDto) {
     const profile = await this.ensureTutorProfile(userId);
     this.assertNotSuspended(profile);
+    this.assertDateOrder(dto.startDate, dto.currentlyWorking ? null : dto.endDate);
     return this.repo.createExperience({
       tutorId: profile.id,
       organisationName: dto.organisationName.trim(),
       designation: dto.designation.trim(),
       startDate: new Date(dto.startDate),
-      endDate: dto.endDate ? new Date(dto.endDate) : null,
+      endDate: dto.endDate && !dto.currentlyWorking ? new Date(dto.endDate) : null,
       currentlyWorking: dto.currentlyWorking ?? false,
       description: dto.description ?? null,
     });
@@ -193,13 +189,35 @@ export class TutorsService {
     if (existing.tutorId !== profile.id) {
       throw new ForbiddenException('Cannot modify another tutor’s experience');
     }
+    const working = dto.currentlyWorking ?? existing.currentlyWorking;
+    this.assertDateOrder(dto.startDate ?? existing.startDate, working ? null : (dto.endDate ?? existing.endDate));
     return this.repo.updateExperience(id, {
+      ...(dto.startDate !== undefined ? { startDate: new Date(dto.startDate) } : {}),
       ...(dto.organisationName !== undefined ? { organisationName: dto.organisationName } : {}),
       ...(dto.designation !== undefined ? { designation: dto.designation } : {}),
-      ...(dto.endDate !== undefined ? { endDate: new Date(dto.endDate) } : {}),
+      // A role still held has no end date.
+      ...(working ? { endDate: null } : dto.endDate !== undefined ? { endDate: new Date(dto.endDate) } : {}),
       ...(dto.currentlyWorking !== undefined ? { currentlyWorking: dto.currentlyWorking } : {}),
       ...(dto.description !== undefined ? { description: dto.description } : {}),
     });
+  }
+
+  async removeExperience(userId: string, id: string) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+    const existing = await this.repo.findExperienceById(id);
+    if (!existing) throw new NotFoundException('Experience record not found');
+    if (existing.tutorId !== profile.id) {
+      throw new ForbiddenException('Cannot modify another tutor’s experience');
+    }
+    await this.repo.deleteExperience(id);
+    return { removed: true };
+  }
+
+  private assertDateOrder(start: string | Date, end?: string | Date | null) {
+    if (end && new Date(end) < new Date(start)) {
+      throw new BadRequestException('The end date cannot be before the start date');
+    }
   }
 
   // --- Subject & Course Expertise ---

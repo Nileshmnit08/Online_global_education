@@ -10,8 +10,6 @@ import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import { LearningContentRepository } from '../learning-content/interfaces/learning-content.interfaces';
 import { LEARNING_CONTENT_REPOSITORY } from '../learning-content/learning-content.service';
 import { PrivateObjectStorageAdapter } from '../learning-content/storage/private-object-storage.adapter';
-import { LearningDeliveryRepository } from '../learning-delivery/interfaces/learning-delivery.interfaces';
-import { LEARNING_DELIVERY_REPOSITORY } from '../learning-delivery/learning-delivery.service';
 import {
   CompleteAssignmentUploadDto,
   CreateAssignmentDto,
@@ -25,9 +23,13 @@ import {
   AssignmentRecord,
   AssignmentsRepository,
   AssignmentSubmissionRecord,
+  SubmissionStatus,
 } from './interfaces/assignments.interfaces';
 
 export const ASSIGNMENTS_REPOSITORY = 'ASSIGNMENTS_REPOSITORY';
+
+/** States of an attempt that has been handed in and not yet graded or returned. */
+const HANDED_IN: SubmissionStatus[] = ['SUBMITTED', 'LATE_SUBMITTED', 'RESUBMITTED', 'UNDER_REVIEW'];
 
 const ADMIN_ROLES = new Set([
   'SUPER_ADMIN',
@@ -44,8 +46,6 @@ export class AssignmentsService {
     private readonly repo: AssignmentsRepository,
     @Inject(LEARNING_CONTENT_REPOSITORY)
     private readonly contentRepo: LearningContentRepository,
-    @Inject(LEARNING_DELIVERY_REPOSITORY)
-    private readonly deliveryRepo: LearningDeliveryRepository,
     private readonly storage: PrivateObjectStorageAdapter,
   ) {}
 
@@ -55,6 +55,7 @@ export class AssignmentsService {
 
   async createAssignment(dto: CreateAssignmentDto, actor: AuthenticatedUser) {
     await this.assertCanManageCourse(dto.courseId, actor);
+    await this.assertTargetsInCourse(dto.courseId, dto.targets ?? [], actor);
     const startAt = new Date(dto.startAt);
     const dueAt = new Date(dto.dueAt);
     if (Number.isNaN(startAt.getTime()) || Number.isNaN(dueAt.getTime()) || dueAt <= startAt) {
@@ -119,10 +120,18 @@ export class AssignmentsService {
 
   async listTutorAssignments(actor: AuthenticatedUser, courseId?: string) {
     const isAdmin = this.isAdmin(actor);
-    return this.repo.listAssignments({
+    const list = await this.repo.listAssignments({
       createdBy: isAdmin ? undefined : actor.userId,
       courseId,
     });
+    if (isAdmin) return list;
+    // Writing an assignment does not keep access to it after the tutor leaves the course.
+    const courses = [...new Set(list.map((a) => a.courseId))];
+    const teaching = new Set<string>();
+    for (const id of courses) {
+      if (await this.contentRepo.isTutorAssignedToCourse(actor.userId, id)) teaching.add(id);
+    }
+    return list.filter((a) => teaching.has(a.courseId));
   }
 
   async getTutorAssignmentDetail(assignmentId: string, actor: AuthenticatedUser) {
@@ -239,12 +248,10 @@ export class AssignmentsService {
       throw new NotFoundException(`Submission ${submissionId} not found.`);
     }
     const assignment = await this.assertCanManageAssignment(submission.assignmentId, actor);
-    if (
-      submission.submissionStatus !== 'SUBMITTED' &&
-      submission.submissionStatus !== 'LATE_SUBMITTED' &&
-      submission.submissionStatus !== 'RESUBMITTED' &&
-      submission.submissionStatus !== 'UNDER_REVIEW'
-    ) {
+    if (submission.submissionStatus === 'EVALUATED') {
+      throw new ConflictException('This grade has already been released and cannot be changed here.');
+    }
+    if (!HANDED_IN.includes(submission.submissionStatus)) {
       throw new BadRequestException('Only submitted attempts can be evaluated.');
     }
     if (dto.marksObtained > assignment.maximumMarks) {
@@ -256,7 +263,8 @@ export class AssignmentsService {
     const percentage = Number(((dto.marksObtained / assignment.maximumMarks) * 100).toFixed(2));
     const publish = dto.publish ?? true;
 
-    const evaluation = await this.repo.createEvaluation({
+    const previous = submission.evaluations?.[0] ?? null;
+    const evaluation = await this.repo.saveEvaluation({
       submissionId,
       evaluatorId: actor.userId,
       marksObtained: dto.marksObtained,
@@ -267,16 +275,22 @@ export class AssignmentsService {
       evaluationStatus: publish ? 'PUBLISHED' : 'DRAFT',
       publishedAt: publish ? new Date() : null,
     });
+    if (!evaluation) {
+      throw new ConflictException('This grade has already been released and cannot be changed here.');
+    }
 
     if (publish) {
-      await this.repo.updateSubmission(submissionId, { submissionStatus: 'EVALUATED' });
+      await this.repo.transitionSubmission(submissionId, HANDED_IN, { submissionStatus: 'EVALUATED' });
     }
 
     await this.repo.appendAuditLog({
       assignmentId: assignment.id,
       actorUserId: actor.userId,
       action: publish ? 'PUBLISH_EVALUATION' : 'SAVE_DRAFT_EVALUATION',
-      newData: { submissionId, marksObtained: dto.marksObtained },
+      previousData: previous
+        ? { submissionId, marksObtained: previous.marksObtained, evaluationStatus: previous.evaluationStatus }
+        : undefined,
+      newData: { submissionId, marksObtained: dto.marksObtained, evaluationStatus: evaluation.evaluationStatus },
     });
 
     return evaluation;
@@ -293,14 +307,19 @@ export class AssignmentsService {
     }
     const assignment = await this.assertCanManageAssignment(submission.assignmentId, actor);
 
+    // Claimed first, in one statement: a draft cannot be returned, and a double click returns it once.
+    const returned = await this.repo.transitionSubmission(submissionId, [...HANDED_IN, 'EVALUATED'], {
+      submissionStatus: 'RETURNED_FOR_REVISION',
+    });
+    if (!returned) {
+      throw new ConflictException('Only work that has been handed in can be returned, and only once.');
+    }
     const revision = await this.repo.createRevisionRequest({
       submissionId,
       evaluatorId: actor.userId,
       revisionInstructions: dto.revisionInstructions.trim(),
     });
-    const updated = await this.repo.updateSubmission(submissionId, {
-      submissionStatus: 'RETURNED_FOR_REVISION',
-    });
+    const updated = (await this.repo.getSubmissionById(submissionId)) ?? returned;
 
     await this.repo.appendAuditLog({
       assignmentId: assignment.id,
@@ -334,7 +353,7 @@ export class AssignmentsService {
   }
 
   async getStudentAssignmentDetail(assignmentId: string, actor: AuthenticatedUser) {
-    const assignment = await this.assertStudentTargeted(assignmentId, actor.userId);
+    const assignment = await this.assertStudentTargeted(assignmentId, actor.userId, 'read');
     const [resources, attempts] = await Promise.all([
       this.repo.listAssignmentResources(assignmentId),
       this.repo.listSubmissionsByStudentAndAssignment(actor.userId, assignmentId),
@@ -427,6 +446,7 @@ export class AssignmentsService {
     if (submission.submissionStatus !== 'IN_PROGRESS') {
       throw new ConflictException('Submitted attempts are immutable and cannot be modified.');
     }
+    await this.assertStudentTargeted(submission.assignmentId, actor.userId);
     await this.validateAttachmentResources(dto.files, actor);
 
     const updated = await this.repo.updateSubmission(submissionId, {
@@ -477,11 +497,14 @@ export class AssignmentsService {
         ? 'RESUBMITTED'
         : 'SUBMITTED';
 
-    const submitted = await this.repo.updateSubmission(submissionId, {
+    const submitted = await this.repo.transitionSubmission(submissionId, ['IN_PROGRESS'], {
       submissionStatus: nextStatus,
       submittedAt: now,
       isLate,
     });
+    if (!submitted) {
+      throw new ConflictException('This submission attempt has already been submitted.');
+    }
 
     return this.sanitizeSubmissionForLearner(submitted);
   }
@@ -515,6 +538,12 @@ export class AssignmentsService {
       actor.userId,
       assignment.id,
     );
+    // Only the newest handed-in attempt can be followed by another. A repeated request names an attempt
+    // that has already been followed, so it cannot add a second one.
+    const latest = attempts[0];
+    if (!latest || latest.id !== previous.id || !previous.submittedAt) {
+      throw new ConflictException('A newer attempt already exists, or this one has not been handed in. Reload to see it.');
+    }
     if (attempts.length >= assignment.maximumAttempts) {
       throw new BadRequestException('Maximum submission attempts reached.');
     }
@@ -529,7 +558,7 @@ export class AssignmentsService {
     const nextAttempt = await this.repo.createSubmission({
       assignmentId: assignment.id,
       studentId: actor.userId,
-      attemptNumber: Math.max(...attempts.map((a) => a.attemptNumber)) + 1,
+      attemptNumber: latest.attemptNumber + 1,
       writtenAnswer: dto.writtenAnswer ? this.storage.sanitizeText(dto.writtenAnswer) : null,
       submissionComments: dto.submissionComments
         ? this.storage.sanitizeText(dto.submissionComments)
@@ -544,48 +573,6 @@ export class AssignmentsService {
     }
 
     return this.sanitizeSubmissionForLearner(nextAttempt);
-  }
-
-  // ---------------------------------------------------------------------------
-  // Parent Assignment Monitoring
-  // ---------------------------------------------------------------------------
-
-  async listParentChildAssignments(studentId: string, actor: AuthenticatedUser) {
-    const authorized = await this.deliveryRepo.isParentAuthorizedForStudent(actor.userId, studentId);
-    if (!authorized) {
-      throw new ForbiddenException('Active guardian relationship is required.');
-    }
-    const assignments = await this.repo.listAssignmentsForStudent(studentId);
-    return Promise.all(
-      assignments.map(async (assignment) => {
-        const attempts = await this.repo.listSubmissionsByStudentAndAssignment(
-          studentId,
-          assignment.id,
-        );
-        const latest = attempts[0] ?? null;
-        return {
-          ...assignment,
-          latestSubmission: latest ? this.sanitizeSubmissionForLearner(latest) : null,
-        };
-      }),
-    );
-  }
-
-  async getParentChildAssignmentDetail(
-    studentId: string,
-    assignmentId: string,
-    actor: AuthenticatedUser,
-  ) {
-    const authorized = await this.deliveryRepo.isParentAuthorizedForStudent(actor.userId, studentId);
-    if (!authorized) {
-      throw new ForbiddenException('Active guardian relationship is required.');
-    }
-    const assignment = await this.assertStudentTargeted(assignmentId, studentId);
-    const attempts = await this.repo.listSubmissionsByStudentAndAssignment(studentId, assignmentId);
-    return {
-      ...assignment,
-      attempts: attempts.map((a) => this.sanitizeSubmissionForLearner(a)),
-    };
   }
 
   // ---------------------------------------------------------------------------
@@ -612,7 +599,8 @@ export class AssignmentsService {
       scanStatus: 'PENDING',
       accessLevel: 'ENROLLED',
       ownerUserId: actor.userId,
-      status: 'ACTIVE',
+      // Not READY until storage confirms the file, which it cannot yet (see completeAssignmentUpload).
+      status: 'DRAFT',
     });
 
     return { resource, upload };
@@ -657,7 +645,8 @@ export class AssignmentsService {
     if (!assignment) {
       throw new NotFoundException(`Assignment ${assignmentId} not found.`);
     }
-    if (this.isAdmin(actor) || assignment.createdBy === actor.userId) {
+    // Having written the assignment is not enough: the tutor must still be assigned to its course.
+    if (this.isAdmin(actor)) {
       return assignment;
     }
     const isAssigned = await this.contentRepo.isTutorAssignedToCourse(
@@ -670,9 +659,14 @@ export class AssignmentsService {
     return assignment;
   }
 
+  /**
+   * The assignment is aimed at this student. Doing work on it also needs a current enrolment on its course;
+   * reading needs that or an attempt already made, so a student who left keeps their history.
+   */
   private async assertStudentTargeted(
     assignmentId: string,
     studentId: string,
+    purpose: 'work' | 'read' = 'work',
   ): Promise<AssignmentRecord> {
     const assignment = await this.repo.getAssignmentById(assignmentId);
     if (!assignment || assignment.status !== 'PUBLISHED') {
@@ -695,7 +689,38 @@ export class AssignmentsService {
     if (!isTargeted) {
       throw new ForbiddenException('This assignment is not assigned to you.');
     }
+    if (!courseIds.includes(assignment.courseId)) {
+      const history =
+        purpose === 'read' &&
+        (await this.repo.listSubmissionsByStudentAndAssignment(studentId, assignmentId)).some((s) => s.submittedAt !== null);
+      if (!history) throw new ForbiddenException('You are no longer enrolled in the course for this assignment.');
+    }
     return assignment;
+  }
+
+  /**
+   * Work can be aimed only at people on the assignment's course: a student enrolled on it, the course itself,
+   * or an academic group of that course. A class cannot be tied to a course here, so only an administrator
+   * may aim work at one.
+   */
+  private async assertTargetsInCourse(
+    courseId: string,
+    targets: Array<{ targetType: string; targetId: string }>,
+    actor: AuthenticatedUser,
+  ): Promise<void> {
+    const groups = await this.repo.getGroupCourseIds(
+      targets.filter((t) => t.targetType === 'ACADEMIC_GROUP').map((t) => t.targetId),
+    );
+    for (const target of targets) {
+      const inCourse =
+        (target.targetType === 'STUDENT' && (await this.contentRepo.isUserEnrolledInCourse(target.targetId, courseId))) ||
+        (target.targetType === 'COURSE_ENROLMENT' && target.targetId === courseId) ||
+        (target.targetType === 'ACADEMIC_GROUP' && groups.get(target.targetId) === courseId) ||
+        (target.targetType === 'CLASS' && this.isAdmin(actor));
+      if (!inCourse) {
+        throw new ForbiddenException('Assignments can only be set for students of their course.');
+      }
+    }
   }
 
   private assertAssignmentWindowStarted(assignment: AssignmentRecord): void {
@@ -718,6 +743,10 @@ export class AssignmentsService {
         throw new BadRequestException(
           `Resource "${res.title}" cannot be attached (scanStatus: ${res.scanStatus}).`,
         );
+      }
+      // Until storage confirms that the file arrived and was checked, there is nothing to hand in.
+      if (res.scanStatus !== 'CLEAN') {
+        throw new BadRequestException(`"${res.title}" has not finished uploading and cannot be attached yet.`);
       }
     }
   }

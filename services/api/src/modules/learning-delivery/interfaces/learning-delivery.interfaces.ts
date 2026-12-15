@@ -101,7 +101,10 @@ export interface LearningCourseDashboardItem {
 export interface LearningDeliveryRepository {
   // Enrolled courses for student
   listEnrolledCourseIds(studentId: string): Promise<string[]>;
+  /** Whether the parent has an active link to the student and holds VIEW_PROGRESS for them. */
   isParentAuthorizedForStudent(parentUserId: string, studentUserId: string): Promise<boolean>;
+  /** Permission codes currently GRANTED on an active link, or null when there is no active link. */
+  getParentGrantedPermissions(parentUserId: string, studentUserId: string): Promise<Set<string> | null>;
 
   // Course progress
   getCourseProgress(

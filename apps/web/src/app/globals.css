@@ -8,7 +8,15 @@
   --color-navy-900: #0f1f45;
   --color-navy-800: #162a56;
   --color-navy-700: #223a6e;
-  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Devanagari (Hindi) uses the fonts every major system ships: Nirmala UI (Windows), Noto (Android, Linux),
+     Kohinoor/Devanagari Sangam (Apple, picked by system-ui). Nothing is downloaded. */
+  /* A gentle float for decorative tiles; used only through motion-safe:. */
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, 'Nirmala UI', 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
 }
 
 /* Portal accent, set by data-portal on the shell. */
@@ -20,6 +28,12 @@
 
 body { background: #f5f7fb; color: #101a33; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Scroll reveal (components/about.tsx Reveal). Only for visitors who allow motion; everyone else sees content at once. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] { transition: opacity 0.7s ease, transform 0.7s ease; }
+  [data-reveal='hidden'] { opacity: 0; transform: translateY(1.5rem); }
+}
 
 /* The reused components bring wide tables and fixed grids; keep them from widening the page. */
 .embedded { min-width: 0; max-width: 100%; overflow-x: auto; }

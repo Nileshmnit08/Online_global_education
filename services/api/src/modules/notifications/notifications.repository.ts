@@ -208,8 +208,9 @@ export class NotificationsRepository implements INotificationsRepository {
       timezone: string;
     }>,
   ): Promise<NotificationPreferenceRecord[]> {
-    for (const item of items) {
-      await this.prisma.notificationPreference.upsert({
+    // All the switches are saved or none, in one trip.
+    await this.prisma.$transaction(items.map((item) =>
+      this.prisma.notificationPreference.upsert({
         where: {
           userId_notificationCategory_channel: {
             userId,
@@ -232,8 +233,7 @@ export class NotificationsRepository implements INotificationsRepository {
           quietHoursEnd: item.quietHoursEnd ?? null,
           timezone: item.timezone,
         },
-      });
-    }
+      })));
     return this.listPreferences(userId);
   }
 

@@ -35,7 +35,7 @@ interface ChildDashboardData {
     requiredPermission?: string;
   };
   attendance: { status: string; percentage?: number | null; requiredPermission?: string };
-  assignments: { status: string; items?: unknown[]; requiredPermission?: string };
+  assignments: { status: string; items?: unknown[]; requiredPermission?: string; totalAssigned?: number; pendingCount?: number };
   results: { status: string; items?: unknown[]; requiredPermission?: string };
   learningProgress: { status: string; percentage?: number | null; requiredPermission?: string };
   financialInfo: { status: string; invoices?: unknown[]; requiredPermission?: string };
@@ -226,7 +226,7 @@ export function ParentFamilyDashboard({ apiBaseUrl, accessToken }: ParentFamilyD
             <h2 className="text-lg font-semibold text-slate-900">Academic Monitoring</h2>
             <div className="mt-3 space-y-2 text-sm text-slate-600">
               <p>Attendance: {dashboard.attendance.status === 'NOT_INTEGRATED' ? 'Available once attendance module integrates' : dashboard.attendance.status}</p>
-              <p>Assignments: {dashboard.assignments.status === 'NOT_INTEGRATED' ? 'Available once assignment module integrates' : dashboard.assignments.status}</p>
+              <p>Assignments: {dashboard.assignments.status === 'AVAILABLE' ? `${dashboard.assignments.pendingCount} pending of ${dashboard.assignments.totalAssigned}` : dashboard.assignments.status === 'RESTRICTED' ? 'Not shared with you' : 'Not available'}</p>
               <p>Results: {dashboard.results.status === 'NOT_INTEGRATED' ? 'Available once assessment module integrates' : dashboard.results.status}</p>
               <p>Financial Info: {dashboard.financialInfo.status === 'RESTRICTED' ? 'Requires VIEW_FEES permission' : 'Available once finance integrates'}</p>
             </div>

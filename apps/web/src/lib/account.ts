@@ -145,7 +145,7 @@ export const LANGUAGES: { code: string; label: string }[] = [
 ];
 export const DATE_FORMATS = ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY'];
 export const STUDY_TIMES = [['MORNING', 'Morning'], ['AFTERNOON', 'Afternoon'], ['EVENING', 'Evening'], ['WEEKEND', 'Weekend']] as const;
-export const LEARNING_FORMATS = [['VIDEO', 'Video lessons'], ['LIVE', 'Live classes'], ['READING', 'Reading'], ['HYBRID', 'A mix']] as const;
+export const LEARNING_FORMATS = [['VIDEO', 'Video lessons'], ['LIVE', 'Live classes (coming soon)'], ['READING', 'Reading'], ['HYBRID', 'A mix']] as const;
 
 // ---------------------------------------------------------------- profile photo
 
@@ -184,7 +184,7 @@ export interface AppNotification {
 
 export const CATEGORIES = ['ACADEMIC', 'ASSIGNMENT', 'EXAMINATION', 'LIVE_CLASS', 'TUTOR', 'STUDY_PLANNER', 'INSTITUTION', 'PLATFORM', 'SECURITY'] as const;
 export const CATEGORY_LABEL: Record<string, string> = {
-  ACADEMIC: 'Academic', ASSIGNMENT: 'Assignments', EXAMINATION: 'Examinations', LIVE_CLASS: 'Live classes', TUTOR: 'Tutor messages',
+  ACADEMIC: 'Academic', ASSIGNMENT: 'Assignments', EXAMINATION: 'Examinations', LIVE_CLASS: 'Classes', TUTOR: 'Tutor messages',
   STUDY_PLANNER: 'Study planner', INSTITUTION: 'Announcements', PLATFORM: 'Platform', SECURITY: 'Security',
 };
 /** An unknown category is shown as the API sent it, never hidden. */
@@ -201,16 +201,24 @@ export const unreadCount = (list: AppNotification[]) => list.filter((n) => !n.re
 
 export interface PreferenceRow { notificationCategory: string; channel: string; enabled: boolean; timezone: string }
 
-/** No stored row means enabled: that is how the API decides when it sends. */
-export const channelEnabled = (rows: PreferenceRow[], category: string, channel: string) =>
-  rows.find((r) => r.notificationCategory === category && r.channel === channel)?.enabled ?? true;
+/** No stored row means enabled: that is how the API decides when it sends. Unset, reminders follow the class switch. */
+export const channelEnabled = (rows: PreferenceRow[], category: string, channel: string): boolean =>
+  rows.find((r) => r.notificationCategory === category && r.channel === channel)?.enabled
+    ?? (category === 'CLASS_REMINDER' ? channelEnabled(rows, 'LIVE_CLASS', channel) : true);
 
 /** Only categories a student can switch (security is mandatory). */
-export const SWITCHABLE = CATEGORIES.filter((c) => c !== 'SECURITY');
+export const SWITCHABLE: readonly string[] = ['CLASS_REMINDER', ...CATEGORIES.filter((c) => c !== 'SECURITY')];
+/** What each switch is called. Class reminders and class schedule changes are switched separately. */
+export const PREFERENCE_LABEL: Record<string, string> = {
+  ...CATEGORY_LABEL, CLASS_REMINDER: 'Class reminders', LIVE_CLASS: 'Class schedule changes', ASSIGNMENT: 'Assignment updates',
+};
 
 export function preferenceChanges(rows: PreferenceRow[], wanted: Record<string, boolean>, channel: string, timezone: string, categories: readonly string[] = SWITCHABLE): PreferenceRow[] {
+  // While reminders still follow the class switch, changing that switch must store the reminder choice on screen too.
+  const following = !rows.some((r) => r.notificationCategory === 'CLASS_REMINDER' && r.channel === channel)
+    && 'LIVE_CLASS' in wanted && wanted.LIVE_CLASS !== channelEnabled(rows, 'LIVE_CLASS', channel);
   return categories.flatMap((category) =>
-    category in wanted && wanted[category] !== channelEnabled(rows, category, channel)
+    category in wanted && (wanted[category] !== channelEnabled(rows, category, channel) || (following && category === 'CLASS_REMINDER'))
       ? [{ notificationCategory: category, channel, enabled: wanted[category], timezone }]
       : [],
   );

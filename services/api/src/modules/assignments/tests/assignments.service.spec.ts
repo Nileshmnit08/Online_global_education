@@ -3,14 +3,12 @@ import { randomUUID } from 'crypto';
 import { AuthenticatedUser } from '../../identity/interfaces/identity.interfaces';
 import { PrivateObjectStorageAdapter } from '../../learning-content/storage/private-object-storage.adapter';
 import { InMemoryLearningContentRepository } from '../../learning-content/tests/in-memory-learning-content.repository';
-import { InMemoryLearningDeliveryRepository } from '../../learning-delivery/tests/in-memory-learning-delivery.repository';
 import { AssignmentsService } from '../assignments.service';
 import { InMemoryAssignmentsRepository } from './in-memory-assignments.repository';
 
 describe('EDU-033: AssignmentsService Unit Tests', () => {
   let repo: InMemoryAssignmentsRepository;
   let contentRepo: InMemoryLearningContentRepository;
-  let deliveryRepo: InMemoryLearningDeliveryRepository;
   let service: AssignmentsService;
 
   const tutor: AuthenticatedUser = {
@@ -41,13 +39,6 @@ describe('EDU-033: AssignmentsService Unit Tests', () => {
     email: 'nontarget@edu.test',
     mobileNumber: null,
   };
-  const parent: AuthenticatedUser = {
-    userId: randomUUID(),
-    sessionId: randomUUID(),
-    roles: ['PARENT'],
-    email: 'parent@edu.test',
-    mobileNumber: null,
-  };
 
   const courseId = randomUUID();
   const groupId = randomUUID();
@@ -55,18 +46,22 @@ describe('EDU-033: AssignmentsService Unit Tests', () => {
   beforeEach(() => {
     repo = new InMemoryAssignmentsRepository();
     contentRepo = new InMemoryLearningContentRepository();
-    deliveryRepo = new InMemoryLearningDeliveryRepository();
     service = new AssignmentsService(
       repo,
       contentRepo,
-      deliveryRepo,
       new PrivateObjectStorageAdapter(),
     );
 
     contentRepo.seedCourse({ id: courseId, courseName: 'Class 10 Physics', status: 'PUBLISHED' });
     contentRepo.seedTutorAssignment(tutor.userId, courseId);
+    // The student is enrolled on the course and in one of its groups; the non-target student is
+    // enrolled too, so it is the targeting that keeps them out.
+    for (const learner of [student, nonTargetStudent]) {
+      contentRepo.seedEnrolment(learner.userId, courseId);
+      repo.seedStudentCourses(learner.userId, [courseId]);
+    }
+    repo.seedGroupCourse(groupId, courseId);
     repo.seedStudentGroups(student.userId, [groupId]);
-    deliveryRepo.seedParentAuthorization(parent.userId, student.userId);
   });
 
   it('creates, publishes, submits, evaluates (hiding privateNotes & draft evals), returns for revision, and preserves resubmission history', async () => {
@@ -145,14 +140,10 @@ describe('EDU-033: AssignmentsService Unit Tests', () => {
       tutor,
     );
 
-    const parentDetail = await service.getParentChildAssignmentDetail(
-      student.userId,
-      assignment.id,
-      parent,
-    );
-    expect(parentDetail.attempts).toHaveLength(2);
-    expect(parentDetail.attempts[0].evaluations?.[0].marksObtained).toBe(46);
-    expect(parentDetail.attempts[0].evaluations?.[0].privateNotes).toBeNull();
+    const learnerDetail = await service.getStudentAssignmentDetail(assignment.id, student);
+    expect(learnerDetail.attempts).toHaveLength(2);
+    expect(learnerDetail.attempts[0].evaluations?.[0].marksObtained).toBe(46);
+    expect(learnerDetail.attempts[0].evaluations?.[0].privateNotes).toBeNull();
   });
 
   it('enforces start date, late-submission blocking/flagging, and security boundaries', async () => {

@@ -1,7 +1,7 @@
 // Pure rules for the tutor profile, account settings and notification pages (EDU-WEB-014). Limits mirror the API's DTOs
 // exactly (services/api/src/modules/tutors/dto/tutors.dto.ts and users/dto/users.dto.ts); the server stays the authority,
 // these only tell the tutor early. Nothing here invents data or a completion figure: the percentage comes from the API.
-import type { Qualification, TeachingLanguage, TutorProfile } from '@/lib/tutor';
+import type { Experience, Qualification, TeachingLanguage, TutorProfile } from '@/lib/tutor';
 
 // ------------------------------------------------------------------ who controls what
 
@@ -112,6 +112,32 @@ export function qualificationBody(v: QualificationValues) {
   return body;
 }
 
+// ------------------------------------------------------------------ teaching experience
+
+export interface ExperienceValues { organisationName: string; designation: string; startDate: string; endDate: string; currentlyWorking: boolean }
+export type ExperienceErrors = Partial<Record<keyof ExperienceValues, string>>;
+export const EMPTY_EXPERIENCE: ExperienceValues = { organisationName: '', designation: '', startDate: '', endDate: '', currentlyWorking: false };
+const day = (iso: string | null) => iso?.slice(0, 10) ?? '';
+export const experienceValues = (e: Experience): ExperienceValues => ({ organisationName: e.organisationName, designation: e.designation, startDate: day(e.startDate), endDate: day(e.endDate), currentlyWorking: e.currentlyWorking });
+
+export function validateExperience(v: ExperienceValues): ExperienceErrors {
+  const e: ExperienceErrors = {};
+  if (!v.designation.trim()) e.designation = 'Enter your role.';
+  else if (v.designation.trim().length > 160) e.designation = 'Use at most 160 characters.';
+  if (!v.organisationName.trim()) e.organisationName = 'Enter the organisation.';
+  else if (v.organisationName.trim().length > 200) e.organisationName = 'Use at most 200 characters.';
+  if (!v.startDate) e.startDate = 'Enter the date you started.';
+  if (!v.currentlyWorking && !v.endDate) e.endDate = 'Enter the date you left, or tick that you still work there.';
+  else if (!v.currentlyWorking && v.startDate && v.endDate < v.startDate) e.endDate = 'This is before the start date.';
+  return e;
+}
+export function experienceBody(v: ExperienceValues) {
+  return {
+    organisationName: v.organisationName.trim(), designation: v.designation.trim(), startDate: v.startDate, currentlyWorking: v.currentlyWorking,
+    ...(v.currentlyWorking ? {} : { endDate: v.endDate }),
+  };
+}
+
 // ------------------------------------------------------------------ teaching languages
 
 export const PROFICIENCY = [['NATIVE', 'Native'], ['FLUENT', 'Fluent'], ['INTERMEDIATE', 'Intermediate'], ['BASIC', 'Basic']] as const;
@@ -125,6 +151,21 @@ export function validateLanguages(list: TeachingLanguage[]): string {
 export const sameLanguages = (a: TeachingLanguage[], b: TeachingLanguage[]) =>
   a.length === b.length && a.every((l, i) => l.languageCode === b[i].languageCode && l.proficiencyLevel === b[i].proficiencyLevel && l.isPrimary === b[i].isPrimary);
 
+// ------------------------------------------------------------------ password
+
+export const MIN_PASSWORD = 12; // the API's rule; it also refuses common passwords and the current one
+
+export interface PasswordValues { currentPassword: string; newPassword: string; confirmPassword: string }
+export function validatePasswordChange(v: PasswordValues): Partial<PasswordValues> {
+  const e: Partial<PasswordValues> = {};
+  if (!v.currentPassword) e.currentPassword = 'Enter your current password.';
+  if (v.newPassword.length < MIN_PASSWORD) e.newPassword = `Use at least ${MIN_PASSWORD} characters.`;
+  else if (v.newPassword.length > 128) e.newPassword = 'Use at most 128 characters.';
+  else if (v.newPassword === v.currentPassword) e.newPassword = 'Choose a password different from your current one.';
+  if (v.confirmPassword !== v.newPassword) e.confirmPassword = 'This does not match the new password.';
+  return e;
+}
+
 // ------------------------------------------------------------------ notifications
 
 /**
@@ -132,9 +173,9 @@ export const sameLanguages = (a: TeachingLanguage[], b: TeachingLanguage[]) =>
  * The names follow the platform's categories, not the wording of a wish list: no producer exists for an event such as
  * "new enrolment", so none is promised.
  */
-export const TUTOR_CATEGORIES = ['ASSIGNMENT', 'LIVE_CLASS', 'TUTOR', 'ACADEMIC', 'INSTITUTION', 'PLATFORM'] as const;
+export const TUTOR_CATEGORIES = ['CLASS_REMINDER', 'LIVE_CLASS', 'ASSIGNMENT', 'TUTOR', 'ACADEMIC', 'INSTITUTION', 'PLATFORM'] as const;
 export const TUTOR_CATEGORY_LABEL: Record<string, string> = {
-  ASSIGNMENT: 'Assignments and submissions', LIVE_CLASS: 'Live classes', TUTOR: 'Tutor and student messages', ACADEMIC: 'Academic updates',
+  CLASS_REMINDER: 'Class reminders', LIVE_CLASS: 'Class schedule changes', ASSIGNMENT: 'Assignments and submissions', TUTOR: 'Tutor and student messages', ACADEMIC: 'Academic updates',
   INSTITUTION: 'Announcements', PLATFORM: 'Platform and account updates',
 };
 

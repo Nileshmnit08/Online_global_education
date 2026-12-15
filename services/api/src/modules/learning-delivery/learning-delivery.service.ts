@@ -32,6 +32,7 @@ import {
   StudentModuleProgressRecord,
 } from './interfaces/learning-delivery.interfaces';
 import { VideoPlaybackDescriptor } from './interfaces/video-provider.interface';
+import { learnerResources, publicLink, withoutAuthor } from '../learning-content/learner-view';
 
 export const LEARNING_DELIVERY_REPOSITORY = 'LEARNING_DELIVERY_REPOSITORY';
 
@@ -200,8 +201,8 @@ export class LearningDeliveryService {
     const accessRule = await this.contentRepo.getAccessRule(ctx.courseId, ctx.version.id);
     const resumePos = progress?.lastVideoPositionSeconds ?? 0;
 
-    const deliveredResources = links
-      .filter((l) => l.resource && l.resource.scanStatus === 'CLEAN')
+    const institutionIds = await this.contentRepo.getUserInstitutionIds(actor.userId);
+    const deliveredResources = learnerResources(links, { enrolled: true, institutionIds })
       .map((l) => {
         const res = l.resource!;
         let signedUrl: string | null = null;
@@ -228,7 +229,7 @@ export class LearningDeliveryService {
               })
             : null;
         return {
-          ...l,
+          ...publicLink(l),
           isDownloadable: l.isDownloadable && (accessRule?.allowDownloads ?? true),
           signedUrl,
           expiresAt,
@@ -237,8 +238,8 @@ export class LearningDeliveryService {
       });
 
     return {
-      lesson: ctx.lesson,
-      module: ctx.module,
+      lesson: withoutAuthor(ctx.lesson),
+      module: withoutAuthor(ctx.module),
       courseId: ctx.courseId,
       courseVersionId: ctx.version.id,
       contentBlocks: blocks,
@@ -513,10 +514,10 @@ export class LearningDeliveryService {
     const links = await this.contentRepo.listLessonResourceLinks(lessonId);
     const accessRule = await this.contentRepo.getAccessRule(ctx.courseId, ctx.version.id);
 
+    const institutionIds = await this.contentRepo.getUserInstitutionIds(actor.userId);
     const results = [];
-    for (const link of links) {
-      if (!link.resource || link.resource.scanStatus !== 'CLEAN') continue;
-      const res = link.resource;
+    for (const link of learnerResources(links, { enrolled: true, institutionIds })) {
+      const res = link.resource!;
       let signedUrl: string | null = null;
       let expiresAt: string | null = null;
 
@@ -540,7 +541,7 @@ export class LearningDeliveryService {
       });
 
       results.push({
-        ...link,
+        ...publicLink(link),
         isDownloadable: link.isDownloadable && (accessRule?.allowDownloads ?? true),
         signedUrl,
         expiresAt,

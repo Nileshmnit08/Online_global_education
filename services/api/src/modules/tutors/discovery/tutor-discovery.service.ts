@@ -24,9 +24,12 @@ import {
   TutorSearchProjection,
 } from './tutor-discovery.interfaces';
 
+const SEARCH_INDEX_TTL_MS = 60_000;
+
 @Injectable()
 export class TutorDiscoveryService {
   private searchIndexCache: TutorSearchProjection[] | null = null;
+  private searchIndexBuiltAt = 0;
 
   constructor(
     @Inject(TUTOR_DISCOVERY_REPOSITORY) private readonly discoveryRepo: ITutorDiscoveryRepository,
@@ -317,7 +320,10 @@ export class TutorDiscoveryService {
   }
 
   async getPublicProfileBySlug(slug: string) {
-    const settings = await this.discoveryRepo.findPublicSettingsBySlug(slug);
+    // A profile without its own web address is listed under the tutor's ID.
+    const settings =
+      (await this.discoveryRepo.findPublicSettingsBySlug(slug)) ??
+      (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(slug) ? await this.discoveryRepo.getPublicSettings(slug) : null);
     if (!settings || settings.publicationStatus !== 'PUBLISHED') {
       throw new NotFoundException('Published tutor profile not found');
     }
@@ -474,6 +480,7 @@ export class TutorDiscoveryService {
     }
 
     this.searchIndexCache = projections;
+    this.searchIndexBuiltAt = Date.now();
     return projections;
   }
 
@@ -482,7 +489,8 @@ export class TutorDiscoveryService {
   }
 
   private async getSearchIndex(): Promise<TutorSearchProjection[]> {
-    if (this.searchIndexCache) return this.searchIndexCache;
+    // Courses are assigned by administrators elsewhere, so the cache cannot rely on being told.
+    if (this.searchIndexCache && Date.now() - this.searchIndexBuiltAt < SEARCH_INDEX_TTL_MS) return this.searchIndexCache;
     return this.rebuildSearchIndex();
   }
 

@@ -12,11 +12,11 @@ import { Button, Card, Unavailable } from '@/components/ui';
 import { field, Labelled } from '@/components/tutor/course/shared';
 import { Outcome, message, when } from '@/components/tutor/account/shared';
 import { signOutEverywhere, useNotificationPreferences, useSaveUserPreferences, useUserPreferences } from '@/hooks/account';
-import { useOwnAccount } from '@/hooks/tutorAccount';
+import { useChangePassword, useOwnAccount } from '@/hooks/tutorAccount';
 import { DATE_FORMATS, LANGUAGES, timeZones, type UserPreferences } from '@/lib/account';
 import { applyAuth } from '@/lib/api';
 import { useSession } from '@/lib/session';
-import { TUTOR_CATEGORIES, TUTOR_CATEGORY_LABEL, validZone } from '@/lib/tutorAccount';
+import { MIN_PASSWORD, TUTOR_CATEGORIES, TUTOR_CATEGORY_LABEL, validatePasswordChange, validZone } from '@/lib/tutorAccount';
 
 // ---------------------------------------------------------------- account preferences
 
@@ -58,7 +58,10 @@ function PreferencesForm({ saved }: { saved: UserPreferences }) {
         </Labelled>
       </div>
       <Outcome failure={failure} done={done} />
-      <Button type="submit" busy={save.isPending} disabled={!dirty}>{save.isPending ? 'Saving…' : 'Save preferences'}</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" busy={save.isPending} disabled={!dirty}>{save.isPending ? 'Saving…' : 'Save preferences'}</Button>
+        {dirty && <Button type="button" variant="outline" disabled={save.isPending} onClick={() => { setV(saved); setError(''); setFailure(''); }}>Discard changes</Button>}
+      </div>
     </form>
   );
 }
@@ -69,7 +72,7 @@ export function TutorAccountSettings() {
     <>
       <Card title="Account preferences"><Query query={prefs}>{(p) => <PreferencesForm saved={p} />}</Query></Card>
       <Card title="Communication preferences">
-        <p className="text-sm">Choose which kinds of message may email you, and see which channels exist.</p>
+        <p className="text-sm">Choose which kinds of message reach your inbox, and see which channels exist. Email and push are not available yet.</p>
         <Link href="/tutor/settings/notifications" className="mt-2 inline-flex min-h-11 items-center font-semibold text-(--accent) underline">Open notification preferences</Link>
       </Card>
       <Card title="Privacy">
@@ -87,6 +90,43 @@ export function TutorAccountSettings() {
 }
 
 // ---------------------------------------------------------------- security
+
+const NO_PASSWORDS = { currentPassword: '', newPassword: '', confirmPassword: '' };
+const PASSWORD_FIELDS = [['currentPassword', 'Current password', 'current-password'], ['newPassword', 'New password', 'new-password'], ['confirmPassword', 'Repeat the new password', 'new-password']] as const;
+
+function ChangePasswordForm() {
+  const [v, setV] = useState(NO_PASSWORDS);
+  const [errors, setErrors] = useState<Partial<typeof NO_PASSWORDS>>({});
+  const [failure, setFailure] = useState('');
+  const [done, setDone] = useState('');
+  const save = useChangePassword();
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFailure(''); setDone('');
+    const found = validatePasswordChange(v);
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    try {
+      await save.mutateAsync(v);
+      setV(NO_PASSWORDS);
+      setDone('Your password was changed. Any other devices have been signed out.');
+    } catch (err) { setFailure(message(err, 'Your password could not be changed.')); }
+  };
+  return (
+    <form noValidate onSubmit={submit} aria-label="Change password" className="space-y-3">
+      <div className="grid gap-3 sm:max-w-sm">
+        {PASSWORD_FIELDS.map(([key, label, autoComplete]) => (
+          <Labelled key={key} id={`pw-${key}`} label={label} error={errors[key]} hint={key === 'newPassword' ? `At least ${MIN_PASSWORD} characters.` : undefined}>
+            <input id={`pw-${key}`} type="password" autoComplete={autoComplete} className={field} value={v[key]} onChange={(e) => { setV({ ...v, [key]: e.target.value }); setDone(''); }} />
+          </Labelled>
+        ))}
+      </div>
+      <Outcome failure={failure} done={done} />
+      <Button type="submit" busy={save.isPending} disabled={!v.currentPassword || !v.newPassword || !v.confirmPassword}><ShieldCheck className="size-4" aria-hidden />{save.isPending ? 'Saving…' : 'Change password'}</Button>
+      <p className="text-xs text-slate-500">If you no longer know your current password, ask the platform’s support team: reset messages cannot be delivered until email is set up.</p>
+    </form>
+  );
+}
 
 export function TutorSecurity() {
   const account = useOwnAccount();
@@ -114,12 +154,7 @@ export function TutorSecurity() {
           )}
         </Query>
       </Card>
-      <Card title="Password">
-        <div className="space-y-3">
-          <p className="text-sm">The platform has no “change password” step for a signed-in account, so there is no form here that asks for your current password. To set a new one, use the secure recovery flow: it checks you by email or a code sent to your mobile, then signs you out everywhere. Your password is never stored on your profile.</p>
-          <Link href="/forgot-password" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-semibold hover:bg-slate-50"><ShieldCheck className="size-4" aria-hidden />Reset my password</Link>
-        </div>
-      </Card>
+      <Card title="Password"><ChangePasswordForm /></Card>
       <ActiveSessions />
       <Card title="Sign out">
         <div className="space-y-3">

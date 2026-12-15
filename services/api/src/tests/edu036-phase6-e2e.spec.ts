@@ -14,6 +14,12 @@ import { ASSESSMENTS_REPOSITORY, AssessmentsService } from '../modules/assessmen
 import { AnswerEvaluationService } from '../modules/assessments/services/answer-evaluation.service';
 import { QuestionValidationService } from '../modules/assessments/services/question-validation.service';
 import { InMemoryAssessmentsRepository } from '../modules/assessments/tests/in-memory-assessments.repository';
+import { ParentAssignmentsController } from '../modules/parents/assignments/parent-assignments.controller';
+import { ParentAssignmentsService } from '../modules/parents/assignments/parent-assignments.service';
+import { PARENTS_REPOSITORY } from '../modules/parents/interfaces/parents.interfaces';
+import { InMemoryParentsRepository } from '../modules/parents/tests/in-memory-parents.repository';
+import { USERS_REPOSITORY } from '../modules/users/interfaces/users.interfaces';
+import { InMemoryUsersRepository } from '../modules/users/tests/in-memory-users.repository';
 import { AssignmentsController } from '../modules/assignments/assignments.controller';
 import { ASSIGNMENTS_REPOSITORY, AssignmentsService } from '../modules/assignments/assignments.service';
 import { InMemoryAssignmentsRepository } from '../modules/assignments/tests/in-memory-assignments.repository';
@@ -66,6 +72,7 @@ describe('EDU-036: Phase 6 End-to-End Integration & Release Gate Suite', () => {
 
   let tutorId: string;
   let studentId: string;
+  const parentsRepo = new InMemoryParentsRepository();
   let courseId: string;
 
   beforeAll(async () => {
@@ -92,6 +99,7 @@ describe('EDU-036: Phase 6 End-to-End Integration & Release Gate Suite', () => {
         LearningContentController,
         LearningDeliveryController,
         AssignmentsController,
+        ParentAssignmentsController,
         AssessmentsController,
         LearningAnalyticsController,
       ],
@@ -109,6 +117,9 @@ describe('EDU-036: Phase 6 End-to-End Integration & Release Gate Suite', () => {
         LearningContentService,
         LearningDeliveryService,
         AssignmentsService,
+        ParentAssignmentsService,
+        { provide: PARENTS_REPOSITORY, useValue: parentsRepo },
+        { provide: USERS_REPOSITORY, useValue: new InMemoryUsersRepository(identityRepo) },
         AssessmentsService,
         LearningAnalyticsService,
         { provide: IDENTITY_REPOSITORY, useValue: identityRepo },
@@ -180,6 +191,17 @@ describe('EDU-036: Phase 6 End-to-End Integration & Release Gate Suite', () => {
     deliveryRepo.seedEnrolment(studentId, courseId);
     assignmentsRepo.seedStudentCourses(studentId, [courseId]);
     deliveryRepo.seedParentAuthorization(par.id, studentId);
+    const link = await parentsRepo.createRelationship({
+      studentId: studentId,
+      guardianUserId: par.id,
+      relationshipType: 'MOTHER',
+      isPrimaryGuardian: true,
+      accessStatus: 'ACTIVE',
+      requestedBy: par.id,
+    });
+    await parentsRepo.upsertPermissions(link.id, [
+      { permissionCode: 'VIEW_ASSIGNMENTS', permissionStatus: 'GRANTED' },
+    ]);
   });
 
   afterAll(async () => {
@@ -462,7 +484,8 @@ describe('EDU-036: Phase 6 End-to-End Integration & Release Gate Suite', () => {
       .get(`/api/v1/parents/me/children/${studentId}/assignments/${firstAssignmentId}`)
       .set('Authorization', `Bearer ${parentToken}`)
       .expect(200);
-    expect(parAssignRes.body.data.attempts[0].evaluations[0].privateNotes).toBeNull();
+    expect(parAssignRes.body.data.grade).not.toBeNull();
+    expect(parAssignRes.body.data).not.toHaveProperty('attempts');
 
     await request(app.getHttpServer())
       .get(`/api/v1/analytics/parents/me/children/${studentId}/overview`)
@@ -475,7 +498,7 @@ describe('EDU-036: Phase 6 End-to-End Integration & Release Gate Suite', () => {
       .set('Authorization', `Bearer ${outsiderToken}`)
       .expect(403);
     await request(app.getHttpServer())
-      .get(`/api/v1/parents/me/children/${randomUUID()}/assignments`)
+      .get(`/api/v1/parents/me/children/assignments?studentId=${randomUUID()}`)
       .set('Authorization', `Bearer ${parentToken}`)
       .expect(403);
   });

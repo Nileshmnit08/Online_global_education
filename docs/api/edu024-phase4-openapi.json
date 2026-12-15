@@ -1915,6 +1915,7 @@
                 "ASSIGNMENT",
                 "EXAMINATION",
                 "LIVE_CLASS",
+                "CLASS_REMINDER",
                 "TUTOR",
                 "STUDY_PLANNER",
                 "INSTITUTION",
@@ -1930,6 +1931,25 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "default": 100,
+              "type": "number"
             }
           }
         ],
@@ -2291,8 +2311,37 @@
       },
       "get": {
         "operationId": "AdminAnnouncementsController_listAll",
-        "summary": "List all announcements for authorised administrators",
+        "summary": "Announcement history: all for platform administrators, otherwise your own",
         "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin Announcements"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/announcements/audience": {
+      "get": {
+        "operationId": "AdminAnnouncementsController_audience",
+        "summary": "How many accounts an audience covers, after checking the caller may address it",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -2350,7 +2399,7 @@
     "/api/v1/admin/announcements/{id}/publish": {
       "post": {
         "operationId": "AdminAnnouncementsController_publish",
-        "summary": "Publish an announcement",
+        "summary": "Publish an announcement now, or schedule it",
         "parameters": [
           {
             "name": "id",
@@ -2361,6 +2410,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishAnnouncementDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": ""
@@ -3085,6 +3144,7 @@
               "ASSIGNMENT",
               "EXAMINATION",
               "LIVE_CLASS",
+              "CLASS_REMINDER",
               "TUTOR",
               "STUDY_PLANNER",
               "INSTITUTION",
@@ -3192,6 +3252,8 @@
             "type": "string",
             "enum": [
               "ALL_STUDENTS",
+              "ALL_TUTORS",
+              "ALL_USERS",
               "INSTITUTION",
               "COURSE",
               "ACADEMIC_GROUP",
@@ -3237,6 +3299,15 @@
           },
           "expiresAt": {
             "type": "string"
+          }
+        }
+      },
+      "PublishAnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "publishAt": {
+            "type": "string",
+            "description": "A future time schedules the announcement"
           }
         }
       }

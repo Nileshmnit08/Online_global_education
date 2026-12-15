@@ -4,6 +4,8 @@ import { notFound, useParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ParentFamilyDashboard } from '@public/parents/ParentFamilyDashboard';
 import { ParentMonitoringDashboard } from '@public/parents/ParentMonitoringDashboard';
+import { ParentAssignmentsPage } from '@/components/parent/assignments';
+import { ParentClassesPage } from '@/components/parent/classes';
 import { ProfileSection } from '@/components/sections/profile';
 import { ComingSoon, Unavailable } from '@/components/ui';
 import { useSession } from '@/lib/session';
@@ -14,9 +16,9 @@ export default function ParentSection() {
   const sections: Record<string, () => ReactNode> = {
     children: () => <ParentFamilyDashboard apiBaseUrl="" accessToken={token} />,
     progress: () => <ParentMonitoringDashboard apiBaseUrl="" accessToken={token} />,
-    assignments: () => <Unavailable title="Children’s assignments are not connected yet">The parent summary reports no assignment data source.</Unavailable>,
+    assignments: () => <ParentAssignmentsPage />,
     examinations: () => <Unavailable title="Children’s examinations are not connected yet">There is no verified parent endpoint for examinations.</Unavailable>,
-    'live-classes': () => <ComingSoon title="Live classes are not available yet" />,
+    'live-classes': () => <ParentClassesPage />,
     reports: () => <ComingSoon title="Reports are not available yet" />,
     settings: () => <ProfileSection />,
   };

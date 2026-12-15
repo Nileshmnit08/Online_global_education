@@ -13,6 +13,8 @@ const fresh = { refetchOnMount: 'always' } as const;
 
 export const PROFILE_PATH = '/students/me/profile';
 export const NOTIFICATIONS_PATH = '/students/me/notifications';
+/** The count alone, for the header badge: the inbox is only read where it is shown. */
+export const UNREAD_COUNT_PATH = `${NOTIFICATIONS_PATH}/unread-count`;
 export const NOTIFICATION_PREFS_PATH = '/students/me/notification-preferences';
 export const USER_PREFS_PATH = '/users/me/preferences';
 export const LEARNING_PREFS_PATH = '/students/me/learning-preferences';
@@ -24,8 +26,17 @@ export const useLearningPreferences = () => useApi<LearningPreferences>(LEARNING
 export const useNotifications = () => useApi<{ notifications: AppNotification[]; unreadCount: number; total?: number }>(NOTIFICATIONS_PATH, fresh);
 export const useNotificationPreferences = () => useApi<{ preferences: PreferenceRow[] }>(NOTIFICATION_PREFS_PATH, fresh);
 export const useSecurityEvents = () => useApi<SecurityEvent[]>('/identity/password/security-events', fresh);
-/** Countries from the academic catalogue, when it has any. */
-export const useCountries = () => useApi<{ items?: { isoCode2: string; name: string }[] } | { isoCode2: string; name: string }[]>('/academic/countries?limit=300');
+type Country = { isoCode2: string; name: string };
+
+/**
+ * Countries from the academic catalogue, when there is a choice to offer. A catalogue of one country would make a list
+ * that only that country's residents could use, so the forms then keep their country-code box.
+ */
+export const useCountries = () => {
+  const query = useApi<{ items?: Country[] } | Country[]>('/academic/countries?limit=100');
+  const list = (Array.isArray(query.data) ? query.data : query.data?.items) ?? [];
+  return { data: list.length > 1 ? list : [] };
+};
 
 /** Writes through the API, then refetches what the write may have changed. Nothing is shown as saved before that. */
 function useWrite<TBody, TResult>(send: (body: TBody) => Promise<TResult>, invalidate: string[]) {

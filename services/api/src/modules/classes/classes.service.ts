@@ -5,8 +5,11 @@ import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import { tutorCourseIds } from '../learning-content/tutor-course-access';
 import { INotificationsRepository, NOTIFICATIONS_REPOSITORY } from '../notifications/interfaces/notifications.interfaces';
 import { NotificationsService } from '../notifications/notifications.service';
+import { publishClassEvent } from './class-notices';
+import { classEligibility, ENROLLED } from './eligibility';
 import { TutorAvailabilityService } from '../tutors/availability/tutor-availability.service';
 import { CancelClassDto, ClassListQueryDto, CreateClassDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto } from './classes.dto';
+import { hasClassTables, tabWhere } from './tabs';
 import { addDays, DAY, DEFAULT_DURATIONS, freeStarts, localDate, MINUTE, SlotLimits, Span, startOfDay } from './slots';
 
 export type Audience = 'student' | 'tutor' | 'admin';
@@ -14,7 +17,6 @@ export interface Scope { audience: Audience; userId: string; tutorId?: string }
 
 /** A class can be joined from this long before it starts until it ends. */
 export const JOIN_EARLY_MS = 15 * MINUTE;
-const ENROLLED = ['ACTIVE', 'IN_PROGRESS', 'ENROLLED'];
 /** The database defaults, used until a tutor saves preferences of their own. */
 const DEFAULTS = { minimumNoticeMinutes: 120, maximumBookingDays: 60, bufferMinutes: 10, maximumSessionsPerDay: 8, maximumDailyTeachingMinutes: 480, maximumConsecutiveSessions: 3 };
 const MAX_RANGE_DAYS = 42;
@@ -44,8 +46,7 @@ export class ClassesService {
   /** Fails with 503, never with an empty result, while migration 0033 has not been applied. */
   private async assertReady() {
     if (this.schemaReady) return;
-    const [row] = await this.prisma.$queryRaw<{ ok: boolean }[]>`SELECT to_regclass('public.live_class_events') IS NOT NULL AS ok`;
-    if (!row?.ok) throw new ServiceUnavailableException('Class scheduling is not available until the database update has been applied');
+    if (!(await hasClassTables(this.prisma))) throw new ServiceUnavailableException('Class scheduling is not available until the database update has been applied');
     this.schemaReady = true;
   }
 
@@ -74,12 +75,13 @@ export class ClassesService {
   // ---------------------------------------------------------------- reading
 
   async list(scope: Scope, query: ClassListQueryDto) {
-    if (scope.audience !== 'admin' && (query.tutorId || query.studentId || query.q)) {
+    // A filter only ever narrows the caller's own rows. Naming another student is still for administrators.
+    if ((scope.audience !== 'admin' && query.studentId) || (scope.audience === 'tutor' && query.tutorId)) {
       throw new BadRequestException('Those filters are for administrators');
     }
     const zone = this.zone(query.timezone);
     const where: Prisma.LiveClassWhereInput[] = [this.mine(scope)];
-    if (query.tab) where.push(this.tabWhere(query.tab, zone, new Date()));
+    if (query.tab) where.push(tabWhere(query.tab, zone, new Date()));
     if (query.status) where.push({ status: query.status });
     if (query.courseId) where.push({ courseId: query.courseId });
     if (query.tutorId) where.push({ tutorId: query.tutorId });
@@ -90,7 +92,8 @@ export class ClassesService {
 
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
-    const newestFirst = query.tab === 'completed' || query.tab === 'cancelled' || query.tab === 'review' || scope.audience === 'admin';
+    // Upcoming and today read forwards; history, including "all", reads from the latest.
+    const newestFirst = (query.tab !== 'upcoming' && query.tab !== 'today') || scope.audience === 'admin';
     const [rows, total] = await Promise.all([
       this.prisma.liveClass.findMany({
         where: { AND: where }, include: withPeople, orderBy: [{ startAt: newestFirst ? 'desc' : 'asc' }, { id: 'asc' }],
@@ -108,11 +111,11 @@ export class ClassesService {
     const mine = this.mine(scope);
     const count = (extra: Prisma.LiveClassWhereInput) => this.prisma.liveClass.count({ where: { AND: [mine, extra] } });
     const [today, upcoming, completed, cancelled, review, scheduled, total, next, recent] = await Promise.all([
-      count(this.tabWhere('today', zone, now)),
-      count(this.tabWhere('upcoming', zone, now)),
-      count(this.tabWhere('completed', zone, now)),
-      count(this.tabWhere('cancelled', zone, now)),
-      count(this.tabWhere('review', zone, now)),
+      count(tabWhere('today', zone, now)),
+      count(tabWhere('upcoming', zone, now)),
+      count(tabWhere('completed', zone, now)),
+      count(tabWhere('cancelled', zone, now)),
+      count(tabWhere('review', zone, now)),
       count({ status: 'SCHEDULED' }),
       count({}),
       this.prisma.liveClass.findMany({ where: { AND: [mine, { status: 'SCHEDULED', endAt: { gt: now } }] }, include: withPeople, orderBy: { startAt: 'asc' }, take: 1 }),
@@ -171,12 +174,13 @@ export class ClassesService {
     };
   }
 
-  /** The tutors, students and courses that appear on any class, for the administrator's filter lists. */
-  async filters() {
+  /** The tutors, students and courses that appear on the caller's classes (any class for an administrator), for the filter lists. */
+  async filters(scope: Scope) {
+    const mine = this.mine(scope);
     const [tutors, people, courses] = await Promise.all([
-      this.prisma.liveClassParticipant.findMany({ where: { participantRole: 'TUTOR' }, distinct: ['userId'], select: { userId: true, liveClass: { select: { tutorId: true } } } }),
-      this.prisma.liveClassParticipant.findMany({ where: { participantRole: 'STUDENT' }, distinct: ['userId'], select: { userId: true } }),
-      this.prisma.liveClass.findMany({ distinct: ['courseId'], select: { courseId: true } }),
+      this.prisma.liveClassParticipant.findMany({ where: { participantRole: 'TUTOR', liveClass: mine }, distinct: ['userId'], select: { userId: true, liveClass: { select: { tutorId: true } } } }),
+      this.prisma.liveClassParticipant.findMany({ where: { participantRole: 'STUDENT', liveClass: mine }, distinct: ['userId'], select: { userId: true } }),
+      this.prisma.liveClass.findMany({ where: mine, distinct: ['courseId'], select: { courseId: true } }),
     ]);
     const names = await this.names([...tutors, ...people].map((p) => p.userId));
     const named = await this.prisma.course.findMany({
@@ -222,18 +226,21 @@ export class ClassesService {
     if (scope.audience === 'student' && named.studentId && named.studentId !== scope.userId) throw new ForbiddenException('You can only book for yourself');
     if (!tutorId || !studentId) throw new BadRequestException(scope.audience === 'student' ? 'Choose a tutor' : 'Choose a student');
 
-    const tutor = await this.prisma.tutorProfile.findUnique({ where: { id: tutorId }, select: { id: true, userId: true, verificationStatus: true } });
-    if (!tutor || tutor.verificationStatus !== 'APPROVED' || tutor.userId === studentId || !(await tutorCourseIds(this.prisma, tutor.userId, courseId)).length) {
+    const { refused, tutorUserId } = await classEligibility(this.prisma, tutorId, studentId, courseId);
+    if (refused === 'tutor') {
       throw new ForbiddenException(scope.audience === 'tutor' ? 'You are not assigned to this course' : 'This tutor cannot be booked for this course');
     }
-    const enrolled = await this.prisma.studentCourseEnrolment.findFirst({
-      where: { studentId, courseId, status: { in: ENROLLED } }, select: { id: true },
-    });
-    const account = await this.prisma.user.findUnique({ where: { id: studentId }, select: { accountStatus: true } });
-    if (!enrolled || account?.accountStatus !== 'ACTIVE') {
+    if (refused === 'student') {
       throw new ForbiddenException(scope.audience === 'student' ? 'You are not enrolled in this course' : 'This student is not enrolled in the course');
     }
-    return { tutorId: tutor.id, tutorUserId: tutor.userId, studentId };
+    return { tutorId, tutorUserId: tutorUserId!, studentId };
+  }
+
+  /** Fails closed: a class without a course or a student cannot be joined. */
+  private async mayMeet(row: ClassRow): Promise<boolean> {
+    const studentId = row.participants.find((p) => p.participantRole === 'STUDENT')?.userId;
+    if (!studentId || !row.courseId) return false;
+    return !(await classEligibility(this.prisma, row.tutorId, studentId, row.courseId)).refused;
   }
 
   private async assertPublished(tutorId: string) {
@@ -372,7 +379,7 @@ export class ClassesService {
     const date = localDate(start, 'UTC');
     const rules = await this.rules(who.tutorId, dto.courseId, date, date, dto.durationMinutes);
 
-    const row = await this.locked([who.tutorUserId, who.studentId], async (tx) => {
+    const { row, eventId } = await this.locked([who.tutorUserId, who.studentId], async (tx) => {
       const timeZone = await this.assertOpen(tx, scope, who, rules, start);
       const made = await tx.liveClass.create({
         data: {
@@ -383,13 +390,11 @@ export class ClassesService {
         },
         include: withPeople,
       });
-      await tx.liveClassEvent.create({ data: { liveClassId: made.id, actorUserId: scope.userId, eventType: 'CREATED', newStartAt: made.startAt, newEndAt: made.endAt } });
-      return made;
+      const event = await tx.liveClassEvent.create({ data: { liveClassId: made.id, actorUserId: scope.userId, eventType: 'CREATED', newStartAt: made.startAt, newEndAt: made.endAt } });
+      return { row: made, eventId: event.id };
     });
 
-    const booked = scope.audience === 'student';
-    await this.tell(row, `created`, booked ? 'CLASS_BOOKED' : 'CLASS_SCHEDULED', booked ? 'Class booking confirmed' : 'New class scheduled',
-      `"${row.title}" is on ${this.when(row.startAt, row.timezone)}.`);
+    await publishClassEvent(this.prisma, this.notifications, eventId);
     return this.detail(scope, row.id);
   }
 
@@ -411,20 +416,20 @@ export class ClassesService {
     const date = localDate(start, 'UTC');
     const rules = await this.rules(who.tutorId, row.courseId, date, date, dto.durationMinutes);
 
-    const { updated, eventId } = await this.locked([who.tutorUserId, who.studentId], async (tx) => {
+    const eventId = await this.locked([who.tutorUserId, who.studentId], async (tx) => {
       // Read again under the lock: someone may have cancelled or moved it meanwhile.
       const current = await tx.liveClass.findUniqueOrThrow({ where: { id } });
       if (current.status !== 'SCHEDULED' || current.startAt.getTime() !== row.startAt.getTime()) throw new ConflictException('This class changed while you were editing it. Reload and try again.');
       const timeZone = await this.assertOpen(tx, scope, who, rules, start, id);
-      const next = await tx.liveClass.update({ where: { id }, data: { startAt: new Date(start), endAt: new Date(end), timezone: timeZone }, include: withPeople });
+      const next = await tx.liveClass.update({ where: { id }, data: { startAt: new Date(start), endAt: new Date(end), timezone: timeZone } });
       const event = await tx.liveClassEvent.create({
         data: { liveClassId: id, actorUserId: scope.userId, eventType: 'RESCHEDULED', previousStartAt: row.startAt, previousEndAt: row.endAt, newStartAt: next.startAt, newEndAt: next.endAt, reason },
       });
-      return { updated: next, eventId: event.id };
+      return event.id;
     });
 
     await this.withdrawReminders(id);
-    await this.tell(updated, eventId, 'CLASS_RESCHEDULED', 'Class rescheduled', `"${updated.title}" moved to ${this.when(updated.startAt, updated.timezone)}.`);
+    await publishClassEvent(this.prisma, this.notifications, eventId);
     return this.detail(scope, id);
   }
 
@@ -432,41 +437,42 @@ export class ClassesService {
     const row = await this.find(scope, id);
     if (scope.audience === 'student' && row.startAt.getTime() <= Date.now()) throw new BadRequestException('A class that has started cannot be cancelled');
     const reason = dto.reason.trim();
-    await this.prisma.$transaction(async (tx) => {
+    const eventId = await this.prisma.$transaction(async (tx) => {
       // Conditional, so a second request cannot cancel twice or cancel a completed class.
       const changed = await tx.liveClass.updateMany({ where: { id, status: 'SCHEDULED' }, data: { status: 'CANCELLED', cancellationReason: reason } });
       if (!changed.count) throw new BadRequestException('Only a scheduled class can be cancelled');
-      await tx.liveClassEvent.create({ data: { liveClassId: id, actorUserId: scope.userId, eventType: 'CANCELLED', previousStartAt: row.startAt, previousEndAt: row.endAt, reason } });
+      return (await tx.liveClassEvent.create({ data: { liveClassId: id, actorUserId: scope.userId, eventType: 'CANCELLED', previousStartAt: row.startAt, previousEndAt: row.endAt, reason } })).id;
     });
     await this.withdrawReminders(id);
-    await this.tell(row, 'cancelled', 'CLASS_CANCELLED', 'Class cancelled', `"${row.title}" on ${this.when(row.startAt, row.timezone)} was cancelled.`);
+    await publishClassEvent(this.prisma, this.notifications, eventId);
     return this.detail(scope, id);
   }
 
   async complete(scope: Scope, id: string) {
     const row = await this.find(scope, id);
     if (row.startAt.getTime() > Date.now()) throw new BadRequestException('A class cannot be completed before it starts');
-    await this.prisma.$transaction(async (tx) => {
+    const eventId = await this.prisma.$transaction(async (tx) => {
       const changed = await tx.liveClass.updateMany({ where: { id, status: 'SCHEDULED' }, data: { status: 'COMPLETED' } });
       if (!changed.count) throw new BadRequestException('Only a scheduled class can be completed');
-      await tx.liveClassEvent.create({ data: { liveClassId: id, actorUserId: scope.userId, eventType: 'COMPLETED' } });
+      return (await tx.liveClassEvent.create({ data: { liveClassId: id, actorUserId: scope.userId, eventType: 'COMPLETED' } })).id;
     });
     await this.withdrawReminders(id);
+    await publishClassEvent(this.prisma, this.notifications, eventId);
     return this.detail(scope, id);
   }
 
   async setMeetingLink(scope: Scope, id: string, dto: MeetingLinkDto) {
     const row = await this.find(scope, id);
     if (row.status !== 'SCHEDULED' || row.endAt.getTime() <= Date.now()) throw new BadRequestException('The link can be changed only before a scheduled class ends');
+    // One answer for every reason, so it says nothing about the other person's account or enrolment.
+    if (!(await this.mayMeet(row))) throw new ForbiddenException('Joining is no longer available for this class');
     const meetingUrl = this.meetingUrl(dto.meetingUrl);
     if (meetingUrl === row.meetingUrl) return this.detail(scope, id);
     const event = await this.prisma.$transaction(async (tx) => {
       await tx.liveClass.update({ where: { id }, data: { meetingUrl, providerCode: meetingUrl ? 'EXTERNAL_LINK' : 'NONE' } });
       return tx.liveClassEvent.create({ data: { liveClassId: id, actorUserId: scope.userId, eventType: 'MEETING_LINK_UPDATED' } });
     });
-    // The link itself is never put in a notification.
-    await this.tell(row, event.id, 'CLASS_MEETING_UPDATED', 'Meeting details updated',
-      `Meeting details for "${row.title}" on ${this.when(row.startAt, row.timezone)} changed.`, scope.userId);
+    await publishClassEvent(this.prisma, this.notifications, event.id);
     return this.detail(scope, id);
   }
 
@@ -484,25 +490,6 @@ export class ClassesService {
   }
 
   // ---------------------------------------------------------------- notices
-
-  private when(date: Date, timeZone: string) {
-    return `${new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(date)} (${timeZone})`;
-  }
-
-  /** One inbox entry per person per event. A failure to notify never undoes the class change that already happened. */
-  private async tell(row: ClassRow, event: string, type: string, title: string, message: string, skipUserId?: string) {
-    for (const p of row.participants) {
-      if (p.userId === skipUserId) continue;
-      try {
-        await this.notifications.dispatchNotification({
-          recipientUserId: p.userId, idempotencyKey: `class:${row.id}:${event}:${p.userId}`, notificationType: type, category: 'LIVE_CLASS',
-          title, message, sourceModule: 'CLASSES', sourceRecordId: row.id, deepLinkType: 'CLASS', deepLinkReference: row.id,
-        });
-      } catch (error) {
-        this.logger.warn(`Class notification failed: ${String(error).slice(0, 200)}`);
-      }
-    }
-  }
 
   private async withdrawReminders(id: string) {
     try {
@@ -523,6 +510,16 @@ export class ClassesService {
     if (scope.audience === 'student') {
       for (const id of new Set(rows.map((r) => r.tutorId))) notice.set(id, (await this.preferences(id)).minimumNoticeMinutes * MINUTE);
     }
+    // Whether each class that could still be joined may be, asked once for each tutor, student and course.
+    const asked = new Map<string, Promise<boolean>>();
+    const blocked = new Set<string>();
+    if (scope.audience !== 'admin') {
+      await Promise.all(rows.filter((r) => r.status === 'SCHEDULED' && r.endAt.getTime() > now).map(async (r) => {
+        const key = `${r.tutorId}:${r.participants.find((p) => p.participantRole === 'STUDENT')?.userId}:${r.courseId}`;
+        if (!asked.has(key)) asked.set(key, this.mayMeet(r));
+        if (!(await asked.get(key))) blocked.add(r.id);
+      }));
+    }
     return rows.map((r) => {
       const person = (role: string) => r.participants.find((p) => p.participantRole === role)?.userId;
       const tutorUserId = person('TUTOR');
@@ -531,8 +528,10 @@ export class ClassesService {
       const end = r.endAt.getTime();
       const scheduled = r.status === 'SCHEDULED';
       const inWindow = scheduled && now >= start - JOIN_EARLY_MS && now < end;
-      // The tutor manages the link; the student gets it only while the class can be joined; an administrator never needs it.
-      const link = r.status === 'CANCELLED' ? null : scope.audience === 'tutor' ? r.meetingUrl : scope.audience === 'student' && inWindow ? r.meetingUrl : null;
+      // The tutor manages the link until the class ends; the student gets it only while the class can be joined; an
+      // administrator never needs it. Neither gets it once the relationship behind the class has ended.
+      const open = scheduled && now < end && !blocked.has(r.id);
+      const link = open && (scope.audience === 'tutor' || (scope.audience === 'student' && inWindow)) ? r.meetingUrl : null;
       return {
         id: r.id, title: r.title, description: r.description, courseId: r.courseId,
         courseTitle: courses.find((c) => c.id === r.courseId)?.title ?? null,
@@ -541,28 +540,17 @@ export class ClassesService {
         startAt: r.startAt, endAt: r.endAt, timezone: r.timezone, status: r.status, cancellationReason: r.cancellationReason,
         inProgress: scheduled && now >= start && now < end,
         awaitingReview: scheduled && now >= end,
-        hasMeetingLink: !!r.meetingUrl && r.status !== 'CANCELLED',
+        hasMeetingLink: !!r.meetingUrl && r.status !== 'CANCELLED' && !blocked.has(r.id),
+        joinBlocked: blocked.has(r.id),
         meetingUrl: link,
-        canJoin: inWindow && !!r.meetingUrl && scope.audience !== 'admin',
+        canJoin: inWindow && !!link,
         joinOpensAt: new Date(start - JOIN_EARLY_MS),
         canReschedule: scheduled && now < start && (scope.audience !== 'student' || start - now >= (notice.get(r.tutorId) ?? 0)),
         canCancel: scheduled && (scope.audience !== 'student' || now < start),
         canComplete: scope.audience === 'tutor' && scheduled && now >= start,
-        canEditLink: scope.audience === 'tutor' && scheduled && now < end,
+        canEditLink: scope.audience === 'tutor' && open,
       };
     });
-  }
-
-  private tabWhere(tab: string, zone: string, now: Date): Prisma.LiveClassWhereInput {
-    const today = localDate(now.getTime(), zone);
-    const from = new Date(startOfDay(today, zone));
-    const until = new Date(startOfDay(addDays(today, 1), zone));
-    if (tab === 'today') return { status: { not: 'CANCELLED' }, startAt: { gte: from, lt: until } };
-    if (tab === 'upcoming') return { status: 'SCHEDULED', startAt: { gte: until } };
-    if (tab === 'completed') return { status: 'COMPLETED' };
-    if (tab === 'cancelled') return { status: 'CANCELLED' };
-    // Before today and never confirmed: not counted as completed until the tutor says so.
-    return { status: 'SCHEDULED', startAt: { lt: from } };
   }
 
   private zone(value?: string): string {

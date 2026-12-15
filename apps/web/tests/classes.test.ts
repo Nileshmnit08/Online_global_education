@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, addMonths, dateTimeRange, dayKey, dayLabel, durationOf, monthGrid, statusLabel } from '../src/lib/classes';
+import { calendarFile, historyError } from '../src/lib/classes';
 
 describe('class dates', () => {
   it('puts an instant on the calendar day of the viewer’s time zone', () => {
@@ -48,5 +49,18 @@ describe('class status', () => {
     expect(statusLabel(base)).toBe('Scheduled');
     expect(statusLabel({ ...base, inProgress: true })).toBe('In progress');
     expect(statusLabel({ ...base, awaitingReview: true })).toBe('Not yet marked');
+  });
+});
+
+describe('calendar file and history errors', () => {
+  it('escapes text, uses UTC and leaves the meeting link out', () => {
+    const file = calendarFile({ id: 'c1', title: 'Algebra; part 1, intro', courseTitle: 'Maths', startAt: '2026-12-16T10:30:00.000Z', endAt: '2026-12-16T11:30:00.000Z', meetingUrl: 'https://meet.example.test/x' } as never, new Date('2026-12-14T00:00:00Z'));
+    expect(file).toContain('DTSTART:20261216T103000Z\r\nDTEND:20261216T113000Z');
+    expect(file).toContain('SUMMARY:Algebra\\; part 1\\, intro');
+    expect(file).not.toContain('meet.example');
+  });
+  it('separates unavailable from other failures', () => {
+    expect(historyError({ status: 503 })).toBe('Class history is temporarily unavailable.');
+    expect(historyError({ status: 500 })).toBe('Unable to load class history. Please try again.');
   });
 });

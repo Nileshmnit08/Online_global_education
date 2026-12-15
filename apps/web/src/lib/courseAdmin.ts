@@ -8,6 +8,7 @@ export interface AdminCourseRow {
   courseCode: string | null;
   title: string;
   status: CourseStatus;
+  underReview?: boolean;
   subjectName: string | null;
   category: string | null;
   levelName: string | null;
@@ -35,8 +36,10 @@ export interface AdminLesson {
   lessonType: string;
   durationMinutes: number;
   isPreview: boolean;
+  isMandatory?: boolean;
   learningObjectives: string[];
   contentBlocks: ContentBlock[];
+  resources?: { resourceId: string; title: string; url: string | null; scanStatus: string }[];
 }
 export interface AdminModule { id: string; title: string; description: string | null; lessons: AdminLesson[] }
 
@@ -70,22 +73,55 @@ export interface CourseOptions {
 }
 
 export interface CourseSummary {
-  courses: { total: number; published: number; draft: number; archived: number };
+  courses: { total: number; published: number; draft: number; archived: number; underReview?: number };
+  enrolments?: number;
   pendingReview: number;
   students: number;
   tutors: number;
   recent: { id: string; title: string; status: CourseStatus; updatedAt: string }[];
 }
 
+/** A tutor who may be assigned, as /admin/courses/tutors describes them. */
+export interface AssignableTutor {
+  id: string;
+  name: string;
+  headline: string | null;
+  experienceYears: number;
+  expertise: string[];
+  services: string[];
+  courses: { id: string; title: string; status: CourseStatus }[];
+  availability: { weekday: number; startTime: string; endTime: string; timezone: string }[];
+}
+
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+/** Weekly windows as short text, for example "Mon 09:00–11:00". */
+export const availabilityText = (windows: AssignableTutor['availability']) =>
+  windows.map((w) => `${DAYS[w.weekday % 7]} ${w.startTime.slice(0, 5)}–${w.endTime.slice(0, 5)}`).join(', ');
+
+/** A link a learner can safely be sent to. */
+export const isWebLink = (value: string) => {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 export const PAGE_SIZE = 10;
 
-export interface ListFilters { search: string; status: string; category: string; page: number }
+export interface ListFilters {
+  search: string; status: string; category: string; page: number;
+  subjectId?: string; educationLevelId?: string; tutorId?: string;
+}
 
-export function listPath({ search, status, category, page }: ListFilters): string {
+export function listPath({ search, status, category, page, subjectId, educationLevelId, tutorId }: ListFilters): string {
   const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
   if (search) params.set('search', search);
   if (status) params.set('status', status);
   if (category) params.set('category', category);
+  if (subjectId) params.set('subjectId', subjectId);
+  if (educationLevelId) params.set('educationLevelId', educationLevelId);
+  if (tutorId) params.set('tutorId', tutorId);
   return `/admin/courses?${params}`;
 }
 

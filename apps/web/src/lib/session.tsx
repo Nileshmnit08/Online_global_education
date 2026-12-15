@@ -1,6 +1,6 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, applyAuth, ApiError, refreshSession, setAuthListener, type AuthResult } from './api';
 
@@ -29,7 +29,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<Status>('loading');
   const [auth, setAuth] = useState<AuthResult | null>(null);
-  const [name, setName] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const restore = useCallback(() => {
@@ -51,7 +50,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         timer.current = setTimeout(() => void refreshSession().catch(() => {}), delay);
       } else {
         localStorage.removeItem(HINT);
-        setName('');
         queryClient.clear();
       }
     });
@@ -61,13 +59,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [queryClient, restore]);
 
   const userId = auth?.user.id;
-  useEffect(() => {
-    if (userId) api<{ profile: Names | null }>('/users/me/profile').then((a) => setName(fullName(a.profile ?? {}))).catch(() => {});
-  }, [userId]);
+  // Under the same key pages use for their own details, so one request serves both.
+  const account = useQuery({
+    queryKey: [userId, '/users/me/profile'],
+    queryFn: ({ signal }) => api<{ profile: Names | null }>('/users/me/profile', { signal }),
+    enabled: !!userId,
+  });
+  const name = fullName(account.data?.profile ?? {});
 
   const saveProfile = async (patch: Record<string, unknown>) => {
-    const saved = await api<Names>('/users/me/profile', { method: 'PUT', body: JSON.stringify(patch) });
-    setName(fullName(saved));
+    await api<Names>('/users/me/profile', { method: 'PUT', body: JSON.stringify(patch) });
     await queryClient.invalidateQueries();
   };
 

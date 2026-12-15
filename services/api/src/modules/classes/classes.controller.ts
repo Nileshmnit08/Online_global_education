@@ -28,6 +28,11 @@ export class StudentClassesController {
     return this.classes.summary(await this.scope(user), query.timezone);
   }
 
+  @Get('filters')
+  async filters(@CurrentUser() user: AuthenticatedUser) {
+    return this.classes.filters(await this.scope(user));
+  }
+
   @Get('options')
   @ApiOperation({ summary: 'Courses and tutors the student can book' })
   async options(@CurrentUser() user: AuthenticatedUser) {
@@ -86,6 +91,11 @@ export class TutorClassesController {
   @Get('summary')
   async summary(@CurrentUser() user: AuthenticatedUser, @Query() query: TimeZoneQueryDto) {
     return this.classes.summary(await this.scope(user), query.timezone);
+  }
+
+  @Get('filters')
+  async filters(@CurrentUser() user: AuthenticatedUser) {
+    return this.classes.filters(await this.scope(user));
   }
 
   @Get('options')
@@ -150,8 +160,7 @@ export class AdminClassesController {
 
   @Get('filters')
   async filters(@CurrentUser() user: AuthenticatedUser) {
-    await this.scope(user);
-    return this.classes.filters();
+    return this.classes.filters(await this.scope(user));
   }
 
   @Get()

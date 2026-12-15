@@ -19,6 +19,7 @@ import { CurrentUser, Public } from '../../../common/decorators/auth.decorators'
 import { RequestContextMeta } from '../identity.service';
 import { AuthenticatedUser } from '../interfaces/identity.interfaces';
 import {
+  ChangePasswordDto,
   ForgotPasswordDto,
   ResetPasswordDto,
   SendRecoveryOtpDto,
@@ -103,6 +104,15 @@ export class PasswordRecoveryController {
     @Req() req: Request,
   ): Promise<RecoveryOtpVerifiedView> {
     return this.recoveryService.verifyRecoveryOtp(dto, this.getMeta(req));
+  }
+
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('change')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Change own password; other sessions are signed out' })
+  async change(@CurrentUser() user: AuthenticatedUser, @Body() dto: ChangePasswordDto, @Req() req: Request) {
+    return this.recoveryService.changePassword(user, dto, this.getMeta(req));
   }
 
   @ApiBearerAuth()

@@ -168,7 +168,7 @@ function MarksAndFeedback({ ctx, onDone }: { ctx: SubmissionContext; onDone: (n:
           <TutorFeedbackEditor feedback={feedback} onFeedback={setFeedback} notes={notes} onNotes={setNotes} feedbackError={errors.feedback} notesError={errors.notes} />
         </div>
       </Card>
-      <p className="text-xs text-slate-600">Saving a draft is not offered: the system cannot edit or publish a saved draft, so a draft would block the evaluation permanently. Publishing is final.</p>
+      <p className="text-xs text-slate-600">Saving a draft is not offered on this screen. Publishing is final: a published evaluation cannot be changed.</p>
       {serverError && !confirming && <p role="alert" className="text-sm font-semibold text-red-700">{serverError}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="accent">Review and publish</Button>

@@ -30,6 +30,7 @@ import { TutorsService } from './tutors.service';
 
 @ApiTags('Tutor Onboarding & Professional Profile')
 @ApiBearerAuth()
+@Roles('TUTOR', 'TEACHER')
 @Controller('api/v1/tutors/me')
 export class TutorsController {
   constructor(private readonly tutorsService: TutorsService) {}
@@ -109,6 +110,12 @@ export class TutorsController {
     @Body() dto: UpdateTutorExperienceDto,
   ) {
     return this.tutorsService.updateExperience(user.userId, id, dto);
+  }
+
+  @Delete('experience/:id')
+  @ApiOperation({ summary: 'Remove teaching experience' })
+  removeExperience(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.tutorsService.removeExperience(user.userId, id);
   }
 
   @Get('expertise')

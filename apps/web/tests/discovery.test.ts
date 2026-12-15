@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  cataloguePath, enrolmentFor, enrolProblem, filterQuery, outcomesOf, parseFilters, subjectGroups, tutorsOf,
+  cataloguePath, enrolmentFor, enrolProblem, filterQuery, outcomesOf, languageName, parseFilters, previewText, subjectGroups, tutorsOf,
   type CatalogueCourse, type CourseTutor, type Filters,
 } from '../src/lib/discovery';
 
@@ -66,5 +66,26 @@ describe('enrolment', () => {
     const id = '00000000-0000-4000-8000-000000000001';
     expect(enrolProblem(`Missing required prerequisite course: ${id}`)).toEqual({ message: 'You need to take a prerequisite course before this one.', prerequisiteId: id });
     expect(enrolProblem('Student is already enrolled in this course').prerequisiteId).toBeNull();
+  });
+});
+
+describe('course discovery: level, language, tutor and sort', () => {
+  const tutorId = '44444444-4444-4444-8444-444444444444';
+  const filters = { search: '', subjectId: '', difficulty: '', page: 1, levelId: tutorId, language: 'es', tutorId, sort: 'title' };
+
+  it('keeps them in the address and sends them to the catalogue', () => {
+    expect(parseFilters(new URLSearchParams(filterQuery(filters)))).toEqual(filters);
+    const sent = new URLSearchParams(cataloguePath(filters).split('?')[1]);
+    expect([sent.get('educationLevelId'), sent.get('languageCode'), sent.get('tutorId'), sent.get('sort'), sent.get('status')]).toEqual([tutorId, 'es', tutorId, 'title', 'PUBLISHED']);
+  });
+
+  it('drops values the API would reject', () => {
+    const bad = parseFilters(new URLSearchParams('grade=1&lang=<b>&tutor=me&sort=popular'));
+    expect([bad.levelId, bad.language, bad.tutorId, bad.sort]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it('names languages and reads preview text', () => {
+    expect(languageName('es')).toBe('Spanish');
+    expect(previewText({ id: 'l', title: 't', lessonType: 'TEXT', durationMinutes: 0, contentBlocks: [{ contentPayload: { text: 'One' } }, { contentPayload: { url: 'x' } }, { contentPayload: { text: 'Two' } }] })).toBe('One\n\nTwo');
   });
 });

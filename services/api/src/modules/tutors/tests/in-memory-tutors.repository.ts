@@ -91,6 +91,17 @@ export class InMemoryTutorsRepository implements ITutorsRepository {
     return matched;
   }
 
+  async getProfileSections(tutorId: string) {
+    return {
+      categories: await this.getTutorCategories(tutorId),
+      qualifications: await this.listQualifications(tutorId),
+      experiences: await this.listExperiences(tutorId),
+      expertise: await this.listExpertise(tutorId),
+      languages: await this.listLanguages(tutorId),
+      documents: await this.listDocuments(tutorId),
+    };
+  }
+
   async getTutorCategories(tutorId: string): Promise<TutorCategoryRecord[]> {
     return this.tutorCategoryMap.get(tutorId) ?? [];
   }
@@ -128,6 +139,10 @@ export class InMemoryTutorsRepository implements ITutorsRepository {
 
   async listExperiences(tutorId: string): Promise<TutorExperienceRecord[]> {
     return Array.from(this.experiences.values()).filter((e) => e.tutorId === tutorId);
+  }
+
+  async deleteExperience(id: string): Promise<void> {
+    this.experiences.delete(id);
   }
 
   async findExperienceById(id: string): Promise<TutorExperienceRecord | null> {

@@ -214,7 +214,7 @@ describe('EDU-023: Student Notifications & Announcements API Integration Tests',
     await request(app.getHttpServer())
       .get(`/api/v1/students/me/notifications/${notification.id}`)
       .set('Authorization', `Bearer ${studentBToken}`)
-      .expect(403);
+      .expect(404); // the same answer as for one that does not exist
 
     await request(app.getHttpServer())
       .post(`/api/v1/students/me/notifications/${notification.id}/read`)

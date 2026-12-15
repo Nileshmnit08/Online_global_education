@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
+import { fromStoredDecision, toStoredDecision } from './review-decision';
 import {
   ContentAccessRuleRecord,
   ContentAuditLogRecord,
@@ -48,6 +49,18 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     if (filter.educationLevelId) where.educationLevelId = filter.educationLevelId;
     if (filter.languageCode) where.languageCode = filter.languageCode;
     if (filter.difficultyLevel) where.difficultyLevel = filter.difficultyLevel;
+    if (filter.tutorId) {
+      // Only links a visitor can already see on the tutor's public record.
+      const links = await this.prisma.tutorSubjectExpertise.findMany({
+        where: {
+          tutorId: filter.tutorId,
+          courseId: { not: null },
+          tutor: { verificationStatus: 'APPROVED', publicSettings: { publicationStatus: 'PUBLISHED' } },
+        },
+        select: { courseId: true },
+      });
+      where.id = { in: links.map((l) => l.courseId) };
+    }
     if (filter.search) {
       where.OR = [
         { title: { contains: filter.search, mode: 'insensitive' } },
@@ -61,7 +74,10 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
         where,
         skip: (page - 1) * limit,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy:
+          filter.sort === 'title' ? [{ title: 'asc' }, { id: 'asc' }]
+          : filter.sort === 'shortest' ? [{ estimatedDurationHours: 'asc' }, { title: 'asc' }]
+          : [{ createdAt: 'desc' }, { id: 'asc' }],
         include: {
           subject: true,
           educationLevel: true,
@@ -70,7 +86,8 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
             include: {
               modules: {
                 include: {
-                  lessons: true,
+                  // Only what the counts need: a lesson with no author would otherwise fail the whole request.
+                  lessons: { select: { isPreview: true } },
                 },
               },
             },
@@ -116,18 +133,33 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     return { items, total };
   }
 
+  async listPublishedLanguages(): Promise<string[]> {
+    const rows = await this.prisma.course.findMany({
+      where: { status: 'PUBLISHED' },
+      distinct: ['languageCode'],
+      select: { languageCode: true },
+      orderBy: { languageCode: 'asc' },
+    });
+    return rows.map((r) => r.languageCode);
+  }
+
   async getCourseCatalogueItem(courseId: string): Promise<CourseCatalogueItem | null> {
     const row = await this.prisma.course.findUnique({
       where: { id: courseId },
       include: {
         subject: true,
         educationLevel: true,
+        prerequisites: {
+          where: { requirementType: 'REQUIRED' },
+          include: { prerequisiteCourse: { select: { id: true, title: true, status: true } } },
+        },
         versions: {
           orderBy: { versionNumber: 'desc' },
           include: {
             modules: {
               include: {
-                lessons: true,
+                // Only what the counts need: a lesson with no author would otherwise fail the whole request.
+                lessons: { select: { isPreview: true } },
               },
             },
           },
@@ -166,6 +198,7 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
       moduleCount: modules.length,
       lessonCount: lessons.length,
       previewLessonCount: lessons.filter((l) => l.isPreview).length,
+      prerequisites: row.prerequisites.map(({ prerequisiteCourse: p }) => ({ id: p.id, title: p.status === 'PUBLISHED' ? p.title : null })),
     };
   }
 
@@ -635,7 +668,7 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
         contentId: input.contentId,
         courseVersionId: input.courseVersionId ?? null,
         submittedBy: input.submittedBy,
-        decision: input.decision,
+        decision: toStoredDecision(input.decision),
         reviewNotes: input.reviewNotes ?? null,
       },
     });
@@ -650,7 +683,7 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     const where: Record<string, unknown> = {};
     if (filter.contentType) where.contentType = filter.contentType;
     if (filter.contentId) where.contentId = filter.contentId;
-    if (filter.decision) where.decision = filter.decision;
+    if (filter.decision) where.decision = toStoredDecision(filter.decision);
     const rows = await this.prisma.contentPublicationReview.findMany({
       where,
       orderBy: { submittedAt: 'desc' },
@@ -669,7 +702,7 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
   ): Promise<ContentPublicationReviewRecord> {
     const row = await this.prisma.contentPublicationReview.update({
       where: { id: reviewId },
-      data: patch,
+      data: { ...patch, decision: toStoredDecision(patch.decision) },
     });
     return this.mapReview(row);
   }
@@ -723,6 +756,14 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
       },
     });
     return this.mapAccessRule(created);
+  }
+
+  async resequenceLessons(lessonIds: string[]): Promise<void> {
+    // Positions are unique within a module, so every lesson first moves out of the way.
+    await this.prisma.$transaction([
+      ...lessonIds.map((id, i) => this.prisma.courseLesson.update({ where: { id }, data: { sequenceNumber: -(i + 1) } })),
+      ...lessonIds.map((id, i) => this.prisma.courseLesson.update({ where: { id }, data: { sequenceNumber: i + 1 } })),
+    ]);
   }
 
   async appendAuditLog(input: {
@@ -949,7 +990,7 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
       courseVersionId: row.courseVersionId,
       submittedBy: row.submittedBy,
       reviewedBy: row.reviewedBy,
-      decision: row.decision,
+      decision: fromStoredDecision(row.decision) as ContentPublicationReviewRecord['decision'],
       reviewNotes: row.reviewNotes,
       submittedAt: row.submittedAt,
       reviewedAt: row.reviewedAt,

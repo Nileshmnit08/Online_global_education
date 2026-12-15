@@ -153,6 +153,9 @@ export class NotificationsService {
     deepLinkReference?: string | null;
     sendPush?: boolean;
     sendEmail?: boolean;
+    expiresAt?: Date | null;
+    /** The switch that controls this message, when it is narrower than its category. Unset, the category's applies. */
+    preferenceCategory?: NotificationCategory;
   }) {
     if (input.idempotencyKey) {
       const existing = await this.repo.findByIdempotencyKey(input.idempotencyKey);
@@ -178,10 +181,14 @@ export class NotificationsService {
       priority: input.priority ?? 'MEDIUM',
       deepLinkType: input.deepLinkType ?? null,
       deepLinkReference: input.deepLinkReference ?? null,
-      expiresAt: null,
+      expiresAt: input.expiresAt ?? null,
     });
 
-    if (input.priority !== 'CRITICAL' && (await this.mutedCategories(input.recipientUserId)).has(input.category)) {
+    const muted = await this.mutedCategories(input.recipientUserId);
+    const prefs = await this.repo.listPreferences(input.recipientUserId);
+    const own = input.preferenceCategory;
+    const chosen = own && prefs.some((p) => p.notificationCategory === own && p.channel === 'IN_APP') ? own : input.category;
+    if (input.priority !== 'CRITICAL' && muted.has(chosen)) {
       notification = await this.repo.updateNotification(notification.id, { archivedAt: new Date() });
     }
 
@@ -196,7 +203,6 @@ export class NotificationsService {
       failureReason: null,
     });
 
-    const prefs = await this.repo.listPreferences(input.recipientUserId);
     const isChannelEnabled = (channel: 'PUSH' | 'EMAIL') => {
       if (input.category === 'SECURITY') return true;
       const pref = prefs.find(
@@ -205,7 +211,7 @@ export class NotificationsService {
       return pref ? pref.enabled : true;
     };
 
-    if (input.sendPush !== false && isChannelEnabled('PUSH')) {
+    if (input.sendPush !== false && this.pushProvider.available !== false && isChannelEnabled('PUSH')) {
       const tokens = await this.repo.listActiveDeviceTokens(input.recipientUserId);
       // Lock-screen safe generic preview
       const previewBody =
@@ -217,12 +223,10 @@ export class NotificationsService {
       }
     }
 
-    if (input.sendEmail && recipient.email && isChannelEnabled('EMAIL')) {
-      const emailRes = await this.emailProvider.sendEmail({
-        toEmail: recipient.email,
-        subject: input.title,
-        bodyText: input.message,
-      });
+    if (input.sendEmail && this.emailProvider.available !== false && recipient.email && isChannelEnabled('EMAIL')) {
+      const emailRes = await this.emailProvider
+        .sendEmail({ toEmail: recipient.email, subject: input.title, bodyText: input.message })
+        .catch((error) => ({ success: false as const, providerMessageId: undefined, error: String(error).slice(0, 200) }));
       await this.repo.createDeliveryAttempt({
         notificationId: notification.id,
         deliveryChannel: 'EMAIL',
@@ -423,8 +427,9 @@ export class NotificationsService {
     if (!item) {
       throw new NotFoundException('Notification not found');
     }
+    // The same answer as for one that does not exist.
     if (item.recipientUserId !== userId) {
-      throw new ForbiddenException('Cannot access another user’s notification');
+      throw new NotFoundException('Notification not found');
     }
     return item;
   }

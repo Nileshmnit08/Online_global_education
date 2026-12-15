@@ -73,6 +73,8 @@ export interface CourseCatalogueItem {
   moduleCount: number;
   lessonCount: number;
   previewLessonCount: number;
+  /** On a course's own record only. The title is null when the required course is not published. */
+  prerequisites?: { id: string; title: string | null }[];
   thumbnailUrl?: string | null;
   assignedTutorIds?: string[];
 }
@@ -87,6 +89,7 @@ export interface CourseCatalogueFilter {
   languageCode?: string;
   difficultyLevel?: string;
   tutorId?: string;
+  sort?: 'newest' | 'title' | 'shortest';
   status?: string;
   institutionId?: string;
   includeUnpublished?: boolean;
@@ -264,6 +267,8 @@ export interface SignedDownloadResult {
 export interface LearningContentRepository {
   // Catalogue & Courses
   listCatalogueCourses(filter: CourseCatalogueFilter): Promise<{ items: CourseCatalogueItem[]; total: number }>;
+  /** Language codes that have at least one published course. */
+  listPublishedLanguages(): Promise<string[]>;
   getCourseCatalogueItem(courseId: string): Promise<CourseCatalogueItem | null>;
   isUserEnrolledInCourse(userId: string, courseId: string): Promise<boolean>;
   isTutorAssignedToCourse(userId: string, courseId: string): Promise<boolean>;
@@ -431,6 +436,8 @@ export interface LearningContentRepository {
   ): Promise<ContentPublicationReviewRecord>;
 
   getAccessRule(courseId: string, courseVersionId?: string | null): Promise<ContentAccessRuleRecord | null>;
+  /** Puts a module's lessons in the given order, all at once. */
+  resequenceLessons(lessonIds: string[]): Promise<void>;
   upsertAccessRule(input: {
     courseId: string;
     courseVersionId?: string | null;

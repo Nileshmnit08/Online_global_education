@@ -1,0 +1,879 @@
+{
+  "id": "EDU-CATALOG-001",
+  "version": 1,
+  "status": "PREVIEW_AWAITING_APPROVAL",
+  "pathwayCode": "SCHOOL_STD",
+  "notes": "Proposed content. Grade numbers are US-style. markets, grade range, objectives and outcomes have no column yet and are not written by the seed.",
+  "subjects": [
+    {
+      "code": "MATHEMATICS",
+      "name": "Mathematics",
+      "subjectCategory": "Academic Foundation"
+    },
+    {
+      "code": "ENGLISH",
+      "name": "English",
+      "subjectCategory": "Academic Foundation"
+    },
+    {
+      "code": "PHYSICS",
+      "name": "Physics",
+      "subjectCategory": "Academic Foundation"
+    },
+    {
+      "code": "CHEMISTRY",
+      "name": "Chemistry",
+      "subjectCategory": "Academic Foundation"
+    },
+    {
+      "code": "BIOLOGY",
+      "name": "Biology",
+      "subjectCategory": "Academic Foundation"
+    },
+    {
+      "code": "SCIENCE",
+      "name": "Science",
+      "subjectCategory": "Academic Foundation"
+    },
+    {
+      "code": "ARTIFICIAL_INTELLIGENCE",
+      "name": "Artificial Intelligence",
+      "subjectCategory": "Technology and AI"
+    },
+    {
+      "code": "COMPUTING",
+      "name": "Computing",
+      "subjectCategory": "Technology and AI"
+    },
+    {
+      "code": "ROBOTICS",
+      "name": "Robotics",
+      "subjectCategory": "Technology and AI"
+    },
+    {
+      "code": "DATA_SCIENCE",
+      "name": "Data Science",
+      "subjectCategory": "Technology and AI"
+    },
+    {
+      "code": "FINANCIAL_LITERACY",
+      "name": "Financial Literacy",
+      "subjectCategory": "Life and Career Skills"
+    },
+    {
+      "code": "COMMUNICATION",
+      "name": "Communication",
+      "subjectCategory": "Life and Career Skills"
+    },
+    {
+      "code": "THINKING_SKILLS",
+      "name": "Thinking Skills",
+      "subjectCategory": "Life and Career Skills"
+    },
+    {
+      "code": "BUSINESS",
+      "name": "Business",
+      "subjectCategory": "Life and Career Skills"
+    },
+    {
+      "code": "DIGITAL_LITERACY",
+      "name": "Digital Literacy",
+      "subjectCategory": "Life and Career Skills"
+    },
+    {
+      "code": "DESIGN",
+      "name": "Design",
+      "subjectCategory": "Life and Career Skills"
+    }
+  ],
+  "educationLevels": [
+    {
+      "code": "PRIMARY",
+      "name": "Primary (Grades 3-5)",
+      "gradeMin": 3,
+      "gradeMax": 5,
+      "sequence": 1
+    },
+    {
+      "code": "MIDDLE",
+      "name": "Middle School (Grades 6-8)",
+      "gradeMin": 6,
+      "gradeMax": 8,
+      "sequence": 2
+    },
+    {
+      "code": "HIGH",
+      "name": "High School (Grades 9-12)",
+      "gradeMin": 9,
+      "gradeMax": 12,
+      "sequence": 3
+    }
+  ],
+  "courses": [
+    {
+      "courseCode": "OGE-001",
+      "slug": "mathematics-mastery",
+      "title": "Mathematics Mastery",
+      "description": "Builds confidence with number, fractions, measurement and early algebra through worked examples and practice.",
+      "category": "Academic Foundation",
+      "subjectCode": "MATHEMATICS",
+      "educationLevelCode": "PRIMARY",
+      "gradeMin": 3,
+      "gradeMax": 8,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 40,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Calculate fluently with whole numbers, fractions and decimals",
+        "Solve multi-step word problems",
+        "Explain the reasoning behind a method"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Mathematics Mastery."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-002",
+      "slug": "advanced-mathematics-and-algebra",
+      "title": "Advanced Mathematics & Algebra",
+      "description": "Linear and quadratic equations, functions and graphs, with an emphasis on modelling real situations.",
+      "category": "Academic Foundation",
+      "subjectCode": "MATHEMATICS",
+      "educationLevelCode": "MIDDLE",
+      "gradeMin": 7,
+      "gradeMax": 10,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "INTERMEDIATE",
+      "estimatedDurationHours": 40,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Solve linear and quadratic equations",
+        "Read and sketch graphs of functions",
+        "Model a situation with an equation"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Advanced Mathematics & Algebra."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-001"
+      ]
+    },
+    {
+      "courseCode": "OGE-003",
+      "slug": "geometry-and-trigonometry",
+      "title": "Geometry & Trigonometry",
+      "description": "Shape, proof, similarity and the trigonometry of triangles, applied to measurement problems.",
+      "category": "Academic Foundation",
+      "subjectCode": "MATHEMATICS",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 9,
+      "gradeMax": 11,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "INTERMEDIATE",
+      "estimatedDurationHours": 36,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Write a short geometric proof",
+        "Use similarity and congruence",
+        "Solve triangles with trigonometric ratios"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Geometry & Trigonometry."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-002"
+      ]
+    },
+    {
+      "courseCode": "OGE-004",
+      "slug": "calculus-and-advanced-mathematics",
+      "title": "Calculus & Advanced Mathematics",
+      "description": "Limits, differentiation and integration, with applications to rates of change and area.",
+      "category": "Academic Foundation",
+      "subjectCode": "MATHEMATICS",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 11,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "ADVANCED",
+      "estimatedDurationHours": 48,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Differentiate and integrate common functions",
+        "Apply derivatives to optimisation",
+        "Interpret an integral in context"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Calculus & Advanced Mathematics."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-002",
+        "OGE-003"
+      ]
+    },
+    {
+      "courseCode": "OGE-005",
+      "slug": "english-reading-and-comprehension",
+      "title": "English Reading & Comprehension",
+      "description": "Guided reading of fiction and non-fiction to build vocabulary, inference and summary skills.",
+      "category": "Academic Foundation",
+      "subjectCode": "ENGLISH",
+      "educationLevelCode": "PRIMARY",
+      "gradeMin": 3,
+      "gradeMax": 8,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 32,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Identify main ideas and supporting detail",
+        "Draw inferences from a text",
+        "Work out word meaning from context"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for English Reading & Comprehension."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-006",
+      "slug": "academic-writing-and-essay-skills",
+      "title": "Academic Writing & Essay Skills",
+      "description": "Planning, drafting and revising essays with a clear argument, evidence and referencing.",
+      "category": "Academic Foundation",
+      "subjectCode": "ENGLISH",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 7,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "INTERMEDIATE",
+      "estimatedDurationHours": 30,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Plan an essay around a thesis",
+        "Support claims with cited evidence",
+        "Revise for clarity and accuracy"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Academic Writing & Essay Skills."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-005"
+      ]
+    },
+    {
+      "courseCode": "OGE-007",
+      "slug": "physics-and-problem-solving",
+      "title": "Physics & Problem Solving",
+      "description": "Forces, energy, waves and electricity, taught through structured problem solving.",
+      "category": "Academic Foundation",
+      "subjectCode": "PHYSICS",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 9,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "INTERMEDIATE",
+      "estimatedDurationHours": 40,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Choose and apply the right physical law",
+        "Work consistently with units",
+        "Interpret experimental data"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Physics & Problem Solving."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-002"
+      ]
+    },
+    {
+      "courseCode": "OGE-008",
+      "slug": "chemistry-mastery",
+      "title": "Chemistry Mastery",
+      "description": "Atomic structure, bonding, reactions and quantitative chemistry.",
+      "category": "Academic Foundation",
+      "subjectCode": "CHEMISTRY",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 9,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "INTERMEDIATE",
+      "estimatedDurationHours": 40,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Balance chemical equations",
+        "Carry out mole calculations",
+        "Relate structure and bonding to properties"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Chemistry Mastery."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-002"
+      ]
+    },
+    {
+      "courseCode": "OGE-009",
+      "slug": "biology-and-life-sciences",
+      "title": "Biology & Life Sciences",
+      "description": "Cells, genetics, physiology, evolution and ecosystems.",
+      "category": "Academic Foundation",
+      "subjectCode": "BIOLOGY",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 9,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "INTERMEDIATE",
+      "estimatedDurationHours": 40,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Describe cell structure and function",
+        "Predict simple inheritance outcomes",
+        "Evaluate a biological investigation"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Biology & Life Sciences."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-010"
+      ]
+    },
+    {
+      "courseCode": "OGE-010",
+      "slug": "science-foundation",
+      "title": "Science Foundation",
+      "description": "An introduction to living things, materials, forces and Earth science through observation and simple experiments.",
+      "category": "Academic Foundation",
+      "subjectCode": "SCIENCE",
+      "educationLevelCode": "PRIMARY",
+      "gradeMin": 3,
+      "gradeMax": 8,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 32,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Ask questions that can be tested",
+        "Record and compare observations",
+        "Explain findings in everyday language"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Science Foundation."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-011",
+      "slug": "ai-literacy-for-young-learners",
+      "title": "AI Literacy for Young Learners",
+      "description": "What artificial intelligence is, where children meet it, and how to use it safely and fairly.",
+      "category": "Technology and AI",
+      "subjectCode": "ARTIFICIAL_INTELLIGENCE",
+      "educationLevelCode": "PRIMARY",
+      "gradeMin": 3,
+      "gradeMax": 5,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 12,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Recognise AI in everyday tools",
+        "Explain that AI learns from examples and can be wrong",
+        "Follow safe and fair use rules"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for AI Literacy for Young Learners."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-012",
+      "slug": "ai-and-computational-thinking",
+      "title": "AI & Computational Thinking",
+      "description": "Decomposition, patterns, abstraction and algorithms, connected to how machine learning works.",
+      "category": "Technology and AI",
+      "subjectCode": "ARTIFICIAL_INTELLIGENCE",
+      "educationLevelCode": "MIDDLE",
+      "gradeMin": 6,
+      "gradeMax": 8,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 24,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Break a problem into steps",
+        "Spot patterns and design an algorithm",
+        "Describe how a model is trained on data"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for AI & Computational Thinking."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-013",
+      "slug": "artificial-intelligence-foundations",
+      "title": "Artificial Intelligence Foundations",
+      "description": "Core ideas of search, machine learning, evaluation and responsible use of AI.",
+      "category": "Technology and AI",
+      "subjectCode": "ARTIFICIAL_INTELLIGENCE",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 9,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "INTERMEDIATE",
+      "estimatedDurationHours": 36,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Compare rule-based and learned systems",
+        "Train and evaluate a simple model",
+        "Discuss bias, privacy and accountability"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Artificial Intelligence Foundations."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-015"
+      ]
+    },
+    {
+      "courseCode": "OGE-014",
+      "slug": "scratch-coding-and-game-design",
+      "title": "Scratch Coding & Game Design",
+      "description": "Block-based programming through designing and testing small games and stories.",
+      "category": "Technology and AI",
+      "subjectCode": "COMPUTING",
+      "educationLevelCode": "PRIMARY",
+      "gradeMin": 3,
+      "gradeMax": 7,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 20,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Use loops, conditions and events",
+        "Plan and build a playable game",
+        "Find and fix errors"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Scratch Coding & Game Design."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-015",
+      "slug": "python-programming",
+      "title": "Python Programming",
+      "description": "Text-based programming from first statements to functions, data structures and a small project.",
+      "category": "Technology and AI",
+      "subjectCode": "COMPUTING",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 8,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 36,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Write programs with functions and collections",
+        "Debug using error messages and tests",
+        "Complete a documented project"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Python Programming."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-016",
+      "slug": "robotics-and-automation",
+      "title": "Robotics & Automation",
+      "description": "Sensors, actuators and control, designed around simulated or kit-based robots.",
+      "category": "Technology and AI",
+      "subjectCode": "ROBOTICS",
+      "educationLevelCode": "MIDDLE",
+      "gradeMin": 6,
+      "gradeMax": 10,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 30,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Describe how sensors and actuators work together",
+        "Program a simple control loop",
+        "Test and improve a design"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Robotics & Automation."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-014"
+      ]
+    },
+    {
+      "courseCode": "OGE-017",
+      "slug": "cybersecurity-and-digital-safety",
+      "title": "Cybersecurity & Digital Safety",
+      "description": "Threats, passwords, networks and defensive habits, with a strictly defensive and ethical focus.",
+      "category": "Technology and AI",
+      "subjectCode": "COMPUTING",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 8,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 24,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Recognise common attacks such as phishing",
+        "Protect accounts and devices",
+        "Act ethically and report problems"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Cybersecurity & Digital Safety."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-018",
+      "slug": "data-science-foundations",
+      "title": "Data Science Foundations",
+      "description": "Collecting, cleaning, visualising and interpreting data with basic statistics.",
+      "category": "Technology and AI",
+      "subjectCode": "DATA_SCIENCE",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 9,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "INTERMEDIATE",
+      "estimatedDurationHours": 32,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Summarise a data set",
+        "Choose a suitable chart",
+        "Separate correlation from cause"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Data Science Foundations."
+      ],
+      "recommendedPrerequisiteCodes": [
+        "OGE-015"
+      ]
+    },
+    {
+      "courseCode": "OGE-019",
+      "slug": "financial-literacy-and-money-management",
+      "title": "Financial Literacy & Money Management",
+      "description": "Budgeting, saving, borrowing and risk, using country-neutral examples.",
+      "category": "Life and Career Skills",
+      "subjectCode": "FINANCIAL_LITERACY",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 7,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 18,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Build and keep a budget",
+        "Explain interest on savings and debt",
+        "Recognise financial scams"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Financial Literacy & Money Management."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-020",
+      "slug": "public-speaking-and-communication",
+      "title": "Public Speaking & Communication",
+      "description": "Structuring and delivering short talks, listening well and responding to feedback.",
+      "category": "Life and Career Skills",
+      "subjectCode": "COMMUNICATION",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 5,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 16,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Organise a talk for an audience",
+        "Use voice and body language deliberately",
+        "Give and use constructive feedback"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Public Speaking & Communication."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-021",
+      "slug": "critical-thinking-and-problem-solving",
+      "title": "Critical Thinking & Problem Solving",
+      "description": "Questioning claims, weighing evidence and solving unfamiliar problems systematically.",
+      "category": "Life and Career Skills",
+      "subjectCode": "THINKING_SKILLS",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 6,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 20,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Identify assumptions and weak arguments",
+        "Evaluate the reliability of a source",
+        "Apply a problem-solving strategy"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Critical Thinking & Problem Solving."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-022",
+      "slug": "entrepreneurship-and-business-basics",
+      "title": "Entrepreneurship & Business Basics",
+      "description": "From spotting a need to a simple business model, costs and a short pitch.",
+      "category": "Life and Career Skills",
+      "subjectCode": "BUSINESS",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 9,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 24,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Describe a customer problem and value proposition",
+        "Estimate costs and revenue",
+        "Present and defend an idea"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Entrepreneurship & Business Basics."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-023",
+      "slug": "digital-citizenship-and-online-safety",
+      "title": "Digital Citizenship & Online Safety",
+      "description": "Privacy, respectful behaviour, reliable information and getting help online.",
+      "category": "Life and Career Skills",
+      "subjectCode": "DIGITAL_LITERACY",
+      "educationLevelCode": "PRIMARY",
+      "gradeMin": 3,
+      "gradeMax": 8,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 10,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Protect personal information",
+        "Respond to cyberbullying and get help",
+        "Check whether information is trustworthy"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Digital Citizenship & Online Safety."
+      ],
+      "recommendedPrerequisiteCodes": []
+    },
+    {
+      "courseCode": "OGE-024",
+      "slug": "design-thinking-and-innovation",
+      "title": "Design Thinking & Innovation",
+      "description": "A practical cycle of empathy, definition, ideas, prototypes and testing.",
+      "category": "Life and Career Skills",
+      "subjectCode": "DESIGN",
+      "educationLevelCode": "HIGH",
+      "gradeMin": 7,
+      "gradeMax": 12,
+      "markets": [
+        "US",
+        "UK",
+        "EUROPE",
+        "AU",
+        "INTERNATIONAL"
+      ],
+      "difficultyLevel": "BEGINNER",
+      "estimatedDurationHours": 18,
+      "languageCode": "en",
+      "status": "DRAFT",
+      "learningObjectives": [
+        "Interview users and define a problem",
+        "Build a quick prototype",
+        "Improve it from test results"
+      ],
+      "expectedOutcomes": [
+        "Show these skills in an end-of-course task for Design Thinking & Innovation."
+      ],
+      "recommendedPrerequisiteCodes": []
+    }
+  ]
+}

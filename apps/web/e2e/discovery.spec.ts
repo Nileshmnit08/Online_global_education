@@ -236,3 +236,91 @@ test.describe('explore courses', () => {
     });
   }
 });
+
+test.describe('public discovery', () => {
+  const TUTOR = '44444444-4444-4444-8444-444444444444';
+  const LEVEL = '55555555-5555-4555-8555-555555555555';
+  const tutor = { tutorId: TUTOR, seoSlug: 'dr-rao', displayName: 'Dr Rao', headline: 'Physics teacher', biography: null, experienceYears: 8, verified: true, languages: ['en'], courseIds: [C1], subjectIds: [SUBJECT], teachingFormats: ['LIVE_ONLINE'], serviceTypes: ['ONE_TO_ONE'] };
+  const extras = {
+    '/discovery/tutors/search': { data: { tutors: [tutor], total: 1 } },
+    '/academic/levels': { data: { items: [{ id: LEVEL, name: 'Grade 8' }] } },
+    '/courses/catalogue': { data: { items: [course(C1, 'Mechanics')], total: 1, page: 1, limit: 12, languages: ['en', 'es'] } },
+  };
+
+  test('level, language, tutor and sort are sent, kept in the address, and cleared', async ({ page }) => {
+    const mock = await mockApi(page, extras, null);
+    await page.goto('/courses');
+    await expect(cards(page).filter({ hasText: 'Mechanics' })).toContainText('Tutor: Dr Rao');
+    await page.getByLabel('Academic level').selectOption(LEVEL);
+    await page.getByRole('main').getByLabel('Language', { exact: true }).selectOption({ label: 'Spanish' });
+    await page.getByLabel('Tutor').selectOption({ label: 'Dr Rao' });
+    await page.getByLabel('Sort by').selectOption('title');
+    await expect.poll(() => lastCatalogue(mock)).toMatchObject({ educationLevelId: LEVEL, languageCode: 'es', tutorId: TUTOR, sort: 'title', status: 'PUBLISHED' });
+    await expect(page).toHaveURL(new RegExp(`grade=${LEVEL}&lang=es&tutor=${TUTOR}&sort=title`));
+    await page.reload();
+    await expect(page.getByRole('main').getByLabel('Language', { exact: true })).toHaveValue('es');
+  });
+
+  test('a course page shows prerequisites, the free preview and a link to the tutor', async ({ page }) => {
+    await mockApi(page, {
+      ...extras,
+      '/discovery/tutors/dr-rao': { data: { tutorId: TUTOR, displayName: 'Dr Rao', headline: null, biography: null, verified: true, experienceYears: 8, city: null, qualifications: [], expertise: [{ subjectId: SUBJECT }], languages: [], publishedServices: [] } },
+      [`/courses/${C1}`]: { data: course(C1, 'Mechanics', { prerequisites: [{ id: C2, title: 'Optics' }, { id: 'x', title: null }] }) },
+      [`/courses/${C1}/content`]: { data: { modules: [{ id: 'm1', title: 'Motion', lessons: [
+        { id: 'l1', title: 'Free taster', lessonType: 'TEXT', durationMinutes: 5, isPreview: true, contentBlocks: [{ contentPayload: { text: 'Speed is distance over time.' } }] },
+        { id: 'l2', title: 'The rest', lessonType: 'TEXT', durationMinutes: 5, isPreview: false },
+      ] }] } },
+    }, null);
+    await page.goto(`/courses/${C1}`);
+    await expect(page.getByRole('link', { name: 'Optics' })).toHaveAttribute('href', `/courses/${C2}`);
+    await expect(page.getByText('A course that is not currently available')).toBeVisible();
+    await expect(page.getByText('Free preview')).toHaveCount(1);
+    await expect(page.getByText('Speed is distance over time.')).toBeHidden();
+    await page.getByText('Read the preview').click();
+    await expect(page.getByText('Speed is distance over time.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'View profile of Dr Rao' })).toHaveAttribute('href', '/tutors/dr-rao');
+    await expect(main(page).getByText('One to one')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Log in to enrol' })).toBeVisible();
+    // Moving on within the app keeps what was already loaded; the profile must cope with that.
+    await page.getByRole('link', { name: 'View profile of Dr Rao' }).click();
+    await expect(page).toHaveURL('/tutors/dr-rao');
+    await expect(page.getByRole('heading', { name: 'Dr Rao' })).toBeVisible();
+    await expect(main(page).getByText('Physics', { exact: true })).toBeVisible();
+  });
+
+  test('a signed-in student enrols on the course page itself', async ({ page }) => {
+    const mock = await mockApi(page, { ...extras, 'POST /enrolments/courses': { data: { id: 'e1' } } });
+    await page.goto(`/courses/${C1}`);
+    await page.getByRole('button', { name: 'Enrol in this course' }).click();
+    mock.replies['/enrolments/me/courses'] = { data: [{ id: 'e1', courseId: C1, status: 'ACTIVE', createdAt: '2026-01-01T00:00:00Z' }] };
+    await page.getByRole('button', { name: 'Confirm enrolment' }).click();
+    await expect(page.getByText('Enrolment confirmed. The course is now in My Courses.')).toBeVisible();
+    await expect(page.getByText('Mechanics · 2 lessons · 12 hours · Beginner level')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Continue browsing' })).toHaveAttribute('href', '/courses');
+    expect(mock.posts).toEqual([{ courseId: C1 }]);
+  });
+
+  test('a tutor profile shows its public facts and courses, and a hidden one says so', async ({ page }) => {
+    const mock = await mockApi(page, {
+      ...extras,
+      '/discovery/tutors/dr-rao': { data: { tutorId: TUTOR, displayName: 'Dr Rao', headline: 'Physics teacher', biography: 'I teach mechanics.', verified: true, experienceYears: 8, city: null, qualifications: [], expertise: [{ subjectId: SUBJECT }], languages: [{ languageCode: 'en' }], publishedServices: [{ id: 's1', serviceTitle: 'Weekly lesson', serviceDescription: null, serviceType: 'ONE_TO_ONE', teachingFormat: 'LIVE_ONLINE' }] } },
+    }, null);
+    await page.goto('/tutors/dr-rao');
+    await expect(page.getByRole('heading', { name: 'Dr Rao' })).toBeVisible();
+    for (const text of ['I teach mechanics.', 'Physics', 'Weekly lesson', 'One to one · Live online']) await expect(main(page).getByText(text).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Mechanics' })).toHaveAttribute('href', `/courses/${C1}`);
+    expect(mock.calls.find((u) => u.pathname.endsWith('/courses/catalogue'))!.searchParams.get('tutorId')).toBe(TUTOR);
+    await page.goto('/tutors/nobody');
+    await expect(page.getByText('This profile is not available')).toBeVisible();
+  });
+
+  test('the course and tutor pages fit a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await mockApi(page, extras, null);
+    for (const path of ['/courses', `/courses/${C1}`]) {
+      await page.goto(path);
+      await expect(main(page).getByText('Mechanics').first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
+    }
+  });
+});

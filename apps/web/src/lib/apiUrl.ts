@@ -1,7 +1,7 @@
 // Where next.config.ts proxies /api/v1/*. Read when the app is built, not when it runs.
 // Not a secret: it is the public address of the API.
 
-export const DEPLOYED_API_URL = 'https://api-brown-seven-35.vercel.app';
+export const DEPLOYED_API_URL = 'https://online-global-education-api.vercel.app';
 export const LOCAL_API_URL = 'http://localhost:3000';
 
 const PRIVATE_HOST = /^(localhost|0\.0\.0\.0|\[?::1\]?|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/i;

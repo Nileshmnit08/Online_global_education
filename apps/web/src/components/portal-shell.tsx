@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { canAccess, homeFor, portalsFor, type Portal } from '@/lib/access';
 import { NAV, PORTAL_LABEL } from '@/lib/nav';
+import { UNREAD_COUNT_PATH } from '@/hooks/account';
 import { useSession } from '@/lib/session';
 import { useApi } from './query';
 import { Brand, Button, cx, ErrorState, LoadingState } from './ui';
@@ -28,7 +29,7 @@ export function PortalGuard({ portal, children }: { portal: Portal; children: Re
 }
 
 function NotificationBell({ portal }: { portal: Portal }) {
-  const unread = useApi<{ unreadCount: number }>('/students/me/notifications');
+  const unread = useApi<{ unreadCount: number }>(UNREAD_COUNT_PATH);
   const count = unread.data?.unreadCount ?? 0;
   return (
     <Link href={`/${portal}/notifications`} aria-label={count ? `Notifications, ${count} unread` : 'Notifications'} className="relative flex size-11 items-center justify-center rounded-lg hover:bg-slate-100">
@@ -65,7 +66,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
       <div className={cx('px-1 py-2', mini && 'flex justify-center [&_span]:hidden')}><Brand light /></div>
       {!mini && <div className="rounded-lg bg-(--accent) px-3 py-2 text-sm font-bold text-white">{PORTAL_LABEL[portal]} Portal</div>}
       <nav aria-label={`${PORTAL_LABEL[portal]} navigation`} className="space-y-1">
-        {NAV[portal].map(({ slug, label, icon: Icon, soon }) => {
+        {NAV[portal].map(({ slug, label, icon: Icon, soon, preview }) => {
           const active = current?.slug === slug;
           if (soon) return (
             <span key={slug} aria-disabled="true" title={`${label} is not available yet`} className={cx('flex min-h-11 cursor-not-allowed items-center gap-3 rounded-lg px-3 text-sm text-slate-400', mini && 'justify-center')}>
@@ -75,10 +76,11 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
             </span>
           );
           return (
-            <Link key={slug} href={`/${portal}/${slug}`} aria-current={active ? 'page' : undefined} title={label} onClick={() => setDrawer(false)}
+            <Link key={slug} href={`/${portal}/${slug}`} aria-current={active ? 'page' : undefined} title={preview ? `${label} (coming soon)` : label} onClick={() => setDrawer(false)}
               className={cx('flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm', active ? 'bg-white/15 font-semibold text-white' : 'hover:bg-white/10', mini && 'justify-center')}>
               <Icon className="size-4 shrink-0" aria-hidden />
               <span className={cx(mini && 'sr-only')}>{label}</span>
+              {preview && <span className={cx('ml-auto whitespace-nowrap rounded bg-white/10 px-1.5 text-[10px] font-semibold', mini && 'sr-only')}>Coming soon</span>}
             </Link>
           );
         })}

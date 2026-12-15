@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 
 // EDU-WEB-014. The API is mocked with a small in-memory server, so these tests cover the web app's behaviour: what is
 // shown, what is sent, and that success is shown only after the API answers. The fixture data is for this file only.
@@ -62,6 +62,8 @@ async function start(page: Page, opts: Opts = {}) {
     if (path === '/users/me/profile' && m_ === 'PUT') { Object.assign(state.account.profile, body); return send(200, state.account.profile); }
     if (path === '/users/me/preferences' && m_ === 'GET') return send(200, state.prefs);
     if (path === '/users/me/preferences' && m_ === 'PUT') { Object.assign(state.prefs, body); return send(200, state.prefs); }
+    if (path === '/students/me/notifications/unread-count') return send(200, { unreadCount: opts.emptyNotifications ? 0 : unread() });
+    if (path === '/identity/password/change') return body.currentPassword === 'right-password-1' ? send(200, { changed: true }) : send(400, undefined, 'Your current password is not correct');
     if (path === '/students/me/notifications' && m_ === 'GET') return opts.failNotifications ? send(500, undefined, 'boom') : send(200, { notifications: opts.emptyNotifications ? [] : state.notes, unreadCount: opts.emptyNotifications ? 0 : unread() });
     if (path === '/students/me/notifications/read-all') { state.notes.forEach((n) => { n.readAt ??= NOW; }); return send(201, { updatedCount: 3, unreadCount: 0 }); }
     if ((m = path.match(/^\/students\/me\/notifications\/([^/]+)\/(read|unread)$/))) {
@@ -278,12 +280,34 @@ test.describe('account settings and security', () => {
     await expect(main(page).getByRole('checkbox')).toHaveCount(0);
   });
 
-  test('security: no password form exists; recovery and sign-out-everywhere are explained and confirmed', async ({ page }) => {
+  test('security: the password is changed only when the API accepts the current one', async ({ page }) => {
     const { hits } = await start(page);
     await settle(page, '/tutor/settings/security');
-    await expect(main(page).locator('input[type=password]')).toHaveCount(0);
-    await expect(main(page)).toContainText('no “change password” step');
-    await expect(main(page).getByRole('link', { name: 'Reset my password' })).toHaveAttribute('href', '/forgot-password');
+    const form = main(page).getByRole('form', { name: 'Change password' });
+    const button = form.getByRole('button', { name: 'Change password' });
+    await expect(button).toBeDisabled();
+    await form.getByLabel('Current password').fill('wrong-password-1');
+    await form.getByLabel('New password', { exact: true }).fill('short');
+    await form.getByLabel('Repeat the new password').fill('other');
+    await button.click();
+    await expect(form).toContainText('Use at least 12 characters.');
+    await expect(form).toContainText('This does not match the new password.');
+    expect(writes(hits)).toEqual([]);
+    await form.getByLabel('New password', { exact: true }).fill('a-new-password-12');
+    await form.getByLabel('Repeat the new password').fill('a-new-password-12');
+    await button.click();
+    await expect(form.getByRole('alert')).toContainText('Your current password is not correct');
+    await expect(form.getByLabel('New password', { exact: true })).toHaveValue('a-new-password-12'); // input kept
+    await form.getByLabel('Current password').fill('right-password-1');
+    await button.click();
+    await expect(form.getByRole('status')).toContainText('Your password was changed.');
+    await expect(form.getByLabel('Current password')).toHaveValue('');
+    expect(writes(hits)[1]).toMatchObject({ method: 'POST', path: '/identity/password/change', body: { currentPassword: 'right-password-1', newPassword: 'a-new-password-12' } });
+  });
+
+  test('security: account details, no per-device list, and sign-out-everywhere is confirmed first', async ({ page }) => {
+    const { hits } = await start(page);
+    await settle(page, '/tutor/settings/security');
     await expect(main(page)).toContainText('asha@example.test');
     await expect(main(page)).toContainText('Not verified'); // mobile
     await expect(main(page)).toContainText('A list of your signed-in devices is not available');
@@ -293,7 +317,6 @@ test.describe('account settings and security', () => {
     expect(writes(hits)).toEqual([]);
   });
 });
-
 test.describe('notification center', () => {
   test('lists real notifications with an unread count in the header, and filters them', async ({ page }) => {
     const { hits } = await start(page);
@@ -373,7 +396,7 @@ test.describe('notification preferences', () => {
     await start(page);
     await settle(page, '/tutor/settings/notifications');
     const table = main(page).getByRole('table');
-    await expect(table.getByRole('row')).toHaveCount(1 + 6 + 1); // header, six categories, security
+    await expect(table.getByRole('row')).toHaveCount(1 + 7 + 1); // header, seven categories, security
     await expect(table).toContainText('Assignments and submissions');
     await expect(table).not.toContainText('Study planner');
     await expect(table.getByRole('row').filter({ hasText: 'Security' })).toContainText('Always on');
@@ -408,3 +431,64 @@ test.describe('responsive', () => {
   }
 });
 
+
+test.describe('saving when something goes wrong', () => {
+  const HEADLINE = 'Professional headline';
+  const save = (page: Page) => main(page).getByRole('button', { name: /Save professional information|Saving/ });
+  async function edit(page: Page, onSave: (route: Route) => Promise<void> | void) {
+    await start(page);
+    await page.route('**/api/v1/tutors/me/profile', (route) => (route.request().method() === 'PUT' ? onSave(route) : route.fallback()));
+    await settle(page, '/tutor/profile/edit');
+    await main(page).getByLabel(HEADLINE).fill('Kept after a failure');
+  }
+  const stillThere = async (page: Page, message: string) => {
+    await expect(main(page).getByRole('alert')).toContainText(message);
+    await expect(main(page).getByLabel(HEADLINE)).toHaveValue('Kept after a failure');
+    await expect(main(page)).not.toContainText('was saved');
+    await expect(save(page)).toBeEnabled();
+  };
+
+  test('a lost connection keeps the input and says so', async ({ page }) => {
+    await edit(page, (route) => route.abort('internetdisconnected'));
+    await save(page).click();
+    await stillThere(page, 'Cannot reach the server');
+  });
+
+  test('an unavailable database is named, not reported as success', async ({ page }) => {
+    await edit(page, (route) => route.fulfill({ status: 503, json: { data: null, error: { code: 'DATABASE_UNAVAILABLE', message: 'x' } } }));
+    await save(page).click();
+    await stillThere(page, 'database is temporarily unavailable');
+  });
+
+  test('a server that never answers ends in a time-out message, not an endless spinner', async ({ page }) => {
+    test.setTimeout(60_000);
+    let sent = 0;
+    await edit(page, () => { sent++; });
+    await save(page).click();
+    await expect(main(page).getByRole('alert')).toContainText('took too long', { timeout: 25_000 });
+    await stillThere(page, 'took too long');
+    expect(sent).toBe(1); // never sent again on its own
+  });
+
+  test('clicking again while saving sends nothing more', async ({ page }) => {
+    let sent = 0;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await edit(page, async (route) => { sent++; await held; await route.fulfill({ status: 200, json: { data: {}, error: null } }); });
+    await save(page).click();
+    await expect(save(page)).toBeDisabled();
+    await save(page).click({ force: true });
+    await save(page).click({ force: true });
+    release();
+    await expect(main(page).getByRole('status').filter({ hasText: 'was saved' })).toBeVisible();
+    expect(sent).toBe(1);
+  });
+
+  test('an expired session goes to sign-in', async ({ page }) => {
+    const expired = (route: Route) => route.fulfill({ status: 401, json: { data: null, error: { code: 'UNAUTHORIZED', message: 'Session is revoked or expired' } } });
+    await edit(page, expired);
+    await page.route('**/api/v1/identity/refresh', expired);
+    await save(page).click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+});

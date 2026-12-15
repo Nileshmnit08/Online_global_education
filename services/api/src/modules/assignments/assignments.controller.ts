@@ -210,31 +210,6 @@ export class AssignmentsController {
   }
 
   // ---------------------------------------------------------------------------
-  // Parent Monitoring APIs
-  // ---------------------------------------------------------------------------
-
-  @Get('parents/me/children/:studentId/assignments')
-  @Roles('PARENT', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
-  @ApiOperation({ summary: 'List assignments and published evaluations for an authorised child' })
-  listParentChildAssignments(
-    @Param('studentId', ParseUUIDPipe) studentId: string,
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
-    return this.assignmentsService.listParentChildAssignments(studentId, user);
-  }
-
-  @Get('parents/me/children/:studentId/assignments/:assignmentId')
-  @Roles('PARENT', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
-  @ApiOperation({ summary: 'Get assignment details and published marks for an authorised child' })
-  getParentChildAssignmentDetail(
-    @Param('studentId', ParseUUIDPipe) studentId: string,
-    @Param('assignmentId', ParseUUIDPipe) assignmentId: string,
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
-    return this.assignmentsService.getParentChildAssignmentDetail(studentId, assignmentId, user);
-  }
-
-  // ---------------------------------------------------------------------------
   // Private Assignment & Submission File Upload APIs
   // ---------------------------------------------------------------------------
 

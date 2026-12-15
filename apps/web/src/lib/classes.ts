@@ -12,7 +12,7 @@ export interface ClassItem {
   id: string; title: string; description: string | null; courseId: string | null; courseTitle: string | null;
   tutor: { id: string; name: string }; student: { id: string | null; name: string };
   startAt: string; endAt: string; timezone: string; status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'; cancellationReason: string | null;
-  inProgress: boolean; awaitingReview: boolean; hasMeetingLink: boolean; meetingUrl: string | null; canJoin: boolean; joinOpensAt: string;
+  inProgress: boolean; awaitingReview: boolean; hasMeetingLink: boolean; meetingUrl: string | null; canJoin: boolean; joinOpensAt: string; joinBlocked?: boolean;
   canReschedule: boolean; canCancel: boolean; canComplete: boolean; canEditLink: boolean;
 }
 export interface ClassDetailItem extends ClassItem {
@@ -56,6 +56,24 @@ export function statusLabel(c: Pick<ClassItem, 'status' | 'inProgress' | 'awaiti
 }
 
 export const durationOf = (c: Pick<ClassItem, 'startAt' | 'endAt'>) => Math.round((Date.parse(c.endAt) - Date.parse(c.startAt)) / 60_000);
+
+const UNAVAILABLE = 503;
+
+/** What to say when the class records cannot be read. Never an empty list. */
+export const historyError = (error: unknown) =>
+  (error as { status?: number } | null)?.status === UNAVAILABLE ? 'Class history is temporarily unavailable.' : 'Unable to load class history. Please try again.';
+
+/** A calendar file for one class. The meeting link is left out: a student is only given it near the start. */
+export function calendarFile(c: Pick<ClassItem, 'id' | 'title' | 'courseTitle' | 'startAt' | 'endAt'>, now = new Date()): string {
+  const stamp = (value: string | Date) => new Date(value).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const text = (value: string) => value.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Online Global Education//Classes//EN', 'BEGIN:VEVENT',
+    `UID:class-${c.id}`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(c.startAt)}`, `DTEND:${stamp(c.endAt)}`,
+    `SUMMARY:${text(c.title)}`, ...(c.courseTitle ? [`DESCRIPTION:${text(c.courseTitle)}`] : []),
+    'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
+}
 
 /** The weeks of a month, Sunday first; null pads the days that belong to the neighbouring months. */
 export function monthGrid(month: string): (string | null)[] {

@@ -232,8 +232,25 @@ export interface AssignmentsRepository {
     }>,
   ): Promise<AssignmentSubmissionFileRecord[]>;
 
+  /**
+   * Applies the patch only while the submission is in one of `from`, in one statement, so two
+   * requests cannot both act on the same state. Returns null when it was not in one of them.
+   */
+  transitionSubmission(
+    submissionId: string,
+    from: SubmissionStatus[],
+    patch: Partial<{ submissionStatus: SubmissionStatus; submittedAt: Date | null; isLate: boolean }>,
+  ): Promise<AssignmentSubmissionRecord | null>;
+
+  /** Course of each academic group, or null for a group without one. Unknown groups are left out. */
+  getGroupCourseIds(groupIds: string[]): Promise<Map<string, string | null>>;
+
   // Evaluations & Revisions
-  createEvaluation(input: {
+  /**
+   * The one evaluation of a submission: creates it, or replaces it while it is still a draft.
+   * Returns null if it has already been released, so a released grade is never overwritten.
+   */
+  saveEvaluation(input: {
     submissionId: string;
     evaluatorId: string;
     marksObtained: number;
@@ -243,7 +260,8 @@ export interface AssignmentsRepository {
     privateNotes?: string | null;
     evaluationStatus: 'DRAFT' | 'PUBLISHED';
     publishedAt?: Date | null;
-  }): Promise<AssignmentEvaluationRecord>;
+  }): Promise<AssignmentEvaluationRecord | null>;
+
   createRevisionRequest(input: {
     submissionId: string;
     evaluatorId: string;

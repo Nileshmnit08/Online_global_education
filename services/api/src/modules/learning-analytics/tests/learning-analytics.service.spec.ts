@@ -176,6 +176,37 @@ describe('EDU-035: LearningAnalyticsService Unit Tests', () => {
     );
   });
 
+  it('shows a parent marks only for what the student shared, and nothing without progress sharing (EDU-E2E-002 D7)', async () => {
+    // Progress and assignments shared, results not.
+    deliveryRepo.seedParentAuthorization(parent.userId, studentId, ['VIEW_PROGRESS', 'VIEW_ASSIGNMENTS']);
+    const overview = await service.getParentChildOverview(studentId, parent);
+    expect(overview).toMatchObject({
+      courseCompletionPercentage: 60,
+      assignmentAveragePercentage: 80,
+      assignmentSubmissionRate: 50,
+      examinationAveragePercentage: null,
+      overallPerformanceScore: null,
+      withheld: ['examinationAveragePercentage', 'overallPerformanceScore'],
+    });
+    const progress = await service.getParentChildProgress(studentId, parent);
+    expect(progress.examinations).toBeNull();
+    expect(progress.assignments).toMatchObject({ averageMarksPercentage: 80 });
+    expect((await service.getParentChildSubjects(studentId, parent))[0].assessmentAverage).toBeNull();
+
+    // Everything shared: nothing withheld.
+    deliveryRepo.seedParentAuthorization(parent.userId, studentId);
+    const full = await service.getParentChildOverview(studentId, parent);
+    expect(full).toMatchObject({ examinationAveragePercentage: 90, withheld: [] });
+    expect(full.overallPerformanceScore).not.toBeNull();
+
+    // Results shared but not progress, or nothing at all: refused.
+    for (const granted of [['VIEW_RESULTS', 'VIEW_ASSIGNMENTS'], []]) {
+      deliveryRepo.seedParentAuthorization(parent.userId, studentId, granted);
+      await expect(service.getParentChildOverview(studentId, parent)).rejects.toThrow(ForbiddenException);
+      await expect(service.getParentChildProgress(studentId, parent)).rejects.toThrow(ForbiddenException);
+    }
+  });
+
   it('shows a tutor only what happened on their own courses (EDU-WEB-021)', async () => {
     const mine = randomUUID();
     const studentId = randomUUID();

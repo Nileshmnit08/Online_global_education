@@ -2,6 +2,7 @@
 
 import { Eye, EyeOff } from 'lucide-react';
 import { forwardRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useT } from '@/i18n/client';
 import { Brand, Field } from './ui';
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -20,13 +21,16 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
 export const PasswordField = forwardRef<HTMLInputElement, Omit<ComponentProps<typeof Field>, 'trailing' | 'type'>>(
   function PasswordField(props, ref) {
     const [show, setShow] = useState(false);
+    const t = useT();
+    // English writes "Show password"; languages such as German keep the noun's capital.
+    const field = t.locale === 'en' ? props.label.toLowerCase() : props.label;
     return (
       <Field
         ref={ref}
         {...props}
         type={show ? 'text' : 'password'}
         trailing={
-          <button type="button" aria-label={`${show ? 'Hide' : 'Show'} ${props.label.toLowerCase()}`} aria-pressed={show} onClick={() => setShow((s) => !s)} className="flex size-11 items-center justify-center text-slate-500">
+          <button type="button" aria-label={t(show ? 'auth.hide' : 'auth.show', { field })} aria-pressed={show} onClick={() => setShow((s) => !s)} className="flex size-11 items-center justify-center text-slate-500">
             {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         }

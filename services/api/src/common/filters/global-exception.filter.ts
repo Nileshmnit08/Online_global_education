@@ -9,6 +9,11 @@ import {
 import { Prisma } from '@prisma/client';
 import { Request, Response } from 'express';
 
+// Cannot reach the server, timed out, connection closed, or no connection free in the pool.
+const UNREACHABLE = new Set(['P1001', 'P1002', 'P1008', 'P1017', 'P2024']);
+const isUnreachable = (e: unknown) =>
+  e instanceof Prisma.PrismaClientInitializationError || (e instanceof Prisma.PrismaClientKnownRequestError && UNREACHABLE.has(e.code));
+
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
@@ -38,11 +43,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           details = obj.message;
         }
       }
-    } else if (exception instanceof Prisma.PrismaClientInitializationError) {
+    } else if (isUnreachable(exception)) {
       status = HttpStatus.SERVICE_UNAVAILABLE;
       code = 'DATABASE_UNAVAILABLE';
       message = 'Database service is currently unavailable';
-      this.logger.error(`Database initialization error on ${request.method} ${request.url}`);
+      // The code tells a busy connection pool (P2024) apart from a server that cannot be reached.
+      this.logger.error(`Database unavailable (${(exception as { code?: string }).code ?? 'initialization'}) on ${request.method} ${request.url}`);
     } else {
       this.logger.error(
         `Unhandled exception on ${request.method} ${request.url}`,

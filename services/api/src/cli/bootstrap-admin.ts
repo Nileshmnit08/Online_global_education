@@ -98,7 +98,7 @@ export function describeTarget(databaseUrl: string): string {
   }
 }
 
-function ask(question: string, hidden = false): Promise<string> {
+export function ask(question: string, hidden = false): Promise<string> {
   let muted = false;
   const output = new Writable({
     write(chunk, _encoding, done) {

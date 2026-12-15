@@ -124,7 +124,7 @@ test('students lists only the tutor’s own enrolled student and opens an author
 test('class schedule says plainly that no classes exist and still offers availability and creation', async ({ page }) => {
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, '/tutor/classes');
-  await expect(main(page)).toContainText('No classes today');
+  await expect(main(page)).toContainText('No upcoming classes');
   await expect(main(page).getByRole('link', { name: 'Availability', exact: true })).toBeVisible();
   await expect(main(page).getByRole('link', { name: 'Create class' })).toBeVisible();
   await both(page, 'classes');

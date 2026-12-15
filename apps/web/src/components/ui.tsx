@@ -1,6 +1,7 @@
 import { AlertTriangle, Clock, GraduationCap, Inbox, Loader2, PlugZap, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { Msg } from '@/i18n/msg';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -120,7 +121,7 @@ export function Progress({ value, label }: { value: number; label: string }) {
   );
 }
 
-function Notice({ icon: Icon, title, children, tone }: { icon: LucideIcon; title: string; children?: ReactNode; tone?: 'error' }) {
+function Notice({ icon: Icon, title, children, tone }: { icon: LucideIcon; title: ReactNode; children?: ReactNode; tone?: 'error' }) {
   return (
     <div role={tone ? 'alert' : undefined} className={cx('flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center', tone ? 'border-red-200 bg-red-50' : 'border-slate-200')}>
       <Icon className={cx('size-6', tone ? 'text-red-600' : 'text-slate-400')} aria-hidden />
@@ -130,28 +131,28 @@ function Notice({ icon: Icon, title, children, tone }: { icon: LucideIcon; title
   );
 }
 
-export const EmptyState = ({ title, children }: { title: string; children?: ReactNode }) => (
+export const EmptyState = ({ title, children }: { title: ReactNode; children?: ReactNode }) => (
   <Notice icon={Inbox} title={title}>{children}</Notice>
 );
 /** No backend endpoint provides this yet. Never replace with placeholder numbers. */
-export const Unavailable = ({ title = 'Not connected yet', children }: { title?: string; children?: ReactNode }) => (
+export const Unavailable = ({ title = <Msg k="common.notConnected" />, children }: { title?: ReactNode; children?: ReactNode }) => (
   <Notice icon={PlugZap} title={title}>{children}</Notice>
 );
-export const ComingSoon = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <Notice icon={Clock} title={title}>{children ?? 'This feature is planned for a later release.'}</Notice>
+export const ComingSoon = ({ title, children }: { title: ReactNode; children?: ReactNode }) => (
+  <Notice icon={Clock} title={title}>{children ?? <Msg k="common.plannedLater" />}</Notice>
 );
 export const ErrorState = ({ message, onRetry }: { message: string; onRetry?: () => void }) => (
-  <Notice icon={AlertTriangle} title="Could not load this" tone="error">
+  <Notice icon={AlertTriangle} title={<Msg k="common.couldNotLoad" />} tone="error">
     <p>{message}</p>
     {onRetry && (
       <button onClick={onRetry} className="mt-2 min-h-11 font-semibold text-red-700 underline">
-        Try again
+        <Msg k="common.tryAgain" />
       </button>
     )}
   </Notice>
 );
 
-export function LoadingState({ label = 'Loading' }: { label?: string }) {
+export function LoadingState({ label = <Msg k="common.loading" /> }: { label?: ReactNode }) {
   return (
     <div role="status" className="space-y-2 py-2">
       <span className="sr-only">{label}…</span>

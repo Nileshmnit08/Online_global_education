@@ -127,6 +127,11 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
     };
   }
 
+  async listPublishedLanguages(): Promise<string[]> {
+    const { items } = await this.listCatalogueCourses({ limit: 1000 });
+    return [...new Set(items.map((c) => c.languageCode))].sort();
+  }
+
   async getCourseCatalogueItem(courseId: string): Promise<CourseCatalogueItem | null> {
     const c = this.courses.get(courseId);
     return c ? this.computeCourseCounts(c) : null;
@@ -578,6 +583,10 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
     };
     this.reviews.set(reviewId, updated);
     return updated;
+  }
+
+  async resequenceLessons(lessonIds: string[]): Promise<void> {
+    for (const [i, id] of lessonIds.entries()) await this.updateLesson(id, { sequenceNumber: i + 1 });
   }
 
   async getAccessRule(

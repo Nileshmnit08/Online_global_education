@@ -48,7 +48,8 @@ async function send(path: string, init: RequestInit): Promise<Response> {
       ...init,
       headers,
       credentials: 'same-origin',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      // Whichever comes first: the time limit, or the caller no longer wanting the answer.
+      signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]) : AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const date = Date.parse(res.headers.get('date') ?? '');
     // The header is cut to whole seconds and was written before the response travelled here, so the true
@@ -56,6 +57,8 @@ async function send(path: string, init: RequestInit): Promise<Response> {
     if (!Number.isNaN(date)) clockOffsetMs = date + 999 - Date.now();
     return res;
   } catch (error) {
+    // A request the caller cancelled is not a failure to report.
+    if (init.signal?.aborted) throw error;
     const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
     throw new ApiError(
       timedOut ? 'The server took too long to respond.' : 'Cannot reach the server. Check your connection.',

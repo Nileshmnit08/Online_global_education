@@ -5,12 +5,14 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { AuthCard, FormError } from '@/components/auth';
 import { Button, buttonClass } from '@/components/ui';
+import { useT } from '@/i18n/client';
 import { api } from '@/lib/api';
 
 function Verify() {
   const token = useSearchParams().get('token');
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
   const [failure, setFailure] = useState('');
+  const t = useT();
 
   const confirm = async () => {
     setState('busy');
@@ -20,21 +22,21 @@ function Verify() {
       setState('done');
     } catch (e) {
       setState('idle');
-      setFailure(e instanceof Error ? e.message : 'Verification failed');
+      setFailure(e instanceof Error ? e.message : t('auth.verify.failed'));
     }
   };
 
   return (
-    <AuthCard title="Verify your email" subtitle={token ? 'Confirm this address belongs to you' : 'Open the link from your verification email'}>
+    <AuthCard title={t('auth.verify.title')} subtitle={t(token ? 'auth.verify.confirm' : 'auth.verify.openLink')}>
       <div className="space-y-4 text-center">
         <FormError message={failure} />
         {state === 'done' ? (
           <>
-            <p role="status">Your email is verified.</p>
-            <Link href="/login" className={buttonClass()}>Continue</Link>
+            <p role="status">{t('auth.verify.done')}</p>
+            <Link href="/login" className={buttonClass()}>{t('auth.verify.continue')}</Link>
           </>
         ) : (
-          <Button onClick={confirm} busy={state === 'busy'} disabled={!token}>Verify email</Button>
+          <Button onClick={confirm} busy={state === 'busy'} disabled={!token}>{t('auth.verify.submit')}</Button>
         )}
       </div>
     </AuthCard>

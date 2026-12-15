@@ -1,0 +1,232 @@
+EDU-E2E-001 API evidence. Built API against a throwaway local PostgreSQL, 2026-12-15. Not production.
+Status codes are shown as received; a 4xx is often the expected refusal.
+
+## Accounts and provisioning
+- Public registration as SUPER_ADMIN refused | POST /identity/register -> 400 Validation failed
+- Admin creates an account (invitation) | POST /admin/users -> 201 | delivery="NOT_CONFIGURED"
+- tutorAlpha onboarding | POST /tutors/me/onboarding -> 201
+- tutorAlpha approved by admin | POST /admin/tutors/:id/approve -> 201
+- tutorBeta onboarding | POST /tutors/me/onboarding -> 201
+- tutorBeta approved by admin | POST /admin/tutors/:id/approve -> 201
+## Courses, assignment of tutor, enrolment
+- Admin creates Mathematics subject | POST /admin/courses/subjects -> 201
+- Admin creates level | POST /admin/courses/levels -> 201
+- Admin creates "Mathematics Foundations" with tutor | POST /admin/courses -> 201
+- Tutor adds module | POST /courses/:id/modules -> 201
+- Tutor adds lesson | POST /modules/:id/lessons -> 201
+- Admin publishes course | POST /admin/courses/:id/publish -> 400 This course is not ready to publish. Lesson "Lesson 1" has no content.
+  (the probe lesson has no content, which the publish check correctly requires; publishing directly in the throwaway database)
+- Admin creates "Other Mathematics" with tutor | POST /admin/courses -> 201
+- Tutor adds module | POST /courses/:id/modules -> 201
+- Tutor adds lesson | POST /modules/:id/lessons -> 201
+- Admin publishes course | POST /admin/courses/:id/publish -> 400 This course is not ready to publish. Lesson "Lesson 1" has no content.
+  (the probe lesson has no content, which the publish check correctly requires; publishing directly in the throwaway database)
+- studentA enrols | POST /enrolments/courses -> 201
+- studentB enrols | POST /enrolments/courses -> 201
+- studentC enrols | POST /enrolments/courses -> 201
+- studentD enrols | POST /enrolments/courses -> 201
+- studentE enrols on the other course | POST /enrolments/courses -> 201
+- Tutor sees own students | GET /tutors/me/students -> 200 | 4 rows
+- Tutor self-assigning a course is refused | POST /tutors/me/expertise -> 403 Only an administrator can assign you to a course.
+## Classes
+- Classes need published availability: book before it | POST /tutors/me/classes -> 409 That time is no longer available. Choose another slot.
+- Tutor sets weekly availability | POST /tutors/me/availability/rules -> 201
+- Tutor booking options | GET /tutors/me/classes/options -> 200 | courses=1 students=4
+- Individual class studentA | POST /tutors/me/classes -> 201
+- Individual class studentB | POST /tutors/me/classes -> 201
+- Individual class studentC | POST /tutors/me/classes -> 201
+- Individual class studentD | POST /tutors/me/classes -> 201
+- Group class with studentIds[4] | POST /tutors/me/classes -> 400 Validation failed
+- Group class: first student at shared slot | POST /tutors/me/classes -> 201
+- Group class: second student at the same slot | POST /tutors/me/classes -> 409 That time is no longer available. Choose another slot.
+- Tutor books unrelated student E | POST /tutors/me/classes -> 403 This student is not enrolled in the course
+- Reschedule A | POST /tutors/me/classes/:id/reschedule -> 201 | start=2026-12-18T09:00:00.000Z
+- Cancel D | POST /tutors/me/classes/:id/cancel -> 201 | CANCELLED
+- Student B reads A class | GET /students/me/classes/:id -> 404 Class not found
+- Tutor Beta reads A class | GET /tutors/me/classes/:id -> 404 Class not found
+- Student A lists classes in Asia/Kolkata | GET /students/me/classes?timezone=Asia/Kolkata -> 200 | 2 rows
+- No meeting link unless the tutor gives one | GET /students/me/classes/:id -> 200 | meetingUrl=null canJoin=false
+- Attendance route (tutor) | POST /tutors/me/classes/:id/attendance -> 404 Cannot POST /api/v1/tutors/me/classes/5cd4364b-316e-4cfe-997a-a1a425808231/attendance
+- Complete a future class refused | POST /tutors/me/classes/:id/complete -> 400 A class cannot be completed before it starts
+## Assignments
+- Create common assignment (4 students) | POST /assignments -> 201
+- Publish common | POST /assignments/:id/publish -> 201
+- Create Fractions worksheet for studentA | POST /assignments -> 201
+- Publish | POST /assignments/:id/publish -> 201
+- Create Decimals worksheet for studentB | POST /assignments -> 201
+- Publish | POST /assignments/:id/publish -> 201
+- Create Algebra worksheet for studentC | POST /assignments -> 201
+- Publish | POST /assignments/:id/publish -> 201
+- Create Geometry worksheet for studentD | POST /assignments -> 201
+- Publish | POST /assignments/:id/publish -> 201
+- studentA assignment list | GET /students/me/assignments -> 200 | Group Mathematics Practice, Fractions worksheet
+- studentB assignment list | GET /students/me/assignments -> 200 | Group Mathematics Practice, Decimals worksheet
+- studentC assignment list | GET /students/me/assignments -> 200 | Group Mathematics Practice, Algebra worksheet
+- studentD assignment list | GET /students/me/assignments -> 200 | Group Mathematics Practice, Geometry worksheet
+- B opens A worksheet | GET /students/me/assignments/:id -> 403 This assignment is not assigned to you.
+- SECURITY: Alpha targets a student not on the course (E) | POST /assignments -> 201
+- SECURITY: publishes it | POST /assignments/:id/publish -> 201
+- SECURITY: unrelated student E now sees | GET /students/me/assignments -> 200 | Stray target
+- Tutor Beta opens Alpha assignment | GET /assignments/:id -> 403 You are not authorized to manage or grade this assignment.
+- Tutor Beta targets via own course check | POST /assignments -> 403 You are not assigned to manage assignments for this course.
+- Attachment: initiate upload | POST /assignment-uploads/initiate -> 500 An unexpected error occurred
+- studentA saves draft | POST /assignments/:id/submissions -> 201
+- studentA submits | POST /assignments/submissions/:id/submit -> 201 | status=SUBMITTED late=false submittedAt=true
+- studentB saves draft | POST /assignments/:id/submissions -> 201
+- studentB submits | POST /assignments/submissions/:id/submit -> 201 | status=SUBMITTED late=false submittedAt=true
+- studentC saves draft | POST /assignments/:id/submissions -> 201
+- studentC submits | POST /assignments/submissions/:id/submit -> 201 | status=SUBMITTED late=false submittedAt=true
+- studentD saves draft | POST /assignments/:id/submissions -> 201
+- studentD submits | POST /assignments/submissions/:id/submit -> 201 | status=SUBMITTED late=false submittedAt=true
+- A submits the same attempt again | POST /assignments/submissions/:id/submit -> 409 This submission attempt has already been submitted.
+- B reads A submission status | GET /assignments/submissions/:id/status -> 403 Cross-student submission access is denied.
+- Tutor lists submissions | GET /assignments/:id/submissions -> 200 | 4 rows
+## Grading
+- Marks above maximum refused | POST /assignments/submissions/:id/evaluate -> 400 marksObtained (101) cannot exceed maximumMarks (100).
+- Rubric fields accepted? | POST /assignments/submissions/:id/evaluate -> 400 Validation failed
+- Draft evaluation (not released) | POST /assignments/submissions/:id/evaluate -> 201
+- Student sees draft feedback: false | private notes: false
+- Release evaluation | POST /assignments/submissions/:id/evaluate -> 500 An unexpected error occurred
+- Student sees released feedback: false | draft still hidden: true | private notes: false
+- Reassess after release | POST /assignments/submissions/:id/evaluate -> 500 An unexpected error occurred
+- Return B for correction | POST /assignments/submissions/:id/return -> 201
+- B resubmits | POST /assignments/submissions/:id/resubmit -> 201 | status=RESUBMITTED attempt=2
+- Double-click resubmit (no return requested) by C -> 201, 201; attempts in DB: 3
+- Double-click start by D -> 201, 500; attempts in DB: 1
+- Return an unsubmitted (in progress) attempt | POST /assignments/submissions/:id/return -> 201
+- Beta evaluates Alpha submission | POST /assignments/submissions/:id/evaluate -> 403 You are not authorized to manage or grade this assignment.
+- Student evaluates | POST /assignments/submissions/:id/evaluate -> 403 Insufficient role permissions
+## Examination
+- Question bank | POST /question-banks -> 201
+- 19 questions created, 40 marks
+- Create exam for 4 students | POST /examinations -> 201
+- Exam target outside the course refused | POST /examinations -> 403 An examination can only be set for students of its course.
+- Unpublished exam: start refused | POST /examinations/:id/start -> 403 Examination is not published.
+- Publish exam | POST /examinations/:id/publish -> 201
+- E cannot start | POST /examinations/:id/start -> 403 You are not allocated to this examination.
+- studentA starts | POST /examinations/:id/start -> 201 | deadline in 30 min, 19 questions
+  secrets in payload: SECRET-SAMPLE, correctOption
+- studentB starts | POST /examinations/:id/start -> 201 | deadline in 30 min, 19 questions
+  secrets in payload: SECRET-SAMPLE, correctOption
+- studentC starts | POST /examinations/:id/start -> 201 | deadline in 30 min, 19 questions
+  secrets in payload: SECRET-SAMPLE, correctOption
+- studentD starts | POST /examinations/:id/start -> 201 | deadline in 30 min, 19 questions
+  secrets in payload: SECRET-SAMPLE, correctOption
+- Refresh keeps answers: 19/19
+- Start again returns the same attempt and deadline: true
+- B reads A attempt | GET /examination-attempts/:id -> 403 Cross-student examination attempt access is denied.
+- Result before release refused | GET /examination-attempts/:id/result -> 403 Examination results have not been published yet.
+- Publish result of an IN-PROGRESS attempt | POST /examination-attempts/:id/publish-result -> 201 | marks=0 FAIL
+- Double-click exam submit -> 201, 201
+- Submit again | POST /examination-attempts/:id/submit -> 409 Attempt has already been submitted.
+- studentB submits | POST /examination-attempts/:id/submit -> 201 | SUBMITTED PENDING
+- studentC submits | POST /examination-attempts/:id/submit -> 201 | SUBMITTED PENDING
+- Retake refused (limit 1) | POST /examinations/:id/start -> 400 Maximum examination attempts reached.
+- Publish result BEFORE manual marking (C) | POST /examination-attempts/:id/publish-result -> 201 | marks=10/40 FAIL
+- Tutor pending evaluations | GET /examinations/:id/pending-evaluations -> 200 | 2 attempts
+- Marks above question maximum refused | POST /examination-attempts/:id/evaluate -> 400 Awarded marks (999) cannot exceed question marks (2).
+- Exam feedback accepted? | POST /examination-attempts/:id/evaluate -> 400 Validation failed
+- Manual marking | POST /examination-attempts/:id/evaluate -> 201 | marks=28 EVALUATED
+- Release A result | POST /examination-attempts/:id/publish-result -> 201 | marks=28/40 pct=70 PASS
+- A result -> 200; answersReleased=false; secrets before window closes: SECRET-SAMPLE
+- Tutor lists attempts of the exam | GET /examinations/:id/attempts -> 404 Cannot GET /api/v1/examinations/3d378d1b-36f7-4222-aabe-a5aa8fb6d836/attempts
+- Tutor Beta reads pending evaluations | GET /examinations/:id/pending-evaluations -> 403 Only assigned examiner or admin can view pending evaluations.
+- Beta releases Alpha result | POST /examination-attempts/:id/publish-result -> 403 Only authorised examiner or admin can publish results.
+## Reports and analytics
+- A own overview | GET /analytics/students/me/overview -> 200 | {"studentId":"c8856a21-b605-4b39-b612-9eb3b273e790","dataFreshnessAt":"2026-12-15T04:20:16.659Z","hasSufficientData":false,"overallPerformanceScore":null,"overallCategory":"INSUFFICIENT_DATA","courseCompletionPercentage":null,"totalCoursesEnrolled":0,"lessonsCompleted":0,"assignmentSubmissionRate":100,"assignmentAveragePercentage":null,"examinationAveragePercentage":70,"activeLearningDays":0,"totalLearningMinutes":0,
+- D (nothing graded) overview | GET /analytics/students/me/overview -> 200 | assignAvg=null examAvg=0
+- Tutor report on A | GET /analytics/tutors/me/students/:id -> 200 | overview,subjects,assignments,examinations
+- Tutor on unrelated E | GET /analytics/tutors/me/students/:id -> 403 Student is outside your assigned academic scope.
+- Tutor course (group) report | GET /analytics/tutors/me/courses/:id -> 200 | {"courseId":"ea912ef9-7d5c-425a-b035-b584eac1b8b0","learnerCount":4,"learners":[{"studentId":"c8856a21-b605-4b39-b612-9eb3b273e790","dataFreshnessAt":"2026-12-15T04:20:16.814Z","hasSufficientData":false,"overallPerformanceScore":null,"overallCategory":"INSUFFICIENT_DATA","courseCompletionPercentage":null,"totalCoursesEnrolled":0,"lessonsCompleted":0,"assignmentSubmissionRate":100,"assignmentAveragePercentage":null,"e
+- Beta course report on maths | GET /analytics/tutors/me/courses/:id -> 403 You are not assigned to this course.
+- Student reads tutor course report | GET /analytics/tutors/me/courses/:id -> 403 Insufficient role permissions
+## Parents
+- Link parent1->studentA: invite 201, accept 201 (PENDING_VERIFICATION), parent self-verify 201 ACTIVE, child verify 201 ACTIVE
+- Link parent1->studentB: invite 201, accept 201 (PENDING_VERIFICATION), parent self-verify 201 ACTIVE, child verify 201 ACTIVE
+- Link parent2->studentA: invite 201, accept 201 (PENDING_VERIFICATION), parent self-verify 201 ACTIVE, child verify 201 ACTIVE
+- p1 permissions for A | GET /parents/me/children/:id/permissions -> 200 | VIEW_PROFILE,VIEW_ENROLMENT,VIEW_PROGRESS,RECEIVE_NOTIFICATIONS
+- p1 default: overview | GET /parents/me/children/:id/overview -> 200 | {"studentProfile":{"studentId":"c8856a21-b605-4b39-b612-9eb3b273e790","displayName":"Student A","profilePhotoId":null,"timezone":"UTC","academicStatus":"ACTIVE"
+- p1 default: attendance | GET /parents/me/children/:id/attendance -> 403 Missing required guardian permission: VIEW_ATTENDANCE
+- p1 default: assignments | GET /parents/me/children/:id/assignments -> 403 Missing required guardian permission: VIEW_ASSIGNMENTS
+- p1 default: results | GET /parents/me/children/:id/results -> 403 Missing required guardian permission: VIEW_RESULTS
+- p1 default: progress | GET /parents/me/children/:id/progress -> 200 | {"integrationStatus":"NOT_INTEGRATED","courses":[],"total":0,"page":1,"limit":20,"lastUpdatedAt":null}
+- p1 analytics progress by default | GET /analytics/parents/me/children/:id/overview -> 403 Active guardian relationship is required for child analytics.
+- p1 grants self VIEW_RESULTS refused | PUT /parents/me/children/:id/permissions -> 403 Guardians cannot modify or escalate their own permissions
+- Child A grants p1 results/assignments/attendance | PUT /parents/me/children/:id/permissions -> 200
+- p1 granted: attendance | GET /parents/me/children/:id/attendance -> 200 | {"integrationStatus":"NOT_INTEGRATED","reportingPeriod":{"fromDate":null,"toDate":null},"totalScheduledSessions":null,"attendedSessions":null,"absentSessions":null,"cancelledSessionsExcluded":null,"unrecordedSessions":null,"attendancePercentage":null,"subjectWise":[],"recentHistory":[],"total":0,"page":1,"limit":20,"lastUpdatedAt":null}
+- p1 granted: assignments | GET /parents/me/children/:id/assignments -> 200 | {"integrationStatus":"AVAILABLE","totalAssigned":2,"pendingCount":1,"submittedCount":1,"evaluatedCount":0,"overdueCount":0,"items":[{"id":"90e5968d-7290-46fa-8182-dc77d1947afe","title":"Group Mathematics Practice","subjectOrCourse":"Mathematics Foundations","assignedDate":"2026-12-15T03:20:10.880Z","dueDate":"2026-12-22T12:00:00.000Z","submissionStatus":"SUBMITTED","marks":null,"maxMarks":null,"feedback":null},{"id":
+- p1 granted: results | GET /parents/me/children/:id/results -> 200 | {"integrationStatus":"NOT_INTEGRATED","items":[],"total":0,"page":1,"limit":20,"lastUpdatedAt":null}
+- p3 unrelated reads A | GET /parents/me/children/:id/results -> 403 Active verified guardian relationship required
+- p3 analytics on A | GET /analytics/parents/me/children/:id/overview -> 403 Active guardian relationship is required for child analytics.
+- p1 reads unlinked C | GET /parents/me/children/:id/overview -> 403 Active verified guardian relationship required
+- A revokes p2 | POST /parents/me/children/:id/revoke -> 201
+- p2 after revoke | GET /parents/me/children/:id/overview -> 403 Active verified guardian relationship required
+- p2 analytics after revoke | GET /analytics/parents/me/children/:id/overview -> 403 Active guardian relationship is required for child analytics.
+## Notifications
+- studentA inbox | GET /students/me/notifications -> 200 | EXAMINATION_RESULT,EXAMINATION_SCHEDULED,ASSIGNMENT_PUBLISHED,CLASS_RESCHEDULED,CLASS_SCHEDULED,COURSE_ENROLMENT (8)
+- studentD inbox | GET /students/me/notifications -> 200 | EXAMINATION_RESULT,EXAMINATION_SCHEDULED,ASSIGNMENT_PUBLISHED,CLASS_CANCELLED,CLASS_SCHEDULED,COURSE_ENROLMENT (7)
+- Tutor inbox (submissions arrived) | GET /tutors/me/notifications -> 404 Cannot GET /api/v1/tutors/me/notifications
+## Follow-ups
+- D submits after the tutor released the in-progress attempt | POST /examination-attempts/:id/submit -> 409 Attempt has already been submitted.
+- Evaluate without a prior draft (B) | POST /assignments/submissions/:id/evaluate -> 201
+- Reassess a released grade (B) | POST /assignments/submissions/:id/evaluate -> 400 Only submitted attempts can be evaluated.
+- Child B shares assignments with p1 | PUT /parents/me/children/:id/permissions -> 200
+- p1 sees B released marks | GET /parents/me/children/:id/assignments -> 200 | Group Mathematics Practice:GRADED:88/100:RELEASED-B ; Decimals worksheet:NOT_STARTED:null/null:null
+- Return a released, evaluated attempt (B) | POST /assignments/submissions/:id/return -> 201
+- p1 analytics on A after grants | GET /analytics/parents/me/children/:id/overview -> 403 Active guardian relationship is required for child analytics.
+- B inbox after release | GET /students/me/notifications -> 200 | ASSIGNMENT_RESULT,EXAMINATION_SCHEDULED,ASSIGNMENT_PUBLISHED,CLASS_SCHEDULED,COURSE_ENROLMENT
+- Tutor inbox (same endpoint as students) | GET /students/me/notifications -> 200 | CLASS_CANCELLED,CLASS_RESCHEDULED,CLASS_SCHEDULED,TUTOR_APPROVED
+- Parent inbox | GET /students/me/notifications -> 200 | empty
+- Submit after the due time, late allowed=false | POST /assignments/submissions/:id/submit -> 400 Assignment deadline has passed and late submissions are not permitted.
+- Submit after the due time, late allowed=true | POST /assignments/submissions/:id/submit -> 201 | LATE_SUBMITTED late=true
+- C withdraws from the course | POST /enrolments/courses/:id/cancel -> 201
+- Withdrawn C submits own worksheet | POST /assignments/submissions/:id/submit -> 201 | SUBMITTED
+- Admin unpublishes the course | POST /admin/courses/:id/unpublish -> 200
+- Admin removes Alpha from the course | PUT /admin/courses/:id -> 200
+- Removed tutor still reads submissions | GET /assignments/:id/submissions -> 200 | 7 submissions
+- Removed tutor still opens classes | GET /tutors/me/classes -> 200 | 5 classes
+- Admin restores Alpha | PUT /admin/courses/:id -> 200
+## Lifecycle: withdrawal, deactivation
+- C can no longer see join link/class options | GET /students/me/classes/:id -> 200 | joinBlocked=true status=SCHEDULED
+- C still sees STUDENT-targeted assignment | GET /students/me/assignments/:id -> 200
+- C still lists exam | GET /students/me/examinations -> 200 | 1 exams
+- Admin suspends tutor Alpha | PATCH /admin/users/:id/status -> 200
+- Suspended tutor with old token | GET /tutors/me/classes -> 401 Session is revoked or expired
+- No token | GET /assignments/:id -> 401 Unauthorized
+## Database evidence
+- live_classes: 5
+- live_class_participants: 10
+- live_class_events: 7
+- assignments: 8
+- assignment_targets: 11
+- assignment_submissions: 11
+- assignment_evaluations: 2
+- assignment_revision_requests: 3
+- examinations: 1
+- examination_attempts: 4
+- examination_results: 3
+- student_guardian_relationships: 3
+- notifications: 31
+- tables with "attendance" in the name: live_class_attendance
+- tables with "report"/"rubric": performance_reports, tutor_conversation_reports, tutor_review_reports
+- foreign keys still pointing at legacy tutors: assignments, courses, live_class_schedules, tutor_availability, tutor_feedback, tutor_payout_profiles, tutor_payouts, tutor_reviews, tutor_subjects, tutor_verifications
+- unique keys on submissions/attempts: examination_attempts USING btree (examination_id, student_id, attempt_number) ; assignment_submissions USING btree (assignment_id, student_id, attempt_number)
+
+## Test record IDs (database destroyed after the run)
+{
+  "admin": "da996fac-2aff-4b8c-8fcc-12730fd38e62",
+  "tutorAlpha": "a3840729-381d-4d94-80fb-0060de96d348",
+  "tutorBeta": "49d93f8c-31d5-4332-ba05-5bbbfc4e46a4",
+  "studentA": "c8856a21-b605-4b39-b612-9eb3b273e790",
+  "studentB": "fdf3c562-7e96-412e-a2ef-37ec32b62439",
+  "studentC": "95d5fbe5-a864-4d63-9d7b-444749a9aeb4",
+  "studentD": "3ff48c60-452d-428a-9934-df0a919dcfce",
+  "studentE": "89286200-1570-4183-b7f9-59d60c451d04",
+  "parent1": "a8cbac20-60c6-43eb-a491-a610c8d7c751",
+  "parent2": "b507c87c-6b16-4620-8ef5-09a604ab2739",
+  "parent3": "474dc2c7-069d-47fd-a17d-ce1b0594c156",
+  "tutorAlphaProfileId": "2ffc35be-c46b-445a-9a93-4976abef0fd5",
+  "tutorBetaProfileId": "f817d60f-b02d-43f5-9c9f-1beb1d680008",
+  "courseMaths": "ea912ef9-7d5c-425a-b035-b584eac1b8b0",
+  "courseOther": "2037cdb6-4c9c-4a01-be38-1a8d9e963380"
+}
