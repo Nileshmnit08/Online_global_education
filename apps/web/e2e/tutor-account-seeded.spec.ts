@@ -32,10 +32,10 @@ const main = (page: Page) => page.getByRole('main');
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 const both = async (page: Page, name: string) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.screenshot({ path: `${shots}/edu-web-014-${name}-desktop.png`, fullPage: true });
+  await page.screenshot({ path: `${shots}/edu-web-037-${name}-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await noOverflow(page);
-  await page.screenshot({ path: `${shots}/edu-web-014-${name}-mobile.png`, fullPage: true });
+  await page.screenshot({ path: `${shots}/edu-web-037-${name}-mobile.png`, fullPage: true });
   await page.setViewportSize({ width: 1440, height: 900 });
 };
 
@@ -136,10 +136,56 @@ test('account preferences persist, and security and privacy are honest', async (
   await expect(main(page)).toContainText('No privacy controls are available yet');
   await both(page, 'settings');
   await ready(page, '/tutor/settings/security');
-  await expect(main(page).locator('input[type=password]')).toHaveCount(0);
   await expect(main(page)).toContainText('tutor@example.test');
-  await expect(main(page)).toContainText('no “change password” step');
   await both(page, 'security');
+});
+
+test('the password can be changed, the old one stops working and this session stays', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await logIn(page, 'tutor', /\/tutor\/dashboard/);
+  await ready(page, '/tutor/settings/security');
+  const form = main(page).getByRole('form', { name: 'Change password' });
+  const change = async (current: string, next: string) => {
+    await form.getByLabel('Current password').fill(current);
+    await form.getByLabel('New password', { exact: true }).fill(next);
+    await form.getByLabel('Repeat the new password').fill(next);
+    await form.getByRole('button', { name: 'Change password' }).click();
+  };
+  const old = process.env.E2E_PASSWORD ?? '';
+  const next = `${old}-changed`;
+  await change('not-the-password', next);
+  await expect(form.getByRole('alert')).toContainText('Your current password is not correct');
+  await change(old, next);
+  await expect(form.getByRole('status')).toContainText('Your password was changed.');
+  const signIn = (password: string) => page.request.post('/api/v1/identity/login', { data: { identifier: 'tutor@example.test', password }, headers: { cookie: '' } });
+  expect((await signIn(old)).status()).toBe(401);
+  await ready(page, '/tutor/settings/security'); // still signed in
+  await expect(main(page)).toContainText('tutor@example.test');
+  await change(next, old); // put back for the tests that follow
+  await expect(form.getByRole('status')).toContainText('Your password was changed.');
+});
+
+test('teaching experience is added, edited and removed', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await logIn(page, 'tutor', /\/tutor\/dashboard/);
+  await ready(page, '/tutor/profile/edit');
+  await main(page).locator('#xn-role').fill('SEEDED-TEST Teacher');
+  await main(page).locator('#xn-org').fill('Seeded School');
+  await main(page).locator('#xn-start').fill('2018-06-01');
+  await main(page).locator('#xn-end').fill('2020-05-31');
+  await main(page).getByRole('button', { name: 'Add experience' }).click();
+  const item = main(page).getByRole('listitem').filter({ hasText: 'SEEDED-TEST Teacher' });
+  await expect(item).toContainText('2018-06-01 to 2020-05-31');
+  await ready(page, '/tutor/profile');
+  await expect(main(page)).toContainText('SEEDED-TEST Teacher');
+  await ready(page, '/tutor/profile/edit');
+  await item.getByRole('button', { name: /Edit/ }).click();
+  await main(page).getByRole('form', { name: 'Save experience' }).getByLabel('I still work here').check();
+  await main(page).getByRole('button', { name: 'Save experience' }).click();
+  await expect(item).toContainText('2018-06-01 to now');
+  await item.getByRole('button', { name: /Remove/ }).click();
+  await page.getByRole('button', { name: 'Remove experience' }).click();
+  await expect(item).toHaveCount(0);
 });
 
 test('notifications: only the tutor’s own, unread count, read state saved by the API, safe links only', async ({ page }) => {

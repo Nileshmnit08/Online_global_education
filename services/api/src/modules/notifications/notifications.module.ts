@@ -5,10 +5,9 @@ import { EnrolmentModule } from '../enrolments/enrolment.module';
 import { IdentityModule } from '../identity/identity.module';
 import { AnnouncementAccessService } from './announcement-access.service';
 import { NotificationSyncService } from './notification-sync.service';
-import {
-  MockEmailNotificationAdapter,
-  MockPushAdapter,
-} from './adapters/mock-notification-providers';
+import { UnconfiguredEmailProvider, UnconfiguredPushProvider } from './adapters/unconfigured-providers';
+import { AdminNotificationsController, NotificationJobController } from './notification-monitor.controller';
+import { NotificationMonitorService } from './notification-monitor.service';
 import {
   EMAIL_NOTIFICATION_PROVIDER,
   NOTIFICATIONS_REPOSITORY,
@@ -23,14 +22,15 @@ import { NotificationsService } from './notifications.service';
 
 @Module({
   imports: [IdentityModule, AuthorizationModule, AcademicModule, EnrolmentModule],
-  controllers: [StudentNotificationsController, AdminAnnouncementsController],
+  controllers: [StudentNotificationsController, AdminAnnouncementsController, AdminNotificationsController, NotificationJobController],
   providers: [
     NotificationsService,
     AnnouncementAccessService,
     NotificationSyncService,
+    NotificationMonitorService,
     { provide: NOTIFICATIONS_REPOSITORY, useClass: NotificationsRepository },
-    { provide: PUSH_NOTIFICATION_PROVIDER, useClass: MockPushAdapter },
-    { provide: EMAIL_NOTIFICATION_PROVIDER, useClass: MockEmailNotificationAdapter },
+    { provide: PUSH_NOTIFICATION_PROVIDER, useClass: UnconfiguredPushProvider },
+    { provide: EMAIL_NOTIFICATION_PROVIDER, useClass: UnconfiguredEmailProvider },
   ],
   exports: [NotificationsService, NOTIFICATIONS_REPOSITORY],
 })

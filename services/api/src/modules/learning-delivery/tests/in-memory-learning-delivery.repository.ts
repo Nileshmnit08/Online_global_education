@@ -18,18 +18,24 @@ export class InMemoryLearningDeliveryRepository implements LearningDeliveryRepos
   public resourceAccessLogs: StudentResourceAccessLogRecord[] = [];
 
   public enrolledCourses = new Map<string, Set<string>>();
-  public parentAuthorizations = new Map<string, Set<string>>(); // parentId -> Set<studentId>
+  /** parentId -> studentId -> permission codes granted */
+  public parentAuthorizations = new Map<string, Map<string, Set<string>>>();
 
   seedEnrolment(studentId: string, courseId: string): void {
     if (!this.enrolledCourses.has(studentId)) this.enrolledCourses.set(studentId, new Set());
     this.enrolledCourses.get(studentId)!.add(courseId);
   }
 
-  seedParentAuthorization(parentId: string, studentId: string): void {
+  /** Links a parent to a student with the given permissions granted (by default, all the academic ones). */
+  seedParentAuthorization(
+    parentId: string,
+    studentId: string,
+    permissions: string[] = ['VIEW_PROGRESS', 'VIEW_ASSIGNMENTS', 'VIEW_RESULTS'],
+  ): void {
     if (!this.parentAuthorizations.has(parentId)) {
-      this.parentAuthorizations.set(parentId, new Set());
+      this.parentAuthorizations.set(parentId, new Map());
     }
-    this.parentAuthorizations.get(parentId)!.add(studentId);
+    this.parentAuthorizations.get(parentId)!.set(studentId, new Set(permissions));
   }
 
   async listEnrolledCourseIds(studentId: string): Promise<string[]> {
@@ -40,7 +46,12 @@ export class InMemoryLearningDeliveryRepository implements LearningDeliveryRepos
     parentUserId: string,
     studentUserId: string,
   ): Promise<boolean> {
-    return this.parentAuthorizations.get(parentUserId)?.has(studentUserId) ?? false;
+    return (await this.getParentGrantedPermissions(parentUserId, studentUserId))?.has('VIEW_PROGRESS') ?? false;
+  }
+
+  async getParentGrantedPermissions(parentUserId: string, studentUserId: string): Promise<Set<string> | null> {
+    const granted = this.parentAuthorizations.get(parentUserId)?.get(studentUserId);
+    return granted ? new Set(granted) : null;
   }
 
   async getCourseProgress(

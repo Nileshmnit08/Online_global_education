@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '@/components/query';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
-import type { OwnAccount } from '@/lib/tutorAccount';
+import type { OwnAccount, PasswordValues } from '@/lib/tutorAccount';
 import type { TeachingLanguage } from '@/lib/tutor';
 
 // Every path is a "me" route: the API takes the tutor from the token, never from anything the browser sends.
@@ -34,3 +34,7 @@ export const useSaveLanguages = () => useWrite((languages: TeachingLanguage[]) =
 export const useAddQualification = () => useWrite((data: Record<string, string | number>) => api<unknown>('/tutors/me/qualifications', body('POST', data)), [TUTOR_PROFILE_PATH]);
 export const useUpdateQualification = () => useWrite(({ id, data }: { id: string; data: Record<string, string | number> }) => api<unknown>(`/tutors/me/qualifications/${encodeURIComponent(id)}`, body('PUT', data)), [TUTOR_PROFILE_PATH]);
 export const useRemoveQualification = () => useWrite((id: string) => api<unknown>(`/tutors/me/qualifications/${encodeURIComponent(id)}`, body('DELETE')), [TUTOR_PROFILE_PATH]);
+export const useChangePassword = () => useWrite((values: PasswordValues) => api<unknown>('/identity/password/change', body('POST', values)), ['/identity/password/security-events']);
+export const useAddExperience = () => useWrite((data: Record<string, string | boolean>) => api<unknown>('/tutors/me/experience', body('POST', data)), [TUTOR_PROFILE_PATH]);
+export const useUpdateExperience = () => useWrite(({ id, data }: { id: string; data: Record<string, string | boolean> }) => api<unknown>(`/tutors/me/experience/${encodeURIComponent(id)}`, body('PUT', data)), [TUTOR_PROFILE_PATH]);
+export const useRemoveExperience = () => useWrite((id: string) => api<unknown>(`/tutors/me/experience/${encodeURIComponent(id)}`, body('DELETE')), [TUTOR_PROFILE_PATH]);

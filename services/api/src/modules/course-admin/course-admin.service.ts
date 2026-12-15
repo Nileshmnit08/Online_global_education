@@ -7,6 +7,7 @@ import {
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { AcademicService } from '../academic/academic.service';
+import { PENDING_IN_DATABASE } from '../learning-content/review-decision';
 import { readinessIssues } from './course-readiness';
 import {
   AdminCourseListQueryDto,
@@ -18,6 +19,21 @@ import {
 
 const ENROLLED_STATUSES = ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'];
 
+/** Who may be assigned to a course: an approved profile on an active account that still holds a teaching role. */
+const eligibleTutor = (now = new Date()): Prisma.TutorProfileWhereInput => ({
+  verificationStatus: 'APPROVED',
+  user: {
+    deletedAt: null,
+    accountStatus: 'ACTIVE',
+    userRoles: {
+      some: { status: 'ACTIVE', OR: [{ expiresAt: null }, { expiresAt: { gt: now } }], role: { code: { in: ['TUTOR', 'TEACHER'] } } },
+    },
+  },
+});
+
+const tutorName = (t: { professionalDisplayName: string | null; user: { email: string | null } }) =>
+  t.professionalDisplayName ?? t.user.email ?? 'Unnamed tutor';
+
 const versionsInclude = {
   orderBy: { versionNumber: 'desc' },
   include: {
@@ -28,7 +44,10 @@ const versionsInclude = {
           orderBy: { sequenceNumber: 'asc' },
           include: {
             contentBlocks: { orderBy: { sequenceNumber: 'asc' } },
-            resourceLinks: { include: { resource: { select: { title: true, scanStatus: true } } } },
+            resourceLinks: {
+              orderBy: { displayOrder: 'asc' },
+              include: { resource: { select: { title: true, scanStatus: true, externalUrl: true } } },
+            },
           },
         },
       },
@@ -78,16 +97,18 @@ export class CourseAdminService {
     const withRole = (code: string) =>
       this.prisma.user.count({ where: { deletedAt: null, userRoles: { some: { role: { code } } } } });
 
-    const [byStatus, students, tutors, pendingReview, recent] = await Promise.all([
+    const [byStatus, students, tutors, pendingReview, recent, underReview, enrolments] = await Promise.all([
       this.prisma.course.groupBy({ by: ['status'], _count: { _all: true } }),
       withRole('STUDENT'),
       withRole('TUTOR'),
-      this.prisma.contentPublicationReview.count({ where: { decision: 'PENDING' } }),
+      this.prisma.contentPublicationReview.count({ where: { decision: PENDING_IN_DATABASE } }),
       this.prisma.course.findMany({
         orderBy: { updatedAt: 'desc' },
         take: 6,
         select: { id: true, title: true, status: true, updatedAt: true },
       }),
+      this.prisma.course.count({ where: { versions: { some: { status: 'IN_REVIEW' } } } }),
+      this.prisma.studentCourseEnrolment.count({ where: { status: { in: ENROLLED_STATUSES } } }),
     ]);
 
     const count = (status: string) => byStatus.find((g) => g.status === status)?._count._all ?? 0;
@@ -97,7 +118,9 @@ export class CourseAdminService {
         published: count('PUBLISHED'),
         draft: count('DRAFT'),
         archived: count('ARCHIVED'),
+        underReview,
       },
+      enrolments,
       pendingReview,
       students,
       tutors,
@@ -113,11 +136,7 @@ export class CourseAdminService {
         include: { pathway: true },
       }),
       this.prisma.educationPathway.findMany({ where: { isActive: true }, orderBy: { pathwayName: 'asc' } }),
-      this.prisma.tutorProfile.findMany({
-        take: 500,
-        orderBy: { createdAt: 'asc' },
-        include: { user: { select: { email: true, deletedAt: true, accountStatus: true } } },
-      }),
+      this.assignedTutors(),
     ]);
 
     return {
@@ -129,10 +148,71 @@ export class CourseAdminService {
         pathwayName: l.pathway?.pathwayName ?? null,
       })),
       pathways: pathways.map((p) => ({ id: p.id, name: p.pathwayName })),
-      tutors: tutors
-        .filter((t) => !t.user.deletedAt && t.user.accountStatus === 'ACTIVE')
-        .map((t) => ({ id: t.id, name: t.professionalDisplayName ?? t.user.email ?? 'Unnamed tutor' })),
+      tutors,
     };
+  }
+
+  /** Tutors who are linked to at least one course, for filtering the course list. */
+  private async assignedTutors() {
+    const links = await this.prisma.tutorSubjectExpertise.findMany({
+      where: { courseId: { not: null } },
+      distinct: ['tutorId'],
+      include: { tutor: { include: { user: { select: { email: true } } } } },
+    });
+    return links.map((l) => ({ id: l.tutorId, name: tutorName(l.tutor) })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async assignableTutors() {
+    const tutors = await this.prisma.tutorProfile.findMany({
+      where: eligibleTutor(),
+      take: 200,
+      orderBy: { createdAt: 'asc' },
+      include: { user: { select: { email: true } }, subjectExpertise: true },
+    });
+    const ids = tutors.map((t) => t.id);
+    const expertise = tutors.flatMap((t) => t.subjectExpertise);
+    const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v is string => !!v))];
+    const [subjects, levels, courses, services, rules] = await Promise.all([
+      this.prisma.subject.findMany({ where: { id: { in: unique(expertise.map((e) => e.subjectId)) } } }),
+      this.prisma.educationLevel.findMany({ where: { id: { in: unique(expertise.map((e) => e.educationLevelId)) } } }),
+      this.prisma.course.findMany({
+        where: { id: { in: unique(expertise.map((e) => e.courseId)) } },
+        select: { id: true, title: true, status: true },
+      }),
+      this.prisma.tutorService.findMany({
+        where: { tutorId: { in: ids }, serviceStatus: 'ACTIVE', publicationStatus: 'APPROVED' },
+        select: { tutorId: true, serviceTitle: true },
+      }),
+      this.prisma.tutorAvailabilityRule.findMany({
+        where: { tutorId: { in: ids }, ruleStatus: 'ACTIVE' },
+        include: { windows: true },
+      }),
+    ]);
+    const subjectName = new Map(subjects.map((s) => [s.id, s.name]));
+    const levelName = new Map(levels.map((l) => [l.id, l.name]));
+    const courseById = new Map(courses.map((c) => [c.id, c]));
+
+    return tutors
+      .map((t) => ({
+        id: t.id,
+        name: tutorName(t),
+        headline: t.headline,
+        experienceYears: t.experienceYears,
+        expertise: unique(
+          t.subjectExpertise.map((e) =>
+            [subjectName.get(e.subjectId), e.educationLevelId ? levelName.get(e.educationLevelId) : null].filter(Boolean).join(' · '),
+          ),
+        ),
+        services: services.filter((s) => s.tutorId === t.id).map((s) => s.serviceTitle),
+        courses: unique(t.subjectExpertise.map((e) => e.courseId)).flatMap((id) => courseById.get(id) ?? []),
+        availability: rules
+          .filter((r) => r.tutorId === t.id)
+          .flatMap((r) =>
+            r.windows.map((w) => ({ weekday: w.weekday, startTime: w.startTime, endTime: w.endTime, timezone: r.timezone })),
+          )
+          .sort((a, b) => a.weekday - b.weekday || a.startTime.localeCompare(b.startTime)),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   createSubject(actorId: string, dto: CreateCatalogueSubjectDto) {
@@ -159,8 +239,16 @@ export class CourseAdminService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const search = query.search?.trim();
+    const assigned = query.tutorId
+      ? await this.prisma.tutorSubjectExpertise.findMany({
+          where: { tutorId: query.tutorId, courseId: { not: null } },
+          select: { courseId: true },
+        })
+      : null;
     const where: Prisma.CourseWhereInput = {
-      status: query.status,
+      ...(query.status === 'IN_REVIEW' ? { versions: { some: { status: 'IN_REVIEW' } } } : { status: query.status }),
+      id: assigned ? { in: assigned.map((a) => a.courseId!) } : undefined,
+      educationLevelId: query.educationLevelId,
       subjectId: query.subjectId,
       subject: query.category ? { subjectCategory: query.category } : undefined,
       OR: search
@@ -193,6 +281,7 @@ export class CourseAdminService {
           courseCode: row.courseCode,
           title: row.title,
           status: row.status,
+          underReview: row.versions.some((v) => v.status === 'IN_REVIEW'),
           subjectName: row.subject?.name ?? null,
           category: row.subject?.subjectCategory ?? null,
           levelName: row.educationLevel?.name ?? null,
@@ -248,7 +337,14 @@ export class CourseAdminService {
           lessonType: l.lessonType,
           durationMinutes: l.durationMinutes,
           isPreview: l.isPreview,
+          isMandatory: l.isMandatory,
           learningObjectives: l.learningObjectives,
+          resources: l.resourceLinks.map((r) => ({
+            resourceId: r.resourceId,
+            title: r.resource.title,
+            url: r.resource.externalUrl,
+            scanStatus: r.resource.scanStatus,
+          })),
           contentBlocks: l.contentBlocks.map((b) => ({
             blockType: b.blockType,
             title: b.title,
@@ -284,7 +380,7 @@ export class CourseAdminService {
           status: 'DRAFT',
         },
       });
-      if (dto.tutorId) await this.assignTutor(tx, course.id, dto.tutorId, dto.subjectId, dto.educationLevelId);
+      if (dto.tutorId) await this.assignTutor(tx, actorId, course.id, dto.tutorId, dto.subjectId, dto.educationLevelId);
       if (dto.prerequisiteCourseIds) await this.setPrerequisites(tx, course.id, dto.prerequisiteCourseIds);
       await this.audit(tx, actorId, 'COURSE_CREATED', course.id, { title: course.title });
       return course.id;
@@ -305,7 +401,7 @@ export class CourseAdminService {
 
     await this.prisma.$transaction(async (tx) => {
       await tx.course.update({ where: { id: courseId }, data: fields });
-      if (tutorId !== undefined) await this.assignTutor(tx, courseId, tutorId, subjectId, levelId);
+      if (tutorId !== undefined) await this.assignTutor(tx, actorId, courseId, tutorId, subjectId, levelId);
       if (prerequisiteCourseIds) await this.setPrerequisites(tx, courseId, prerequisiteCourseIds);
       await this.audit(tx, actorId, 'COURSE_UPDATED', courseId, { changed: Object.keys(dto) });
     });
@@ -381,6 +477,11 @@ export class CourseAdminService {
         });
       }
       await tx.course.update({ where: { id: courseId }, data: { status: 'PUBLISHED' } });
+      // Publishing answers any request to review this version.
+      await tx.contentPublicationReview.updateMany({
+        where: { contentId: version.id, decision: PENDING_IN_DATABASE },
+        data: { decision: 'APPROVED', reviewedBy: actorId, reviewedAt: new Date() },
+      });
       await this.audit(tx, actorId, 'COURSE_PUBLISHED', courseId, {
         previousStatus: course.status,
         versionId: version.id,
@@ -437,22 +538,33 @@ export class CourseAdminService {
     }
   }
 
+  /**
+   * A course-linked expertise row is the assignment itself (tutors cannot create one), so replacing it removes the
+   * earlier tutor's access. Who taught before is kept in the audit log.
+   */
   private async assignTutor(
     tx: Tx,
+    actorId: string,
     courseId: string,
     tutorId: string | null,
     subjectId: string | null,
     levelId: string | null,
   ) {
+    const before = [
+      ...new Set((await tx.tutorSubjectExpertise.findMany({ where: { courseId }, select: { tutorId: true } })).map((r) => r.tutorId)),
+    ];
+    const keeps = !!tutorId && before.includes(tutorId);
+    if (tutorId && !keeps && !(await tx.tutorProfile.findFirst({ where: { id: tutorId, ...eligibleTutor() } }))) {
+      throw new BadRequestException('Only an approved tutor with an active account can be assigned.');
+    }
     await tx.tutorSubjectExpertise.deleteMany({
       where: { courseId, ...(tutorId ? { tutorId: { not: tutorId } } : {}) },
     });
-    if (!tutorId) return;
-
-    if (!(await tx.tutorProfile.findUnique({ where: { id: tutorId } }))) {
-      throw new BadRequestException('The chosen tutor does not exist.');
+    const after = tutorId ? [tutorId] : [];
+    if (before.join() !== after.join()) {
+      await this.audit(tx, actorId, 'COURSE_TUTOR_CHANGED', courseId, { previousTutorIds: before, tutorIds: after });
     }
-    if (await tx.tutorSubjectExpertise.findFirst({ where: { courseId, tutorId } })) return;
+    if (!tutorId || keeps) return;
 
     const level = levelId ? await tx.educationLevel.findUnique({ where: { id: levelId } }) : null;
     if (!subjectId || !level?.pathwayId) {

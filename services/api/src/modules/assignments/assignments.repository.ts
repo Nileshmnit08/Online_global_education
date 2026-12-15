@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import {
   AssignmentAuditLogRecord,
@@ -228,11 +229,20 @@ export class PrismaAssignmentsRepository implements AssignmentsRepository {
     const assignmentIds = Array.from(new Set(targets.map((t) => t.assignmentId)));
     if (assignmentIds.length === 0) return [];
 
-    const rows = await this.prisma.assignment.findMany({
-      where: { id: { in: assignmentIds }, status: 'PUBLISHED' },
-      orderBy: { dueAt: 'asc' },
-    });
-    return rows.map((r) => this.mapAssignment(r));
+    const [rows, worked] = await Promise.all([
+      this.prisma.assignment.findMany({
+        where: { id: { in: assignmentIds }, status: 'PUBLISHED' },
+        orderBy: { dueAt: 'asc' },
+      }),
+      this.prisma.assignmentSubmission.findMany({
+        where: { studentId, assignmentId: { in: assignmentIds }, submittedAt: { not: null } },
+        select: { assignmentId: true },
+        distinct: ['assignmentId'],
+      }),
+    ]);
+    // Work for a course the student has left is no longer theirs to do; what they already handed in stays visible.
+    const history = new Set(worked.map((w) => w.assignmentId));
+    return rows.filter((r) => courseIds.includes(r.courseId) || history.has(r.id)).map((r) => this.mapAssignment(r));
   }
 
   async createSubmission(input: {
@@ -245,20 +255,44 @@ export class PrismaAssignmentsRepository implements AssignmentsRepository {
     submittedAt?: Date | null;
     isLate: boolean;
   }): Promise<AssignmentSubmissionRecord> {
-    const row = await this.prisma.assignmentSubmission.create({
-      data: {
-        assignmentId: input.assignmentId,
-        studentId: input.studentId,
-        attemptNumber: input.attemptNumber,
-        writtenAnswer: input.writtenAnswer ?? null,
-        submissionComments: input.submissionComments ?? null,
-        submissionStatus: input.submissionStatus,
-        submittedAt: input.submittedAt ?? null,
-        isLate: input.isLate,
-      },
-      include: { files: true, evaluations: true, revisionRequests: true },
+    try {
+      const row = await this.prisma.assignmentSubmission.create({
+        data: {
+          assignmentId: input.assignmentId,
+          studentId: input.studentId,
+          attemptNumber: input.attemptNumber,
+          writtenAnswer: input.writtenAnswer ?? null,
+          submissionComments: input.submissionComments ?? null,
+          submissionStatus: input.submissionStatus,
+          submittedAt: input.submittedAt ?? null,
+          isLate: input.isLate,
+        },
+        include: { files: true, evaluations: true, revisionRequests: true },
+      });
+      return this.mapSubmission(row);
+    } catch (error) {
+      // Attempt numbers are unique per student and assignment: a second request for the same attempt lost the race.
+      if (isUniqueViolation(error)) throw new ConflictException('This attempt has already been created. Reload to see it.');
+      throw error;
+    }
+  }
+
+  async transitionSubmission(
+    submissionId: string,
+    from: SubmissionStatus[],
+    patch: Partial<{ submissionStatus: SubmissionStatus; submittedAt: Date | null; isLate: boolean }>,
+  ): Promise<AssignmentSubmissionRecord | null> {
+    const { count } = await this.prisma.assignmentSubmission.updateMany({
+      where: { id: submissionId, submissionStatus: { in: from } },
+      data: patch,
     });
-    return this.mapSubmission(row);
+    return count ? this.getSubmissionById(submissionId) : null;
+  }
+
+  async getGroupCourseIds(groupIds: string[]): Promise<Map<string, string | null>> {
+    if (groupIds.length === 0) return new Map();
+    const rows = await this.prisma.academicGroup.findMany({ where: { id: { in: groupIds } }, select: { id: true, courseId: true } });
+    return new Map(rows.map((r) => [r.id, r.courseId]));
   }
 
   async getSubmissionById(submissionId: string): Promise<AssignmentSubmissionRecord | null> {
@@ -343,7 +377,7 @@ export class PrismaAssignmentsRepository implements AssignmentsRepository {
     }));
   }
 
-  async createEvaluation(input: {
+  async saveEvaluation(input: {
     submissionId: string;
     evaluatorId: string;
     marksObtained: number;
@@ -353,20 +387,33 @@ export class PrismaAssignmentsRepository implements AssignmentsRepository {
     privateNotes?: string | null;
     evaluationStatus: 'DRAFT' | 'PUBLISHED';
     publishedAt?: Date | null;
-  }): Promise<AssignmentEvaluationRecord> {
-    const row = await this.prisma.assignmentEvaluation.create({
-      data: {
-        submissionId: input.submissionId,
-        evaluatorId: input.evaluatorId,
-        marksObtained: input.marksObtained,
-        maximumMarks: input.maximumMarks,
-        percentage: input.percentage,
-        feedback: input.feedback ?? null,
-        privateNotes: input.privateNotes ?? null,
-        evaluationStatus: input.evaluationStatus,
-        publishedAt: input.publishedAt ?? null,
-      },
+  }): Promise<AssignmentEvaluationRecord | null> {
+    const data = {
+      evaluatorId: input.evaluatorId,
+      marksObtained: input.marksObtained,
+      maximumMarks: input.maximumMarks,
+      percentage: input.percentage,
+      feedback: input.feedback ?? null,
+      privateNotes: input.privateNotes ?? null,
+      evaluationStatus: input.evaluationStatus,
+      evaluatedAt: new Date(),
+      publishedAt: input.publishedAt ?? null,
+    };
+    // The database holds one evaluation per submission. A draft is replaced in place; a released one never is.
+    const { count } = await this.prisma.assignmentEvaluation.updateMany({
+      where: { submissionId: input.submissionId, evaluationStatus: 'DRAFT' },
+      data,
     });
+    if (!count) {
+      try {
+        await this.prisma.assignmentEvaluation.create({ data: { submissionId: input.submissionId, ...data } });
+      } catch (error) {
+        // One already exists and is not a draft (released, or released by a simultaneous request).
+        if (isUniqueViolation(error)) return null;
+        throw error;
+      }
+    }
+    const row = await this.prisma.assignmentEvaluation.findFirstOrThrow({ where: { submissionId: input.submissionId } });
     return this.mapEvaluation(row);
   }
 
@@ -579,4 +626,8 @@ export class PrismaAssignmentsRepository implements AssignmentsRepository {
       })),
     };
   }
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }

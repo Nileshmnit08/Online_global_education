@@ -2,21 +2,22 @@
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { BookOpen, CheckCircle2 } from 'lucide-react';
+import { useCourseEnrolments } from '@/hooks/student';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import {
-  cataloguePath, DIFFICULTIES, filterQuery, hasFilters, outcomesOf, PAGE_SIZE, parseFilters, subjectGroups, words,
+  cataloguePath, enrolmentFor, filterQuery, hasFilters, languageName, NO_FILTERS, outcomesOf, PAGE_SIZE, parseFilters, tutorsOf, words,
   type CatalogueCourse, type CourseTutor, type Filters, type Subject,
 } from '@/lib/discovery';
 import { asCatalogue, asContent, asCourse } from '@/lib/publicCourses';
 import { useSession } from '@/lib/session';
 import { ExploreCard, SearchBox, Skeleton } from './discovery/catalogue';
-import { Curriculum } from './discovery/details';
+import { Curriculum, Enrolment } from './discovery/details';
+import { FilterFields, type Level } from './discovery/filters';
+import { TutorSummaries } from './discovery/tutor-summary';
 import { buttonClass, Button, Card, cx, EmptyState, ErrorState, LoadingState } from './ui';
-
-const control = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm';
 
 /**
  * A public read. `networkMode: 'always'` matters: by default a browser that reports itself offline
@@ -36,15 +37,19 @@ export function PublicCatalogue() {
   const pathname = usePathname();
   const filters = parseFilters(useSearchParams());
   const catalogue = usePublic(cataloguePath(filters), asCatalogue, true);
-  // Only fills the subject picker; the list does not wait for it.
+  // These only fill the pickers and the card names; the list does not wait for them.
   const subjects = usePublic('/academic/subjects?limit=100', (d) => (d as { items?: Subject[] })?.items ?? []);
+  const levels = usePublic('/academic/levels?limit=100', (d) => (d as { items?: Level[] })?.items ?? []);
+  const tutors = usePublic('/discovery/tutors/search?limit=50', (d) => (d as { tutors?: CourseTutor[] })?.tutors ?? []);
+  // Asked only when somebody is signed in; visitors see no enrolment state.
+  const enrolments = useCourseEnrolments();
 
   const latest = useRef(filters);
   latest.current = filters;
   const [set] = useState(() => (patch: Partial<Filters>) =>
     window.history.replaceState(null, '', `${pathname}${filterQuery({ ...latest.current, page: 1, ...patch })}`));
   const [setSearch] = useState(() => (search: string) => set({ search }));
-  const clear = () => set({ search: '', subjectId: '', difficulty: '' });
+  const clear = () => set(NO_FILTERS);
 
   const data = catalogue.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
@@ -65,7 +70,7 @@ export function PublicCatalogue() {
           <p className="mb-2">Try another word or remove a filter.</p>
           <Button variant="outline" onClick={clear}>Clear search and filters</Button>
         </EmptyState>
-      ) : <EmptyState title="No courses published yet">Published courses will appear here.</EmptyState>;
+      ) : <EmptyState title="No courses are available yet">Published courses will appear here.</EmptyState>;
     }
     return (
       <div aria-busy={catalogue.isPlaceholderData} className={cx('space-y-3', catalogue.isPlaceholderData && 'opacity-60')}>
@@ -75,7 +80,8 @@ export function PublicCatalogue() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.items.map((c) => (
             <ExploreCard key={c.id} course={c} category={subjects.data?.find((s) => s.id === c.subjectId)?.subjectCategory}
-              tutors="" enrolled={false} href={`/courses/${c.id}${filterQuery(filters)}`} />
+              tutors={tutorsOf(tutors.data ?? [], c.id).map((t) => t.displayName).join(', ')}
+              enrolled={enrolmentFor(c, enrolments.data ?? []) === 'ENROLLED'} href={`/courses/${c.id}${filterQuery(filters)}`} />
           ))}
         </ul>
         {pages > 1 && (
@@ -91,21 +97,9 @@ export function PublicCatalogue() {
 
   return (
     <>
-      <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_14rem_12rem]">
-        <SearchBox value={filters.search} onSearch={setSearch} />
-        <select aria-label="Subject" value={filters.subjectId} onChange={(e) => set({ subjectId: e.target.value })} className={control}>
-          <option value="">All subjects</option>
-          {subjectGroups(subjects.data ?? []).map(([category, list]) => (
-            <optgroup key={category} label={category}>
-              {list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </optgroup>
-          ))}
-        </select>
-        <select aria-label="Difficulty level" value={filters.difficulty} onChange={(e) => set({ difficulty: e.target.value })} className={control}>
-          <option value="">All levels</option>
-          {DIFFICULTIES.map((d) => <option key={d} value={d}>{words(d)}</option>)}
-        </select>
-      </div>
+      <SearchBox value={filters.search} onSearch={setSearch} />
+      <FilterFields filters={filters} set={set} subjects={subjects.data ?? []} levels={levels.data ?? []}
+        languages={data?.languages ?? []} tutors={tutors.data ?? []} />
       {results()}
     </>
   );
@@ -116,7 +110,7 @@ function Join({ course }: { course: CatalogueCourse }) {
   const target = `/student/explore/${course.id}`;
   if (status === 'authenticated') {
     return user!.roles.includes('STUDENT')
-      ? <Link href={target} className={buttonClass()}>Enrol or continue</Link>
+      ? <Enrolment course={course} />
       : <p className="text-sm text-slate-600">Enrolment is available to student accounts.</p>;
   }
   return (
@@ -127,10 +121,27 @@ function Join({ course }: { course: CatalogueCourse }) {
   );
 }
 
+export function Prerequisites({ course }: { course: CatalogueCourse }) {
+  if (!course.prerequisites?.length) return null;
+  return (
+    <div className="mb-3 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+      <p className="font-semibold">Before you enrol, you need:</p>
+      <ul className="list-disc pl-5">
+        {course.prerequisites.map((p) => (
+          <li key={p.id} className="break-words">
+            {p.title ? <Link href={`/courses/${p.id}`} className="font-semibold text-blue-700 underline">{p.title}</Link> : 'A course that is not currently available'}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Details({ course }: { course: CatalogueCourse }) {
   const id = encodeURIComponent(course.id);
   const content = usePublic(course.publishedVersionId ? `/courses/${id}/content` : null, asContent);
   const tutors = usePublic(`/discovery/tutors/search?limit=50&courseId=${id}`, (d) => (d as { tutors?: CourseTutor[] })?.tutors ?? []);
+  const subjects = usePublic('/academic/subjects?limit=100', (d) => (d as { items?: Subject[] })?.items ?? []);
   const outcomes = content.data ? outcomesOf(content.data.modules) : [];
 
   return (
@@ -147,10 +158,11 @@ function Details({ course }: { course: CatalogueCourse }) {
         </div>
         <ul aria-label="Course facts" className="mt-3 flex flex-wrap gap-2">
           {[course.subjectName, course.educationLevelName, words(course.difficultyLevel), course.estimatedHours ? `${course.estimatedHours} hours` : null,
-            course.lessonCount ? `${course.lessonCount} ${course.lessonCount === 1 ? 'lesson' : 'lessons'}` : null, course.languageCode?.toUpperCase()]
+            course.lessonCount ? `${course.lessonCount} ${course.lessonCount === 1 ? 'lesson' : 'lessons'}` : null, course.languageCode ? languageName(course.languageCode) : null]
             .filter(Boolean).map((fact) => <li key={fact} className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">{fact}</li>)}
         </ul>
         <p className="my-4 whitespace-pre-line break-words text-sm text-slate-700">{course.shortDescription ?? 'No description yet.'}</p>
+        <Prerequisites course={course} />
         <Join course={course} />
       </Card>
       {outcomes.length > 0 && (
@@ -174,11 +186,7 @@ function Details({ course }: { course: CatalogueCourse }) {
       </Card>
       {!!tutors.data?.length && (
         <Card title="Tutors">
-          <ul className="space-y-2">
-            {tutors.data.map((t) => (
-              <li key={t.tutorId} className="text-sm"><strong>{t.displayName}</strong>{t.headline ? ` · ${t.headline}` : ''}</li>
-            ))}
-          </ul>
+          <TutorSummaries tutors={tutors.data} subjects={subjects.data ?? []} />
         </Card>
       )}
     </>

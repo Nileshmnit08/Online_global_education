@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { InMemoryGroupsRepository } from '../../academic/groups/tests/in-memory-groups.repository';
 import { InMemoryEnrolmentRepository } from '../../enrolments/tests/in-memory-enrolment.repository';
 import { InMemoryIdentityRepository } from '../../identity/tests/in-memory-identity.repository';
@@ -88,7 +88,7 @@ describe('EDU-023: NotificationsService Unit & Delivery Tests', () => {
     // Student B cannot read Student A's notification
     await expect(
       service.getNotificationDetail(studentBId, first.notification.id),
-    ).rejects.toThrow(ForbiddenException);
+    ).rejects.toThrow('Notification not found');
 
     // Read/unread/markAll/archive
     expect((await service.getUnreadCount(studentAId)).unreadCount).toBe(1);

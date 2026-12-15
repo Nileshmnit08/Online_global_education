@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { LiveClassesSoon } from '@/components/live-classes';
 
 export default function Page() {
-  redirect('/student/classes');
+  return <LiveClassesSoon audience="student" />;
 }

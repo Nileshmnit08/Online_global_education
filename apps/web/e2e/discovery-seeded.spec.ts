@@ -115,3 +115,26 @@ test('the API refuses enrolment calls without a sign-in', async ({ request }) =>
   expect(enrol.status()).toBe(401);
   expect((await request.get('/api/v1/enrolments/me/courses')).status()).toBe(401);
 });
+
+test('a visitor reads the course, then the tutor’s public profile', async ({ browser }) => {
+  const visitor = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await visitor.goto('/courses');
+  await expect(visitor.getByLabel('Tutor')).toContainText('Dr Meera Rao');
+  await visitor.getByLabel('Tutor').selectOption({ label: 'Dr Meera Rao' });
+  // The base data also links this tutor to Algebra, so every card shown must name them.
+  await expect(cards(visitor).filter({ hasText: 'Mechanics and Motion' })).toBeVisible();
+  await expect(cards(visitor).filter({ hasNotText: 'Tutor: Dr Meera Rao' })).toHaveCount(0);
+  await visitor.screenshot({ path: `${shots}/edu-web-029-catalogue-desktop.png`, fullPage: true });
+  await visitor.getByRole('link', { name: 'Mechanics and Motion' }).click();
+  await expect(visitor.getByRole('link', { name: 'Log in to enrol' })).toBeVisible();
+  await visitor.screenshot({ path: `${shots}/edu-web-029-course-desktop.png`, fullPage: true });
+  await visitor.getByRole('link', { name: 'View profile of Dr Meera Rao' }).click();
+  await expect(visitor.getByRole('heading', { name: 'Dr Meera Rao' })).toBeVisible();
+  await expect(visitor.getByRole('link', { name: 'Mechanics and Motion' })).toBeVisible();
+  await expect(visitor.getByText('@example.test')).toHaveCount(0);
+  await visitor.screenshot({ path: `${shots}/edu-web-029-tutor-desktop.png`, fullPage: true });
+  await visitor.setViewportSize({ width: 390, height: 844 });
+  expect(await visitor.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await visitor.screenshot({ path: `${shots}/edu-web-029-tutor-mobile.png`, fullPage: true });
+  await visitor.close();
+});

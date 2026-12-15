@@ -407,7 +407,7 @@ export class AssessmentsService {
   }
 
   async startExamination(examId: string, actor: AuthenticatedUser) {
-    const exam = await this.assertStudentTargetedForExam(examId, actor.userId);
+    const exam = await this.assertStudentTargetedForExam(examId, actor.userId, 'sit');
     const now = new Date();
     if (now < exam.startAt || now > exam.endAt) {
       throw new BadRequestException('Examination is outside its scheduled availability window.');
@@ -486,8 +486,9 @@ export class AssessmentsService {
     }
 
     if (attempt.attemptStatus === 'IN_PROGRESS' && new Date() > attempt.serverDeadlineAt) {
+      // If another request has just handed it in, show the attempt as it now stands.
       const autoSubmitted = await this.finalizeSubmission(attempt, 'AUTO_SUBMITTED', actor.userId);
-      return this.studentView(autoSubmitted);
+      return this.studentView(autoSubmitted ?? (await this.repo.getAttemptById(attemptId))!);
     }
 
     return this.studentView(attempt);
@@ -538,6 +539,7 @@ export class AssessmentsService {
     }
     const status = new Date() > attempt.serverDeadlineAt ? 'AUTO_SUBMITTED' : 'SUBMITTED';
     const finalized = await this.finalizeSubmission(attempt, status, actor.userId);
+    if (!finalized) throw new ConflictException('Attempt has already been submitted.');
     return this.studentView(finalized);
   }
 
@@ -575,7 +577,7 @@ export class AssessmentsService {
     }
     await this.assertCourseScope(exam.courseId, actor);
 
-    for (const item of dto.evaluations) {
+    const marking = dto.evaluations.map((item) => {
       const aq = (attempt.questions ?? []).find((q) => q.id === item.attemptQuestionId);
       if (!aq) throw new NotFoundException(`Attempt question ${item.attemptQuestionId} not found.`);
       if (item.awardedMarks > aq.marks) {
@@ -583,6 +585,25 @@ export class AssessmentsService {
           `Awarded marks (${item.awardedMarks}) cannot exceed question marks (${aq.marks}).`,
         );
       }
+      return { item, aq };
+    });
+
+    // Marking is open only once the student has handed in, and closes when the result is released.
+    // Holding the result at PENDING while marks are written also stops a release mid-way through.
+    const claimed = await this.repo.transitionAttempt(
+      attemptId,
+      { attemptStatus: ['SUBMITTED', 'AUTO_SUBMITTED'], resultStatus: ['PENDING', 'EVALUATED'] },
+      { resultStatus: 'PENDING' },
+    );
+    if (!claimed) {
+      throw new ConflictException(
+        attempt.resultStatus === 'PUBLISHED'
+          ? 'This result has already been released and cannot be re-marked here.'
+          : 'This attempt has not been handed in yet.',
+      );
+    }
+
+    for (const { item, aq } of marking) {
       await this.repo.updateAnswerEvaluation({
         attemptQuestionId: aq.id,
         awardedMarks: item.awardedMarks,
@@ -596,9 +617,26 @@ export class AssessmentsService {
       (sum, q) => sum + (q.answer?.awardedMarks ?? 0),
       0,
     );
+    // The result is ready for release only when every question has a mark.
+    const fullyMarked = (refreshed.questions ?? []).every(
+      (q) =>
+        q.answer?.evaluationStatus === 'AUTO_EVALUATED' || q.answer?.evaluationStatus === 'MANUAL_EVALUATED',
+    );
     const updated = await this.repo.updateAttempt(attemptId, {
       marksObtained: totalObtained,
-      resultStatus: 'EVALUATED',
+      resultStatus: fullyMarked ? 'EVALUATED' : 'PENDING',
+    });
+    await this.repo.appendExamAuditLog({
+      examinationId: exam.id,
+      actorUserId: actor.userId,
+      action: 'EVALUATE_ATTEMPT',
+      eventData: {
+        attemptId,
+        previousMarks: attempt.marksObtained,
+        marksObtained: totalObtained,
+        resultStatus: fullyMarked ? 'EVALUATED' : 'PENDING',
+        questions: marking.map(({ item }) => ({ attemptQuestionId: item.attemptQuestionId, awardedMarks: item.awardedMarks })),
+      },
     });
     return updated;
   }
@@ -612,33 +650,52 @@ export class AssessmentsService {
     }
     await this.assertCourseScope(exam.courseId, actor);
 
+    // Only a handed-in, fully marked result can be released, and only once.
+    const claimed = await this.repo.transitionAttempt(
+      attemptId,
+      { attemptStatus: ['SUBMITTED', 'AUTO_SUBMITTED'], resultStatus: ['EVALUATED'] },
+      { attemptStatus: 'EVALUATED', resultStatus: 'PUBLISHED' },
+    );
+    if (!claimed) {
+      throw new ConflictException(
+        attempt.attemptStatus === 'IN_PROGRESS'
+          ? 'The student is still sitting this examination.'
+          : attempt.resultStatus === 'PUBLISHED'
+            ? 'This result has already been released.'
+            : 'Mark every written answer before releasing this result.',
+      );
+    }
+
+    // Marks are read after the claim, so they are the ones that were final when it was taken.
+    const marked = (await this.repo.getAttemptById(attemptId))!;
     const percentage =
-      attempt.totalMarks > 0
-        ? Number(((attempt.marksObtained / attempt.totalMarks) * 100).toFixed(2))
+      marked.totalMarks > 0
+        ? Number(((marked.marksObtained / marked.totalMarks) * 100).toFixed(2))
         : 0;
-    const passStatus = attempt.marksObtained >= exam.passingMarks ? 'PASS' : 'FAIL';
-    const now = new Date();
+    const passStatus = marked.marksObtained >= exam.passingMarks ? 'PASS' : 'FAIL';
 
-    const result = await this.repo.upsertExaminationResult({
-      attemptId: attempt.id,
-      studentId: attempt.studentId,
-      totalMarks: attempt.totalMarks,
-      marksObtained: attempt.marksObtained,
-      percentage,
-      passStatus,
-      publishedAt: now,
-    });
-
-    await this.repo.updateAttempt(attemptId, {
-      attemptStatus: 'EVALUATED',
-      resultStatus: 'PUBLISHED',
-    });
+    let result;
+    try {
+      result = await this.repo.upsertExaminationResult({
+        attemptId: marked.id,
+        studentId: marked.studentId,
+        totalMarks: marked.totalMarks,
+        marksObtained: marked.marksObtained,
+        percentage,
+        passStatus,
+        publishedAt: new Date(),
+      });
+    } catch (error) {
+      // Leave the attempt ready to release again rather than shown as released with no result.
+      await this.repo.updateAttempt(attemptId, { attemptStatus: attempt.attemptStatus, resultStatus: 'EVALUATED' });
+      throw error;
+    }
 
     await this.repo.appendExamAuditLog({
       examinationId: exam.id,
       actorUserId: actor.userId,
       action: 'PUBLISH_RESULT',
-      eventData: { attemptId, marksObtained: attempt.marksObtained, passStatus },
+      eventData: { attemptId, marksObtained: marked.marksObtained, passStatus },
     });
 
     return result;
@@ -648,7 +705,17 @@ export class AssessmentsService {
     attempt: ExaminationAttemptRecord,
     status: 'SUBMITTED' | 'AUTO_SUBMITTED',
     actorUserId: string,
-  ): Promise<ExaminationAttemptRecord> {
+  ): Promise<ExaminationAttemptRecord | null> {
+    // Claim the hand-in first, so a double click, a retry or the deadline sweep grades it only once.
+    const claimed = await this.repo.transitionAttempt(
+      attempt.id,
+      { attemptStatus: ['IN_PROGRESS'] },
+      { attemptStatus: status, submittedAt: new Date(), resultStatus: 'PENDING' },
+    );
+    if (!claimed) return null;
+    // Grade the answers as stored at the moment of hand-in.
+    attempt = (await this.repo.getAttemptById(attempt.id)) ?? attempt;
+
     let totalObtained = 0;
     let hasManualPending = false;
 
@@ -682,8 +749,6 @@ export class AssessmentsService {
     const autoPublish = !hasManualPending && exam.examinationPolicy?.autoPublishObjectiveResults !== false;
 
     const updated = await this.repo.updateAttempt(attempt.id, {
-      attemptStatus: status,
-      submittedAt: new Date(),
       marksObtained: totalObtained,
       resultStatus: autoPublish ? 'PUBLISHED' : hasManualPending ? 'PENDING' : 'EVALUATED',
     });
@@ -773,8 +838,15 @@ export class AssessmentsService {
     return Number(exam.examinationPolicy?.attemptLimit ?? 1);
   }
 
-  private async assertStudentTargetedForExam(examId: string, studentId: string) {
+  private async assertStudentTargetedForExam(examId: string, studentId: string, purpose: 'read' | 'sit' = 'read') {
     const exam = await this.getExamination(examId);
+    // A student who has left the course can no longer sit its examinations; one they have sat stays readable.
+    if (exam.courseId && !(await this.courses.isUserEnrolledInCourse(studentId, exam.courseId))) {
+      const sat =
+        purpose === 'read' &&
+        (await this.repo.listAttemptsByExamAndStudent(examId, studentId)).some((a) => a.submittedAt !== null);
+      if (!sat) throw new ForbiddenException('You are no longer enrolled in the course for this examination.');
+    }
     if (exam.status !== 'PUBLISHED' && exam.status !== 'LIVE' && exam.status !== 'RESULTS_PUBLISHED') {
       throw new ForbiddenException('Examination is not published.');
     }

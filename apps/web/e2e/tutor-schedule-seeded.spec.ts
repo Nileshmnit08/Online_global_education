@@ -44,7 +44,7 @@ test('class pages show empty lists from the class records, and no class that doe
   await page.setViewportSize({ width: 1440, height: 900 });
   await logIn(page, 'tutor', /\/tutor\/dashboard/);
   await ready(page, '/tutor/classes');
-  await expect(main(page)).toContainText('No classes today');
+  await expect(main(page)).toContainText('No upcoming classes');
   await expect(main(page).getByText('Today’s classes', { exact: true })).toBeVisible();
   await both(page, 'classes');
   await ready(page, '/tutor/classes/upcoming');

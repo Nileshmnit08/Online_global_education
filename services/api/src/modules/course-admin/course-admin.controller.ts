@@ -31,6 +31,12 @@ export class CourseAdminController {
     return this.service.options();
   }
 
+  @Get('tutors')
+  @ApiOperation({ summary: 'Tutors who may be assigned, with expertise, services, courses and availability' })
+  assignableTutors() {
+    return this.service.assignableTutors();
+  }
+
   @Post('subjects')
   createSubject(@Body() dto: CreateCatalogueSubjectDto, @CurrentUser() user: AuthenticatedUser) {
     return this.service.createSubject(user.userId, dto);

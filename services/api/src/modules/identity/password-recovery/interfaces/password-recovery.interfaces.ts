@@ -45,6 +45,8 @@ export interface IPasswordRecoveryRepository {
     /** Set when an invitation is accepted: the account becomes ACTIVE with a verified email. */
     activate?: boolean;
   }): Promise<void>;
+  /** Sets a new password and signs out every session except the one that asked. */
+  changePassword(input: { userId: string; newPasswordHash: string; keepSessionId: string }): Promise<void>;
   recordSecurityEvent(input: {
     userId: string;
     eventType: string;

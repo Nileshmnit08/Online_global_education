@@ -191,7 +191,7 @@ test('preferences persist: general, learning and notification channels', async (
   await both(page, 'notification-preferences');
   await ready(page, '/student/settings/notifications');
   await expect(page.getByLabel('Show Examinations in the app')).not.toBeChecked();
-  await expect(page.getByLabel('Show Assignments in the app')).toBeChecked();
+  await expect(page.getByLabel('Show Assignment updates in the app')).toBeChecked();
   await expect(page.getByText('Push notifications are not available on the web')).toBeVisible();
   await expect(page.getByLabel(/Security/)).toHaveCount(0); // mandatory: no switch to offer
 });

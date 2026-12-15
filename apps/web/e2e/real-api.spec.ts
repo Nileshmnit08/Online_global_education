@@ -91,7 +91,7 @@ for (const portal of ['student', 'tutor', 'parent', 'admin'] as const) {
 
     const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
     for (const entry of NAV[portal].slice(1).filter((e) => !e.soon)) {
-      await nav.getByRole('link', { name: entry.label, exact: true }).click();
+      await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
       await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(300);

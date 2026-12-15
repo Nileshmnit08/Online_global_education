@@ -48,7 +48,7 @@ export class StudentNotificationsController {
   @Get('notifications/unread-count')
   @ApiOperation({ summary: 'Get unread notification count' })
   async getUnreadCount(@CurrentUser() user: AuthenticatedUser) {
-    await this.sync.sync(user);
+    await this.sync.syncIfStale(user);
     return this.notificationsService.getUnreadCount(user.userId);
   }
 

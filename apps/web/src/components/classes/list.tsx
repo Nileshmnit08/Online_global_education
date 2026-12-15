@@ -7,20 +7,21 @@ import { useState, type ReactNode } from 'react';
 import { field } from '@/components/tutor/course/shared';
 import { figure, useApi } from '@/components/query';
 import { Button, buttonClass, Card, cx, EmptyState, ErrorState, LoadingState, StatCard } from '@/components/ui';
-import { type AdminFilters, API_BASE, type Audience, type ClassPage, type ClassSummary, viewerZone } from '@/lib/classes';
+import { type AdminFilters, API_BASE, type Audience, type ClassPage, type ClassSummary, historyError, viewerZone } from '@/lib/classes';
 import { ClassCalendar } from './calendar';
 import { ClassCard } from './shared';
 
 type Tab = 'all' | 'today' | 'upcoming' | 'completed' | 'cancelled' | 'review';
-const LABEL: Record<Tab, string> = { all: 'All sessions', today: 'Today', upcoming: 'Upcoming', completed: 'Completed', cancelled: 'Cancelled', review: 'Not yet marked' };
+const LABEL: Record<Tab, string> = { all: 'All History', today: 'Today', upcoming: 'Upcoming', completed: 'Completed', cancelled: 'Cancelled', review: 'Not yet marked' };
+const NO_HISTORY = 'No class history is available yet. Your completed and cancelled classes will appear here.';
 const EMPTY: Record<Tab, string> = {
-  all: 'No classes have been scheduled', today: 'No classes today', upcoming: 'No upcoming classes', completed: 'No completed classes yet',
-  cancelled: 'No cancelled classes', review: 'Nothing waiting to be marked',
+  all: NO_HISTORY, today: 'No classes today', upcoming: 'No upcoming classes', completed: NO_HISTORY,
+  cancelled: NO_HISTORY, review: 'Nothing waiting to be marked',
 };
 
 export function MyClasses({ audience, initial, nav }: { audience: Audience; initial?: Tab; nav?: ReactNode }) {
   const asked = useSearchParams().get('tab') as Tab | null;
-  const first: Tab = initial ?? (audience === 'admin' ? 'all' : 'today');
+  const first: Tab = initial ?? (audience === 'admin' ? 'all' : 'upcoming');
   const [tab, setTab] = useState<Tab>(asked && asked in LABEL ? asked : first);
   const [view, setView] = useState<'list' | 'calendar'>('list');
   const [filter, setFilter] = useState({ q: '', courseId: '', tutorId: '', studentId: '', status: '', from: '', to: '' });
@@ -29,16 +30,16 @@ export function MyClasses({ audience, initial, nav }: { audience: Audience; init
   const zone = encodeURIComponent(viewerZone());
 
   const summary = useApi<ClassSummary>(`${base}/summary?timezone=${zone}`, { refetchOnMount: 'always' });
-  // Students and tutors filter by their own courses; an administrator by whatever appears on a class.
-  const lists = useApi<{ tutors?: AdminFilters['tutors']; students?: AdminFilters['students']; courses: { courseId?: string; id?: string; title: string }[] }>(audience === 'admin' ? `${base}/filters` : `${base}/options`);
-  const courses = (lists.data?.courses ?? []).map((c) => ({ id: (c.id ?? c.courseId)!, title: c.title }));
+  // Whatever appears on the caller's own classes, so past courses and tutors stay selectable.
+  const lists = useApi<AdminFilters>(`${base}/filters`, { refetchOnMount: 'always' });
+  const courses = lists.data?.courses ?? [];
 
   const set = (key: keyof typeof filter) => (e: { target: { value: string } }) => { setFilter({ ...filter, [key]: e.target.value }); setPage(1); };
   const query = Object.entries(filter).filter(([, v]) => v.trim()).map(([k, v]) => `&${k}=${encodeURIComponent(v.trim())}`).join('');
   const list = useApi<ClassPage>(view === 'list' ? `${base}?page=${page}&limit=20&timezone=${zone}${tab === 'all' ? '' : `&tab=${tab}`}${query}` : null, { refetchOnMount: 'always', refetchInterval: 60_000 });
 
   const count = (t: Tab) => summary.data ? (t === 'all' ? summary.data.total : summary.data[t]) : null;
-  const tabs: Tab[] = [...(audience === 'admin' ? ['all' as const] : []), 'today', 'upcoming', 'completed', 'cancelled', ...((summary.data?.review ?? 0) > 0 ? ['review' as const] : [])];
+  const tabs: Tab[] = ['upcoming', 'completed', 'cancelled', 'all', 'today', ...((summary.data?.review ?? 0) > 0 ? ['review' as const] : [])];
   const pages = list.data ? Math.max(1, Math.ceil(list.data.total / list.data.limit)) : 1;
 
   return (
@@ -52,14 +53,15 @@ export function MyClasses({ audience, initial, nav }: { audience: Audience; init
       </div>
       {nav}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Class figures">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Class figures">
+        {audience !== 'admin' && <StatCard label="Total classes" icon={CalendarRange} value={figure(summary, (s) => s.total)} />}
         {audience === 'admin' && <StatCard label="Scheduled sessions" icon={CalendarRange} value={figure(summary, (s) => s.scheduled)} />}
         <StatCard label="Today’s classes" icon={CalendarClock} value={figure(summary, (s) => s.today)} />
-        {audience !== 'admin' && <StatCard label="Upcoming classes" icon={CalendarCheck} value={figure(summary, (s) => s.upcoming)} note="After today" />}
+        {audience !== 'admin' && <StatCard label="Upcoming classes" icon={CalendarCheck} value={figure(summary, (s) => s.upcoming)} />}
         <StatCard label="Completed classes" icon={CheckCircle2} value={figure(summary, (s) => s.completed)} />
         <StatCard label="Cancelled classes" icon={CalendarX} value={figure(summary, (s) => s.cancelled)} />
       </div>
-      {summary.isError && <ErrorState message={summary.error.message} onRetry={() => void summary.refetch()} />}
+      {summary.isError && !list.isError && <ErrorState message={historyError(summary.error)} onRetry={() => void summary.refetch()} />}
 
       <Card>
         <div className="space-y-3">
@@ -81,32 +83,30 @@ export function MyClasses({ audience, initial, nav }: { audience: Audience; init
             </div>
           )}
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {audience === 'admin' && (
-              <label className="text-xs font-semibold">Search
-                <input className={field} type="search" maxLength={100} placeholder="Student, tutor, course or title" value={filter.q} onChange={set('q')} />
-              </label>
-            )}
+            <label className="text-xs font-semibold">Search
+              <input className={field} type="search" maxLength={100} placeholder="Name, course or title" value={filter.q} onChange={set('q')} />
+            </label>
             <label className="text-xs font-semibold">Course
               <select className={field} value={filter.courseId} onChange={set('courseId')}>
                 <option value="">All courses</option>
                 {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
               </select>
             </label>
+            {audience !== 'tutor' && (
+              <label className="text-xs font-semibold">Tutor
+                <select className={field} value={filter.tutorId} onChange={set('tutorId')}>
+                  <option value="">All tutors</option>
+                  {(lists.data?.tutors ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </label>
+            )}
             {audience === 'admin' && (
-              <>
-                <label className="text-xs font-semibold">Tutor
-                  <select className={field} value={filter.tutorId} onChange={set('tutorId')}>
-                    <option value="">All tutors</option>
-                    {(lists.data?.tutors ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  </select>
-                </label>
-                <label className="text-xs font-semibold">Student
-                  <select className={field} value={filter.studentId} onChange={set('studentId')}>
-                    <option value="">All students</option>
-                    {(lists.data?.students ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  </select>
-                </label>
-              </>
+              <label className="text-xs font-semibold">Student
+                <select className={field} value={filter.studentId} onChange={set('studentId')}>
+                  <option value="">All students</option>
+                  {(lists.data?.students ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </label>
             )}
             <label className="text-xs font-semibold">Status
               <select className={field} value={filter.status} onChange={set('status')}>
@@ -125,8 +125,8 @@ export function MyClasses({ audience, initial, nav }: { audience: Audience; init
           </div>
 
           {view === 'calendar' ? <ClassCalendar audience={audience} filters={query.replace(/&(from|to)=[^&]*/g, '')} />
-            : list.isError ? <ErrorState message={list.error.message} onRetry={() => void list.refetch()} />
-            : !list.data ? <LoadingState />
+            : list.isError ? <ErrorState message={historyError(list.error)} onRetry={() => void list.refetch()} />
+            : !list.data ? <div><LoadingState label="Loading your class history" /><p aria-hidden className="text-sm text-slate-600">Loading your class history...</p></div>
             : !list.data.items.length ? <EmptyState title={query ? 'No classes match these filters' : EMPTY[tab]} />
             : (
               <>

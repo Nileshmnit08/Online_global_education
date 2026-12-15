@@ -35,8 +35,8 @@ export function TutorProfileCard() {
       <div className="flex flex-wrap items-center gap-4">
         <TutorAvatar name={name} large />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-xl font-bold">{p?.professionalDisplayName ?? name}</h2>
-          <p className="text-sm text-slate-600">{p?.headline ?? p?.currentDesignation ?? 'No headline yet'}</p>
+          <h2 className="truncate text-xl font-bold">{p?.professionalDisplayName || name}</h2>
+          {p && <p className="text-sm text-slate-600">{p.headline || p.currentDesignation || 'No headline yet'}</p>}
           {p && <p className={`mt-1 text-xs font-semibold ${isVerified(p.verificationStatus) ? 'text-emerald-700' : 'text-amber-700'}`}>{verificationLabel(p.verificationStatus)}</p>}
           {p && <div className="mt-2 max-w-xs"><Progress value={p.profileCompletionPercentage} label="Profile completion" /></div>}
         </div>
@@ -52,7 +52,8 @@ export function TutorProfileCard() {
 export function TutorProfileDetails() {
   const profile = useTutorProfile();
   const account = useAccountBasics();
-  const courses = useTutorCourses();
+  // Only the subject names are shown here, so learner analytics are not asked for.
+  const courses = useTutorCourses({ withLearners: false });
   if (profile.isError) return <ErrorState message={profile.error.message} onRetry={() => void profile.refetch()} />;
   if (!profile.data) return <LoadingState />;
   const { profile: p } = profile.data;
@@ -97,7 +98,7 @@ export function TutorProfileDetails() {
         </dl>
         <div className="mt-4">
           <h3 className="text-xs text-slate-500">Biography</h3>
-          <p className="text-sm text-slate-800">{p.professionalBio ?? 'No biography added yet.'}</p>
+          <p className="text-sm text-slate-800">{p.professionalBio || 'No biography added yet.'}</p>
         </div>
       </Card>
       <Card title="Qualifications">

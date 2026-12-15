@@ -10,7 +10,7 @@ export interface TutorProfile {
 }
 export interface Expertise { id: string; subjectId: string; courseId: string | null; educationLevelId: string | null; expertiseDescription: string | null; experienceYears: number | null }
 export interface Qualification { id: string; qualificationName: string; institutionName: string; specialisation: string | null; completionYear: number | null; verificationStatus: string }
-export interface Experience { id: string; organisationName: string; designation: string; startDate: string; endDate: string | null; currentlyWorking: boolean }
+export interface Experience { id: string; organisationName: string; designation: string; startDate: string; endDate: string | null; currentlyWorking: boolean; description?: string | null }
 export interface TeachingLanguage { languageCode: string; proficiencyLevel: string; isPrimary: boolean }
 export interface TutorProfileData {
   profile: TutorProfile; categories: Record<string, unknown>[]; qualifications: Qualification[]; experiences: Experience[];

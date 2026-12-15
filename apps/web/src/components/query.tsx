@@ -10,7 +10,7 @@ export function useApi<T>(path: string | null, options?: { refetchOnMount?: 'alw
   const { status, user } = useSession();
   return useQuery({
     queryKey: [user?.id, path],
-    queryFn: () => api<T>(path!),
+    queryFn: ({ signal }) => api<T>(path!, { signal }),
     enabled: status === 'authenticated' && !!path,
     ...options,
   });

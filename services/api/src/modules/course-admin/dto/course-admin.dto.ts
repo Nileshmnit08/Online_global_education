@@ -19,6 +19,8 @@ import {
 } from 'class-validator';
 
 export const COURSE_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
+/** The list can also be filtered to courses with a version waiting for review. */
+export const LIST_STATUSES = [...COURSE_STATUSES, 'IN_REVIEW'] as const;
 export const DIFFICULTY_LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const;
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -32,8 +34,8 @@ export class AdminCourseListQueryDto {
   search?: string;
 
   @IsOptional()
-  @IsIn(COURSE_STATUSES)
-  status?: (typeof COURSE_STATUSES)[number];
+  @IsIn(LIST_STATUSES)
+  status?: (typeof LIST_STATUSES)[number];
 
   @IsOptional()
   @IsUUID()
@@ -43,6 +45,14 @@ export class AdminCourseListQueryDto {
   @IsString()
   @MaxLength(100)
   category?: string;
+
+  @IsOptional()
+  @IsUUID()
+  educationLevelId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  tutorId?: string;
 
   @IsOptional()
   @Type(() => Number)

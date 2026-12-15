@@ -1,16 +1,20 @@
 import { Module } from '@nestjs/common';
 import { AcademicModule } from '../academic/academic.module';
+import { AssignmentsModule } from '../assignments/assignments.module';
 import { AuthorizationModule } from '../authorization/authorization.module';
 import { EnrolmentModule } from '../enrolments/enrolment.module';
 import { IdentityModule } from '../identity/identity.module';
+import { LearningContentModule } from '../learning-content/learning-content.module';
 import { UsersModule } from '../users/users.module';
+import { ParentAssignmentsController } from './assignments/parent-assignments.controller';
+import { ParentAssignmentsService } from './assignments/parent-assignments.service';
+import { ParentClassesController } from './classes/parent-classes.controller';
+import { ParentClassesService } from './classes/parent-classes.service';
 import { PARENTS_REPOSITORY } from './interfaces/parents.interfaces';
 import {
   DefaultAcademicCalendarProvider,
   DefaultAssessmentSummaryProvider,
-  DefaultAssignmentSummaryProvider,
   DefaultAttendanceSummaryProvider,
-  DefaultClassScheduleProvider,
   DefaultLearningProgressProvider,
 } from './monitoring/default-monitoring-providers';
 import {
@@ -33,18 +37,22 @@ import { ParentsService } from './parents.service';
     UsersModule,
     AcademicModule,
     EnrolmentModule,
+    AssignmentsModule,
+    LearningContentModule,
   ],
-  controllers: [ParentsController],
+  controllers: [ParentsController, ParentAssignmentsController, ParentClassesController],
   providers: [
     ParentsService,
     ParentMonitoringService,
+    ParentAssignmentsService,
+    ParentClassesService,
     { provide: PARENTS_REPOSITORY, useClass: ParentsRepository },
     { provide: ATTENDANCE_SUMMARY_PROVIDER, useClass: DefaultAttendanceSummaryProvider },
-    { provide: ASSIGNMENT_SUMMARY_PROVIDER, useClass: DefaultAssignmentSummaryProvider },
+    { provide: ASSIGNMENT_SUMMARY_PROVIDER, useExisting: ParentAssignmentsService },
     { provide: ASSESSMENT_SUMMARY_PROVIDER, useClass: DefaultAssessmentSummaryProvider },
     { provide: LEARNING_PROGRESS_PROVIDER, useClass: DefaultLearningProgressProvider },
     { provide: ACADEMIC_CALENDAR_PROVIDER, useClass: DefaultAcademicCalendarProvider },
-    { provide: CLASS_SCHEDULE_PROVIDER, useClass: DefaultClassScheduleProvider },
+    { provide: CLASS_SCHEDULE_PROVIDER, useExisting: ParentClassesService },
   ],
   exports: [ParentsService, ParentMonitoringService, PARENTS_REPOSITORY],
 })

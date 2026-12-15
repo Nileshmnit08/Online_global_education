@@ -1,3 +1,4 @@
+import { ConflictException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import {
   AssignmentAuditLogRecord,
@@ -28,6 +29,11 @@ export class InMemoryAssignmentsRepository implements AssignmentsRepository {
 
   public studentGroups = new Map<string, string[]>();
   public studentCourses = new Map<string, string[]>();
+  public groupCourses = new Map<string, string | null>();
+
+  seedGroupCourse(groupId: string, courseId: string | null): void {
+    this.groupCourses.set(groupId, courseId);
+  }
 
   seedStudentGroups(studentId: string, groupIds: string[]): void {
     this.studentGroups.set(studentId, groupIds);
@@ -190,7 +196,8 @@ export class InMemoryAssignmentsRepository implements AssignmentsRepository {
             groupIds.includes(t.targetId)) ||
           (t.targetType === 'COURSE_ENROLMENT' && courseIds.includes(t.targetId)),
       );
-      if (matches) result.push(assignment);
+      const worked = Array.from(this.submissions.values()).some((s) => s.studentId === studentId && s.assignmentId === assignment.id && s.submittedAt !== null);
+      if (matches && (courseIds.includes(assignment.courseId) || worked)) result.push(assignment);
     }
     return result;
   }
@@ -205,6 +212,10 @@ export class InMemoryAssignmentsRepository implements AssignmentsRepository {
     submittedAt?: Date | null;
     isLate: boolean;
   }): Promise<AssignmentSubmissionRecord> {
+    const taken = Array.from(this.submissions.values()).some(
+      (s) => s.assignmentId === input.assignmentId && s.studentId === input.studentId && s.attemptNumber === input.attemptNumber,
+    );
+    if (taken) throw new ConflictException('This attempt has already been created. Reload to see it.');
     const rec: AssignmentSubmissionRecord = {
       id: randomUUID(),
       assignmentId: input.assignmentId,
@@ -289,7 +300,21 @@ export class InMemoryAssignmentsRepository implements AssignmentsRepository {
     return list;
   }
 
-  async createEvaluation(input: {
+  async transitionSubmission(
+    submissionId: string,
+    from: SubmissionStatus[],
+    patch: Partial<{ submissionStatus: SubmissionStatus; submittedAt: Date | null; isLate: boolean }>,
+  ): Promise<AssignmentSubmissionRecord | null> {
+    const existing = this.submissions.get(submissionId);
+    if (!existing || !from.includes(existing.submissionStatus)) return null;
+    return this.updateSubmission(submissionId, patch);
+  }
+
+  async getGroupCourseIds(groupIds: string[]): Promise<Map<string, string | null>> {
+    return new Map(groupIds.filter((id) => this.groupCourses.has(id)).map((id) => [id, this.groupCourses.get(id)!]));
+  }
+
+  async saveEvaluation(input: {
     submissionId: string;
     evaluatorId: string;
     marksObtained: number;
@@ -299,7 +324,9 @@ export class InMemoryAssignmentsRepository implements AssignmentsRepository {
     privateNotes?: string | null;
     evaluationStatus: 'DRAFT' | 'PUBLISHED';
     publishedAt?: Date | null;
-  }): Promise<AssignmentEvaluationRecord> {
+  }): Promise<AssignmentEvaluationRecord | null> {
+    const current = this.evaluations.get(input.submissionId)?.[0];
+    if (current && current.evaluationStatus !== 'DRAFT') return null;
     const rec: AssignmentEvaluationRecord = {
       id: randomUUID(),
       submissionId: input.submissionId,
@@ -314,9 +341,8 @@ export class InMemoryAssignmentsRepository implements AssignmentsRepository {
       publishedAt: input.publishedAt ?? null,
       createdAt: new Date(),
     };
-    const list = this.evaluations.get(input.submissionId) ?? [];
-    list.push(rec);
-    this.evaluations.set(input.submissionId, list);
+    // One evaluation per submission, as in the database.
+    this.evaluations.set(input.submissionId, [rec]);
     return rec;
   }
 

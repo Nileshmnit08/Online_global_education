@@ -4,14 +4,16 @@ import { BookOpen, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { useApi } from '../query';
 import { useCatalogue, useSubjects, useTutors } from '@/hooks/discovery';
 import { useCourseEnrolments } from '@/hooks/student';
 import {
-  DIFFICULTIES, enrolmentFor, filterQuery, hasFilters, PAGE_SIZE, parseFilters, SEARCH_MAX, subjectGroups, tutorsOf, words,
+  enrolmentFor, filterQuery, hasFilters, NO_FILTERS, PAGE_SIZE, parseFilters, SEARCH_MAX, tutorsOf, words,
   type CatalogueCourse, type Filters,
 } from '@/lib/discovery';
 import { Badge } from '../student/badge';
 import { Button, cx, EmptyState, ErrorState } from '../ui';
+import { FilterFields, type Level } from './filters';
 
 export const SEARCH_DELAY_MS = 400;
 const control = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm';
@@ -103,6 +105,7 @@ export function ExploreCatalogue() {
   const subjects = useSubjects();
   const tutors = useTutors();
   const enrolments = useCourseEnrolments();
+  const levels = useApi<{ items: Level[] }>('/academic/levels?limit=100');
 
   // A ref keeps the callback stable, so a filter change does not restart the search delay. The history API
   // updates the address bar at once (the router can lag on a slow network and overwrite what is being typed).
@@ -112,7 +115,7 @@ export function ExploreCatalogue() {
     window.history.replaceState(null, '', `${pathname}${filterQuery({ ...latest.current, page: 1, ...patch })}`));
   const [setSearch] = useState(() => (search: string) => set({ search }));
 
-  const clear = () => set({ search: '', subjectId: '', difficulty: '' });
+  const clear = () => set(NO_FILTERS);
   const subjectById = new Map((subjects.data?.items ?? []).map((s) => [s.id, s]));
   const data = catalogue.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
@@ -161,21 +164,9 @@ export function ExploreCatalogue() {
 
   return (
     <>
-      <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_14rem_12rem]">
-        <SearchBox value={filters.search} onSearch={setSearch} />
-        <select aria-label="Subject" value={filters.subjectId} onChange={(e) => set({ subjectId: e.target.value })} className={control}>
-          <option value="">All subjects</option>
-          {subjectGroups(subjects.data?.items ?? []).map(([category, list]) => (
-            <optgroup key={category} label={category}>
-              {list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </optgroup>
-          ))}
-        </select>
-        <select aria-label="Difficulty level" value={filters.difficulty} onChange={(e) => set({ difficulty: e.target.value })} className={control}>
-          <option value="">All levels</option>
-          {DIFFICULTIES.map((d) => <option key={d} value={d}>{words(d)}</option>)}
-        </select>
-      </div>
+      <SearchBox value={filters.search} onSearch={setSearch} />
+      <FilterFields filters={filters} set={set} subjects={subjects.data?.items ?? []} levels={levels.data?.items ?? []}
+        languages={data?.languages ?? []} tutors={tutors.data?.tutors ?? []} />
       {subjects.isError && <ErrorState message="Subjects could not be loaded, so the subject filter is incomplete." onRetry={() => void subjects.refetch()} />}
       {hasFilters(filters) && !!data?.items.length && (
         <button type="button" onClick={clear} className="min-h-11 text-sm font-semibold text-(--accent)">Clear search and filters</button>

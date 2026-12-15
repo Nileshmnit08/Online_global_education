@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen } from 'lucide-react';
+import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Card, EmptyState, ErrorState, LoadingState } from './ui';
 
@@ -12,7 +13,7 @@ interface Course {
 }
 interface Tutor {
   tutorId: string; displayName: string; headline: string | null; experienceYears: number;
-  verified: boolean; languages: string[];
+  verified: boolean; languages: string[]; seoSlug?: string;
 }
 
 const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
@@ -50,7 +51,7 @@ export function TutorGrid() {
       {q.data.tutors.map((t) => (
         <li key={t.tutorId}>
           <Card className="h-full">
-            <h3 className="font-bold">{t.displayName}</h3>
+            <h3 className="break-words font-bold"><Link href={`/tutors/${encodeURIComponent(t.seoSlug ?? t.tutorId)}`} className="text-blue-700 underline">{t.displayName}</Link></h3>
             <p className="text-sm text-slate-600">{t.headline}</p>
             <p className="mt-2 text-xs text-slate-500">
               {[t.verified && 'Verified', `${t.experienceYears} years’ experience`, t.languages.join(', ')].filter(Boolean).join(' · ')}

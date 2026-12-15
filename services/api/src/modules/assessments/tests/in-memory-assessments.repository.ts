@@ -441,6 +441,23 @@ export class InMemoryAssessmentsRepository implements AssessmentsRepository {
     return rec;
   }
 
+  async transitionAttempt(
+    attemptId: string,
+    when: { attemptStatus?: AttemptStatus[]; resultStatus?: Array<'PENDING' | 'EVALUATED' | 'PUBLISHED'> },
+    patch: Partial<{
+      attemptStatus: AttemptStatus;
+      submittedAt: Date | null;
+      resultStatus: 'PENDING' | 'EVALUATED' | 'PUBLISHED';
+    }>,
+  ): Promise<boolean> {
+    const existing = this.attempts.get(attemptId);
+    if (!existing) return false;
+    if (when.attemptStatus && !when.attemptStatus.includes(existing.attemptStatus)) return false;
+    if (when.resultStatus && !when.resultStatus.includes(existing.resultStatus)) return false;
+    await this.updateAttempt(attemptId, patch);
+    return true;
+  }
+
   async updateAttempt(
     attemptId: string,
     patch: Partial<{

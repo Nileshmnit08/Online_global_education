@@ -1,8 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * Real API, throwaway database only: these tests create, publish and archive a course.
- * Needs admin@ (SUPER_ADMIN) and student@example.test with E2E_PASSWORD; run with E2E_CMS=1.
+ * Needs admin@ (SUPER_ADMIN), student@example.test and an approved tutor, with E2E_PASSWORD; run with E2E_CMS=1.
  */
 test.skip(!process.env.E2E_CMS, 'set E2E_CMS=1 against a throwaway database');
 test.describe.configure({ mode: 'serial' });
@@ -11,6 +11,7 @@ const PASSWORD = process.env.E2E_PASSWORD ?? '';
 const stamp = Date.now().toString(36);
 const TITLE = `UI course ${stamp}`;
 const SHOTS = '../../docs/frontend/screenshots/edu-web-015-admin';
+const SHOTS_028 = '../../docs/frontend/screenshots/edu-web-028';
 
 let page: Page;
 let courseId = '';
@@ -35,8 +36,17 @@ async function signIn(identifier: string, password: string) {
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
-const confirm = async (action: string) => {
-  await page.getByRole('button', { name: action, exact: true }).click();
+async function shot_028(name: string) {
+  await page.screenshot({ path: `${SHOTS_028}-${name}-desktop.png`, fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow, `${name} scrolls sideways on a phone`).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: `${SHOTS_028}-${name}-mobile.png`, fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+}
+
+const confirm = async (action: string, scope: Page | Locator = page) => {
+  await scope.getByRole('button', { name: action, exact: true }).first().click();
   await page.getByRole('button', { name: `Yes, ${action.toLowerCase()}` }).click();
 };
 
@@ -78,6 +88,21 @@ test('creates a draft, adding the subject and level it needs', async () => {
   await page.getByRole('button', { name: 'Save level' }).click();
   await expect(page.getByLabel('Education level')).not.toHaveValue('');
   await page.getByLabel('Duration (hours)').fill('6');
+
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: 'Academic information' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Assign a tutor' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Assign a tutor' });
+  await expect(dialog.getByText('Teaching services:').first()).toBeVisible();
+  await page.screenshot({ path: `${SHOTS_028}-assign-tutor-desktop.png` });
+  await dialog.getByRole('button', { name: /^Assign / }).first().click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Change tutor' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('definition').filter({ hasText: TITLE })).toBeVisible();
+  await expect(page.getByText('Not assigned')).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS_028}-wizard-review-desktop.png`, fullPage: true });
   await page.getByRole('button', { name: 'Save draft' }).click();
 
   await expect(page).toHaveURL(/\/admin\/courses\/[0-9a-f-]{36}$/);
@@ -100,6 +125,70 @@ test('edits the draft and builds its curriculum', async () => {
   await page.getByRole('button', { name: 'Save lesson' }).click();
   await expect(page.getByRole('button', { name: 'Publish', exact: true })).toBeVisible();
   await shot('editor');
+});
+
+test('describes, reorders and adds resources to the curriculum, and keeps it after a reload', async () => {
+  await page.getByRole('button', { name: 'Edit module' }).click();
+  await page.getByLabel('Module description').fill('What the first module covers.');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('What the first module covers.')).toBeVisible();
+
+  await page.getByRole('button', { name: '+ Add lesson' }).click();
+  await page.getByLabel('Lesson title').fill('Extra reading');
+  await page.getByLabel('Required to complete the course').uncheck();
+  await page.getByRole('button', { name: 'Save lesson' }).click();
+  await expect(page.getByText('finishes its 1 required lesson (of 2)')).toBeVisible();
+  // A lesson without content blocks review and publication until it has some.
+  await expect(page.getByText('Lesson "Extra reading" has no content.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Submit for review' })).toHaveCount(0);
+  await page.locator('li li').filter({ hasText: 'Extra reading' }).getByRole('button', { name: 'Edit lesson' }).click();
+  await page.getByLabel('Lesson content').fill('Optional further reading.');
+  await page.getByRole('button', { name: 'Save lesson' }).click();
+  await expect(page.getByRole('button', { name: 'Submit for review' })).toBeVisible();
+
+  const curriculum = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Curriculum' }) });
+  const lessons = curriculum.locator('li li');
+  await page.getByRole('button', { name: 'Move Extra reading up' }).click();
+  await expect(lessons.first()).toContainText('Extra reading');
+  await page.getByRole('button', { name: 'Move Extra reading down' }).click();
+  await expect(lessons.first()).toContainText('First lesson');
+
+  await lessons.first().getByRole('button', { name: 'Edit lesson' }).click();
+  await page.getByLabel('Resource title').fill('Further reading');
+  await page.getByLabel('Resource link').fill('http://example.org/insecure');
+  await expect(page.getByRole('button', { name: 'Add link' })).toBeDisabled();
+  await page.getByLabel('Resource link').fill('https://example.org/reading');
+  await page.getByLabel('Resource link').press('Enter');
+  await expect(page.getByText('https://example.org/reading')).toBeVisible();
+  await shot_028('resources');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByLabel('New module title').fill('Second module');
+  await page.getByRole('button', { name: 'Add module' }).click();
+  await page.getByRole('button', { name: 'Move Second module up' }).click();
+  await expect(curriculum.getByRole('heading', { level: 3 }).first()).toHaveText('Second module');
+  await page.reload();
+  await expect(curriculum.getByRole('heading', { level: 3 }).first()).toHaveText('Second module');
+  await expect(page.getByText('1 resource')).toBeVisible();
+  await confirm('Delete module', curriculum.locator('li').filter({ hasText: 'Second module' }).first());
+  await expect(curriculum.getByRole('heading', { level: 3 })).toHaveCount(1);
+});
+
+test('submits the draft for review', async () => {
+  await page.getByRole('button', { name: 'Submit for review' }).click();
+  await expect(page.getByText('A version is waiting for review.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Submit for review' })).toHaveCount(0);
+  await shot_028('waiting-for-review');
+
+  await page.goto('/admin/courses');
+  await page.getByLabel('Status').selectOption('IN_REVIEW');
+  await expect(page.getByRole('row').filter({ hasText: TITLE })).toBeVisible();
+  for (const filter of ['Subject', 'Level']) {
+    await page.getByLabel(filter, { exact: true }).selectOption({ label: `${filter} ${stamp}` });
+  }
+  await page.getByLabel('Tutor', { exact: true }).selectOption({ index: 1 });
+  await expect(page.getByRole('row').filter({ hasText: TITLE })).toBeVisible();
+  await shot_028('filters');
 });
 
 test('previews the draft, which the public cannot see', async ({ browser }) => {

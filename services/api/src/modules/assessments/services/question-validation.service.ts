@@ -80,31 +80,20 @@ export class QuestionValidationService {
         .map((item) => [createHash('sha256').update(`${seed}\n${item}`).digest('hex'), item])
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([, item]) => item);
-    const {
-      correctOptionSequence: _c1,
-      correctOptionSequences: _c2,
-      correctAnswer: _c3,
-      correctValue: _c4,
-      tolerance: _c5,
-      acceptedAnswers: _c6,
-      correctOrder: _c7,
-      pairs,
-      rubric: _c8,
-      ...safe
-    } = questionData;
-
-    if (questionType === 'MATCH_FOLLOWING' && Array.isArray(pairs)) {
+    // Only what the student needs to answer is sent. Anything else a question carries (answer keys,
+    // model answers, hints, marking notes, fields added later) stays on the server.
+    if (questionType === 'MATCH_FOLLOWING') {
+      const pairs = Array.isArray(questionData.pairs) ? questionData.pairs : [];
       return {
-        ...safe,
-        leftItems: pairs.map((p: { left?: string }) => p.left ?? ''),
-        rightItems: mixed(pairs.map((p: { right?: string }) => p.right ?? '')),
+        leftItems: pairs.map((p: { left?: unknown }) => String(p?.left ?? '')),
+        rightItems: mixed(pairs.map((p: { right?: unknown }) => String(p?.right ?? ''))),
       };
     }
 
-    if (questionType === 'ORDERING' && Array.isArray(safe.items)) {
-      return { ...safe, items: mixed(safe.items.map(String)) };
+    if (questionType === 'ORDERING') {
+      return Array.isArray(questionData.items) ? { items: mixed(questionData.items.map(String)) } : {};
     }
 
-    return safe;
+    return {};
   }
 }

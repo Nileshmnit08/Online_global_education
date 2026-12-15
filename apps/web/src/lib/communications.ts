@@ -2,14 +2,17 @@
 import type { AppNotification } from '@/lib/account';
 import { notificationHref as tutorPathHref } from '@/lib/tutorAccount';
 
-export const TABS = ['All', 'Messages', 'Announcements', 'Course Updates', 'System Alerts'] as const;
+export const TABS = ['All', 'Classes', 'Assignments', 'Courses', 'System Updates', 'Messages'] as const;
 export type Tab = (typeof TABS)[number];
 
 const GROUP: Record<string, Tab> = {
-  TUTOR: 'Messages', INSTITUTION: 'Announcements', ACADEMIC: 'Course Updates', ASSIGNMENT: 'Course Updates', EXAMINATION: 'Course Updates',
-  LIVE_CLASS: 'Course Updates', STUDY_PLANNER: 'Course Updates', PLATFORM: 'System Alerts', SECURITY: 'System Alerts',
+  LIVE_CLASS: 'Classes', ASSIGNMENT: 'Assignments', EXAMINATION: 'Assignments', ACADEMIC: 'Courses', STUDY_PLANNER: 'Courses',
+  TUTOR: 'Messages', PLATFORM: 'System Updates', SECURITY: 'System Updates',
 };
-export const inTab = (n: { category: string }, tab: Tab) => tab === 'All' || (GROUP[n.category] ?? 'System Alerts') === tab;
+/** An announcement about one course belongs with courses; any other, and anything unknown, is a system update. */
+const tabOf = (n: { category: string; deepLinkType?: string | null }): Tab =>
+  n.category === 'INSTITUTION' && n.deepLinkType === 'COURSE' ? 'Courses' : GROUP[n.category] ?? 'System Updates';
+export const inTab = (n: { category: string; deepLinkType?: string | null }, tab: Tab) => tab === 'All' || tabOf(n) === tab;
 
 const ID = /^[0-9a-f-]{36}$/i;
 const STUDENT_LINKS: Record<string, (id: string) => string> = {

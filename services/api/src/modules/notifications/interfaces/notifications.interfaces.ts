@@ -7,6 +7,8 @@ export const NOTIFICATION_CATEGORIES = [
   'ASSIGNMENT',
   'EXAMINATION',
   'LIVE_CLASS',
+  // A preference only: reminders are filed under LIVE_CLASS but can be switched off on their own.
+  'CLASS_REMINDER',
   'TUTOR',
   'STUDY_PLANNER',
   'INSTITUTION',
@@ -100,6 +102,8 @@ export interface AnnouncementRecord {
 
 export interface PushNotificationProviderInterface {
   readonly providerName: string;
+  /** False when no service is configured, so nothing is attempted or claimed. */
+  readonly available?: boolean;
   sendPush(input: {
     deviceToken: string;
     platform: 'ANDROID' | 'IOS' | 'WEB';
@@ -117,6 +121,7 @@ export interface PushNotificationProviderInterface {
 
 export interface EmailNotificationProviderInterface {
   readonly providerName: string;
+  readonly available?: boolean;
   sendEmail(input: {
     toEmail: string;
     subject: string;

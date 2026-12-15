@@ -3,10 +3,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, CheckCheck } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Query } from '@/components/query';
 import { Button, Card, cx, EmptyState } from '@/components/ui';
-import { markAllRead, markRead, NOTIFICATIONS_PATH, useNotifications } from '@/hooks/account';
+import { markAllRead, markRead, NOTIFICATIONS_PATH, UNREAD_COUNT_PATH, useNotifications } from '@/hooks/account';
 import { CATEGORIES, categoryLabel, filterNotifications, unreadCount, type AppNotification, type ReadFilter } from '@/lib/account';
 import { useSession } from '@/lib/session';
 import { api } from '@/lib/api';
@@ -82,6 +82,12 @@ export function NotificationCenter({ emptyMessage = 'Messages from your tutors a
   const [older, setOlder] = useState<AppNotification[]>([]);
   const [nextPage, setNextPage] = useState(2);
   const [loadingOlder, setLoadingOlder] = useState(false);
+
+  // The header badge shows what this list was last told, without asking again.
+  const serverCount = query.data?.unreadCount;
+  useEffect(() => {
+    if (serverCount !== undefined) client.setQueryData([user?.id, UNREAD_COUNT_PATH], { unreadCount: serverCount });
+  }, [client, user?.id, serverCount]);
 
   // The server's count covers notifications that are not loaded here, so it is moved by what changed, not recounted.
   const patch = (apply: (list: AppNotification[]) => AppNotification[]) => {

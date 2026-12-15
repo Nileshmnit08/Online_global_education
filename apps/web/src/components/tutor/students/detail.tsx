@@ -183,7 +183,7 @@ export function StudentProgressChart({ d }: { d: StudentDetail }) {
           <div>
             <p className="text-sm font-semibold">Assignment completion</p>
             {a?.submissionRate === null || !a ? <p className="text-sm">Not available</p> : <Progress value={a.submissionRate} label="Assignment completion" />}
-            <Explain>{a ? `${a.submittedCount} handed in out of ${a.assignedCount} assignments this student has started or been given a record for. Cancelled assignments are left out. Assignments never opened have no record, so they are not counted.` : 'Not available.'}</Explain>
+            <Explain>{a ? `${a.submittedCount} handed in out of ${a.assignedCount} assignments set for this student that are past their due date or already handed in. Work never opened counts as not handed in once it is due. Cancelled assignments are left out.` : 'Not available.'}</Explain>
           </div>
           <div>
             <p className="text-sm font-semibold">Average marks on released evaluations</p>

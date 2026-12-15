@@ -1,32 +1,28 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAdminCourse, useCourseChange, useCourseOptions } from '@/hooks/courseAdmin';
-import { formOf, EMPTY_FORM, lessonText, type AdminCourse, type CourseOptions } from '@/lib/courseAdmin';
+import { formOf, lessonText, type AdminCourse, type CourseOptions } from '@/lib/courseAdmin';
 import { words } from '@/lib/discovery';
-import { buttonClass, Card, EmptyState, ErrorState, LoadingState } from '../ui';
+import { Button, buttonClass, Card, EmptyState, ErrorState, LoadingState } from '../ui';
 import { CurriculumEditor } from './curriculum';
 import { EnrolmentRecords } from './enrolments';
 import { CourseFields } from './form';
 import { ConfirmButton, Problem, StatusBadge } from './shared';
+import { CourseWizard } from './wizard';
 
 const back = <Link href="/admin/courses" className="inline-flex min-h-11 items-center text-sm font-semibold text-(--accent)">← Course Management</Link>;
 
 export function NewCourse() {
   const options = useCourseOptions();
-  const change = useCourseChange();
-  const router = useRouter();
   return (
     <>
       {back}
       <Card title="New course">
-        <p className="mb-3 text-sm text-slate-600">Saving creates a draft. Visitors cannot see it until you publish it. Modules and lessons are added after the first save.</p>
         {options.isError ? <ErrorState message={options.error.message} onRetry={() => void options.refetch()} />
           : !options.data ? <LoadingState />
-          : <CourseFields initial={EMPTY_FORM} options={options.data} submitLabel="Save draft" busy={change.isPending} error={change.error}
-              onSave={(body) => change.mutate({ path: '/admin/courses', body }, { onSuccess: (c) => router.replace(`/admin/courses/${c.id}`) })} />}
+          : <CourseWizard options={options.data} />}
       </Card>
     </>
   );
@@ -36,6 +32,8 @@ function Publication({ course }: { course: AdminCourse }) {
   const change = useCourseChange();
   const run = (action: string) => change.mutate({ path: `/admin/courses/${course.id}/${action}` });
   const newDraft = course.status === 'PUBLISHED' && course.version?.status !== 'PUBLISHED';
+  const lessons = course.modules.flatMap((m) => m.lessons);
+  const required = lessons.filter((l) => l.isMandatory !== false).length;
 
   return (
     <Card title="Publication" action={<StatusBadge status={course.status} />}>
@@ -45,7 +43,10 @@ function Publication({ course }: { course: AdminCourse }) {
           <ul className="list-disc pl-5">{course.issues.map((i) => <li key={i}>{i}</li>)}</ul>
         </div>
       )}
-      <p className="mb-3 text-sm text-slate-600">{course.enrolled} enrolled {course.enrolled === 1 ? 'learner' : 'learners'}.</p>
+      <p className="mb-1 text-sm text-slate-600">{course.enrolled} enrolled {course.enrolled === 1 ? 'learner' : 'learners'}.</p>
+      {lessons.length > 0 && (
+        <p className="mb-3 text-sm text-slate-600">To complete the course a learner finishes its {required} required {required === 1 ? 'lesson' : 'lessons'} (of {lessons.length}).</p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         {(course.status === 'DRAFT' || newDraft) && course.issues.length === 0 && (
           <ConfirmButton variant="accent" label={newDraft ? 'Publish changes' : 'Publish'} question="Make this public?" busy={change.isPending} onConfirm={() => run('publish')} />
@@ -54,6 +55,12 @@ function Publication({ course }: { course: AdminCourse }) {
         {course.status === 'ARCHIVED'
           ? <ConfirmButton label="Restore" question="Restore as a draft?" busy={change.isPending} onConfirm={() => run('unpublish')} />
           : <ConfirmButton label="Archive" question="Archive this course?" busy={change.isPending} onConfirm={() => run('archive')} />}
+        {course.status !== 'ARCHIVED' && course.version?.status === 'DRAFT' && course.issues.length === 0 && (
+          <Button variant="outline" busy={change.isPending}
+            onClick={() => change.mutate({ path: `/content/${course.version!.id}/submit-review`, body: { contentType: 'VERSION' } })}>
+            Submit for review
+          </Button>
+        )}
         <Link href={`/admin/courses/${course.id}/preview`} className={buttonClass('outline')}>Preview</Link>
         {course.status === 'PUBLISHED' && <Link href={`/courses/${course.id}`} className={buttonClass('outline')}>View public page</Link>}
       </div>
@@ -73,7 +80,7 @@ function Editor({ course, options }: { course: AdminCourse; options: CourseOptio
       <Card title="Course details">
         {readOnly && <p className="mb-3 text-sm text-slate-600">{words(course.status)} courses are read-only. {course.status === 'PUBLISHED' ? 'Unpublish' : 'Restore'} the course to edit these details.</p>}
         {/* Remounted when the saved values change, so the form never shows stale text. */}
-        <CourseFields key={JSON.stringify(formOf(course))} initial={formOf(course)} options={options} courseId={course.id} readOnly={readOnly}
+        <CourseFields key={JSON.stringify(formOf(course))} initial={formOf(course)} options={options} courseId={course.id} currentTutor={course.tutors[0]} readOnly={readOnly}
           submitLabel="Save draft" busy={change.isPending} error={change.error}
           onSave={(body) => { setSaved(false); change.mutate({ path: `/admin/courses/${course.id}`, method: 'PUT', body }, { onSuccess: () => setSaved(true) }); }} />
         {saved && <p role="status" className="mt-2 text-sm font-semibold text-green-700">Draft saved.</p>}
@@ -118,12 +125,15 @@ export function CoursePreview({ courseId }: { courseId: string }) {
       {!c.modules.length && <EmptyState title="No modules yet" />}
       {c.modules.map((m) => (
         <Card key={m.id} title={m.title}>
+          {m.description && <p className="mb-2 whitespace-pre-line break-words text-sm text-slate-600">{m.description}</p>}
           <ul className="space-y-3">
             {m.lessons.map((l) => (
               <li key={l.id} className="border-t border-slate-100 pt-2">
                 <p className="text-sm font-semibold">{l.title}</p>
+                {l.description && <p className="break-words text-xs text-slate-600">{l.description}</p>}
                 <p className="whitespace-pre-wrap break-words text-sm text-slate-700">{lessonText(l) || 'No written content.'}</p>
                 {l.learningObjectives.length > 0 && <ul className="list-disc pl-5 text-xs text-slate-600">{l.learningObjectives.map((o) => <li key={o}>{o}</li>)}</ul>}
+                {!!l.resources?.length && <p className="break-words text-xs text-slate-600">Resources: {l.resources.map((r) => r.title).join(', ')}</p>}
               </li>
             ))}
           </ul>

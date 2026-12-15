@@ -31,7 +31,7 @@ export const failed = (q: { data: unknown; errorUpdateCount: number }) => q.data
 export function useMany<T>(paths: string[]) {
   const { status, user } = useSession();
   const results = useQueries({
-    queries: paths.map((path) => ({ queryKey: [user?.id, path], queryFn: () => api<T>(path), enabled: status === 'authenticated' })),
+    queries: paths.map((path) => ({ queryKey: [user?.id, path], queryFn: ({ signal }) => api<T>(path, { signal }), enabled: status === 'authenticated' })),
   });
   return results;
 }
@@ -40,11 +40,11 @@ export function useMany<T>(paths: string[]) {
 export const useTutorStudentRecords = () => useApi<TutorStudentRecord[]>(TUTOR_STUDENT_RECORDS);
 
 /** The courses the API says this tutor is assigned to (the same rule it enforces), with detail and learner counts. */
-export function useTutorCourses() {
+export function useTutorCourses({ withLearners = true }: { withLearners?: boolean } = {}) {
   const list = useApi<TutorWorkspaceCourse[]>(TUTOR_COURSES);
   const ids = useMemo(() => (list.data ?? []).map((c) => c.courseId), [list.data]);
   const details = useMany<CourseDetail>(ids.map((id) => `/courses/${id}`));
-  const learners = useMany<CourseLearners>(ids.map((id) => `/analytics/tutors/me/courses/${id}`));
+  const learners = useMany<CourseLearners>(withLearners ? ids.map((id) => `/analytics/tutors/me/courses/${id}`) : []);
   const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: details[i]?.data ?? null, learnerCount: learners[i]?.data?.learnerCount ?? null, updatedAt: list.data?.[i]?.updatedAt ?? null, lessonCount: list.data?.[i]?.lessonCount, durationHours: list.data?.[i]?.estimatedDurationHours }));
   const learnersByCourse = new Map<string, string[]>(ids.flatMap((id, i) => (learners[i]?.data ? [[id, learners[i].data!.learners.map((l) => l.studentId)] as [string, string[]]] : [])));
   return {

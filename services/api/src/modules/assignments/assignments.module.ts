@@ -1,12 +1,11 @@
 import { Module } from '@nestjs/common';
 import { LearningContentModule } from '../learning-content/learning-content.module';
-import { LearningDeliveryModule } from '../learning-delivery/learning-delivery.module';
 import { AssignmentsController } from './assignments.controller';
 import { PrismaAssignmentsRepository } from './assignments.repository';
 import { ASSIGNMENTS_REPOSITORY, AssignmentsService } from './assignments.service';
 
 @Module({
-  imports: [LearningContentModule, LearningDeliveryModule],
+  imports: [LearningContentModule],
   controllers: [AssignmentsController],
   providers: [
     {

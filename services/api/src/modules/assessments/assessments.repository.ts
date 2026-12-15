@@ -331,12 +331,23 @@ export class PrismaAssessmentsRepository implements AssessmentsRepository {
     });
     const examIds = Array.from(new Set(targets.map((t) => t.examinationId)));
     if (examIds.length === 0) return [];
-    const rows = await this.prisma.examination.findMany({
-      where: { id: { in: examIds }, status: { in: ['PUBLISHED', 'LIVE', 'SCHEDULED', 'RESULTS_PUBLISHED'] } },
-      orderBy: { startAt: 'asc' },
-      include: { targets: true },
-    });
-    return rows.map((r) => this.mapExam(r));
+    const [rows, sat] = await Promise.all([
+      this.prisma.examination.findMany({
+        where: { id: { in: examIds }, status: { in: ['PUBLISHED', 'LIVE', 'SCHEDULED', 'RESULTS_PUBLISHED'] } },
+        orderBy: { startAt: 'asc' },
+        include: { targets: true },
+      }),
+      this.prisma.examinationAttempt.findMany({
+        where: { studentId, examinationId: { in: examIds }, submittedAt: { not: null } },
+        select: { examinationId: true },
+        distinct: ['examinationId'],
+      }),
+    ]);
+    // An examination of a course the student has left is no longer theirs to sit; one already sat stays listed.
+    const history = new Set(sat.map((a) => a.examinationId));
+    return rows
+      .filter((r) => !r.courseId || courseIds.includes(r.courseId) || history.has(r.id))
+      .map((r) => this.mapExam(r));
   }
 
   async getExaminationById(examId: string): Promise<ExaminationRecord | null> {
@@ -501,6 +512,26 @@ export class PrismaAssessmentsRepository implements AssessmentsRepository {
       },
     });
     return this.mapAnswer(row);
+  }
+
+  async transitionAttempt(
+    attemptId: string,
+    when: { attemptStatus?: AttemptStatus[]; resultStatus?: Array<'PENDING' | 'EVALUATED' | 'PUBLISHED'> },
+    patch: Partial<{
+      attemptStatus: AttemptStatus;
+      submittedAt: Date | null;
+      resultStatus: 'PENDING' | 'EVALUATED' | 'PUBLISHED';
+    }>,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.examinationAttempt.updateMany({
+      where: {
+        id: attemptId,
+        ...(when.attemptStatus ? { attemptStatus: { in: when.attemptStatus } } : {}),
+        ...(when.resultStatus ? { resultStatus: { in: when.resultStatus } } : {}),
+      },
+      data: patch,
+    });
+    return count > 0;
   }
 
   async updateAttempt(

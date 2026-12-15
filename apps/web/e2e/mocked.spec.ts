@@ -51,6 +51,9 @@ const DATA: Record<string, unknown> = {
   '/tutors/me/reputation': { averageRating: 0, totalPublishedReviews: 0 },
   '/tutors/me/availability/calendar': { availableSlots: [] },
   '/parents/me/dashboard': { children: [], selectedChild: null, summary: null },
+  '/parents/me/children/assignments': { children: [], courses: [], items: [] },
+  '/parents/me/children/classes': { items: [], total: 0, page: 1, limit: 10 },
+  '/parents/me/children/classes/summary': { children: [], courses: [], recentCompleted: [], recentCancelled: [] },
   '/admin/users': [],
   '/admin/oversight/summary': { students: 0, tutors: 0, courses: { total: 0, published: 0, draft: 0 }, activeEnrolments: 0, completedCourses: 0, pendingApprovals: 0, pendingAssignmentReviews: 0, recentRegistrations: [], recentEnrolments: [], recentCourses: [], activity: [] },
   '/admin/oversight/students': { items: [], total: 0, page: 1, limit: 20 },
@@ -118,7 +121,7 @@ test.describe('role navigation', () => {
       await page.goto(`/${portal}/dashboard`);
       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
       for (const entry of NAV[portal].filter((e) => !e.soon)) {
-        await nav.getByRole('link', { name: entry.label, exact: true }).click();
+        await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
@@ -1586,7 +1589,7 @@ test.describe('student account', () => {
     const hits = await start(page);
     await settle(page, '/student/settings/notifications');
     await expect(page.getByText('Push notifications are not available on the web')).toBeVisible();
-    await page.getByLabel('Show Assignments in the app').uncheck();
+    await page.getByLabel('Show Assignment updates in the app').uncheck();
     await page.getByRole('button', { name: 'Save notification preferences' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Your notification preferences were saved.' })).toBeVisible();
     const put = hits.find((h) => h.method === 'PUT')!;
@@ -1665,6 +1668,7 @@ test.describe('tutor portal', () => {
     '/assignments/a1/submissions': { data: [sub('p1', 'a1', 'SUBMITTED'), sub('p2', 'a1', 'IN_PROGRESS', { submittedAt: null }), sub('p3', 'a1', 'EVALUATED', { evaluations: [{ evaluatedAt: '2026-06-05T10:00:00Z' }] })] },
     '/assignments/a2/submissions': { data: [sub('p4', 'a2', 'LATE_SUBMITTED', { isLate: true })] },
     '/students/me/notifications': { data: { unreadCount: 2, notifications: [] } },
+    '/students/me/notifications/unread-count': { data: { unreadCount: 2 } },
     '/tutors/me/classes/summary': { data: { ...CLASS_SUMMARY, upcoming: 3, completed: 4, cancelled: 1, scheduled: 3, total: 8 } },
   };
   const open = async (page: Page, path: string, over: Record<string, Reply> = {}) => {
@@ -1760,7 +1764,7 @@ test.describe('tutor portal', () => {
       await expect(card(page, label)).toContainText('—');
       await expect(card(page, label)).not.toContainText(/\b0\b/);
     }
-    await expect(main(page)).toContainText('Classes unavailable.');
+    await expect(main(page)).toContainText('Unable to load class history. Please try again.');
   });
 
   test('assignments: the evaluation dashboard counts submissions and links to the queue', async ({ page }) => {
@@ -2065,4 +2069,85 @@ test.describe('tutor courses', () => {
       });
     }
   }
+});
+
+test.describe('parent assignments', () => {
+  const path = '/parents/me/children/assignments';
+
+  test('says when no child is linked', async ({ page }) => {
+    await mockApi(page, 'PARENT');
+    await page.goto('/parent/assignments');
+    await expect(page.getByText('No child linked yet')).toBeVisible();
+  });
+
+  test('shows a failure and offers to try again, never zeros', async ({ page }) => {
+    await mockApi(page, 'PARENT', { [path]: { status: 500 } });
+    await page.goto('/parent/assignments');
+    await expect(page.getByRole('main').getByRole('alert')).toContainText('Could not load this');
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(page.getByText('Total assignments')).toHaveCount(0);
+  });
+
+  test('shows loading while the answer is on its way', async ({ page }) => {
+    await mockApi(page, 'PARENT', { [path]: { data: { children: [], courses: [], items: [] }, delay: 1500 } });
+    await page.goto('/parent/assignments');
+    await expect(page.getByRole('main').getByRole('status')).toBeVisible();
+    await expect(page.getByText('No child linked yet')).toBeVisible();
+  });
+});
+
+test.describe('parent live classes', () => {
+  const list = '/parents/me/children/classes';
+  const summary = `${list}/summary`;
+  const counts = { today: 0, upcoming: 0, completed: 0, cancelled: 0, total: 0 };
+  const child = { studentId: 's1', studentName: 'Asha', shared: true, counts, next: null };
+  const none = { children: [child], courses: [], recentCompleted: [], recentCancelled: [] };
+
+  test('explains when no child is linked, and is no longer marked as coming soon', async ({ page }) => {
+    await mockApi(page, 'PARENT');
+    await page.goto('/parent/live-classes');
+    await expect(page.getByText('No child linked yet')).toBeVisible();
+    await expect(page.getByText(/coming soon|not available yet/i)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Live Classes', exact: true }).filter({ visible: true })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('says there are no classes only after the platform has said so', async ({ page }) => {
+    await mockApi(page, 'PARENT', { [summary]: { data: none, delay: 1500 } });
+    await page.goto('/parent/live-classes');
+    await expect(page.getByRole('main').getByRole('status')).toBeVisible();
+    await expect(page.getByText('No classes scheduled yet')).toHaveCount(0);
+    await expect(page.getByText('No classes scheduled yet')).toBeVisible();
+    await expect(page.getByRole('main').getByRole('button', { name: /join/i })).toHaveCount(0);
+  });
+
+  test('says the service is unavailable, with no zeros and no empty schedule', async ({ page }) => {
+    await mockApi(page, 'PARENT', { [summary]: { status: 503 } });
+    await page.goto('/parent/live-classes');
+    await expect(page.getByText('Class schedules are not available right now')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(page.getByText('Upcoming classes')).toHaveCount(0);
+    await expect(page.getByText(/No classes/)).toHaveCount(0);
+  });
+
+  test('shows a failure and offers to try again', async ({ page }) => {
+    await mockApi(page, 'PARENT', { [summary]: { status: 500 } });
+    await page.goto('/parent/live-classes');
+    await expect(page.getByRole('main').getByRole('alert')).toContainText('Could not load this');
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(page.getByText(/No classes/)).toHaveCount(0);
+  });
+
+  test('keeps a failed list apart from an empty one', async ({ page }) => {
+    await mockApi(page, 'PARENT', { [summary]: { data: none }, [list]: { status: 500 } });
+    await page.goto('/parent/live-classes');
+    await expect(page.getByRole('main').getByRole('alert')).toContainText('Could not load this');
+    await expect(page.getByText(/No classes/)).toHaveCount(0);
+  });
+
+  test('does not show figures for a child whose classes are not shared', async ({ page }) => {
+    await mockApi(page, 'PARENT', { [summary]: { data: { ...none, children: [{ ...child, shared: false, counts: null }] } } });
+    await page.goto('/parent/live-classes');
+    await expect(page.getByText('Class schedules are not shared with you')).toBeVisible();
+    await expect(page.getByText('Upcoming classes')).toHaveCount(0);
+  });
 });

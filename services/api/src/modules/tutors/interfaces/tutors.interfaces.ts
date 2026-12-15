@@ -143,6 +143,16 @@ export interface ITutorsRepository {
   setTutorCategories(tutorId: string, categoryCodes: string[]): Promise<TutorCategoryRecord[]>;
   getTutorCategories(tutorId: string): Promise<TutorCategoryRecord[]>;
 
+  /** Everything the profile bundle lists, read together. */
+  getProfileSections(tutorId: string): Promise<{
+    categories: TutorCategoryRecord[];
+    qualifications: TutorQualificationRecord[];
+    experiences: TutorExperienceRecord[];
+    expertise: TutorSubjectExpertiseRecord[];
+    languages: TutorLanguageRecord[];
+    documents: TutorDocumentRecord[];
+  }>;
+
   listQualifications(tutorId: string): Promise<TutorQualificationRecord[]>;
   findQualificationById(id: string): Promise<TutorQualificationRecord | null>;
   createQualification(
@@ -155,6 +165,7 @@ export interface ITutorsRepository {
   deleteQualification(id: string): Promise<void>;
 
   listExperiences(tutorId: string): Promise<TutorExperienceRecord[]>;
+  deleteExperience(id: string): Promise<void>;
   findExperienceById(id: string): Promise<TutorExperienceRecord | null>;
   createExperience(
     data: Omit<TutorExperienceRecord, 'id' | 'createdAt' | 'updatedAt'>,

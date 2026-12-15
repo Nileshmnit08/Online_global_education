@@ -93,6 +93,16 @@ export class InMemoryPasswordRecoveryRepository implements IPasswordRecoveryRepo
     await this.identityRepo.revokeAllUserSessions(input.userId);
   }
 
+  async changePassword(input: { userId: string; newPasswordHash: string; keepSessionId: string }): Promise<void> {
+    const user = this.identityRepo.users.find((u) => u.id === input.userId);
+    if (user) user.passwordHash = input.newPasswordHash;
+    for (const s of this.identityRepo.sessions) {
+      if (s.userId === input.userId && s.id !== input.keepSessionId && !s.revokedAt) s.revokedAt = new Date();
+    }
+    await this.revokeActiveRequests(input.userId, 'EMAIL');
+    await this.revokeActiveRequests(input.userId, 'MOBILE');
+  }
+
   async recordSecurityEvent(input: {
     userId: string;
     eventType: string;

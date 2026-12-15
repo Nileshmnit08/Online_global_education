@@ -3,12 +3,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '@/components/query';
 import { api } from '@/lib/api';
-import { listPath, type AdminCourse, type AdminCourseList, type CourseOptions, type CourseSummary, type ListFilters } from '@/lib/courseAdmin';
+import { listPath, type AdminCourse, type AdminCourseList, type AssignableTutor, type CourseOptions, type CourseSummary, type ListFilters } from '@/lib/courseAdmin';
 
 const fresh = { refetchOnMount: 'always' } as const;
 
 export const useCourseSummary = () => useApi<CourseSummary>('/admin/courses/summary', fresh);
 export const useCourseOptions = () => useApi<CourseOptions>('/admin/courses/options', fresh);
+export const useAssignableTutors = () => useApi<AssignableTutor[]>('/admin/courses/tutors', fresh);
 export const useAdminCourses = (filters: ListFilters) => useApi<AdminCourseList>(listPath(filters), fresh);
 /** Every course that can be picked as a prerequisite, up to the API's page maximum. */
 export const usePrerequisiteCandidates = () => useApi<AdminCourseList>('/admin/courses?limit=100', fresh);

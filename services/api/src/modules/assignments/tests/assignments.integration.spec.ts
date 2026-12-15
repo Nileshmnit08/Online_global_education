@@ -25,6 +25,12 @@ import { PrivateObjectStorageAdapter } from '../../learning-content/storage/priv
 import { InMemoryLearningContentRepository } from '../../learning-content/tests/in-memory-learning-content.repository';
 import { LEARNING_DELIVERY_REPOSITORY } from '../../learning-delivery/learning-delivery.service';
 import { InMemoryLearningDeliveryRepository } from '../../learning-delivery/tests/in-memory-learning-delivery.repository';
+import { ParentAssignmentsController } from '../../parents/assignments/parent-assignments.controller';
+import { ParentAssignmentsService } from '../../parents/assignments/parent-assignments.service';
+import { PARENTS_REPOSITORY } from '../../parents/interfaces/parents.interfaces';
+import { InMemoryParentsRepository } from '../../parents/tests/in-memory-parents.repository';
+import { USERS_REPOSITORY } from '../../users/interfaces/users.interfaces';
+import { InMemoryUsersRepository } from '../../users/tests/in-memory-users.repository';
 import { AssignmentsController } from '../assignments.controller';
 import { ASSIGNMENTS_REPOSITORY, AssignmentsService } from '../assignments.service';
 import { InMemoryAssignmentsRepository } from './in-memory-assignments.repository';
@@ -41,6 +47,7 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
   let parentToken: string;
 
   let studentId: string;
+  const parentsRepo = new InMemoryParentsRepository();
   let courseId: string;
 
   beforeAll(async () => {
@@ -61,13 +68,16 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
         PassportModule,
         JwtModule.register({}),
       ],
-      controllers: [AssignmentsController],
+      controllers: [AssignmentsController, ParentAssignmentsController],
       providers: [
         PrivateObjectStorageAdapter,
         { provide: ASSIGNMENTS_REPOSITORY, useValue: repo },
         { provide: LEARNING_CONTENT_REPOSITORY, useValue: contentRepo },
         { provide: LEARNING_DELIVERY_REPOSITORY, useValue: deliveryRepo },
         AssignmentsService,
+        ParentAssignmentsService,
+        { provide: PARENTS_REPOSITORY, useValue: parentsRepo },
+        { provide: USERS_REPOSITORY, useValue: new InMemoryUsersRepository(identityRepo) },
         { provide: IDENTITY_REPOSITORY, useValue: identityRepo },
         { provide: AUTHORIZATION_REPOSITORY, useValue: authzRepo },
         PermissionService,
@@ -131,7 +141,17 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
     courseId = course.id;
     contentRepo.seedTutorAssignment(t.id, courseId);
     repo.seedStudentCourses(studentId, [courseId]);
-    deliveryRepo.seedParentAuthorization(p.id, studentId);
+    const link = await parentsRepo.createRelationship({
+      studentId: studentId,
+      guardianUserId: p.id,
+      relationshipType: 'MOTHER',
+      isPrimaryGuardian: true,
+      accessStatus: 'ACTIVE',
+      requestedBy: p.id,
+    });
+    await parentsRepo.upsertPermissions(link.id, [
+      { permissionCode: 'VIEW_ASSIGNMENTS', permissionStatus: 'GRANTED' },
+    ]);
   });
 
   afterAll(async () => {
@@ -185,8 +205,8 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
       .send({ resourceId })
       .expect(409); // and nothing is confirmed while there is no storage
 
-    // 3. Student creates draft with written answer + photo and submits
-    const draftRes = await request(app.getHttpServer())
+    // 3. The unconfirmed photo cannot be handed in; the student saves the written answer and submits
+    await request(app.getHttpServer())
       .post(`/api/v1/assignments/${assignmentId}/submissions`)
       .set('Authorization', `Bearer ${studentToken}`)
       .send({
@@ -200,6 +220,11 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
           },
         ],
       })
+      .expect(400);
+    const draftRes = await request(app.getHttpServer())
+      .post(`/api/v1/assignments/${assignmentId}/submissions`)
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ writtenAnswer: 'Dry matter intake = 3% of body weight.' })
       .expect(201);
     const submissionId = draftRes.body.data.id;
 
@@ -231,12 +256,12 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
       .get(`/api/v1/parents/me/children/${studentId}/assignments/${assignmentId}`)
       .set('Authorization', `Bearer ${parentToken}`)
       .expect(200);
-    expect(parentRes.body.data.attempts[0].evaluations[0].marksObtained).toBe(92);
-    expect(parentRes.body.data.attempts[0].evaluations[0].privateNotes).toBeNull();
+    expect(parentRes.body.data.grade.marksObtained).toBe(92);
+    expect(JSON.stringify(parentRes.body.data)).not.toContain('Top 5% in cohort');
 
     // 7. Parent cannot access unrelated child
     await request(app.getHttpServer())
-      .get(`/api/v1/parents/me/children/${randomUUID()}/assignments`)
+      .get(`/api/v1/parents/me/children/assignments?studentId=${randomUUID()}`)
       .set('Authorization', `Bearer ${parentToken}`)
       .expect(403);
   });

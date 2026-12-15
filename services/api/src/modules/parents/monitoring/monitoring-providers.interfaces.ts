@@ -1,3 +1,5 @@
+import type { ParentAssignmentStatus } from '../assignments/parent-assignment-status';
+
 export const ATTENDANCE_SUMMARY_PROVIDER = Symbol('ATTENDANCE_SUMMARY_PROVIDER');
 export const ASSIGNMENT_SUMMARY_PROVIDER = Symbol('ASSIGNMENT_SUMMARY_PROVIDER');
 export const ASSESSMENT_SUMMARY_PROVIDER = Symbol('ASSESSMENT_SUMMARY_PROVIDER');
@@ -58,7 +60,7 @@ export interface AssignmentItem {
   subjectOrCourse: string;
   assignedDate: string;
   dueDate: string;
-  submissionStatus: 'PENDING' | 'SUBMITTED' | 'EVALUATED' | 'OVERDUE';
+  submissionStatus: ParentAssignmentStatus;
   marks: number | null;
   maxMarks: number | null;
   feedback: string | null;

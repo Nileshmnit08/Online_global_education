@@ -98,7 +98,7 @@ describe('notification list rules', () => {
   it('keeps a category the API sent that this list does not know, and labels it readably', () => {
     expect(filterNotifications(list, 'SYSTEM', 'all').map((x) => x.id)).toEqual(['4']);
     expect(categoryLabel('SYSTEM')).toBe('System');
-    expect(categoryLabel('LIVE_CLASS')).toBe('Live classes');
+    expect(categoryLabel('LIVE_CLASS')).toBe('Classes');
     expect(categoryLabel('NEW_THING')).toBe('New thing');
   });
 });

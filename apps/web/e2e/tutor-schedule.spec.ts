@@ -59,6 +59,7 @@ async function start(page: Page, opts: Opts = {}) {
     if (path === '/tutors/me/classes') return send(200, { items: [CLASS], total: 1, page: 1, limit: 20 });
     if (path === '/tutors/me/classes/c1') return send(200, { ...CLASS, history: [{ type: 'CREATED', at: '2026-12-01T10:00:00Z', by: 'Meera Nair', previousStartAt: null, newStartAt: CLASS.startAt, reason: null }] });
     if (path === '/tutors/me/classes/c2') return send(200, { ...CANCELLED, history: [] });
+    if (path === '/tutors/me/classes/c3') return send(200, { ...CLASS, id: 'c3', joinBlocked: true, canEditLink: false, history: [] });
     if (path === '/tutors/me/classes/c1/cancel' && hit.method === 'POST') return send(200, {});
     if (path.startsWith('/tutors/me/classes')) return send(404, undefined, 'Class not found');
     if (!path.startsWith('/tutors/me/')) return send(404, undefined, 'Not mocked');
@@ -109,6 +110,42 @@ const writes = (hits: Hit[]) => hits.filter((h) => h.method !== 'GET' && !h.path
 const classCalls = (hits: Hit[]) => hits.filter((h) => /live-classes|\/classes|\/sessions|tutors\/me\/(classes|sessions|schedule)/.test(h.path));
 const card = (page: Page, label: string) => main(page).getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+test.describe('class history states', () => {
+  const list = /\/api\/v1\/tutors\/me\/classes\?/;
+  const emptyText = 'No class history is available yet. Your completed and cancelled classes will appear here.';
+
+  test('offers the four history tabs and says when there is none', async ({ page }) => {
+    await start(page);
+    await page.route(list, (route) => route.fulfill({ json: { data: { items: [], total: 0, page: 1, limit: 20 }, meta: {}, error: null } }));
+    await settle(page, '/tutor/classes?tab=all');
+    for (const name of [/^Upcoming \(2\)/, /^Completed \(3\)/, /^Cancelled \(0\)/, /^All History \(6\)/]) await expect(main(page).getByRole('button', { name })).toBeVisible();
+    await expect(main(page)).toContainText(emptyText);
+  });
+
+  for (const [status, text] of [[500, 'Unable to load class history. Please try again.'], [503, 'Class history is temporarily unavailable.']] as const) {
+    test(`a ${status} is reported, never shown as an empty history`, async ({ page }) => {
+      await start(page);
+      await page.route(list, (route) => route.fulfill({ status, json: { data: null, error: { code: 'X', message: 'INTERNAL-DETAIL' } } }));
+      await page.goto('/tutor/classes?tab=all');
+      await expect(main(page)).toContainText(text, { timeout: 20000 });
+      await expect(main(page)).not.toContainText(emptyText);
+      await expect(main(page)).not.toContainText('INTERNAL-DETAIL');
+      await expect(main(page).getByRole('button', { name: /retry|try again/i })).toBeVisible();
+    });
+  }
+
+  test('says it is loading, then shows each card with its length', async ({ page }) => {
+    await start(page);
+    let release = () => {};
+    const held = new Promise<void>((done) => { release = done; });
+    await page.route(list, async (route) => { await held; await route.fallback(); });
+    await page.goto('/tutor/classes?tab=upcoming');
+    await expect(main(page).getByText('Loading your class history...')).toBeVisible();
+    release();
+    await expect(main(page).getByRole('list', { name: 'Upcoming' })).toContainText('60 minutes');
+  });
+});
 
 test.describe('class pages show the class records', () => {
   test('the overview shows the figures and the classes the API returned', async ({ page }) => {
@@ -496,4 +533,12 @@ test.describe('mobile', () => {
     await main(page).getByRole('button', { name: 'Add period' }).click();
     await noOverflow(page);
   });
+});
+
+test('a class that can no longer be joined says so and offers no link to open or change', async ({ page }) => {
+  await start(page);
+  await page.goto('/tutor/classes/c3');
+  await expect(page.getByText('Joining is not available for this class.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Join class/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Save link' })).toHaveCount(0);
 });

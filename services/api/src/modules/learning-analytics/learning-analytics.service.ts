@@ -299,25 +299,57 @@ export class LearningAnalyticsService {
   }
 
   // Parent endpoints
+  // A parent sees progress with VIEW_PROGRESS. Marks are shown only with the matching permission:
+  // exam figures with VIEW_RESULTS, assignment figures with VIEW_ASSIGNMENTS. What is held back is
+  // named in `withheld`, so a hidden figure is not read as a missing one.
   async getParentChildOverview(studentId: string, actor: AuthenticatedUser) {
-    await this.assertParentAuthorized(actor.userId, studentId);
-    return this.getStudentOverview(studentId);
+    const granted = await this.assertParentAuthorized(actor.userId, studentId);
+    return this.redactOverviewForParent(await this.getStudentOverview(studentId), granted);
   }
 
   async getParentChildSubjects(studentId: string, actor: AuthenticatedUser) {
-    await this.assertParentAuthorized(actor.userId, studentId);
-    return this.getStudentSubjectAnalytics(studentId);
+    const granted = await this.assertParentAuthorized(actor.userId, studentId);
+    const subjects = await this.getStudentSubjectAnalytics(studentId);
+    // A subject average mixes exam and assignment marks, so it needs both.
+    if (granted.has('VIEW_RESULTS') && granted.has('VIEW_ASSIGNMENTS')) return subjects;
+    return subjects.map((s) => ({
+      ...s,
+      assessmentAverage: null,
+      performanceCategory: 'INSUFFICIENT_DATA' as PerformanceCategory,
+      withheld: ['assessmentAverage'],
+    }));
   }
 
   async getParentChildProgress(studentId: string, actor: AuthenticatedUser) {
-    await this.assertParentAuthorized(actor.userId, studentId);
+    const granted = await this.assertParentAuthorized(actor.userId, studentId);
     const [overview, assignments, examinations, engagement] = await Promise.all([
       this.getStudentOverview(studentId),
-      this.getStudentAssignmentAnalytics(studentId),
-      this.getStudentExaminationAnalytics(studentId, 'FORMAL_EXAM'),
+      granted.has('VIEW_ASSIGNMENTS') ? this.getStudentAssignmentAnalytics(studentId) : null,
+      granted.has('VIEW_RESULTS') ? this.getStudentExaminationAnalytics(studentId, 'FORMAL_EXAM') : null,
       this.getStudentEngagementAnalytics(studentId),
     ]);
-    return { overview, assignments, examinations, engagement };
+    return { overview: this.redactOverviewForParent(overview, granted), assignments, examinations, engagement };
+  }
+
+  private redactOverviewForParent(overview: StudentAnalyticsOverview, granted: Set<string>) {
+    const withheld: string[] = [];
+    const view = { ...overview };
+    if (!granted.has('VIEW_RESULTS')) {
+      view.examinationAveragePercentage = null;
+      withheld.push('examinationAveragePercentage');
+    }
+    if (!granted.has('VIEW_ASSIGNMENTS')) {
+      view.assignmentAveragePercentage = null;
+      view.assignmentSubmissionRate = null;
+      withheld.push('assignmentAveragePercentage', 'assignmentSubmissionRate');
+    }
+    if (withheld.length > 0) {
+      // The overall score is built from the marks held back, so it is held back too.
+      view.overallPerformanceScore = null;
+      view.overallCategory = 'INSUFFICIENT_DATA';
+      withheld.push('overallPerformanceScore');
+    }
+    return { ...view, withheld };
   }
 
   // Tutor endpoints. A tutor sees what happened on their own courses, not the student's whole record.
@@ -463,11 +495,12 @@ export class LearningAnalyticsService {
     return 'CRITICAL';
   }
 
-  private async assertParentAuthorized(parentId: string, studentId: string): Promise<void> {
-    const ok = await this.deliveryRepo.isParentAuthorizedForStudent(parentId, studentId);
-    if (!ok) {
-      throw new ForbiddenException('Active guardian relationship is required for child analytics.');
+  private async assertParentAuthorized(parentId: string, studentId: string): Promise<Set<string>> {
+    const granted = await this.deliveryRepo.getParentGrantedPermissions(parentId, studentId);
+    if (!granted?.has('VIEW_PROGRESS')) {
+      throw new ForbiddenException('An active guardian link with progress sharing is required for child analytics.');
     }
+    return granted;
   }
 
   private isAdmin(actor: AuthenticatedUser): boolean {

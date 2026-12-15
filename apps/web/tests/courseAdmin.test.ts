@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockInput, blocksWithText, EMPTY_FORM, formErrors, linesOf, listPath, payloadOf, type ContentBlock } from '../src/lib/courseAdmin';
+import { availabilityText, blockInput, blocksWithText, EMPTY_FORM, formErrors, isWebLink, linesOf, listPath, payloadOf, type ContentBlock } from '../src/lib/courseAdmin';
 import { asCatalogue, asContent, asCourse } from '../src/lib/publicCourses';
 
 const form = { ...EMPTY_FORM, title: ' Algebra ', subjectId: 's', educationLevelId: 'l', estimatedDurationHours: '6.5' };
@@ -28,6 +28,11 @@ describe('course form', () => {
   it('leaves filters that are not set out of the list request', () => {
     expect(listPath({ search: '', status: '', category: '', page: 1 })).toBe('/admin/courses?page=1&limit=10');
   });
+
+  it('sends the subject, level, tutor and review filters that are set', () => {
+    expect(listPath({ search: '', status: 'IN_REVIEW', category: '', page: 2, subjectId: 's', educationLevelId: 'l', tutorId: 't' }))
+      .toBe('/admin/courses?page=2&limit=10&status=IN_REVIEW&subjectId=s&educationLevelId=l&tutorId=t');
+  });
 });
 
 describe('lesson content', () => {
@@ -46,6 +51,17 @@ describe('lesson content', () => {
   it('never sends a null title, and drops blank outcome lines', () => {
     expect(blockInput(blocks[0])).not.toHaveProperty('title');
     expect(linesOf(' a \n\n b ')).toEqual(['a', 'b']);
+  });
+});
+
+describe('resources and availability', () => {
+  it('accepts only https links', () => {
+    expect(isWebLink('https://example.org/a')).toBe(true);
+    for (const value of ['http://example.org', 'javascript:alert(1)', 'data:text/html,x', 'example.org', '']) expect(isWebLink(value)).toBe(false);
+  });
+
+  it('writes weekly windows with day names and short times', () => {
+    expect(availabilityText([{ weekday: 1, startTime: '09:00:00', endTime: '12:30:00', timezone: 'Asia/Kolkata' }])).toMatch(/^Mon\w* 09:00–12:30$/);
   });
 });
 

@@ -49,7 +49,7 @@ export function ProfileInformationForm({ account }: { account: AccountProfile })
   const { saveProfile: saveDisplayName } = useSession();
   const countries = useCountries();
   const zones = useMemo(() => timeZones(), []);
-  const catalogue = Array.isArray(countries.data) ? countries.data : (countries.data?.items ?? []);
+  const catalogue = countries.data;
   const dirty = !sameProfile(values, saved);
   useUnsavedGuard(dirty && !save.isPending);
 

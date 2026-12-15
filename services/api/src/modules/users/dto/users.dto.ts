@@ -7,10 +7,12 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsTimeZone,
   Max,
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 import { ACCOUNT_LIFECYCLE_STATUSES } from '../interfaces/users.interfaces';
 
@@ -79,7 +81,8 @@ export class UpdateProfileDto {
 
   @ApiPropertyOptional({ example: 'Asia/Kolkata' })
   @IsOptional()
-  @IsString()
+  @ValidateIf((o: { timezone?: string }) => o.timezone !== '')
+  @IsTimeZone({ message: 'timezone must be a time zone name such as Asia/Kolkata' })
   @MaxLength(64)
   timezone?: string;
 
@@ -99,7 +102,8 @@ export class UpdatePreferencesDto {
 
   @ApiPropertyOptional({ example: 'Asia/Kolkata' })
   @IsOptional()
-  @IsString()
+  @ValidateIf((o: { timezone?: string }) => o.timezone !== '')
+  @IsTimeZone({ message: 'timezone must be a time zone name such as Asia/Kolkata' })
   @MaxLength(64)
   timezone?: string;
 

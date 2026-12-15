@@ -1,6 +1,8 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+const SHOTS_032 = '../../docs/frontend/screenshots/edu-web-032';
+
 /**
  * EDU-WEB-023 against a real API on a disposable database: who can read and send what, then the screens. Skipped unless
  * E2E_SEED_IDS and E2E_COMMS point to the fixtures. It writes announcements and messages on the throwaway database.
@@ -99,7 +101,7 @@ test('one person’s notifications cannot be read or changed by another', async 
   const calls: [string, string, unknown?][] = [
     ['GET', `/students/me/notifications/${mine}`], ['POST', `/students/me/notifications/${mine}/read`], ['POST', `/students/me/notifications/${mine}/archive`],
   ];
-  expect(await statuses(request, 'student2', calls)).toEqual(all(calls, 403));
+  expect(await statuses(request, 'student2', calls)).toEqual(all(calls, 404)); // the same answer as for one that does not exist
   expect((await call(request, 'student2', 'GET', `/students/me/notifications?userId=${ids.a}`)).status).toBe(400);
 });
 
@@ -182,9 +184,14 @@ test('the student sees the notices, filters them, and continues the conversation
   await expect(main(page)).toContainText('Examination result released');
   await shoot(page, 'student-notifications');
   const tabs = main(page).getByRole('group', { name: 'Notification types' });
-  await tabs.getByRole('button', { name: 'Announcements' }).click();
+  await expect(tabs.getByRole('button')).toHaveText(['All', 'Classes', 'Assignments', 'Courses', 'System Updates', 'Messages']);
+  await tabs.getByRole('button', { name: 'System Updates' }).click();
   await expect(main(page)).toContainText('Maintenance on Sunday');
   await expect(main(page)).not.toContainText('Examination result released');
+  await tabs.getByRole('button', { name: 'Courses' }).click();
+  await expect(main(page)).toContainText('Assessment reminder');
+  await expect(main(page)).not.toContainText('Maintenance on Sunday');
+  await page.screenshot({ path: `${SHOTS_032}-student-center-desktop.png`, fullPage: true });
   await tabs.getByRole('button', { name: 'Messages' }).click();
   await main(page).getByRole('link', { name: /Go to page for/ }).first().click();
   await expect(page).toHaveURL(/\/student\/messages\?c=/);
@@ -218,4 +225,27 @@ test('the administrator sees history and figures, and cancelling withdraws the n
   await expect(row).toContainText('Cancelled');
   const left = (await call(request, 'student', 'GET', '/students/me/notifications')).data.notifications;
   expect(JSON.stringify(left)).not.toContain('Maintenance on Sunday');
+});
+
+test('reminders have their own switch, and administrators see delivery without message text', async ({ page }) => {
+  await signIn(page, 'student');
+  await ready(page, '/student/settings/notifications');
+  await expect(main(page).getByLabel('Show Class reminders in the app')).toBeVisible();
+  await expect(main(page).getByLabel('Show Class schedule changes in the app')).toBeVisible();
+  for (const [name, width, height] of [['desktop', 1280, 900], ['mobile', 390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: `${SHOTS_032}-preferences-${name}.png`, fullPage: true });
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  await signIn(page, 'admin');
+  await ready(page, '/admin/communication');
+  await expect(main(page)).toContainText('notifications in the last 30 days');
+  await expect(main(page)).toContainText('No email or push service is connected');
+  await expect(main(page)).toContainText('Failed and unsent notifications');
+  await expect(main(page)).toContainText('Class event history');
+  await expect(main(page)).not.toContainText('PRIVATE-QUESTION');
+  await main(page).getByRole('button', { name: 'Send due and unsent now' }).click();
+  await expect(main(page)).toContainText('Run finished:');
+  await page.screenshot({ path: `${SHOTS_032}-admin-desktop.png`, fullPage: true });
 });

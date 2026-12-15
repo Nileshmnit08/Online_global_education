@@ -1,9 +1,8 @@
 import { randomUUID } from 'crypto';
-import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { AuthenticatedUser } from '../../identity/interfaces/identity.interfaces';
 import { InMemoryLearningContentRepository } from '../../learning-content/tests/in-memory-learning-content.repository';
 import { PrivateObjectStorageAdapter } from '../../learning-content/storage/private-object-storage.adapter';
-import { InMemoryLearningDeliveryRepository } from '../../learning-delivery/tests/in-memory-learning-delivery.repository';
 import { AssignmentsService } from '../assignments.service';
 import { InMemoryAssignmentsRepository } from './in-memory-assignments.repository';
 
@@ -31,7 +30,6 @@ describe('assignment file security', () => {
     service = new AssignmentsService(
       repo,
       content,
-      new InMemoryLearningDeliveryRepository(),
       new PrivateObjectStorageAdapter(),
     );
     const courseId = content.seedCourse({ courseName: 'Files', status: 'PUBLISHED' }).id;
@@ -54,13 +52,14 @@ describe('assignment file security', () => {
     await service.publishAssignment(assignmentId, tutor);
   });
 
-  const upload = (owner: AuthenticatedUser) =>
+  // An upload storage has confirmed and checked (CLEAN), or one only started by the browser (PENDING).
+  const upload = (owner: AuthenticatedUser, scanStatus: 'CLEAN' | 'PENDING' = 'CLEAN') =>
     content.createLearningResource({
       resourceType: 'PDF',
       title: 'work.pdf',
       storageKey: `private/${randomUUID()}`,
       mimeType: 'application/pdf',
-      scanStatus: 'PENDING',
+      scanStatus,
       accessLevel: 'ENROLLED',
       ownerUserId: owner.userId,
       status: 'READY',
@@ -76,6 +75,14 @@ describe('assignment file security', () => {
     const mine = await upload(studentA);
     const draft = await service.createOrSaveSubmissionDraft(assignmentId, attach(mine.id), studentA);
     expect(draft.files).toHaveLength(1);
+  });
+
+  it('refuses a file whose upload storage has not confirmed, writing nothing', async () => {
+    const pending = await upload(studentA, 'PENDING');
+    await expect(service.createOrSaveSubmissionDraft(assignmentId, attach(pending.id), studentA)).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(await attemptsOf(studentA)).toHaveLength(0);
   });
 
   it('refuses another student\u2019s file and an unknown file, writing nothing', async () => {
@@ -148,7 +155,7 @@ describe('assignment file security', () => {
   });
 
   it('never marks a file as uploaded on the browser\u2019s word', async () => {
-    const mine = await upload(studentA);
+    const mine = await upload(studentA, 'PENDING');
     await expect(service.completeAssignmentUpload({ resourceId: mine.id }, studentA)).rejects.toThrow(
       ConflictException,
     );

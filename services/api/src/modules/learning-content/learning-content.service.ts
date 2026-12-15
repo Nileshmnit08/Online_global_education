@@ -41,6 +41,7 @@ import {
   SignedDownloadResult,
 } from './interfaces/learning-content.interfaces';
 import { PrivateObjectStorageAdapter } from './storage/private-object-storage.adapter';
+import { learnerResources, publicLink, withoutAuthor } from './learner-view';
 
 export const LEARNING_CONTENT_REPOSITORY = 'LEARNING_CONTENT_REPOSITORY';
 
@@ -63,7 +64,7 @@ export class LearningContentService {
   async listCatalogue(
     query: CourseCatalogueQueryDto,
     actor?: AuthenticatedUser | null,
-  ): Promise<{ items: CourseCatalogueItem[]; total: number; page: number; limit: number }> {
+  ): Promise<{ items: CourseCatalogueItem[]; total: number; page: number; limit: number; languages: string[] }> {
     const isAdmin = this.isAdmin(actor);
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
@@ -86,6 +87,7 @@ export class LearningContentService {
       total: result.total,
       page,
       limit,
+      languages: await this.repo.listPublishedLanguages(),
     };
   }
 
@@ -228,6 +230,7 @@ export class LearningContentService {
     const isPublicCourse = accessRule?.accessType === 'PUBLIC' || accessRule?.requiresEnrolment === false;
     const hasFullLessonAccess = canEdit || isEnrolled || isPublicCourse;
 
+    const institutionIds = actor && !canEdit ? await this.repo.getUserInstitutionIds(actor.userId) : [];
     const modules = await this.repo.listModulesByVersion(targetVersion.id);
     const enrichedModules = await Promise.all(
       modules.map(async (mod) => {
@@ -235,24 +238,23 @@ export class LearningContentService {
         const enrichedLessons = await Promise.all(
           lessons.map(async (lesson) => {
             const allowLessonContent = hasFullLessonAccess || lesson.isPreview;
+            const shown = canEdit ? lesson : withoutAuthor(lesson);
             if (!allowLessonContent) {
-              return { ...lesson };
+              return { ...shown };
             }
             const [contentBlocks, resources] = await Promise.all([
               this.repo.listContentBlocksByLesson(lesson.id),
               this.repo.listLessonResourceLinks(lesson.id),
             ]);
             return {
-              ...lesson,
+              ...shown,
               contentBlocks,
-              resources: resources.filter(
-                (r) => !r.resource || r.resource.scanStatus === 'CLEAN' || canEdit,
-              ),
+              resources: canEdit ? resources : learnerResources(resources, { enrolled: isEnrolled, institutionIds }).map(publicLink),
             };
           }),
         );
         return {
-          ...mod,
+          ...(canEdit ? mod : withoutAuthor(mod)),
           lessons: enrichedLessons,
         };
       }),
@@ -260,10 +262,10 @@ export class LearningContentService {
 
     return {
       course,
-      version: targetVersion,
+      version: canEdit ? targetVersion : withoutAuthor(targetVersion),
       accessRule,
       modules: enrichedModules,
-    };
+    } as CourseContentTree;
   }
 
   async createModule(
@@ -397,6 +399,13 @@ export class LearningContentService {
         updatedTarget = saved;
       }
     }
+    await this.repo.appendAuditLog({
+      actorUserId: actor.userId,
+      actionType: 'REORDER_MODULE',
+      entityType: 'MODULE',
+      entityId: moduleId,
+      details: { position: targetIdx + 1 },
+    });
     return updatedTarget;
   }
 
@@ -511,11 +520,13 @@ export class LearningContentService {
       this.repo.listLessonResourceLinks(lesson.id),
     ]);
 
+    if (canEdit) return { ...lesson, contentBlocks, resources };
+    const institutionIds = actor ? await this.repo.getUserInstitutionIds(actor.userId) : [];
     return {
-      ...lesson,
+      ...withoutAuthor(lesson),
       contentBlocks,
-      resources: resources.filter((r) => !r.resource || r.resource.scanStatus === 'CLEAN' || canEdit),
-    };
+      resources: learnerResources(resources, { enrolled: isEnrolled, institutionIds }).map(publicLink),
+    } as Awaited<ReturnType<LearningContentService['getLesson']>>;
   }
 
   async updateLesson(
@@ -612,15 +623,15 @@ export class LearningContentService {
     const targetIdx = Math.max(0, Math.min(dto.sequenceNumber - 1, others.length));
     others.splice(targetIdx, 0, lesson);
 
-    let updatedTarget = lesson;
-    for (let idx = 0; idx < others.length; idx++) {
-      const seq = idx + 1;
-      const saved = await this.repo.updateLesson(others[idx].id, { sequenceNumber: seq });
-      if (others[idx].id === lessonId) {
-        updatedTarget = saved;
-      }
-    }
-    return updatedTarget;
+    await this.repo.resequenceLessons(others.map((l) => l.id));
+    await this.repo.appendAuditLog({
+      actorUserId: actor.userId,
+      actionType: 'REORDER_LESSON',
+      entityType: 'LESSON',
+      entityId: lessonId,
+      details: { position: targetIdx + 1 },
+    });
+    return { ...lesson, sequenceNumber: targetIdx + 1 };
   }
 
   async initiateResourceUpload(
@@ -872,6 +883,9 @@ export class LearningContentService {
       await this.assertCanEditCourse(version.courseId, actor);
       if (version.status === 'PUBLISHED' || version.status === 'ARCHIVED') {
         throw new ConflictException('Published or archived versions cannot be submitted for review.');
+      }
+      if (version.status === 'IN_REVIEW') {
+        throw new ConflictException('This version is already waiting for review.');
       }
       await this.repo.updateCourseVersionStatus(version.id, 'IN_REVIEW');
     } else {

@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, BookOpen, CheckCircle2, FilePen, Plus, Search } from 'lucide-react';
+import { Archive, BookOpen, CheckCircle2, Clock, FilePen, Plus, Search, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAdminCourses, useCourseChange, useCourseOptions, useCourseSummary } from '@/hooks/courseAdmin';
@@ -44,7 +44,13 @@ export function CourseList() {
 
   const categories = [...new Set((options.data?.subjects ?? []).map((s) => s.category).filter(Boolean))].sort() as string[];
   const set = (patch: Partial<ListFilters>) => setFilters((f) => ({ ...f, page: 1, ...patch }));
-  const filtered = !!(filters.search || filters.status || filters.category);
+  const filtered = !!(filters.search || filters.status || filters.category || filters.subjectId || filters.educationLevelId || filters.tutorId);
+  const picker = (label: string, all: string, key: 'subjectId' | 'educationLevelId' | 'tutorId', items: { id: string; name: string }[]) => (
+    <select aria-label={label} className={control} value={filters[key] ?? ''} onChange={(e) => set({ [key]: e.target.value })}>
+      <option value="">{all}</option>
+      {items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+    </select>
+  );
   const pages = list.data ? Math.max(1, Math.ceil(list.data.total / PAGE_SIZE)) : 1;
 
   function results() {
@@ -73,7 +79,10 @@ export function CourseList() {
             [words(c.difficultyLevel), c.levelName].filter(Boolean).join(' · '),
             c.estimatedDurationHours ? `${c.estimatedDurationHours} h` : '—',
             c.enrolled,
-            <StatusBadge key="status" status={c.status} />,
+            <div key="status" className="space-y-1">
+              <StatusBadge status={c.status} />
+              {c.underReview && <span className="block text-xs font-semibold text-amber-800">Waiting for review</span>}
+            </div>,
             new Date(c.createdAt).toLocaleDateString(),
             <Actions key="actions" course={c} />,
           ])}
@@ -94,18 +103,26 @@ export function CourseList() {
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard icon={BookOpen} label="Total courses" value={figure(summary, (s) => s.courses.total)} />
         <StatCard icon={CheckCircle2} label="Published" value={figure(summary, (s) => s.courses.published)} />
         <StatCard icon={FilePen} label="Drafts" value={figure(summary, (s) => s.courses.draft)} />
+        <StatCard icon={Clock} label="Under review" value={figure(summary, (s) => s.courses.underReview ?? '—')} />
         <StatCard icon={Archive} label="Archived" value={figure(summary, (s) => s.courses.archived)} />
+        <StatCard icon={Users} label="Total enrolments" value={figure(summary, (s) => s.enrolments ?? '—')} />
       </div>
       <Card>
-        <div className="mb-3 grid gap-2 md:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]">
+        <div className="mb-3 grid gap-2 md:grid-cols-[minmax(0,1fr)_auto]">
           <div className="relative min-w-0">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden />
             <input type="search" aria-label="Search courses" placeholder="Search by title or code" maxLength={120} value={text} onChange={(e) => setText(e.target.value)} className={cx(control, 'pl-9')} />
           </div>
+          <Link href="/admin/courses/new" className={buttonClass('accent')}><Plus className="size-4" aria-hidden /> New course</Link>
+        </div>
+        <div className="mb-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+          {picker('Subject', 'All subjects', 'subjectId', options.data?.subjects ?? [])}
+          {picker('Level', 'All levels', 'educationLevelId', options.data?.levels ?? [])}
+          {picker('Tutor', 'All tutors', 'tutorId', options.data?.tutors ?? [])}
           <select aria-label="Category" className={control} value={filters.category} onChange={(e) => set({ category: e.target.value })}>
             <option value="">All categories</option>
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -113,10 +130,10 @@ export function CourseList() {
           <select aria-label="Status" className={control} value={filters.status} onChange={(e) => set({ status: e.target.value })}>
             <option value="">All statuses</option>
             <option value="DRAFT">Draft</option>
+            <option value="IN_REVIEW">Under review</option>
             <option value="PUBLISHED">Published</option>
             <option value="ARCHIVED">Archived</option>
           </select>
-          <Link href="/admin/courses/new" className={buttonClass('accent')}><Plus className="size-4" aria-hidden /> New course</Link>
         </div>
         {results()}
       </Card>

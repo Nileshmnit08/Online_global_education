@@ -10,6 +10,7 @@ import { Query, useApi } from '@/components/query';
 import { Badge } from '@/components/student/badge';
 import { buttonClass, Card, CardLink, EmptyState, Progress } from '@/components/ui';
 import { useDeadline } from '@/hooks/assignment';
+import { useTutorNames } from '@/hooks/discovery';
 import { useAssignments, useCourseEnrolments, useCourseSubjects } from '@/hooks/student';
 import { courseState, STATE_LABEL, type OutlineModule } from '@/lib/course';
 import { assignmentStatus, type LearningCourse } from '@/lib/student';
@@ -53,6 +54,7 @@ function Assignments({ courseId }: { courseId: string }) {
 function Details({ courseId, overview: { course, progress, modules } }: { courseId: string; overview: Overview }) {
   const { metaOf } = useCourseSubjects([courseId]);
   const enrolments = useCourseEnrolments();
+  const tutorNames = useTutorNames();
   const meta = metaOf(courseId);
   const enrolment = enrolments.data?.find((e) => e.courseId === courseId)?.status;
   const hasLessons = modules.some((m) => m.lessons.length);
@@ -66,7 +68,7 @@ function Details({ courseId, overview: { course, progress, modules } }: { course
     ['Subject', meta?.subjectName ?? 'Not specified'],
     ['Academic level', meta?.educationLevelName ?? 'Not specified'],
     ['Duration', meta?.estimatedHours ? `${meta.estimatedHours} hours` : 'Not specified'],
-    ['Tutor', 'Not available'],
+    ['Tutor', tutorNames(courseId) ?? 'Not available'],
     ['Enrolment', enrolment ? enrolment.charAt(0) + enrolment.slice(1).toLowerCase() : 'Not specified'],
   ];
   const required = modules.flatMap((m) => m.lessons).filter((l) => l.isMandatory);

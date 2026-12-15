@@ -26,27 +26,28 @@ export class PrismaLearningDeliveryRepository implements LearningDeliveryReposit
     return Array.from(new Set(rows.map((r) => r.courseId)));
   }
 
+  // A link with no permission on record grants nothing, and a revoked permission stops at the next request.
   async isParentAuthorizedForStudent(
     parentUserId: string,
     studentUserId: string,
   ): Promise<boolean> {
+    const granted = await this.getParentGrantedPermissions(parentUserId, studentUserId);
+    return granted?.has('VIEW_PROGRESS') ?? false;
+  }
+
+  async getParentGrantedPermissions(
+    parentUserId: string,
+    studentUserId: string,
+  ): Promise<Set<string> | null> {
     const rel = await this.prisma.studentGuardianRelationship.findFirst({
       where: {
         guardianUserId: parentUserId,
         studentId: studentUserId,
         accessStatus: 'ACTIVE',
       },
-      include: { permissions: true },
+      include: { permissions: { where: { permissionStatus: 'GRANTED' } } },
     });
-    if (!rel) return false;
-    if (rel.permissions.length === 0) return true;
-    return rel.permissions.some(
-      (p) =>
-        p.permissionStatus === 'GRANTED' &&
-        (p.permissionCode === 'VIEW_LEARNING_PROGRESS' ||
-          p.permissionCode === 'VIEW_ACADEMIC_PROGRESS' ||
-          p.permissionCode === 'learning_progress.view'),
-    );
+    return rel ? new Set(rel.permissions.map((p) => p.permissionCode)) : null;
   }
 
   async getCourseProgress(

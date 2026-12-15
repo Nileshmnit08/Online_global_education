@@ -100,6 +100,16 @@ export class PasswordRecoveryRepository implements IPasswordRecoveryRepository {
     });
   }
 
+  async changePassword(input: { userId: string; newPasswordHash: string; keepSessionId: string }): Promise<void> {
+    const now = new Date();
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: input.userId }, data: { passwordHash: input.newPasswordHash, passwordChangedAt: now } }),
+      this.prisma.userSession.updateMany({ where: { userId: input.userId, revokedAt: null, id: { not: input.keepSessionId } }, data: { revokedAt: now } }),
+      // A reset link asked for before the change must not be able to undo it.
+      this.prisma.passwordResetRequest.updateMany({ where: { userId: input.userId, consumedAt: null, revokedAt: null }, data: { revokedAt: now } }),
+    ]);
+  }
+
   async recordSecurityEvent(input: {
     userId: string;
     eventType: string;

@@ -8,11 +8,13 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsTimeZone,
   IsUUID,
   Max,
   MaxLength,
   Min,
   ValidateNested,
+  ValidateIf,
 } from 'class-validator';
 import {
   ALLOWED_TUTOR_DOC_MIME_TYPES,
@@ -60,7 +62,8 @@ export class UpdateTutorProfileDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsString()
+  @ValidateIf((o: { timezone?: string }) => o.timezone !== '')
+  @IsTimeZone({ message: 'timezone must be a time zone name such as Asia/Kolkata' })
   @MaxLength(64)
   timezone?: string;
 
@@ -191,6 +194,11 @@ export class CreateTutorExperienceDto {
 }
 
 export class UpdateTutorExperienceDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()

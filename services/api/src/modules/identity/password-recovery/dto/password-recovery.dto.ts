@@ -41,6 +41,26 @@ export class ResetPasswordDto {
   confirmPassword!: string;
 }
 
+export class ChangePasswordDto {
+  @ApiProperty({ description: 'The password in use now' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(128)
+  currentPassword!: string;
+
+  @ApiProperty({ minLength: 12, maxLength: 128 })
+  @IsString()
+  @MinLength(12)
+  @MaxLength(128)
+  newPassword!: string;
+
+  @ApiProperty({ minLength: 12, maxLength: 128 })
+  @IsString()
+  @MinLength(12)
+  @MaxLength(128)
+  confirmPassword!: string;
+}
+
 export class SendRecoveryOtpDto {
   @ApiProperty({ example: '+919876543210' })
   @IsString()

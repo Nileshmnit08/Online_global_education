@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { createHash, randomBytes } from 'crypto';
 import { ACADEMIC_REPOSITORY, IAcademicRepository } from '../academic/interfaces/academic.interfaces';
@@ -30,6 +31,10 @@ import {
   PARENTS_REPOSITORY,
   StudentGuardianRelationshipRecord,
 } from './interfaces/parents.interfaces';
+import {
+  ASSIGNMENT_SUMMARY_PROVIDER,
+  AssignmentSummaryProvider,
+} from './monitoring/monitoring-providers.interfaces';
 
 @Injectable()
 export class ParentsService {
@@ -41,6 +46,9 @@ export class ParentsService {
     @Inject(ACADEMIC_REPOSITORY) private readonly academicRepo: IAcademicRepository,
     @Inject(CALENDAR_REPOSITORY) private readonly calendarRepo: ICalendarRepository,
     @Inject(GROUPS_REPOSITORY) private readonly groupsRepo: IGroupsRepository,
+    @Optional()
+    @Inject(ASSIGNMENT_SUMMARY_PROVIDER)
+    private readonly assignmentProvider?: AssignmentSummaryProvider,
   ) {}
 
   async getParentProfile(userId: string) {
@@ -452,7 +460,7 @@ export class ParentsService {
         ? { status: 'NOT_INTEGRATED', percentage: null, records: [] }
         : { status: 'RESTRICTED', requiredPermission: 'VIEW_ATTENDANCE' },
       assignments: granted.has('VIEW_ASSIGNMENTS')
-        ? { status: 'NOT_INTEGRATED', items: [] }
+        ? await this.buildAssignmentFigures(studentId)
         : { status: 'RESTRICTED', requiredPermission: 'VIEW_ASSIGNMENTS' },
       results: granted.has('VIEW_RESULTS')
         ? { status: 'NOT_INTEGRATED', items: [] }
@@ -630,6 +638,15 @@ export class ParentsService {
       throw new ForbiddenException('Active verified guardian relationship required');
     }
     return rel;
+  }
+
+  private async buildAssignmentFigures(studentId: string) {
+    const summary = await this.assignmentProvider?.getAssignmentSummary(studentId, {});
+    if (!summary || summary.integrationStatus !== 'AVAILABLE') {
+      return { status: 'NOT_INTEGRATED', items: [] };
+    }
+    const { totalAssigned, pendingCount, overdueCount, items } = summary;
+    return { status: 'AVAILABLE', totalAssigned, pendingCount, overdueCount, items };
   }
 
   private async buildStudentProfileSummary(studentId: string) {
