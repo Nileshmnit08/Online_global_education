@@ -1,7 +1,8 @@
-// The languages the interface is offered in. To add one: add its code here, its names below and a
-// dictionary in ./messages, then register the loader in ./messages/index.ts.
-export const LOCALES = ['en', 'hi', 'es', 'fr', 'de'] as const;
-export type Locale = (typeof LOCALES)[number];
+import { getLanguageEntry, LANGUAGE_CATALOGUE, resolveCatalogueCode } from './catalogue';
+
+export const CORE_LOCALES = ['en', 'hi', 'es', 'fr', 'de', 'ar'] as const;
+export const LOCALES = LANGUAGE_CATALOGUE.map((entry) => entry.code);
+export type Locale = string;
 export const DEFAULT_LOCALE: Locale = 'en';
 
 /** Set only when a visitor chooses a language, so a manual choice always outranks the browser's. */
@@ -9,19 +10,27 @@ export const LOCALE_COOKIE = 'goe-locale';
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /** Each language by its own name (and in English), never by a flag: languages are not countries. */
-export const LANGUAGE_NAMES: Record<Locale, { native: string; english: string }> = {
-  en: { native: 'English', english: 'English' },
-  hi: { native: 'हिन्दी', english: 'Hindi' },
-  es: { native: 'Español', english: 'Spanish' },
-  fr: { native: 'Français', english: 'French' },
-  de: { native: 'Deutsch', english: 'German' },
+export const LANGUAGE_NAMES: Record<string, { native: string; english: string }> = Object.fromEntries(
+  LANGUAGE_CATALOGUE.map((entry) => [entry.code, { native: entry.native, english: entry.english }]),
+);
+
+const RTL = new Set([
+  'ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv', 'syr', 'nqo',
+  'azb', 'prs', 'pnb', 'ks', 'bal', 'bgn', 'khw', 'lrc', 'mzn', 'glk', 'skr',
+]);
+
+export const directionOf = (locale: string): 'ltr' | 'rtl' => {
+  const entry = getLanguageEntry(locale);
+  if (entry) return entry.dir;
+  const base = locale.split('-')[0].toLowerCase();
+  return RTL.has(base) ? 'rtl' : 'ltr';
 };
 
-// Ready for right-to-left languages such as Arabic: the layout sets <html dir> from this.
-const RTL = new Set(['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi']);
-export const directionOf = (locale: string): 'ltr' | 'rtl' => (RTL.has(locale.split('-')[0].toLowerCase()) ? 'rtl' : 'ltr');
+export const isLocale = (value: unknown): value is Locale =>
+  typeof value === 'string' && getLanguageEntry(value) !== undefined;
 
-export const isLocale = (value: unknown): value is Locale => typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
+export const normalizeLocale = (value: unknown): Locale =>
+  (typeof value === 'string' ? resolveCatalogueCode(value) : null) ?? DEFAULT_LOCALE;
 
 /** Language tags from an Accept-Language header, most preferred first. */
 export function parseAcceptLanguage(header: string | null | undefined): string[] {
@@ -39,11 +48,11 @@ export function parseAcceptLanguage(header: string | null | undefined): string[]
     .map((x) => x.tag);
 }
 
-/** The first offered language among the preferred ones (matching "hi-IN" to "hi"), else English. */
+/** The first offered language among the preferred ones (supporting regional tags like "hi-IN" or "fr-CA"), else English. */
 export function matchLocale(preferred: readonly string[]): Locale {
   for (const tag of preferred) {
-    const base = tag.toLowerCase().split('-')[0];
-    if (isLocale(base)) return base;
+    const resolved = resolveCatalogueCode(tag);
+    if (resolved) return resolved;
   }
   return DEFAULT_LOCALE;
 }

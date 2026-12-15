@@ -21,6 +21,12 @@ async function open(page: Page, path = '/') {
 }
 
 const headerSelect = (page: Page, name = 'Choose language') => page.getByRole('banner').getByRole('combobox', { name });
+async function pickLanguage(scope: ReturnType<Page['getByRole']>, code: string, searchText: string, triggerName?: string) {
+  const trigger = triggerName ? scope.getByRole('combobox', { name: triggerName }) : scope.getByRole('combobox');
+  await trigger.click();
+  await scope.getByRole('searchbox').fill(searchText);
+  await scope.getByRole('option', { name: new RegExp(`\\b${code}\\b`) }).first().click();
+}
 const cookieOf = async (page: Page) => (await page.context().cookies()).find((c) => c.name === COOKIE)?.value;
 /** Any dictionary key or placeholder left in the visible text would look like "home.title" or "{count}". */
 const rawKeys = (page: Page) =>
@@ -30,16 +36,16 @@ test.describe('language selection', () => {
   test('offers every language by its own name, labelled for screen readers', async ({ page }) => {
     await open(page);
     const select = headerSelect(page);
-    await expect(select).toHaveValue('en');
-    await expect(select.locator('option')).toHaveText(['English', 'हिन्दी', 'Español', 'Français', 'Deutsch']);
-    await expect(select.locator('option[value="hi"]')).toHaveAttribute('lang', 'hi');
+    await expect(select).toHaveText(/English/);
+    await select.click();
+    await expect(page.getByRole('banner').getByRole('option', { name: /हिन्दी/ })).toBeVisible();
     expect(await cookieOf(page)).toBeUndefined();
   });
 
   test('switching to Hindi changes the page, <html lang>, and is remembered after a refresh and on other pages', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const problems = await open(page);
-    await headerSelect(page).selectOption('hi');
+    await pickLanguage(page.getByRole('banner'), 'hi', 'Hindi', 'Choose language');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('एक वैश्विक ऑनलाइन शिक्षा प्लेटफ़ॉर्म');
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
@@ -47,7 +53,7 @@ test.describe('language selection', () => {
     await expect(page.getByRole('banner').getByRole('link', { name: 'रजिस्टर करें' })).toHaveAttribute('href', '/register');
     await expect(page.getByRole('banner').getByText('मदद चाहिए?')).toBeVisible();
     expect(await cookieOf(page)).toBe('hi');
-    await expect(headerSelect(page, 'भाषा चुनें')).toHaveValue('hi');
+    await expect(headerSelect(page, 'भाषा चुनें')).toHaveText(/हिन्दी/);
     // The same address: the language is not in the URL.
     await expect(page).toHaveURL('/');
     expect(await rawKeys(page)).toEqual([]);
@@ -72,7 +78,7 @@ test.describe('language selection', () => {
     expect(await rawKeys(page)).toEqual([]);
 
     // And back to English.
-    await headerSelect(page, 'भाषा चुनें').selectOption('en');
+    await pickLanguage(page.getByRole('banner'), 'en', 'English', 'भाषा चुनें');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Courses');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     expect(await cookieOf(page)).toBe('en');
@@ -81,7 +87,7 @@ test.describe('language selection', () => {
 
   test('Hindi is drawn with real Devanagari glyphs, not boxes', async ({ page }) => {
     await open(page);
-    await headerSelect(page).selectOption('hi');
+    await pickLanguage(page.getByRole('banner'), 'hi', 'Hindi', 'Choose language');
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveText('एक वैश्विक ऑनलाइन शिक्षा प्लेटफ़ॉर्म');
     // A font that has Devanagari is available and in the stack, so the text is measured as real glyphs.
@@ -93,12 +99,12 @@ test.describe('language selection', () => {
 
   test('Spanish, French and German each translate the page', async ({ page }) => {
     await open(page);
-    for (const [code, h1, cta] of [
-      ['es', 'Una plataforma global de educación en línea', 'Explorar cursos'],
-      ['fr', 'Une plateforme mondiale d’éducation en ligne', 'Découvrir les cours'],
-      ['de', 'Eine globale Plattform für Online-Bildung', 'Kurse entdecken'],
+    for (const [code, search, h1, cta] of [
+      ['es', 'Spanish', 'Una plataforma global de educación en línea', 'Explorar cursos'],
+      ['fr', 'French', 'Une plateforme mondiale d’éducation en ligne', 'Découvrir les cours'],
+      ['de', 'German', 'Eine globale Plattform für Online-Bildung', 'Kurse entdecken'],
     ] as const) {
-      await page.getByRole('banner').getByRole('combobox').selectOption(code);
+      await pickLanguage(page.getByRole('banner'), code, search);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(h1);
       await expect(page.locator('html')).toHaveAttribute('lang', code);
       await expect(page.getByRole('main').getByRole('link', { name: cta }).first()).toHaveAttribute('href', '/courses');
@@ -113,12 +119,14 @@ test.describe('language selection', () => {
     let reached = false;
     for (let i = 0; i < 15 && !reached; i++) {
       await page.keyboard.press('Tab');
-      reached = await page.evaluate(() => document.activeElement?.tagName === 'SELECT');
+      reached = await page.evaluate(() => document.activeElement?.getAttribute('role') === 'combobox');
     }
     expect(reached).toBe(true);
     await expect(headerSelect(page)).toBeFocused();
-    // A focused select changes with the arrow keys; the page follows.
-    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('banner').getByRole('searchbox')).toBeFocused();
+    await page.keyboard.type('Hindi');
+    await page.getByRole('banner').getByRole('option', { name: /\bhi\b/ }).first().click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('एक वैश्विक ऑनलाइन शिक्षा प्लेटफ़ॉर्म');
     await expect(headerSelect(page, 'भाषा चुनें')).toHaveCSS('outline-style', /solid|auto/);
@@ -128,10 +136,10 @@ test.describe('language selection', () => {
     await page.setViewportSize({ width: 375, height: 800 });
     await open(page);
     await expect(headerSelect(page)).toBeVisible();
-    await page.getByRole('contentinfo').getByRole('combobox', { name: 'Choose language' }).selectOption('fr');
+    await pickLanguage(page.getByRole('contentinfo'), 'fr', 'French', 'Choose language');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Une plateforme mondiale d’éducation en ligne');
-    await expect(headerSelect(page, 'Choisir la langue')).toHaveValue('fr');
-    await headerSelect(page, 'Choisir la langue').selectOption('de');
+    await expect(headerSelect(page, 'Choisir la langue')).toHaveText(/Français/);
+    await pickLanguage(page.getByRole('banner'), 'de', 'German', 'Choisir la langue');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Eine globale Plattform für Online-Bildung');
     await page.getByRole('button', { name: 'Menü öffnen' }).click();
     await expect(page.getByRole('navigation', { name: 'Mobil' }).getByRole('link', { name: 'Rufen Sie unsere Hotline unter +91 93522 76227 an' })).toHaveAttribute('href', 'tel:+919352276227');
@@ -150,7 +158,7 @@ test.describe('first visit: the browser’s language', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('एक वैश्विक ऑनलाइन शिक्षा प्लेटफ़ॉर्म');
       // Detection is not stored: only a choice is.
       expect(await cookieOf(page)).toBeUndefined();
-      await headerSelect(page, 'भाषा चुनें').selectOption('en');
+      await pickLanguage(page.getByRole('banner'), 'en', 'English', 'भाषा चुनें');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Global Online Education Platform');
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');

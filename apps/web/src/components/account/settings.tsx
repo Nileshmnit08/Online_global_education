@@ -10,8 +10,11 @@ import {
   signOutEverywhere, useAccountProfile, useLearningPreferences, useNotificationPreferences, useSaveLearningPreferences,
   useSaveNotificationPreferences, useSaveUserPreferences, useSecurityEvents, useUserPreferences,
 } from '@/hooks/account';
+import { LANGUAGE_CATALOGUE } from '@/i18n/catalogue';
+import { useLocale, useT } from '@/i18n/client';
+import { isLocale } from '@/i18n/config';
 import {
-  CATEGORY_LABEL, channelEnabled, DATE_FORMATS, LANGUAGES, LEARNING_FORMATS, PREFERENCE_LABEL, preferenceChanges, STUDY_TIMES, SWITCHABLE, timeZones,
+  CATEGORY_LABEL, channelEnabled, DATE_FORMATS, LEARNING_FORMATS, PREFERENCE_LABEL, preferenceChanges, STUDY_TIMES, SWITCHABLE, timeZones,
   type LearningPreferences, type PreferenceRow, type UserPreferences,
 } from '@/lib/account';
 import { applyAuth } from '@/lib/api';
@@ -42,6 +45,8 @@ function Feedback({ failure, done }: { failure: string; done: string }) {
 // ---------------------------------------------------------------- general + learning preferences
 
 function GeneralForm({ saved }: { saved: UserPreferences }) {
+  const t = useT();
+  const { setLocale } = useLocale();
   const [v, setV] = useState(saved);
   const [failure, setFailure] = useState('');
   const [done, setDone] = useState('');
@@ -52,26 +57,30 @@ function GeneralForm({ saved }: { saved: UserPreferences }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFailure(''); setDone('');
-    try { await save.mutateAsync({ language: v.language, timezone: v.timezone, dateFormat: v.dateFormat }); setDone('Your preferences were saved.'); }
-    catch (err) { setFailure(err instanceof Error ? err.message : 'Your preferences could not be saved.'); }
+    try {
+      await save.mutateAsync({ language: v.language, timezone: v.timezone, dateFormat: v.dateFormat });
+      if (isLocale(v.language)) setLocale(v.language);
+      setDone(t('portal.settingsForm.saved'));
+    }
+    catch (err) { setFailure(err instanceof Error ? err.message : t('portal.settingsForm.saveError')); }
   };
   return (
     <form onSubmit={submit} className="space-y-4" aria-label="General preferences">
       <div className="grid gap-4 sm:grid-cols-3">
-        <Pick id="pref-language" label="Language" value={v.language} onChange={(language) => setV({ ...v, language })} hint="Saved for your account. The platform is shown in English for now.">
-          {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-          {!LANGUAGES.some((l) => l.code === v.language) && <option value={v.language}>{v.language}</option>}
+        <Pick id="pref-language" label={t('portal.settingsForm.languageLabel')} value={v.language} onChange={(language) => setV({ ...v, language })} hint={t('portal.settingsForm.languageHint')}>
+          {LANGUAGE_CATALOGUE.map((l) => <option key={l.code} value={l.code}>{l.native} — {l.english} ({l.code})</option>)}
+          {!LANGUAGE_CATALOGUE.some((l) => l.code === v.language) && <option value={v.language}>{v.language}</option>}
         </Pick>
-        <Pick id="pref-timezone" label="Time zone" value={v.timezone} onChange={(timezone) => setV({ ...v, timezone })}>
+        <Pick id="pref-timezone" label={t('portal.settingsForm.timezoneLabel')} value={v.timezone} onChange={(timezone) => setV({ ...v, timezone })}>
           {list.map((z) => <option key={z} value={z}>{z}</option>)}
         </Pick>
-        <Pick id="pref-date" label="Date format" value={v.dateFormat} onChange={(dateFormat) => setV({ ...v, dateFormat })} hint="Saved for your account. Dates currently follow your device’s format.">
+        <Pick id="pref-date" label={t('portal.settingsForm.dateFormatLabel')} value={v.dateFormat} onChange={(dateFormat) => setV({ ...v, dateFormat })} hint={t('portal.settingsForm.dateFormatHint')}>
           {DATE_FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
           {!DATE_FORMATS.includes(v.dateFormat) && <option value={v.dateFormat}>{v.dateFormat}</option>}
         </Pick>
       </div>
       <Feedback failure={failure} done={done} />
-      <Button type="submit" busy={save.isPending} disabled={!dirty}>{save.isPending ? 'Saving…' : 'Save preferences'}</Button>
+      <Button type="submit" busy={save.isPending} disabled={!dirty}>{save.isPending ? t('portal.settingsForm.saving') : t('portal.settingsForm.save')}</Button>
     </form>
   );
 }

@@ -1,0 +1,6872 @@
+[
+  {
+    "code": "ab",
+    "base": "ab",
+    "english": "Abkhazian",
+    "native": "Abkhazian",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ace",
+    "base": "ace",
+    "english": "Acehnese",
+    "native": "Acehnese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ach",
+    "base": "ach",
+    "english": "Acoli",
+    "native": "Acoli",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ada",
+    "base": "ada",
+    "english": "Adangme",
+    "native": "Adangme",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ady",
+    "base": "ady",
+    "english": "Adyghe",
+    "native": "Adyghe",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "aa",
+    "base": "aa",
+    "english": "Afar",
+    "native": "Afar",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "afh",
+    "base": "afh",
+    "english": "Afrihili",
+    "native": "Afrihili",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "af",
+    "base": "af",
+    "english": "Afrikaans",
+    "native": "Afrikaans",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "agq",
+    "base": "agq",
+    "english": "Aghem",
+    "native": "Aghem",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ain",
+    "base": "ain",
+    "english": "Ainu",
+    "native": "Ainu",
+    "script": "Kana",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ak",
+    "base": "ak",
+    "english": "Akan",
+    "native": "Akan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "akk",
+    "base": "akk",
+    "english": "Akkadian",
+    "native": "Akkadian",
+    "script": "Xsux",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bss",
+    "base": "bss",
+    "english": "Akoose",
+    "native": "Akoose",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "akz",
+    "base": "akz",
+    "english": "Alabama",
+    "native": "Alabama",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "sq",
+    "base": "sq",
+    "english": "Albanian",
+    "native": "shqip",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ale",
+    "base": "ale",
+    "english": "Aleut",
+    "native": "Aleut",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "arq",
+    "base": "arq",
+    "english": "Algerian Arabic",
+    "native": "Algerian Arabic",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "en-US",
+    "base": "en",
+    "english": "American English (United States)",
+    "native": "American English",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "ase",
+    "base": "ase",
+    "english": "American Sign Language",
+    "native": "American Sign Language",
+    "script": "Sgnw",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "am",
+    "base": "am",
+    "english": "Amharic",
+    "native": "አማርኛ",
+    "script": "Ethi",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "egy",
+    "base": "egy",
+    "english": "Ancient Egyptian",
+    "native": "Ancient Egyptian",
+    "script": "Egyp",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "grc",
+    "base": "grc",
+    "english": "Ancient Greek",
+    "native": "Ancient Greek",
+    "script": "Grek",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "anp",
+    "base": "anp",
+    "english": "Angika",
+    "native": "Angika",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "blo",
+    "base": "blo",
+    "english": "Anii",
+    "native": "anii kagɩja",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "njo",
+    "base": "njo",
+    "english": "Ao Naga",
+    "native": "Ao Naga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ar",
+    "base": "ar",
+    "english": "Arabic",
+    "native": "العربية",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ar-EG",
+    "base": "ar",
+    "english": "Arabic (Egypt)",
+    "native": "العربية (مصر)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ar-JO",
+    "base": "ar",
+    "english": "Arabic (Jordan)",
+    "native": "العربية (الأردن)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ar-MA",
+    "base": "ar",
+    "english": "Arabic (Morocco)",
+    "native": "العربية (المغرب)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ar-SA",
+    "base": "ar",
+    "english": "Arabic (Saudi Arabia)",
+    "native": "العربية (المملكة العربية السعودية)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ar-AE",
+    "base": "ar",
+    "english": "Arabic (United Arab Emirates)",
+    "native": "العربية (الإمارات العربية المتحدة)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "an",
+    "base": "an",
+    "english": "Aragonese",
+    "native": "Aragonese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "arc",
+    "base": "arc",
+    "english": "Aramaic",
+    "native": "Aramaic",
+    "script": "Armi",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "aro",
+    "base": "aro",
+    "english": "Araona",
+    "native": "Araona",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "arp",
+    "base": "arp",
+    "english": "Arapaho",
+    "native": "Arapaho",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "arw",
+    "base": "arw",
+    "english": "Arawak",
+    "native": "Arawak",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "hy",
+    "base": "hy",
+    "english": "Armenian",
+    "native": "հայերեն",
+    "script": "Armn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "rup",
+    "base": "rup",
+    "english": "Aromanian",
+    "native": "Aromanian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "frp",
+    "base": "frp",
+    "english": "Arpitan",
+    "native": "Arpitan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "as",
+    "base": "as",
+    "english": "Assamese",
+    "native": "অসমীয়া",
+    "script": "Beng",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ast",
+    "base": "ast",
+    "english": "Asturian",
+    "native": "asturianu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "asa",
+    "base": "asa",
+    "english": "Asu",
+    "native": "Kipare",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "atj",
+    "base": "atj",
+    "english": "Atikamekw",
+    "native": "Atikamekw",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "cch",
+    "base": "cch",
+    "english": "Atsam",
+    "native": "Atsam",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "en-AU",
+    "base": "en",
+    "english": "Australian English",
+    "native": "Australian English",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": true
+  },
+  {
+    "code": "de-AT",
+    "base": "de",
+    "english": "Austrian German",
+    "native": "Österreichisches Deutsch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "av",
+    "base": "av",
+    "english": "Avaric",
+    "native": "Avaric",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ae",
+    "base": "ae",
+    "english": "Avestan",
+    "native": "Avestan",
+    "script": "Avst",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "awa",
+    "base": "awa",
+    "english": "Awadhi",
+    "native": "Awadhi",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ay",
+    "base": "ay",
+    "english": "Aymara",
+    "native": "Aymara",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "az",
+    "base": "az",
+    "english": "Azerbaijani",
+    "native": "azərbaycan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "az-Latn",
+    "base": "az",
+    "english": "Azerbaijani (Latin)",
+    "native": "azərbaycan (latın)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "bfq",
+    "base": "bfq",
+    "english": "Badaga",
+    "native": "Badaga",
+    "script": "Taml",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ksf",
+    "base": "ksf",
+    "english": "Bafia",
+    "native": "rikpa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bfd",
+    "base": "bfd",
+    "english": "Bafut",
+    "native": "Bafut",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bqi",
+    "base": "bqi",
+    "english": "Bakhtiari",
+    "native": "Bakhtiari",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ban",
+    "base": "ban",
+    "english": "Balinese",
+    "native": "Balinese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bal",
+    "base": "bal",
+    "english": "Baluchi",
+    "native": "Baluchi",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bm",
+    "base": "bm",
+    "english": "Bambara",
+    "native": "bamanakan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bax",
+    "base": "bax",
+    "english": "Bamun",
+    "native": "Bamun",
+    "script": "Bamu",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bn",
+    "base": "bn",
+    "english": "Bangla",
+    "native": "বাংলা",
+    "script": "Beng",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bn-BD",
+    "base": "bn",
+    "english": "Bangla (Bangladesh)",
+    "native": "বাংলা (বাংলাদেশ)",
+    "script": "Beng",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "bn-IN",
+    "base": "bn",
+    "english": "Bangla (India)",
+    "native": "বাংলা (ভারত)",
+    "script": "Beng",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "bjn",
+    "base": "bjn",
+    "english": "Banjar",
+    "native": "Banjar",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bas",
+    "base": "bas",
+    "english": "Basaa",
+    "native": "Ɓàsàa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ba",
+    "base": "ba",
+    "english": "Bashkir",
+    "native": "башҡорт",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "eu",
+    "base": "eu",
+    "english": "Basque",
+    "native": "euskara",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "bbc",
+    "base": "bbc",
+    "english": "Batak Toba",
+    "native": "Batak Toba",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bar",
+    "base": "bar",
+    "english": "Bavarian",
+    "native": "Bavarian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "bej",
+    "base": "bej",
+    "english": "Beja",
+    "native": "Beja",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "be",
+    "base": "be",
+    "english": "Belarusian",
+    "native": "беларуская",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "bem",
+    "base": "bem",
+    "english": "Bemba",
+    "native": "Ichibemba",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bez",
+    "base": "bez",
+    "english": "Bena",
+    "native": "Hibena",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bew",
+    "base": "bew",
+    "english": "Betawi",
+    "native": "Betawi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bho",
+    "base": "bho",
+    "english": "Bhojpuri",
+    "native": "भोजपुरी",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bik",
+    "base": "bik",
+    "english": "Bikol",
+    "native": "Bikol",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bin",
+    "base": "bin",
+    "english": "Bini",
+    "native": "Bini",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bpy",
+    "base": "bpy",
+    "english": "Bishnupriya",
+    "native": "Bishnupriya",
+    "script": "Beng",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bi",
+    "base": "bi",
+    "english": "Bislama",
+    "native": "Bislama",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "byn",
+    "base": "byn",
+    "english": "Blin",
+    "native": "Blin",
+    "script": "Ethi",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "zbl",
+    "base": "zbl",
+    "english": "Blissymbols",
+    "native": "Blissymbols",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "brx",
+    "base": "brx",
+    "english": "Bodo",
+    "native": "बर’",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bs",
+    "base": "bs",
+    "english": "Bosnian",
+    "native": "bosanski",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "brh",
+    "base": "brh",
+    "english": "Brahui",
+    "native": "Brahui",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bra",
+    "base": "bra",
+    "english": "Braj",
+    "native": "Braj",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pt-BR",
+    "base": "pt",
+    "english": "Brazilian Portuguese",
+    "native": "português (Brasil)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "br",
+    "base": "br",
+    "english": "Breton",
+    "native": "brezhoneg",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "en-GB",
+    "base": "en",
+    "english": "British English (United Kingdom)",
+    "native": "British English",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "bug",
+    "base": "bug",
+    "english": "Buginese",
+    "native": "Buginese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bg",
+    "base": "bg",
+    "english": "Bulgarian",
+    "native": "български",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "bum",
+    "base": "bum",
+    "english": "Bulu",
+    "native": "Bulu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bua",
+    "base": "bua",
+    "english": "Buriat",
+    "native": "буряад",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "my",
+    "base": "my",
+    "english": "Burmese",
+    "native": "မြန်မာ",
+    "script": "Mymr",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "cad",
+    "base": "cad",
+    "english": "Caddo",
+    "native": "Caddo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "frc",
+    "base": "frc",
+    "english": "Cajun French",
+    "native": "Cajun French",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "en-CA",
+    "base": "en",
+    "english": "Canadian English (Canada)",
+    "native": "Canadian English",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "fr-CA",
+    "base": "fr",
+    "english": "Canadian French (Canada)",
+    "native": "français canadien",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "yue",
+    "base": "yue",
+    "english": "Cantonese",
+    "native": "粵語",
+    "script": "Hant",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "cps",
+    "base": "cps",
+    "english": "Capiznon",
+    "native": "Capiznon",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "car",
+    "base": "car",
+    "english": "Carib",
+    "native": "Carib",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "crr",
+    "base": "crr",
+    "english": "Carolina Algonquian",
+    "native": "Carolina Algonquian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "ca",
+    "base": "ca",
+    "english": "Catalan",
+    "native": "català",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "cay",
+    "base": "cay",
+    "english": "Cayuga",
+    "native": "Cayuga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ceb",
+    "base": "ceb",
+    "english": "Cebuano",
+    "native": "Cebuano",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tzm",
+    "base": "tzm",
+    "english": "Central Atlas Tamazight",
+    "native": "Tamaziɣt n laṭlaṣ",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "dtp",
+    "base": "dtp",
+    "english": "Central Dusun",
+    "native": "Central Dusun",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ckb",
+    "base": "ckb",
+    "english": "Central Kurdish",
+    "native": "کوردیی ناوەندی",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ckb-IQ",
+    "base": "ckb",
+    "english": "Central Kurdish (Iraq)",
+    "native": "کوردیی ناوەندی (عێراق)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ojc",
+    "base": "ojc",
+    "english": "Central Ojibwa",
+    "native": "Central Ojibwa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "esu",
+    "base": "esu",
+    "english": "Central Yupik",
+    "native": "Central Yupik",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "shu",
+    "base": "shu",
+    "english": "Chadian Arabic",
+    "native": "Chadian Arabic",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "chg",
+    "base": "chg",
+    "english": "Chagatai",
+    "native": "Chagatai",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ccp",
+    "base": "ccp",
+    "english": "Chakma",
+    "native": "𑄌𑄋𑄴𑄟𑄳𑄦",
+    "script": "Cakm",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ch",
+    "base": "ch",
+    "english": "Chamorro",
+    "native": "Chamorro",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "ce",
+    "base": "ce",
+    "english": "Chechen",
+    "native": "нохчийн",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "chr",
+    "base": "chr",
+    "english": "Cherokee",
+    "native": "ᏣᎳᎩ",
+    "script": "Cher",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "chy",
+    "base": "chy",
+    "english": "Cheyenne",
+    "native": "Cheyenne",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "chb",
+    "base": "chb",
+    "english": "Chibcha",
+    "native": "Chibcha",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "cic",
+    "base": "cic",
+    "english": "Chickasaw",
+    "native": "Chickasaw",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "cgg",
+    "base": "cgg",
+    "english": "Chiga",
+    "native": "Rukiga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "clc",
+    "base": "clc",
+    "english": "Chilcotin",
+    "native": "Chilcotin",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "qug",
+    "base": "qug",
+    "english": "Chimborazo Highland Quichua",
+    "native": "Chimborazo Highland Quichua",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "zh",
+    "base": "zh",
+    "english": "Chinese",
+    "native": "中文",
+    "script": "Hans",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "zh-CN",
+    "base": "zh",
+    "english": "Chinese (Simplified, China)",
+    "native": "简体中文（中国）",
+    "script": "Hans",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": true
+  },
+  {
+    "code": "zh-Hans",
+    "base": "zh",
+    "english": "Chinese (Simplified)",
+    "native": "简体中文",
+    "script": "Hans",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": true
+  },
+  {
+    "code": "zh-HK",
+    "base": "zh",
+    "english": "Chinese (Traditional, Hong Kong)",
+    "native": "繁體中文（香港）",
+    "script": "Hant",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": true
+  },
+  {
+    "code": "zh-TW",
+    "base": "zh",
+    "english": "Chinese (Traditional, Taiwan)",
+    "native": "繁體中文（台灣）",
+    "script": "Hant",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": true
+  },
+  {
+    "code": "zh-Hant",
+    "base": "zh",
+    "english": "Chinese (Traditional)",
+    "native": "繁體中文",
+    "script": "Hant",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": true
+  },
+  {
+    "code": "chn",
+    "base": "chn",
+    "english": "Chinook Jargon",
+    "native": "Chinook Jargon",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "chp",
+    "base": "chp",
+    "english": "Chipewyan",
+    "native": "Chipewyan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "cho",
+    "base": "cho",
+    "english": "Choctaw",
+    "native": "Choctaw",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "cu",
+    "base": "cu",
+    "english": "Church Slavic",
+    "native": "Church Slavic",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "chk",
+    "base": "chk",
+    "english": "Chuukese",
+    "native": "Chuukese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "cv",
+    "base": "cv",
+    "english": "Chuvash",
+    "native": "чӑваш чӗлхи",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nwc",
+    "base": "nwc",
+    "english": "Classical Newari",
+    "native": "Classical Newari",
+    "script": "Newa",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "syc",
+    "base": "syc",
+    "english": "Classical Syriac",
+    "native": "Classical Syriac",
+    "script": "Syrc",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ksh",
+    "base": "ksh",
+    "english": "Colognian",
+    "native": "Kölsch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "swb",
+    "base": "swb",
+    "english": "Comorian",
+    "native": "Comorian",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "cop",
+    "base": "cop",
+    "english": "Coptic",
+    "native": "Coptic",
+    "script": "Copt",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kw",
+    "base": "kw",
+    "english": "Cornish",
+    "native": "kernewek",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "co",
+    "base": "co",
+    "english": "Corsican",
+    "native": "Corsican",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "cr",
+    "base": "cr",
+    "english": "Cree",
+    "native": "Cree",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "crh",
+    "base": "crh",
+    "english": "Crimean Tatar",
+    "native": "Crimean Tatar",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "hr",
+    "base": "hr",
+    "english": "Croatian",
+    "native": "hrvatski",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "cs",
+    "base": "cs",
+    "english": "Czech",
+    "native": "čeština",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "dak",
+    "base": "dak",
+    "english": "Dakota",
+    "native": "Dakota",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "da",
+    "base": "da",
+    "english": "Danish",
+    "native": "dansk",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "dar",
+    "base": "dar",
+    "english": "Dargwa",
+    "native": "Dargwa",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "dzg",
+    "base": "dzg",
+    "english": "Dazaga",
+    "native": "Dazaga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "del",
+    "base": "del",
+    "english": "Delaware",
+    "native": "Delaware",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "din",
+    "base": "din",
+    "english": "Dinka",
+    "native": "Dinka",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "dv",
+    "base": "dv",
+    "english": "Divehi",
+    "native": "Divehi",
+    "script": "Thaa",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "doi",
+    "base": "doi",
+    "english": "Dogri",
+    "native": "डोगरी",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "dgr",
+    "base": "dgr",
+    "english": "Dogrib",
+    "native": "Dogrib",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "dua",
+    "base": "dua",
+    "english": "Duala",
+    "native": "duálá",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "nl",
+    "base": "nl",
+    "english": "Dutch",
+    "native": "Nederlands",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nl-NL",
+    "base": "nl",
+    "english": "Dutch (Netherlands)",
+    "native": "Nederlands (Nederland)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "dyu",
+    "base": "dyu",
+    "english": "Dyula",
+    "native": "Dyula",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "dz",
+    "base": "dz",
+    "english": "Dzongkha",
+    "native": "རྫོང་ཁ",
+    "script": "Tibt",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "frs",
+    "base": "frs",
+    "english": "Eastern Frisian",
+    "native": "Eastern Frisian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "efi",
+    "base": "efi",
+    "english": "Efik",
+    "native": "Efik",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "arz",
+    "base": "arz",
+    "english": "Egyptian Arabic",
+    "native": "Egyptian Arabic",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "eka",
+    "base": "eka",
+    "english": "Ekajuk",
+    "native": "Ekajuk",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "elx",
+    "base": "elx",
+    "english": "Elamite",
+    "native": "Elamite",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "ebu",
+    "base": "ebu",
+    "english": "Embu",
+    "native": "Kĩembu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "egl",
+    "base": "egl",
+    "english": "Emilian",
+    "native": "Emilian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "en",
+    "base": "en",
+    "english": "English",
+    "native": "English",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "en-IN",
+    "base": "en",
+    "english": "English (India)",
+    "native": "English (India)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "en-IE",
+    "base": "en",
+    "english": "English (Ireland)",
+    "native": "English (Ireland)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "en-NZ",
+    "base": "en",
+    "english": "English (New Zealand)",
+    "native": "English (New Zealand)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": true
+  },
+  {
+    "code": "en-SG",
+    "base": "en",
+    "english": "English (Singapore)",
+    "native": "English (Singapore)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": true
+  },
+  {
+    "code": "en-ZA",
+    "base": "en",
+    "english": "English (South Africa)",
+    "native": "English (South Africa)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": true
+  },
+  {
+    "code": "myv",
+    "base": "myv",
+    "english": "Erzya",
+    "native": "Erzya",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "eo",
+    "base": "eo",
+    "english": "Esperanto",
+    "native": "Esperanto",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "et",
+    "base": "et",
+    "english": "Estonian",
+    "native": "eesti",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "pt-PT",
+    "base": "pt",
+    "english": "European Portuguese (Portugal)",
+    "native": "português europeu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "es-ES",
+    "base": "es",
+    "english": "European Spanish (Spain)",
+    "native": "español de España",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "ee",
+    "base": "ee",
+    "english": "Ewe",
+    "native": "eʋegbe",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ewo",
+    "base": "ewo",
+    "english": "Ewondo",
+    "native": "ewondo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ext",
+    "base": "ext",
+    "english": "Extremaduran",
+    "native": "Extremaduran",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "fan",
+    "base": "fan",
+    "english": "Fang",
+    "native": "Fang",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "fo",
+    "base": "fo",
+    "english": "Faroese",
+    "native": "føroyskt",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "hif",
+    "base": "hif",
+    "english": "Fiji Hindi",
+    "native": "Fiji Hindi",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "fj",
+    "base": "fj",
+    "english": "Fijian",
+    "native": "Fijian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "fil",
+    "base": "fil",
+    "english": "Filipino",
+    "native": "Filipino",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "fi",
+    "base": "fi",
+    "english": "Finnish",
+    "native": "suomi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nl-BE",
+    "base": "nl",
+    "english": "Flemish (Belgium)",
+    "native": "Vlaams",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "fon",
+    "base": "fon",
+    "english": "Fon",
+    "native": "Fon",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "gur",
+    "base": "gur",
+    "english": "Frafra",
+    "native": "Frafra",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "fr",
+    "base": "fr",
+    "english": "French",
+    "native": "français",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "fr-BE",
+    "base": "fr",
+    "english": "French (Belgium)",
+    "native": "français (Belgique)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "fr-FR",
+    "base": "fr",
+    "english": "French (France)",
+    "native": "français (France)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "fur",
+    "base": "fur",
+    "english": "Friulian",
+    "native": "furlan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ff",
+    "base": "ff",
+    "english": "Fula",
+    "native": "Pulaar",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "gaa",
+    "base": "gaa",
+    "english": "Ga",
+    "native": "Gã",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "gag",
+    "base": "gag",
+    "english": "Gagauz",
+    "native": "Gagauz",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "gl",
+    "base": "gl",
+    "english": "Galician",
+    "native": "galego",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "gan",
+    "base": "gan",
+    "english": "Gan Chinese",
+    "native": "Gan Chinese",
+    "script": "Hans",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "lg",
+    "base": "lg",
+    "english": "Ganda",
+    "native": "Luganda",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "gay",
+    "base": "gay",
+    "english": "Gayo",
+    "native": "Gayo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "gba",
+    "base": "gba",
+    "english": "Gbaya",
+    "native": "Gbaya",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "gez",
+    "base": "gez",
+    "english": "Geez",
+    "native": "Geez",
+    "script": "Ethi",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ka",
+    "base": "ka",
+    "english": "Georgian",
+    "native": "ქართული",
+    "script": "Geor",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "de",
+    "base": "de",
+    "english": "German",
+    "native": "Deutsch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "de-DE",
+    "base": "de",
+    "english": "German (Germany)",
+    "native": "Deutsch (Deutschland)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "aln",
+    "base": "aln",
+    "english": "Gheg Albanian",
+    "native": "Gheg Albanian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "bbj",
+    "base": "bbj",
+    "english": "Ghomala",
+    "native": "Ghomala",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "glk",
+    "base": "glk",
+    "english": "Gilaki",
+    "native": "Gilaki",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "gil",
+    "base": "gil",
+    "english": "Gilbertese",
+    "native": "Gilbertese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "gon",
+    "base": "gon",
+    "english": "Gondi",
+    "native": "Gondi",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "gor",
+    "base": "gor",
+    "english": "Gorontalo",
+    "native": "Gorontalo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "got",
+    "base": "got",
+    "english": "Gothic",
+    "native": "Gothic",
+    "script": "Goth",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "grb",
+    "base": "grb",
+    "english": "Grebo",
+    "native": "Grebo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "el",
+    "base": "el",
+    "english": "Greek",
+    "native": "Ελληνικά",
+    "script": "Grek",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "gn",
+    "base": "gn",
+    "english": "Guarani",
+    "native": "Guarani",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "gu",
+    "base": "gu",
+    "english": "Gujarati",
+    "native": "ગુજરાતી",
+    "script": "Gujr",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "guz",
+    "base": "guz",
+    "english": "Gusii",
+    "native": "Ekegusii",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "gwi",
+    "base": "gwi",
+    "english": "Gwichʼin",
+    "native": "Gwichʼin",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "hai",
+    "base": "hai",
+    "english": "Haida",
+    "native": "Haida",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ht",
+    "base": "ht",
+    "english": "Haitian Creole",
+    "native": "Haitian Creole",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "hak",
+    "base": "hak",
+    "english": "Hakka Chinese",
+    "native": "Hakka Chinese",
+    "script": "Hans",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "hur",
+    "base": "hur",
+    "english": "Halkomelem",
+    "native": "Halkomelem",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "bgc",
+    "base": "bgc",
+    "english": "Haryanvi",
+    "native": "हरियाणवी",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ha",
+    "base": "ha",
+    "english": "Hausa",
+    "native": "Hausa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "haw",
+    "base": "haw",
+    "english": "Hawaiian",
+    "native": "ʻŌlelo Hawaiʻi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "he",
+    "base": "he",
+    "english": "Hebrew",
+    "native": "עברית",
+    "script": "Hebr",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "hz",
+    "base": "hz",
+    "english": "Herero",
+    "native": "Herero",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "hil",
+    "base": "hil",
+    "english": "Hiligaynon",
+    "native": "Hiligaynon",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "hi",
+    "base": "hi",
+    "english": "Hindi",
+    "native": "हिन्दी",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "hi-IN",
+    "base": "hi",
+    "english": "Hindi (India)",
+    "native": "हिन्दी (भारत)",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ho",
+    "base": "ho",
+    "english": "Hiri Motu",
+    "native": "Hiri Motu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "hit",
+    "base": "hit",
+    "english": "Hittite",
+    "native": "Hittite",
+    "script": "Xsux",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "hmn",
+    "base": "hmn",
+    "english": "Hmong",
+    "native": "Hmong",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "hnj",
+    "base": "hnj",
+    "english": "Hmong Njua",
+    "native": "Hmong Njua",
+    "script": "Hmnp",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "hu",
+    "base": "hu",
+    "english": "Hungarian",
+    "native": "magyar",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "hup",
+    "base": "hup",
+    "english": "Hupa",
+    "native": "Hupa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "iba",
+    "base": "iba",
+    "english": "Iban",
+    "native": "Iban",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ibb",
+    "base": "ibb",
+    "english": "Ibibio",
+    "native": "Ibibio",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "is",
+    "base": "is",
+    "english": "Icelandic",
+    "native": "íslenska",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "io",
+    "base": "io",
+    "english": "Ido",
+    "native": "Ido",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "ig",
+    "base": "ig",
+    "english": "Igbo",
+    "native": "Igbo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ilo",
+    "base": "ilo",
+    "english": "Iloko",
+    "native": "Iloko",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "smn",
+    "base": "smn",
+    "english": "Inari Sami",
+    "native": "anarâškielâ",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "id",
+    "base": "id",
+    "english": "Indonesian",
+    "native": "Indonesia",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "izh",
+    "base": "izh",
+    "english": "Ingrian",
+    "native": "Ingrian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "inh",
+    "base": "inh",
+    "english": "Ingush",
+    "native": "Ingush",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "moe",
+    "base": "moe",
+    "english": "Innu-aimun",
+    "native": "Innu-aimun",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ia",
+    "base": "ia",
+    "english": "Interlingua",
+    "native": "interlingua",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "ie",
+    "base": "ie",
+    "english": "Interlingue",
+    "native": "Interlingue",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "iu",
+    "base": "iu",
+    "english": "Inuktitut",
+    "native": "Inuktitut",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ik",
+    "base": "ik",
+    "english": "Inupiaq",
+    "native": "Inupiaq",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ga",
+    "base": "ga",
+    "english": "Irish",
+    "native": "Gaeilge",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "it",
+    "base": "it",
+    "english": "Italian",
+    "native": "italiano",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "it-IT",
+    "base": "it",
+    "english": "Italian (Italy)",
+    "native": "italiano (Italia)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "it-CH",
+    "base": "it",
+    "english": "Italian (Switzerland)",
+    "native": "italiano (Svizzera)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "jam",
+    "base": "jam",
+    "english": "Jamaican Creole English",
+    "native": "Jamaican Creole English",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ja",
+    "base": "ja",
+    "english": "Japanese",
+    "native": "日本語",
+    "script": "Jpan",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "jv",
+    "base": "jv",
+    "english": "Javanese",
+    "native": "Jawa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kaj",
+    "base": "kaj",
+    "english": "Jju",
+    "native": "Jju",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "dyo",
+    "base": "dyo",
+    "english": "Jola-Fonyi",
+    "native": "joola",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "jrb",
+    "base": "jrb",
+    "english": "Judeo-Arabic",
+    "native": "Judeo-Arabic",
+    "script": "Hebr",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "jpr",
+    "base": "jpr",
+    "english": "Judeo-Persian",
+    "native": "Judeo-Persian",
+    "script": "Hebr",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "jut",
+    "base": "jut",
+    "english": "Jutish",
+    "native": "Jutish",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "kbd",
+    "base": "kbd",
+    "english": "Kabardian",
+    "native": "Kabardian",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "kea",
+    "base": "kea",
+    "english": "Kabuverdianu",
+    "native": "kabuverdianu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kab",
+    "base": "kab",
+    "english": "Kabyle",
+    "native": "Taqbaylit",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kac",
+    "base": "kac",
+    "english": "Kachin",
+    "native": "Kachin",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kgp",
+    "base": "kgp",
+    "english": "Kaingang",
+    "native": "kanhgág",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "kkj",
+    "base": "kkj",
+    "english": "Kako",
+    "native": "kakɔ",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kl",
+    "base": "kl",
+    "english": "Kalaallisut",
+    "native": "kalaallisut",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "kln",
+    "base": "kln",
+    "english": "Kalenjin",
+    "native": "Kalenjin",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "xal",
+    "base": "xal",
+    "english": "Kalmyk",
+    "native": "Kalmyk",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "kam",
+    "base": "kam",
+    "english": "Kamba",
+    "native": "Kikamba",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kbl",
+    "base": "kbl",
+    "english": "Kanembu",
+    "native": "Kanembu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "xnr",
+    "base": "xnr",
+    "english": "Kangri",
+    "native": "कांगड़ी",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kn",
+    "base": "kn",
+    "english": "Kannada",
+    "native": "ಕನ್ನಡ",
+    "script": "Knda",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kr",
+    "base": "kr",
+    "english": "Kanuri",
+    "native": "Kanuri",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kaa",
+    "base": "kaa",
+    "english": "Kara-Kalpak",
+    "native": "Kara-Kalpak",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "krc",
+    "base": "krc",
+    "english": "Karachay-Balkar",
+    "native": "Karachay-Balkar",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "krl",
+    "base": "krl",
+    "english": "Karelian",
+    "native": "Karelian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ks",
+    "base": "ks",
+    "english": "Kashmiri",
+    "native": "کٲشُر",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "csb",
+    "base": "csb",
+    "english": "Kashubian",
+    "native": "Kashubian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "kaw",
+    "base": "kaw",
+    "english": "Kawi",
+    "native": "Kawi",
+    "script": "Bali",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kk",
+    "base": "kk",
+    "english": "Kazakh",
+    "native": "қазақ тілі",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ken",
+    "base": "ken",
+    "english": "Kenyang",
+    "native": "Kenyang",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kha",
+    "base": "kha",
+    "english": "Khasi",
+    "native": "Khasi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "km",
+    "base": "km",
+    "english": "Khmer",
+    "native": "ខ្មែរ",
+    "script": "Khmr",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kho",
+    "base": "kho",
+    "english": "Khotanese",
+    "native": "Khotanese",
+    "script": "Brah",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "khw",
+    "base": "khw",
+    "english": "Khowar",
+    "native": "Khowar",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ki",
+    "base": "ki",
+    "english": "Kikuyu",
+    "native": "Gikuyu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kmb",
+    "base": "kmb",
+    "english": "Kimbundu",
+    "native": "Kimbundu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "krj",
+    "base": "krj",
+    "english": "Kinaray-a",
+    "native": "Kinaray-a",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "rw",
+    "base": "rw",
+    "english": "Kinyarwanda",
+    "native": "Ikinyarwanda",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kiu",
+    "base": "kiu",
+    "english": "Kirmanjki",
+    "native": "Kirmanjki",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tlh",
+    "base": "tlh",
+    "english": "Klingon",
+    "native": "Klingon",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "bkm",
+    "base": "bkm",
+    "english": "Kom",
+    "native": "Kom",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kv",
+    "base": "kv",
+    "english": "Komi",
+    "native": "Komi",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "koi",
+    "base": "koi",
+    "english": "Komi-Permyak",
+    "native": "Komi-Permyak",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "kg",
+    "base": "kg",
+    "english": "Kongo",
+    "native": "Kongo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kok",
+    "base": "kok",
+    "english": "Konkani",
+    "native": "कोंकणी",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ko",
+    "base": "ko",
+    "english": "Korean",
+    "native": "한국어",
+    "script": "Kore",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kfo",
+    "base": "kfo",
+    "english": "Koro",
+    "native": "Koro",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kos",
+    "base": "kos",
+    "english": "Kosraean",
+    "native": "Kosraean",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "avk",
+    "base": "avk",
+    "english": "Kotava",
+    "native": "Kotava",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "khq",
+    "base": "khq",
+    "english": "Koyra Chiini",
+    "native": "Koyra ciini",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ses",
+    "base": "ses",
+    "english": "Koyraboro Senni",
+    "native": "Koyraboro senni",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kpe",
+    "base": "kpe",
+    "english": "Kpelle",
+    "native": "Kpelle",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kri",
+    "base": "kri",
+    "english": "Krio",
+    "native": "Krio",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kj",
+    "base": "kj",
+    "english": "Kuanyama",
+    "native": "Kuanyama",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kum",
+    "base": "kum",
+    "english": "Kumyk",
+    "native": "Kumyk",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ku",
+    "base": "ku",
+    "english": "Kurdish",
+    "native": "kurdî (kurmancî)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ku-Latn",
+    "base": "ku",
+    "english": "Kurdish (Latin)",
+    "native": "kurdî (kurmancî) (latînî)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "kru",
+    "base": "kru",
+    "english": "Kurukh",
+    "native": "Kurukh",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kut",
+    "base": "kut",
+    "english": "Kutenai",
+    "native": "Kutenai",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "kxv",
+    "base": "kxv",
+    "english": "Kuvi",
+    "native": "kuvi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "kwk",
+    "base": "kwk",
+    "english": "Kwakʼwala",
+    "native": "Kwakʼwala",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "nmg",
+    "base": "nmg",
+    "english": "Kwasio",
+    "native": "Kwasio",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ky",
+    "base": "ky",
+    "english": "Kyrgyz",
+    "native": "кыргызча",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "quc",
+    "base": "quc",
+    "english": "Kʼicheʼ",
+    "native": "Kʼicheʼ",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "lad",
+    "base": "lad",
+    "english": "Ladino",
+    "native": "Ladino",
+    "script": "Hebr",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "lkt",
+    "base": "lkt",
+    "english": "Lakota",
+    "native": "Lakȟólʼiyapi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "lam",
+    "base": "lam",
+    "english": "Lamba",
+    "native": "Lamba",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "lag",
+    "base": "lag",
+    "english": "Langi",
+    "native": "Kɨlaangi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "lo",
+    "base": "lo",
+    "english": "Lao",
+    "native": "ລາວ",
+    "script": "Laoo",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ltg",
+    "base": "ltg",
+    "english": "Latgalian",
+    "native": "Latgalian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "la",
+    "base": "la",
+    "english": "Latin",
+    "native": "Latin",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "es-419",
+    "base": "es",
+    "english": "Latin American Spanish",
+    "native": "español latinoamericano",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "lv",
+    "base": "lv",
+    "english": "Latvian",
+    "native": "latviešu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "lzz",
+    "base": "lzz",
+    "english": "Laz",
+    "native": "Laz",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "lez",
+    "base": "lez",
+    "english": "Lezghian",
+    "native": "Lezghian",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "lij",
+    "base": "lij",
+    "english": "Ligurian",
+    "native": "ligure",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "lil",
+    "base": "lil",
+    "english": "Lillooet",
+    "native": "Lillooet",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "li",
+    "base": "li",
+    "english": "Limburgish",
+    "native": "Limburgish",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ln",
+    "base": "ln",
+    "english": "Lingala",
+    "native": "lingála",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "lfn",
+    "base": "lfn",
+    "english": "Lingua Franca Nova",
+    "native": "Lingua Franca Nova",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "lzh",
+    "base": "lzh",
+    "english": "Literary Chinese",
+    "native": "Literary Chinese",
+    "script": "Hant",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "lt",
+    "base": "lt",
+    "english": "Lithuanian",
+    "native": "lietuvių",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "liv",
+    "base": "liv",
+    "english": "Livonian",
+    "native": "Livonian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "jbo",
+    "base": "jbo",
+    "english": "Lojban",
+    "native": "Lojban",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "lmo",
+    "base": "lmo",
+    "english": "Lombard",
+    "native": "Lombard",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "lou",
+    "base": "lou",
+    "english": "Louisiana Creole",
+    "native": "Louisiana Creole",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "nds",
+    "base": "nds",
+    "english": "Low German",
+    "native": "Neddersass’sch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sli",
+    "base": "sli",
+    "english": "Lower Silesian",
+    "native": "Lower Silesian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "dsb",
+    "base": "dsb",
+    "english": "Lower Sorbian",
+    "native": "dolnoserbšćina",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "loz",
+    "base": "loz",
+    "english": "Lozi",
+    "native": "Lozi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "lu",
+    "base": "lu",
+    "english": "Luba-Katanga",
+    "native": "Tshiluba",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "lua",
+    "base": "lua",
+    "english": "Luba-Lulua",
+    "native": "Luba-Lulua",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "lui",
+    "base": "lui",
+    "english": "Luiseno",
+    "native": "Luiseno",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "smj",
+    "base": "smj",
+    "english": "Lule Sami",
+    "native": "Lule Sami",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "lun",
+    "base": "lun",
+    "english": "Lunda",
+    "native": "Lunda",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "luo",
+    "base": "luo",
+    "english": "Luo",
+    "native": "Dholuo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "lb",
+    "base": "lb",
+    "english": "Luxembourgish",
+    "native": "Lëtzebuergesch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "luy",
+    "base": "luy",
+    "english": "Luyia",
+    "native": "Luluhia",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mde",
+    "base": "mde",
+    "english": "Maba",
+    "native": "Maba",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mk",
+    "base": "mk",
+    "english": "Macedonian",
+    "native": "македонски",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "jmc",
+    "base": "jmc",
+    "english": "Machame",
+    "native": "Kimachame",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mad",
+    "base": "mad",
+    "english": "Madurese",
+    "native": "Madurese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "maf",
+    "base": "maf",
+    "english": "Mafa",
+    "native": "Mafa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mag",
+    "base": "mag",
+    "english": "Magahi",
+    "native": "Magahi",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "vmf",
+    "base": "vmf",
+    "english": "Main-Franconian",
+    "native": "Main-Franconian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "mai",
+    "base": "mai",
+    "english": "Maithili",
+    "native": "मैथिली",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "mak",
+    "base": "mak",
+    "english": "Makasar",
+    "native": "Makasar",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "vmw",
+    "base": "vmw",
+    "english": "Makhuwa",
+    "native": "emakhuwa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mgh",
+    "base": "mgh",
+    "english": "Makhuwa-Meetto",
+    "native": "Makua",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "kde",
+    "base": "kde",
+    "english": "Makonde",
+    "native": "Chimakonde",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mg",
+    "base": "mg",
+    "english": "Malagasy",
+    "native": "Malagasy",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ms",
+    "base": "ms",
+    "english": "Malay",
+    "native": "Melayu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ms-MY",
+    "base": "ms",
+    "english": "Malay (Malaysia)",
+    "native": "Melayu (Malaysia)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ms-SG",
+    "base": "ms",
+    "english": "Malay (Singapore)",
+    "native": "Melayu (Singapura)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ml",
+    "base": "ml",
+    "english": "Malayalam",
+    "native": "മലയാളം",
+    "script": "Mlym",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pqm",
+    "base": "pqm",
+    "english": "Maliseet-Passamaquoddy",
+    "native": "Maliseet-Passamaquoddy",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "mt",
+    "base": "mt",
+    "english": "Maltese",
+    "native": "Malti",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "mnc",
+    "base": "mnc",
+    "english": "Manchu",
+    "native": "Manchu",
+    "script": "Mong",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "mdr",
+    "base": "mdr",
+    "english": "Mandar",
+    "native": "Mandar",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "man",
+    "base": "man",
+    "english": "Mandingo",
+    "native": "Mandingo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mni",
+    "base": "mni",
+    "english": "Manipuri",
+    "native": "মৈতৈলোন্",
+    "script": "Beng",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "gv",
+    "base": "gv",
+    "english": "Manx",
+    "native": "Gaelg",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "mi",
+    "base": "mi",
+    "english": "Māori",
+    "native": "Māori",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "arn",
+    "base": "arn",
+    "english": "Mapuche",
+    "native": "Mapuche",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "mr",
+    "base": "mr",
+    "english": "Marathi",
+    "native": "मराठी",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "chm",
+    "base": "chm",
+    "english": "Mari",
+    "native": "Mari",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "mh",
+    "base": "mh",
+    "english": "Marshallese",
+    "native": "Marshallese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "mwr",
+    "base": "mwr",
+    "english": "Marwari",
+    "native": "Marwari",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "mas",
+    "base": "mas",
+    "english": "Masai",
+    "native": "Maa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mzn",
+    "base": "mzn",
+    "english": "Mazanderani",
+    "native": "مازرونی",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "byv",
+    "base": "byv",
+    "english": "Medumba",
+    "native": "Medumba",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "men",
+    "base": "men",
+    "english": "Mende",
+    "native": "Mende",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mwv",
+    "base": "mwv",
+    "english": "Mentawai",
+    "native": "Mentawai",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "mer",
+    "base": "mer",
+    "english": "Meru",
+    "native": "Kĩmĩrũ",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mgo",
+    "base": "mgo",
+    "english": "Metaʼ",
+    "native": "metaʼ",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "es-MX",
+    "base": "es",
+    "english": "Mexican Spanish (Mexico)",
+    "native": "español de México",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "mic",
+    "base": "mic",
+    "english": "Mi'kmaw",
+    "native": "Mi'kmaw",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "crg",
+    "base": "crg",
+    "english": "Michif",
+    "native": "Michif",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "dum",
+    "base": "dum",
+    "english": "Middle Dutch",
+    "native": "Middle Dutch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "enm",
+    "base": "enm",
+    "english": "Middle English",
+    "native": "Middle English",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "frm",
+    "base": "frm",
+    "english": "Middle French",
+    "native": "Middle French",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "gmh",
+    "base": "gmh",
+    "english": "Middle High German",
+    "native": "Middle High German",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "mga",
+    "base": "mga",
+    "english": "Middle Irish",
+    "native": "Middle Irish",
+    "script": "Latg",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nan",
+    "base": "nan",
+    "english": "Min Nan Chinese",
+    "native": "Min Nan Chinese",
+    "script": "Hans",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "min",
+    "base": "min",
+    "english": "Minangkabau",
+    "native": "Minangkabau",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "xmf",
+    "base": "xmf",
+    "english": "Mingrelian",
+    "native": "Mingrelian",
+    "script": "Geor",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "mwl",
+    "base": "mwl",
+    "english": "Mirandese",
+    "native": "Mirandese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "lus",
+    "base": "lus",
+    "english": "Mizo",
+    "native": "Mizo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "moh",
+    "base": "moh",
+    "english": "Mohawk",
+    "native": "Mohawk",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "mdf",
+    "base": "mdf",
+    "english": "Moksha",
+    "native": "Moksha",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "lol",
+    "base": "lol",
+    "english": "Mongo",
+    "native": "Mongo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mn",
+    "base": "mn",
+    "english": "Mongolian",
+    "native": "монгол",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "crm",
+    "base": "crm",
+    "english": "Moose Cree",
+    "native": "Moose Cree",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "mfe",
+    "base": "mfe",
+    "english": "Morisyen",
+    "native": "kreol morisien",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ary",
+    "base": "ary",
+    "english": "Moroccan Arabic",
+    "native": "Moroccan Arabic",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "mos",
+    "base": "mos",
+    "english": "Mossi",
+    "native": "Mossi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mua",
+    "base": "mua",
+    "english": "Mundang",
+    "native": "MUNDAŊ",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "mus",
+    "base": "mus",
+    "english": "Muscogee",
+    "native": "Muscogee",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ttt",
+    "base": "ttt",
+    "english": "Muslim Tat",
+    "native": "Muslim Tat",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "mye",
+    "base": "mye",
+    "english": "Myene",
+    "native": "Myene",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "nqo",
+    "base": "nqo",
+    "english": "N’Ko",
+    "native": "ߒߞߏ",
+    "script": "Nkoo",
+    "dir": "rtl",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ars",
+    "base": "ars",
+    "english": "Najdi Arabic",
+    "native": "اللهجة النجدية",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "naq",
+    "base": "naq",
+    "english": "Nama",
+    "native": "Khoekhoegowab",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "na",
+    "base": "na",
+    "english": "Nauru",
+    "native": "Nauru",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "nv",
+    "base": "nv",
+    "english": "Navajo",
+    "native": "Navajo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ng",
+    "base": "ng",
+    "english": "Ndonga",
+    "native": "Ndonga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "nap",
+    "base": "nap",
+    "english": "Neapolitan",
+    "native": "Neapolitan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ne",
+    "base": "ne",
+    "english": "Nepali",
+    "native": "नेपाली",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "new",
+    "base": "new",
+    "english": "Newari",
+    "native": "Newari",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sba",
+    "base": "sba",
+    "english": "Ngambay",
+    "native": "Ngambay",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "nnh",
+    "base": "nnh",
+    "english": "Ngiemboon",
+    "native": "Shwóŋò ngiembɔɔn",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "jgo",
+    "base": "jgo",
+    "english": "Ngomba",
+    "native": "Ndaꞌa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "yrl",
+    "base": "yrl",
+    "english": "Nheengatu",
+    "native": "nheẽgatu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "nia",
+    "base": "nia",
+    "english": "Nias",
+    "native": "Nias",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pcm",
+    "base": "pcm",
+    "english": "Nigerian Pidgin",
+    "native": "Naijíriá Píjin",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "niu",
+    "base": "niu",
+    "english": "Niuean",
+    "native": "Niuean",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "nog",
+    "base": "nog",
+    "english": "Nogai",
+    "native": "Nogai",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nd",
+    "base": "nd",
+    "english": "North Ndebele",
+    "native": "isiNdebele",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "crl",
+    "base": "crl",
+    "english": "Northern East Cree",
+    "native": "Northern East Cree",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "frr",
+    "base": "frr",
+    "english": "Northern Frisian",
+    "native": "Northern Frisian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "lrc",
+    "base": "lrc",
+    "english": "Northern Luri",
+    "native": "لۊری شومالی",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "se",
+    "base": "se",
+    "english": "Northern Sami",
+    "native": "davvisámegiella",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nso",
+    "base": "nso",
+    "english": "Northern Sotho",
+    "native": "Sesotho sa Leboa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ttm",
+    "base": "ttm",
+    "english": "Northern Tutchone",
+    "native": "Northern Tutchone",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ojb",
+    "base": "ojb",
+    "english": "Northwestern Ojibwa",
+    "native": "Northwestern Ojibwa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "no",
+    "base": "no",
+    "english": "Norwegian",
+    "native": "norsk",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nb",
+    "base": "nb",
+    "english": "Norwegian Bokmål",
+    "native": "norsk bokmål",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nn",
+    "base": "nn",
+    "english": "Norwegian Nynorsk",
+    "native": "norsk nynorsk",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "nov",
+    "base": "nov",
+    "english": "Novial",
+    "native": "Novial",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "nus",
+    "base": "nus",
+    "english": "Nuer",
+    "native": "Thok Nath",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "nym",
+    "base": "nym",
+    "english": "Nyamwezi",
+    "native": "Nyamwezi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ny",
+    "base": "ny",
+    "english": "Nyanja",
+    "native": "Nyanja",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "nyn",
+    "base": "nyn",
+    "english": "Nyankole",
+    "native": "Runyankore",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tog",
+    "base": "tog",
+    "english": "Nyasa Tonga",
+    "native": "Nyasa Tonga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "nyo",
+    "base": "nyo",
+    "english": "Nyoro",
+    "native": "Nyoro",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "nzi",
+    "base": "nzi",
+    "english": "Nzima",
+    "native": "Nzima",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ann",
+    "base": "ann",
+    "english": "Obolo",
+    "native": "Obolo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "oc",
+    "base": "oc",
+    "english": "Occitan",
+    "native": "occitan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "or",
+    "base": "or",
+    "english": "Odia",
+    "native": "ଓଡ଼ିଆ",
+    "script": "Orya",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ojs",
+    "base": "ojs",
+    "english": "Oji-Cree",
+    "native": "Oji-Cree",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "oj",
+    "base": "oj",
+    "english": "Ojibwa",
+    "native": "Ojibwa",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "oka",
+    "base": "oka",
+    "english": "Okanagan",
+    "native": "Okanagan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ang",
+    "base": "ang",
+    "english": "Old English",
+    "native": "Old English",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "fro",
+    "base": "fro",
+    "english": "Old French",
+    "native": "Old French",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "goh",
+    "base": "goh",
+    "english": "Old High German",
+    "native": "Old High German",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sga",
+    "base": "sga",
+    "english": "Old Irish",
+    "native": "Old Irish",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "non",
+    "base": "non",
+    "english": "Old Norse",
+    "native": "Old Norse",
+    "script": "Runr",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "peo",
+    "base": "peo",
+    "english": "Old Persian",
+    "native": "Old Persian",
+    "script": "Xpeo",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pro",
+    "base": "pro",
+    "english": "Old Provençal",
+    "native": "Old Provençal",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "om",
+    "base": "om",
+    "english": "Oromo",
+    "native": "Oromoo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "osa",
+    "base": "osa",
+    "english": "Osage",
+    "native": "Osage",
+    "script": "Osge",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "os",
+    "base": "os",
+    "english": "Ossetic",
+    "native": "ирон",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ota",
+    "base": "ota",
+    "english": "Ottoman Turkish",
+    "native": "Ottoman Turkish",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pal",
+    "base": "pal",
+    "english": "Pahlavi",
+    "native": "Pahlavi",
+    "script": "Phli",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pfl",
+    "base": "pfl",
+    "english": "Palatine German",
+    "native": "Palatine German",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "pau",
+    "base": "pau",
+    "english": "Palauan",
+    "native": "Palauan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "pi",
+    "base": "pi",
+    "english": "Pali",
+    "native": "Pali",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "pam",
+    "base": "pam",
+    "english": "Pampanga",
+    "native": "Pampanga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pag",
+    "base": "pag",
+    "english": "Pangasinan",
+    "native": "Pangasinan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pap",
+    "base": "pap",
+    "english": "Papiamento",
+    "native": "Papiamento",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "ps",
+    "base": "ps",
+    "english": "Pashto",
+    "native": "پښتو",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pdc",
+    "base": "pdc",
+    "english": "Pennsylvania German",
+    "native": "Pennsylvania German",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "fa",
+    "base": "fa",
+    "english": "Persian",
+    "native": "فارسی",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "phn",
+    "base": "phn",
+    "english": "Phoenician",
+    "native": "Phoenician",
+    "script": "Phnx",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pcd",
+    "base": "pcd",
+    "english": "Picard",
+    "native": "Picard",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "pms",
+    "base": "pms",
+    "english": "Piedmontese",
+    "native": "piemontèis",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "pis",
+    "base": "pis",
+    "english": "Pijin",
+    "native": "Pijin",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "crk",
+    "base": "crk",
+    "english": "Plains Cree",
+    "native": "Plains Cree",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "pdt",
+    "base": "pdt",
+    "english": "Plautdietsch",
+    "native": "Plautdietsch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "pon",
+    "base": "pon",
+    "english": "Pohnpeian",
+    "native": "Pohnpeian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "pl",
+    "base": "pl",
+    "english": "Polish",
+    "native": "polski",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "pnt",
+    "base": "pnt",
+    "english": "Pontic",
+    "native": "Pontic",
+    "script": "Grek",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "pt",
+    "base": "pt",
+    "english": "Portuguese",
+    "native": "português",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "prg",
+    "base": "prg",
+    "english": "Prussian",
+    "native": "prūsiskan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "pa",
+    "base": "pa",
+    "english": "Punjabi",
+    "native": "ਪੰਜਾਬੀ",
+    "script": "Guru",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "pa-Arab",
+    "base": "pa",
+    "english": "Punjabi (Arabic)",
+    "native": "پنجابی (عربی)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "pa-Guru",
+    "base": "pa",
+    "english": "Punjabi (Gurmukhi)",
+    "native": "ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ)",
+    "script": "Guru",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "qu",
+    "base": "qu",
+    "english": "Quechua",
+    "native": "Runasimi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "kek",
+    "base": "kek",
+    "english": "Qʼeqchiʼ",
+    "native": "Qʼeqchiʼ",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "raj",
+    "base": "raj",
+    "english": "Rajasthani",
+    "native": "राजस्थानी",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "rap",
+    "base": "rap",
+    "english": "Rapanui",
+    "native": "Rapanui",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "rar",
+    "base": "rar",
+    "english": "Rarotongan",
+    "native": "Rarotongan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "rif",
+    "base": "rif",
+    "english": "Riffian",
+    "native": "Riffian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "rhg",
+    "base": "rhg",
+    "english": "Rohingya",
+    "native": "Rohingya",
+    "script": "Rohg",
+    "dir": "rtl",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "rgn",
+    "base": "rgn",
+    "english": "Romagnol",
+    "native": "Romagnol",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ro",
+    "base": "ro",
+    "english": "Romanian",
+    "native": "română",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "rm",
+    "base": "rm",
+    "english": "Romansh",
+    "native": "rumantsch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "rom",
+    "base": "rom",
+    "english": "Romany",
+    "native": "Romany",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "rof",
+    "base": "rof",
+    "english": "Rombo",
+    "native": "Kihorombo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "rtm",
+    "base": "rtm",
+    "english": "Rotuman",
+    "native": "Rotuman",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "rug",
+    "base": "rug",
+    "english": "Roviana",
+    "native": "Roviana",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "rn",
+    "base": "rn",
+    "english": "Rundi",
+    "native": "Ikirundi",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ru",
+    "base": "ru",
+    "english": "Russian",
+    "native": "русский",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "rue",
+    "base": "rue",
+    "english": "Rusyn",
+    "native": "Rusyn",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "rwk",
+    "base": "rwk",
+    "english": "Rwa",
+    "native": "Kiruwa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "lsm",
+    "base": "lsm",
+    "english": "Saamia",
+    "native": "Saamia",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ssy",
+    "base": "ssy",
+    "english": "Saho",
+    "native": "Saho",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sam",
+    "base": "sam",
+    "english": "Samaritan Aramaic",
+    "native": "Samaritan Aramaic",
+    "script": "Samr",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "saq",
+    "base": "saq",
+    "english": "Samburu",
+    "native": "Kisampur",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sm",
+    "base": "sm",
+    "english": "Samoan",
+    "native": "Samoan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "sgs",
+    "base": "sgs",
+    "english": "Samogitian",
+    "native": "Samogitian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sad",
+    "base": "sad",
+    "english": "Sandawe",
+    "native": "Sandawe",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sg",
+    "base": "sg",
+    "english": "Sango",
+    "native": "Sängö",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sbp",
+    "base": "sbp",
+    "english": "Sangu",
+    "native": "Ishisangu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sa",
+    "base": "sa",
+    "english": "Sanskrit",
+    "native": "संस्कृत भाषा",
+    "script": "Deva",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sat",
+    "base": "sat",
+    "english": "Santali",
+    "native": "ᱥᱟᱱᱛᱟᱲᱤ",
+    "script": "Olck",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sc",
+    "base": "sc",
+    "english": "Sardinian",
+    "native": "sardu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sas",
+    "base": "sas",
+    "english": "Sasak",
+    "native": "Sasak",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sdc",
+    "base": "sdc",
+    "english": "Sassarese Sardinian",
+    "native": "Sassarese Sardinian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "stq",
+    "base": "stq",
+    "english": "Saterland Frisian",
+    "native": "Saterland Frisian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sco",
+    "base": "sco",
+    "english": "Scots",
+    "native": "Scots",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "gd",
+    "base": "gd",
+    "english": "Scottish Gaelic",
+    "native": "Gàidhlig",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sly",
+    "base": "sly",
+    "english": "Selayar",
+    "native": "Selayar",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sel",
+    "base": "sel",
+    "english": "Selkup",
+    "native": "Selkup",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "seh",
+    "base": "seh",
+    "english": "Sena",
+    "native": "sena",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "see",
+    "base": "see",
+    "english": "Seneca",
+    "native": "Seneca",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "sr",
+    "base": "sr",
+    "english": "Serbian",
+    "native": "српски",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sr-Cyrl",
+    "base": "sr",
+    "english": "Serbian (Cyrillic)",
+    "native": "српски (ћирилица)",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "sr-Latn",
+    "base": "sr",
+    "english": "Serbian (Latin)",
+    "native": "srpski (latinica)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "srr",
+    "base": "srr",
+    "english": "Serer",
+    "native": "Serer",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sei",
+    "base": "sei",
+    "english": "Seri",
+    "native": "Seri",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "crs",
+    "base": "crs",
+    "english": "Seselwa Creole French",
+    "native": "Seselwa Creole French",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ksb",
+    "base": "ksb",
+    "english": "Shambala",
+    "native": "Kishambaa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "shn",
+    "base": "shn",
+    "english": "Shan",
+    "native": "တႆး",
+    "script": "Mymr",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sn",
+    "base": "sn",
+    "english": "Shona",
+    "native": "chiShona",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ii",
+    "base": "ii",
+    "english": "Sichuan Yi",
+    "native": "ꆈꌠꉙ",
+    "script": "Yiii",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "scn",
+    "base": "scn",
+    "english": "Sicilian",
+    "native": "sicilianu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sid",
+    "base": "sid",
+    "english": "Sidamo",
+    "native": "Sidamo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "bla",
+    "base": "bla",
+    "english": "Siksiká",
+    "native": "Siksiká",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "szl",
+    "base": "szl",
+    "english": "Silesian",
+    "native": "ślōnski",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sd",
+    "base": "sd",
+    "english": "Sindhi",
+    "native": "سنڌي",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "si",
+    "base": "si",
+    "english": "Sinhala",
+    "native": "සිංහල",
+    "script": "Sinh",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sms",
+    "base": "sms",
+    "english": "Skolt Sami",
+    "native": "Skolt Sami",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "den",
+    "base": "den",
+    "english": "Slave",
+    "native": "Slave",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "sk",
+    "base": "sk",
+    "english": "Slovak",
+    "native": "slovenčina",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "sl",
+    "base": "sl",
+    "english": "Slovenian",
+    "native": "slovenščina",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "xog",
+    "base": "xog",
+    "english": "Soga",
+    "native": "Olusoga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sog",
+    "base": "sog",
+    "english": "Sogdien",
+    "native": "Sogdien",
+    "script": "Sogd",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "so",
+    "base": "so",
+    "english": "Somali",
+    "native": "Soomaali",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "snk",
+    "base": "snk",
+    "english": "Soninke",
+    "native": "Soninke",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "saz",
+    "base": "saz",
+    "english": "Sourashtra",
+    "native": "Sourashtra",
+    "script": "Saur",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "nr",
+    "base": "nr",
+    "english": "South Ndebele",
+    "native": "South Ndebele",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "alt",
+    "base": "alt",
+    "english": "Southern Altai",
+    "native": "Southern Altai",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "crj",
+    "base": "crj",
+    "english": "Southern East Cree",
+    "native": "Southern East Cree",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "hax",
+    "base": "hax",
+    "english": "Southern Haida",
+    "native": "Southern Haida",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "sdh",
+    "base": "sdh",
+    "english": "Southern Kurdish",
+    "native": "Southern Kurdish",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "slh",
+    "base": "slh",
+    "english": "Southern Lushootseed",
+    "native": "Southern Lushootseed",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "sma",
+    "base": "sma",
+    "english": "Southern Sami",
+    "native": "Southern Sami",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "st",
+    "base": "st",
+    "english": "Southern Sotho",
+    "native": "Sesotho",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tce",
+    "base": "tce",
+    "english": "Southern Tutchone",
+    "native": "Southern Tutchone",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "es",
+    "base": "es",
+    "english": "Spanish",
+    "native": "español",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "es-AR",
+    "base": "es",
+    "english": "Spanish (Argentina)",
+    "native": "español (Argentina)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "es-CL",
+    "base": "es",
+    "english": "Spanish (Chile)",
+    "native": "español (Chile)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "es-CO",
+    "base": "es",
+    "english": "Spanish (Colombia)",
+    "native": "español (Colombia)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "es-PE",
+    "base": "es",
+    "english": "Spanish (Peru)",
+    "native": "español (Perú)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": true
+  },
+  {
+    "code": "srn",
+    "base": "srn",
+    "english": "Sranan Tongo",
+    "native": "Sranan Tongo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "zgh",
+    "base": "zgh",
+    "english": "Standard Moroccan Tamazight",
+    "native": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+    "script": "Tfng",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "str",
+    "base": "str",
+    "english": "Straits Salish",
+    "native": "Straits Salish",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "suk",
+    "base": "suk",
+    "english": "Sukuma",
+    "native": "Sukuma",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sux",
+    "base": "sux",
+    "english": "Sumerian",
+    "native": "Sumerian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "su",
+    "base": "su",
+    "english": "Sundanese",
+    "native": "Basa Sunda",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sus",
+    "base": "sus",
+    "english": "Susu",
+    "native": "Susu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sw",
+    "base": "sw",
+    "english": "Swahili",
+    "native": "Kiswahili",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "csw",
+    "base": "csw",
+    "english": "Swampy Cree",
+    "native": "ᓀᐦᐃᓇᐍᐏᐣ",
+    "script": "Cans",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ss",
+    "base": "ss",
+    "english": "Swati",
+    "native": "Swati",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "sv",
+    "base": "sv",
+    "english": "Swedish",
+    "native": "svenska",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "fr-CH",
+    "base": "fr",
+    "english": "Swiss French (Switzerland)",
+    "native": "français suisse",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "gsw",
+    "base": "gsw",
+    "english": "Swiss German",
+    "native": "Schwiizertüütsch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "de-CH",
+    "base": "de",
+    "english": "Swiss High German (Switzerland)",
+    "native": "Schweizer Hochdeutsch",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": true
+  },
+  {
+    "code": "syr",
+    "base": "syr",
+    "english": "Syriac",
+    "native": "ܣܘܪܝܝܐ",
+    "script": "Syrc",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "shi",
+    "base": "shi",
+    "english": "Tachelhit",
+    "native": "ⵜⴰⵛⵍⵃⵉⵜ",
+    "script": "Tfng",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tgx",
+    "base": "tgx",
+    "english": "Tagish",
+    "native": "Tagish",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ty",
+    "base": "ty",
+    "english": "Tahitian",
+    "native": "Tahitian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "tht",
+    "base": "tht",
+    "english": "Tahltan",
+    "native": "Tahltan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "blt",
+    "base": "blt",
+    "english": "Tai Dam",
+    "native": "Tai Dam",
+    "script": "Tavt",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "dav",
+    "base": "dav",
+    "english": "Taita",
+    "native": "Kitaita",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tg",
+    "base": "tg",
+    "english": "Tajik",
+    "native": "тоҷикӣ",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tly",
+    "base": "tly",
+    "english": "Talysh",
+    "native": "Talysh",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tmh",
+    "base": "tmh",
+    "english": "Tamashek",
+    "native": "Tamashek",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ta",
+    "base": "ta",
+    "english": "Tamil",
+    "native": "தமிழ்",
+    "script": "Taml",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ta-IN",
+    "base": "ta",
+    "english": "Tamil (India)",
+    "native": "தமிழ் (இந்தியா)",
+    "script": "Taml",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ta-LK",
+    "base": "ta",
+    "english": "Tamil (Sri Lanka)",
+    "native": "தமிழ் (இலங்கை)",
+    "script": "Taml",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "trv",
+    "base": "trv",
+    "english": "Taroko",
+    "native": "Taroko",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "twq",
+    "base": "twq",
+    "english": "Tasawaq",
+    "native": "Tasawaq senni",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tt",
+    "base": "tt",
+    "english": "Tatar",
+    "native": "татар",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "te",
+    "base": "te",
+    "english": "Telugu",
+    "native": "తెలుగు",
+    "script": "Telu",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ter",
+    "base": "ter",
+    "english": "Tereno",
+    "native": "Tereno",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "teo",
+    "base": "teo",
+    "english": "Teso",
+    "native": "Kiteso",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tet",
+    "base": "tet",
+    "english": "Tetum",
+    "native": "Tetum",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "th",
+    "base": "th",
+    "english": "Thai",
+    "native": "ไทย",
+    "script": "Thai",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "bo",
+    "base": "bo",
+    "english": "Tibetan",
+    "native": "བོད་སྐད་",
+    "script": "Tibt",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tig",
+    "base": "tig",
+    "english": "Tigre",
+    "native": "Tigre",
+    "script": "Ethi",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ti",
+    "base": "ti",
+    "english": "Tigrinya",
+    "native": "ትግርኛ",
+    "script": "Ethi",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tem",
+    "base": "tem",
+    "english": "Timne",
+    "native": "Timne",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tiv",
+    "base": "tiv",
+    "english": "Tiv",
+    "native": "Tiv",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tli",
+    "base": "tli",
+    "english": "Tlingit",
+    "native": "Tlingit",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "tpi",
+    "base": "tpi",
+    "english": "Tok Pisin",
+    "native": "Tok Pisin",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "tkl",
+    "base": "tkl",
+    "english": "Tokelauan",
+    "native": "Tokelauan",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "tok",
+    "base": "tok",
+    "english": "Toki Pona",
+    "native": "toki pona",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "to",
+    "base": "to",
+    "english": "Tongan",
+    "native": "lea fakatonga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "fit",
+    "base": "fit",
+    "english": "Tornedalen Finnish",
+    "native": "Tornedalen Finnish",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "trw",
+    "base": "trw",
+    "english": "Torwali",
+    "native": "Torwali",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tkr",
+    "base": "tkr",
+    "english": "Tsakhur",
+    "native": "Tsakhur",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tsd",
+    "base": "tsd",
+    "english": "Tsakonian",
+    "native": "Tsakonian",
+    "script": "Grek",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "tsi",
+    "base": "tsi",
+    "english": "Tsimshian",
+    "native": "Tsimshian",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "ts",
+    "base": "ts",
+    "english": "Tsonga",
+    "native": "Tsonga",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tn",
+    "base": "tn",
+    "english": "Tswana",
+    "native": "Setswana",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "tcy",
+    "base": "tcy",
+    "english": "Tulu",
+    "native": "Tulu",
+    "script": "Knda",
+    "dir": "ltr",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tum",
+    "base": "tum",
+    "english": "Tumbuka",
+    "native": "Tumbuka",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "aeb",
+    "base": "aeb",
+    "english": "Tunisian Arabic",
+    "native": "Tunisian Arabic",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tr",
+    "base": "tr",
+    "english": "Turkish",
+    "native": "Türkçe",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tk",
+    "base": "tk",
+    "english": "Turkmen",
+    "native": "türkmen dili",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tru",
+    "base": "tru",
+    "english": "Turoyo",
+    "native": "Turoyo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "tvl",
+    "base": "tvl",
+    "english": "Tuvalu",
+    "native": "Tuvalu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "tyv",
+    "base": "tyv",
+    "english": "Tuvinian",
+    "native": "Тыва",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "kcg",
+    "base": "kcg",
+    "english": "Tyap",
+    "native": "Tyap",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "udm",
+    "base": "udm",
+    "english": "Udmurt",
+    "native": "Udmurt",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "uga",
+    "base": "uga",
+    "english": "Ugaritic",
+    "native": "Ugaritic",
+    "script": "Ugar",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "uk",
+    "base": "uk",
+    "english": "Ukrainian",
+    "native": "українська",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "umb",
+    "base": "umb",
+    "english": "Umbundu",
+    "native": "Umbundu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "hsb",
+    "base": "hsb",
+    "english": "Upper Sorbian",
+    "native": "hornjoserbšćina",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ur",
+    "base": "ur",
+    "english": "Urdu",
+    "native": "اردو",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ur-IN",
+    "base": "ur",
+    "english": "Urdu (India)",
+    "native": "اردو (بھارت)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ur-PK",
+    "base": "ur",
+    "english": "Urdu (Pakistan)",
+    "native": "اردو (پاکستان)",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": true
+  },
+  {
+    "code": "ug",
+    "base": "ug",
+    "english": "Uyghur",
+    "native": "ئۇيغۇرچە",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "uz",
+    "base": "uz",
+    "english": "Uzbek",
+    "native": "o‘zbek",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "uz-Cyrl",
+    "base": "uz",
+    "english": "Uzbek (Cyrillic)",
+    "native": "ўзбекча (Кирил)",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "uz-Latn",
+    "base": "uz",
+    "english": "Uzbek (Latin)",
+    "native": "o‘zbek (lotin)",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": true
+  },
+  {
+    "code": "vai",
+    "base": "vai",
+    "english": "Vai",
+    "native": "ꕙꔤ",
+    "script": "Vaii",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "ve",
+    "base": "ve",
+    "english": "Venda",
+    "native": "Venda",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "vec",
+    "base": "vec",
+    "english": "Venetian",
+    "native": "veneto",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "vep",
+    "base": "vep",
+    "english": "Veps",
+    "native": "Veps",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "vi",
+    "base": "vi",
+    "english": "Vietnamese",
+    "native": "Tiếng Việt",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "vo",
+    "base": "vo",
+    "english": "Volapük",
+    "native": "Volapük",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Global",
+    "isVariant": false
+  },
+  {
+    "code": "vro",
+    "base": "vro",
+    "english": "Võro",
+    "native": "Võro",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "vot",
+    "base": "vot",
+    "english": "Votic",
+    "native": "Votic",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "vun",
+    "base": "vun",
+    "english": "Vunjo",
+    "native": "Kyivunjo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "wa",
+    "base": "wa",
+    "english": "Walloon",
+    "native": "Walloon",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "wae",
+    "base": "wae",
+    "english": "Walser",
+    "native": "Walser",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "war",
+    "base": "war",
+    "english": "Waray",
+    "native": "Waray",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Southeast Asia",
+    "isVariant": false
+  },
+  {
+    "code": "wbp",
+    "base": "wbp",
+    "english": "Warlpiri",
+    "native": "Warlpiri",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "was",
+    "base": "was",
+    "english": "Washo",
+    "native": "Washo",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "guc",
+    "base": "guc",
+    "english": "Wayuu",
+    "native": "Wayuu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "cy",
+    "base": "cy",
+    "english": "Welsh",
+    "native": "Cymraeg",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "vls",
+    "base": "vls",
+    "english": "West Flemish",
+    "native": "West Flemish",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "bgn",
+    "base": "bgn",
+    "english": "Western Balochi",
+    "native": "Western Balochi",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "ikt",
+    "base": "ikt",
+    "english": "Western Canadian Inuktitut",
+    "native": "Western Canadian Inuktitut",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "fy",
+    "base": "fy",
+    "english": "Western Frisian",
+    "native": "Frysk",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "mrj",
+    "base": "mrj",
+    "english": "Western Mari",
+    "native": "Western Mari",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "ojw",
+    "base": "ojw",
+    "english": "Western Ojibwa",
+    "native": "Western Ojibwa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "lah",
+    "base": "lah",
+    "english": "Western Panjabi",
+    "native": "Western Panjabi",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "South Asia",
+    "isVariant": false
+  },
+  {
+    "code": "wal",
+    "base": "wal",
+    "english": "Wolaytta",
+    "native": "Wolaytta",
+    "script": "Ethi",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "wo",
+    "base": "wo",
+    "english": "Wolof",
+    "native": "Wolof",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "wuu",
+    "base": "wuu",
+    "english": "Wu Chinese",
+    "native": "Wu Chinese",
+    "script": "Hans",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "xh",
+    "base": "xh",
+    "english": "Xhosa",
+    "native": "IsiXhosa",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "hsn",
+    "base": "hsn",
+    "english": "Xiang Chinese",
+    "native": "Xiang Chinese",
+    "script": "Hans",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "sah",
+    "base": "sah",
+    "english": "Yakut",
+    "native": "саха тыла",
+    "script": "Cyrl",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "yav",
+    "base": "yav",
+    "english": "Yangben",
+    "native": "nuasue",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "yao",
+    "base": "yao",
+    "english": "Yao",
+    "native": "Yao",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "yap",
+    "base": "yap",
+    "english": "Yapese",
+    "native": "Yapese",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Oceania",
+    "isVariant": false
+  },
+  {
+    "code": "ybb",
+    "base": "ybb",
+    "english": "Yemba",
+    "native": "Yemba",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "yi",
+    "base": "yi",
+    "english": "Yiddish",
+    "native": "ייִדיש",
+    "script": "Hebr",
+    "dir": "rtl",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "yo",
+    "base": "yo",
+    "english": "Yoruba",
+    "native": "Èdè Yorùbá",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "zap",
+    "base": "zap",
+    "english": "Zapotec",
+    "native": "Zapotec",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  },
+  {
+    "code": "dje",
+    "base": "dje",
+    "english": "Zarma",
+    "native": "Zarmaciine",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "zza",
+    "base": "zza",
+    "english": "Zaza",
+    "native": "Zaza",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "zea",
+    "base": "zea",
+    "english": "Zeelandic",
+    "native": "Zeelandic",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Europe",
+    "isVariant": false
+  },
+  {
+    "code": "zen",
+    "base": "zen",
+    "english": "Zenaga",
+    "native": "Zenaga",
+    "script": "Tfng",
+    "dir": "ltr",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "za",
+    "base": "za",
+    "english": "Zhuang",
+    "native": "Vahcuengh",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "East Asia",
+    "isVariant": false
+  },
+  {
+    "code": "gbz",
+    "base": "gbz",
+    "english": "Zoroastrian Dari",
+    "native": "Zoroastrian Dari",
+    "script": "Arab",
+    "dir": "rtl",
+    "region": "Middle East & Central Asia",
+    "isVariant": false
+  },
+  {
+    "code": "zu",
+    "base": "zu",
+    "english": "Zulu",
+    "native": "isiZulu",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Africa",
+    "isVariant": false
+  },
+  {
+    "code": "zun",
+    "base": "zun",
+    "english": "Zuni",
+    "native": "Zuni",
+    "script": "Latn",
+    "dir": "ltr",
+    "region": "Americas",
+    "isVariant": false
+  }
+]

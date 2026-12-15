@@ -16,7 +16,20 @@
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
   }
-  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, 'Nirmala UI', 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, 'Nirmala UI', 'Noto Sans Devanagari', 'Noto Sans Arabic', 'Tahoma', 'Noto Sans Bengali', 'Noto Sans Tamil', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans', 'Meiryo', 'Malgun Gothic', 'Noto Sans', sans-serif;
+}
+
+/* RTL & mixed-direction text safety */
+[dir='rtl'] input:not([type='email']):not([type='url']):not([type='tel']):not([type='number']),
+[dir='rtl'] textarea {
+  text-align: start;
+}
+[dir='rtl'] input[type='email'],
+[dir='rtl'] input[type='url'],
+[dir='rtl'] input[type='tel'],
+[dir='rtl'] input[type='number'] {
+  direction: ltr;
+  text-align: end;
 }
 
 /* Portal accent, set by data-portal on the shell. */

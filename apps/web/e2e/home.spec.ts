@@ -120,7 +120,7 @@ test.describe('homepage', () => {
     const legal = footer.getByRole('navigation', { name: 'Legal' });
     await expect(legal.getByRole('link', { name: 'Terms of Service' })).toHaveAttribute('href', '/terms');
     await expect(legal.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
-    await expect(footer.getByRole('combobox', { name: 'Choose language' })).toHaveValue('en');
+    await expect(footer.getByRole('combobox', { name: 'Choose language' })).toHaveText(/English/);
     // An ecosystem link scrolls to its card on the homepage, below the sticky header.
     await footer.getByRole('link', { name: 'Institutions', exact: true }).click();
     await expect(page).toHaveURL('/#institutions');
