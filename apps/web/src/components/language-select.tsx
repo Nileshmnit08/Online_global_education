@@ -77,6 +77,7 @@ export function LanguageSelect({ tone = 'light', className }: { tone?: 'light' |
   const [favoriteCodes, setFavoriteCodes] = useState<string[]>([]);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -111,10 +112,14 @@ export function LanguageSelect({ tone = 'light', className }: { tone?: 'light' |
 
   const filtered = useMemo(() => searchLanguages(query, region), [query, region]);
 
-  const visibleList = useMemo(
-    () => (showAll || query.trim().length > 0 ? filtered : filtered.slice(0, INITIAL_VISIBLE)),
-    [filtered, showAll, query],
-  );
+  const visibleList = useMemo(() => {
+    if (query.trim().length > 0 || region !== 'All') {
+      return showAll || query.trim().length > 0 ? filtered : filtered.slice(0, INITIAL_VISIBLE);
+    }
+    const order = (s: LanguageEntry['status']) => (s === 'published' ? 0 : s === 'in_translation' ? 1 : 2);
+    const prioritized = [...filtered].sort((a, b) => order(a.status) - order(b.status));
+    return showAll ? prioritized : prioritized.slice(0, INITIAL_VISIBLE);
+  }, [filtered, showAll, query, region]);
 
   const favorites = useMemo(
     () => favoriteCodes.map((c) => getLanguageEntry(c)).filter((x): x is LanguageEntry => !!x),
@@ -138,6 +143,7 @@ export function LanguageSelect({ tone = 'light', className }: { tone?: 'light' |
       setOpen(false);
       setQuery('');
       setShowAll(false);
+      triggerRef.current?.focus();
       if (code !== locale) setLocale(code);
     },
     [locale, recentCodes, setLocale],
@@ -171,6 +177,7 @@ export function LanguageSelect({ tone = 'light', className }: { tone?: 'light' |
         <button
           type="button"
           role="option"
+          data-locale={entry.code}
           aria-selected={selected}
           onClick={() => choose(entry.code)}
           className="flex min-w-0 flex-1 items-center justify-between gap-2 text-start"
@@ -205,6 +212,7 @@ export function LanguageSelect({ tone = 'light', className }: { tone?: 'light' |
     <div ref={rootRef} className={cx('relative', className)}>
       <label htmlFor={id} className="sr-only">{t('language.choose')}</label>
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         role="combobox"
@@ -258,6 +266,12 @@ export function LanguageSelect({ tone = 'light', className }: { tone?: 'light' |
               onChange={(e) => {
                 setQuery(e.target.value);
                 setShowAll(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && visibleList.length > 0) {
+                  e.preventDefault();
+                  choose(visibleList[0].code);
+                }
               }}
               placeholder={t('language.searchPlaceholder')}
               aria-label={t('language.searchPlaceholder')}

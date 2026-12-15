@@ -125,7 +125,7 @@ export function searchLanguages(
   region: LanguageRegion | 'All' = 'All',
 ): LanguageEntry[] {
   const q = fold(query);
-  return LANGUAGE_CATALOGUE.filter((entry) => {
+  const matches = LANGUAGE_CATALOGUE.filter((entry) => {
     if (region !== 'All' && entry.region !== region) return false;
     if (!q) return true;
     if (fold(entry.english).includes(q)) return true;
@@ -133,6 +133,17 @@ export function searchLanguages(
     if (entry.code.toLowerCase().includes(q)) return true;
     return entry.aliases.some((alias) => fold(alias).includes(q));
   });
+  if (!q) return matches;
+  const rank = (e: LanguageEntry) => {
+    const code = e.code.toLowerCase();
+    const eng = fold(e.english);
+    const nat = fold(e.native);
+    if (code === q || eng === q || nat === q) return 0;
+    if (!e.isVariant && (eng.startsWith(q) || code.startsWith(q))) return 1;
+    if (eng.startsWith(q) || nat.startsWith(q) || code.startsWith(q)) return 2;
+    return 3;
+  };
+  return matches.sort((a, b) => rank(a) - rank(b));
 }
 
 export const CATALOGUE_STATS = {

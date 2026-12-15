@@ -1,15 +1,16 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useTransition, type ReactNode } from 'react';
-import { DEFAULT_LOCALE, directionOf, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale } from './config';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
+import { DEFAULT_LOCALE, directionOf, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, normalizeLocale, type Locale } from './config';
+import { loadMessages } from './messages';
 import { en } from './messages/en';
 import { createT, type T, type Translation } from './translate';
 
 interface I18n {
   t: T;
   locale: Locale;
-  /** Switches language: remembered in a cookie, then the page is rendered again in that language. */
+  /** Switches language: remembered in a cookie, updates client state immediately, and refreshes server components. */
   setLocale: (next: Locale) => void;
   changing: boolean;
 }
@@ -36,21 +37,50 @@ export function onLocaleChosen(listener: (locale: Locale) => void) {
 export function I18nProvider({ locale, messages, children }: { locale: Locale; messages: Translation; children: ReactNode }) {
   const router = useRouter();
   const [changing, startTransition] = useTransition();
-  const t = useMemo(() => createT(locale, messages), [locale, messages]);
+  const [activeLocale, setActiveLocale] = useState<Locale>(locale);
+  const [activeMessages, setActiveMessages] = useState<Translation>(messages);
+  const [loadingDict, setLoadingDict] = useState(false);
+  const switchSeq = useRef(0);
 
-  // The server already rendered <html lang dir>; this keeps them right after a switch on the client.
+  // Sync from server props when a navigation or router.refresh() delivers the matching locale.
   useEffect(() => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = directionOf(locale);
-  }, [locale]);
+    setActiveLocale(locale);
+    setActiveMessages(messages);
+  }, [locale, messages]);
 
-  const setLocale = useCallback((next: Locale) => {
+  const t = useMemo(() => createT(activeLocale, activeMessages), [activeLocale, activeMessages]);
+
+  // Keep <html lang dir> synchronized with the active client locale.
+  useEffect(() => {
+    document.documentElement.lang = activeLocale;
+    document.documentElement.dir = directionOf(activeLocale);
+  }, [activeLocale]);
+
+  const setLocale = useCallback((rawNext: Locale) => {
+    const next = normalizeLocale(rawNext);
+    const seq = ++switchSeq.current;
     rememberLocale(next);
+    document.documentElement.lang = next;
+    document.documentElement.dir = directionOf(next);
     listeners.forEach((listener) => listener(next));
-    startTransition(() => router.refresh());
+    setLoadingDict(true);
+
+    void loadMessages(next)
+      .then((dict) => {
+        if (switchSeq.current !== seq) return;
+        setActiveLocale(next);
+        setActiveMessages(dict);
+        startTransition(() => router.refresh());
+      })
+      .finally(() => {
+        if (switchSeq.current === seq) setLoadingDict(false);
+      });
   }, [router]);
 
-  const value = useMemo(() => ({ t, locale, setLocale, changing }), [t, locale, setLocale, changing]);
+  const value = useMemo(
+    () => ({ t, locale: activeLocale, setLocale, changing: changing || loadingDict }),
+    [t, activeLocale, setLocale, changing, loadingDict],
+  );
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

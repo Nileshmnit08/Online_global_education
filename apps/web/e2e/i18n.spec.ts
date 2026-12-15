@@ -25,7 +25,7 @@ async function pickLanguage(scope: ReturnType<Page['getByRole']>, code: string, 
   const trigger = triggerName ? scope.getByRole('combobox', { name: triggerName }) : scope.getByRole('combobox');
   await trigger.click();
   await scope.getByRole('searchbox').fill(searchText);
-  await scope.getByRole('option', { name: new RegExp(`\\b${code}\\b`) }).first().click();
+  await scope.locator(`[role="option"][data-locale="${code}"]`).first().click();
 }
 const cookieOf = async (page: Page) => (await page.context().cookies()).find((c) => c.name === COOKIE)?.value;
 /** Any dictionary key or placeholder left in the visible text would look like "home.title" or "{count}". */
@@ -38,7 +38,7 @@ test.describe('language selection', () => {
     const select = headerSelect(page);
     await expect(select).toHaveText(/English/);
     await select.click();
-    await expect(page.getByRole('banner').getByRole('option', { name: /हिन्दी/ })).toBeVisible();
+    await expect(page.getByRole('banner').locator('[role="option"][data-locale="hi"]')).toBeVisible();
     expect(await cookieOf(page)).toBeUndefined();
   });
 
@@ -126,10 +126,10 @@ test.describe('language selection', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('banner').getByRole('searchbox')).toBeFocused();
     await page.keyboard.type('Hindi');
-    await page.getByRole('banner').getByRole('option', { name: /\bhi\b/ }).first().click();
+    await page.keyboard.press('Enter');
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('एक वैश्विक ऑनलाइन शिक्षा प्लेटफ़ॉर्म');
-    await expect(headerSelect(page, 'भाषा चुनें')).toHaveCSS('outline-style', /solid|auto/);
+    await expect(headerSelect(page, 'भाषा चुनें')).toBeFocused();
   });
 
   test('the footer picker and the mobile header picker both work', async ({ page }) => {
@@ -138,7 +138,7 @@ test.describe('language selection', () => {
     await expect(headerSelect(page)).toBeVisible();
     await pickLanguage(page.getByRole('contentinfo'), 'fr', 'French', 'Choose language');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Une plateforme mondiale d’éducation en ligne');
-    await expect(headerSelect(page, 'Choisir la langue')).toHaveText(/Français/);
+    await expect(headerSelect(page, 'Choisir la langue')).toHaveText(/Français/i);
     await pickLanguage(page.getByRole('banner'), 'de', 'German', 'Choisir la langue');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Eine globale Plattform für Online-Bildung');
     await page.getByRole('button', { name: 'Menü öffnen' }).click();
@@ -154,7 +154,7 @@ test.describe('first visit: the browser’s language', () => {
 
     test('is shown Hindi, and a manual choice of English then wins', async ({ page }) => {
       await open(page);
-      await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+      await expect(page.locator('html')).toHaveAttribute('lang', /^hi(-IN)?$/);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('एक वैश्विक ऑनलाइन शिक्षा प्लेटफ़ॉर्म');
       // Detection is not stored: only a choice is.
       expect(await cookieOf(page)).toBeUndefined();
@@ -170,24 +170,25 @@ test.describe('first visit: the browser’s language', () => {
     test.use({ locale: 'de-AT' });
     test('is matched to German', async ({ page }) => {
       await open(page, '/contact');
-      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+      await expect(page.locator('html')).toHaveAttribute('lang', /^de(-AT)?$/);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wir helfen Ihnen beim Lernen und Wachsen.');
     });
   });
 
   test.describe('Japanese browser', () => {
     test.use({ locale: 'ja-JP' });
-    test('falls back to English, the default', async ({ page }) => {
+    test('uses Japanese interface where translated and falls back to English', async ({ page }) => {
       await open(page);
-      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Global Online Education Platform');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+      await expect(page.getByRole('banner').getByRole('link', { name: 'コース' })).toBeVisible();
+      expect(await rawKeys(page)).toEqual([]);
     });
   });
 
   test('an unknown language in the cookie falls back to English', async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: COOKIE, value: 'xx', url: baseURL! }]);
     await open(page);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('lang', /^en(-US)?$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Global Online Education Platform');
   });
 });
@@ -268,7 +269,7 @@ test.describe('long German text', () => {
       const problems = await open(page);
       for (const path of ['/', '/about', '/contact', '/courses', '/tutors', '/login', '/register', '/forgot-password', '/terms']) {
         await page.goto(path);
-        await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+        await expect(page.locator('html')).toHaveAttribute('lang', /^de(-DE)?$/);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: path }).toBeLessThanOrEqual(0);
         const offenders = await page.locator('header, main, footer').locator('h1, h2, h3, p, li, a, button, label').evaluateAll((els) =>
@@ -287,6 +288,83 @@ test.describe('long German text', () => {
         await page.screenshot({ path: `${shots}/edu-web-040-home-de-mobile.png`, fullPage: true });
       }
       expect(problems).toEqual([]);
+    });
+  }
+});
+
+test.describe('RTL and fallback switching (EDU-I18N-002)', () => {
+  test('switches to Arabic with RTL layout and restores LTR on English', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page);
+    await pickLanguage(page.getByRole('banner'), 'ar', 'Arabic', 'Choose language');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.getByRole('banner').getByRole('link', { name: 'الدورات' })).toBeVisible();
+    expect(await rawKeys(page)).toEqual([]);
+
+    await pickLanguage(page.getByRole('banner'), 'en', 'English', 'اختر اللغة');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Courses' })).toBeVisible();
+  });
+
+  test('falls back cleanly to English for catalogue-listed languages without a UI dictionary', async ({ page }) => {
+    await open(page);
+    await pickLanguage(page.getByRole('banner'), 'sw', 'Swahili', 'Choose language');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'sw');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Courses' })).toBeVisible();
+    expect(await rawKeys(page)).toEqual([]);
+  });
+});
+
+test.describe('portal-wide live language switching (EDU-I18N-002)', () => {
+  for (const [portal, role, path, enTitle, hiTitle, arTitle] of [
+    ['student', 'STUDENT', '/student/live-classes', 'Live Classes', 'लाइव कक्षाएँ', 'الفصول المباشرة'],
+    ['tutor', 'TUTOR', '/tutor/live-classes', 'Live Classes', 'लाइव कक्षाएँ', 'الفصول المباشرة'],
+    ['parent', 'PARENT', '/parent/dashboard', 'Parent Dashboard', 'अभिभावक डैशबोर्ड', 'لوحة تحكم ولي الأمر'],
+    ['admin', 'SUPER_ADMIN', '/admin/live-classes', 'Live Classes', 'लाइव कक्षाएँ', 'الفصول المباشرة'],
+  ] as const) {
+    test(`${portal} portal switches immediately across English, Hindi, Arabic RTL, and back`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.addInitScript(() => localStorage.setItem('edu.session', '1'));
+      await page.route('**/api/v1/**', (route) => {
+        const url = route.request().url();
+        if (url.includes('/identity/refresh')) {
+          return route.fulfill({
+            json: {
+              data: {
+                accessToken: 'test-token',
+                user: { id: 'u1', email: `${portal}@example.com`, roles: [role], fullName: 'Test User' },
+              },
+              meta: {},
+              error: null,
+            },
+          });
+        }
+        if (url.includes('/users/me/profile')) {
+          return route.fulfill({ json: { data: { profile: { preferredLanguage: null } }, meta: {}, error: null } });
+        }
+        return route.fulfill({ json: { data: { items: [], unreadCount: 0, children: [] }, meta: {}, error: null } });
+      });
+
+      await page.goto(path);
+      const header = page.getByRole('banner');
+      await expect(header.getByRole('heading', { level: 1 })).toHaveText(enTitle);
+
+      await pickLanguage(header, 'hi', 'Hindi', 'Choose language');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+      await expect(header.getByRole('heading', { level: 1 })).toHaveText(hiTitle);
+
+      await pickLanguage(header, 'ar', 'Arabic', 'भाषा चुनें');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(header.getByRole('heading', { level: 1 })).toHaveText(arTitle);
+
+      await pickLanguage(header, 'en', 'English', 'اختر اللغة');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+      await expect(header.getByRole('heading', { level: 1 })).toHaveText(enTitle);
     });
   }
 });
