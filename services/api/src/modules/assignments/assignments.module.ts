@@ -3,11 +3,14 @@ import { LearningContentModule } from '../learning-content/learning-content.modu
 import { AssignmentsController } from './assignments.controller';
 import { PrismaAssignmentsRepository } from './assignments.repository';
 import { ASSIGNMENTS_REPOSITORY, AssignmentsService } from './assignments.service';
+import { TutorAssignmentsController } from './tutor-assignments.controller';
+import { TutorAssignmentsService } from './tutor-assignments.service';
 
 @Module({
   imports: [LearningContentModule],
-  controllers: [AssignmentsController],
+  controllers: [AssignmentsController, TutorAssignmentsController],
   providers: [
+    TutorAssignmentsService,
     {
       provide: ASSIGNMENTS_REPOSITORY,
       useClass: PrismaAssignmentsRepository,

@@ -25,6 +25,7 @@ import { CertificatesModule } from './modules/certificates/certificates.module';
 import { ClassesModule } from './modules/classes/classes.module';
 import { CommunicationsModule } from './modules/communications/communications.module';
 import { CourseAdminModule } from './modules/course-admin/course-admin.module';
+import { CourseAiModule } from './modules/course-ai/course-ai.module';
 import { AssignmentsModule } from './modules/assignments/assignments.module';
 import { LearningAnalyticsModule } from './modules/learning-analytics/learning-analytics.module';
 import { LearningContentModule } from './modules/learning-content/learning-content.module';
@@ -63,6 +64,7 @@ import { AccountAdminModule } from './modules/account-admin/account-admin.module
     AssessmentsModule,
     LearningAnalyticsModule,
     CourseAdminModule,
+    CourseAiModule,
     CertificatesModule,
     CommunicationsModule,
     ClassesModule,

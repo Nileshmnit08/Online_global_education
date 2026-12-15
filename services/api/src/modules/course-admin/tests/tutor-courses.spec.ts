@@ -93,7 +93,7 @@ describe('TutorCoursesService', () => {
       description: 'Too short',
       subjectId: 'sub-math',
       educationLevelId: 'lvl-1',
-      versions: [{ id: 'ver-1', modules: [] }],
+      versions: [{ id: 'ver-1', status: 'DRAFT', modules: [] }],
     });
     await expect(svc.submitForApproval('tutor-1', 'course-1', {})).rejects.toThrow(BadRequestException);
 
@@ -106,6 +106,7 @@ describe('TutorCoursesService', () => {
       versions: [
         {
           id: 'ver-1',
+          status: 'DRAFT',
           modules: [{ title: 'Module 1', lessons: [{ title: 'L1', contentBlocks: [{ id: 'b1' }], resourceLinks: [] }] }],
         },
       ],

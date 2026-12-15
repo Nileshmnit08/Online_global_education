@@ -464,6 +464,10 @@ export class CourseAdminService {
     if (course.status === 'PUBLISHED' && version?.status === 'PUBLISHED') {
       throw new ConflictException('This course is already published.');
     }
+    // A tutor's submission is approved first (a different admin from the submitter); publishing never approves it.
+    if (version?.status === 'IN_REVIEW') {
+      throw new ConflictException('This course is waiting for review. Approve it (or request changes) before publishing.');
+    }
     const issues = issuesFor(course);
     if (issues.length > 0 || !version) {
       throw new BadRequestException(`This course is not ready to publish. ${issues.join(' ')}`);

@@ -40,7 +40,10 @@ export const useDeleteModule = () => useContentWrite((id: string) => send<unknow
 export const useReorderModule = () => useContentWrite((arg: { id: string; sequenceNumber: number }) => send<unknown>('PATCH', `/modules/${arg.id}/reorder`, { sequenceNumber: arg.sequenceNumber }));
 export const useCreateLesson = () => useContentWrite((arg: { moduleId: string; body: Record<string, unknown> }) => send<{ id: string }>('POST', `/modules/${arg.moduleId}/lessons`, arg.body));
 export const useUpdateLesson = () => useContentWrite((arg: { id: string; body: Record<string, unknown> }) => send<unknown>('PATCH', `/lessons/${arg.id}`, arg.body));
+export const useReorderLesson = () => useContentWrite((arg: { id: string; sequenceNumber: number }) => send<unknown>('PATCH', `/lessons/${arg.id}/reorder`, { sequenceNumber: arg.sequenceNumber }));
+export const useSubmitVersionForReview = () => useContentWrite((arg: { versionId: string; notes?: string }) => send<unknown>('POST', `/content/${arg.versionId}/submit-review`, { contentType: 'VERSION', ...(arg.notes ? { notes: arg.notes } : {}) }));
 export const useDeleteLesson = () => useContentWrite((id: string) => send<unknown>('DELETE', `/lessons/${id}`));
 export const useAttachResource = () => useContentWrite((arg: { lessonId: string; resourceId: string }) => send<unknown>('POST', `/lessons/${arg.lessonId}/resources`, { resourceId: arg.resourceId, isDownloadable: false }));
+export const useCreateLinkResource = () => useContentWrite((body: { title: string; externalUrl: string; description?: string; accessLevel: string; resourceType: string }) => send<Resource>('POST', '/resources/external', body));
 export const useDetachResource = () => useContentWrite((arg: { lessonId: string; resourceId: string }) => send<unknown>('DELETE', `/lessons/${arg.lessonId}/resources/${arg.resourceId}`));
 export const useUpdateResource = () => useContentWrite((arg: { id: string; body: Record<string, unknown> }) => send<Resource>('PATCH', `/resources/${arg.id}`, arg.body));

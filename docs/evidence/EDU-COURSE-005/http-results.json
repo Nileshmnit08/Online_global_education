@@ -1,0 +1,1733 @@
+{
+  "run": "ccmxooabr2",
+  "rows": [
+    {
+      "kind": "probe",
+      "name": "tutor lists own courses",
+      "method": "GET",
+      "path": "/tutors/me/courses",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "own courses listed",
+      "method": "DB",
+      "path": "-",
+      "expected": "Published + Draft only",
+      "actual": 0,
+      "result": "PASS",
+      "note": "rows=2; keys=courseId,subjectName,moduleCount,workingVersionStatus,contentLessons,lessonsWithContent,title,status,updatedAt,enrolledCount,lessonCount,estimatedDurationHours"
+    },
+    {
+      "kind": "probe",
+      "name": "dashboard exposes status",
+      "method": "DB",
+      "path": "-",
+      "expected": "status",
+      "actual": 0,
+      "result": "PASS",
+      "note": "courseId,subjectName,moduleCount,workingVersionStatus,contentLessons,lessonsWithContent,title,status,updatedAt,enrolledCount,lessonCount,estimatedDurationHours"
+    },
+    {
+      "kind": "probe",
+      "name": "dashboard exposes moduleCount",
+      "method": "DB",
+      "path": "-",
+      "expected": "moduleCount",
+      "actual": 0,
+      "result": "PASS",
+      "note": "courseId,subjectName,moduleCount,workingVersionStatus,contentLessons,lessonsWithContent,title,status,updatedAt,enrolledCount,lessonCount,estimatedDurationHours"
+    },
+    {
+      "kind": "probe",
+      "name": "dashboard exposes lessonCount",
+      "method": "DB",
+      "path": "-",
+      "expected": "lessonCount",
+      "actual": 0,
+      "result": "PASS",
+      "note": "courseId,subjectName,moduleCount,workingVersionStatus,contentLessons,lessonsWithContent,title,status,updatedAt,enrolledCount,lessonCount,estimatedDurationHours"
+    },
+    {
+      "kind": "probe",
+      "name": "dashboard exposes updatedAt",
+      "method": "DB",
+      "path": "-",
+      "expected": "updatedAt",
+      "actual": 0,
+      "result": "PASS",
+      "note": "courseId,subjectName,moduleCount,workingVersionStatus,contentLessons,lessonsWithContent,title,status,updatedAt,enrolledCount,lessonCount,estimatedDurationHours"
+    },
+    {
+      "kind": "check",
+      "name": "create module 2",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create module 3",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "edit module title/description",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "empty title",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "missing title",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "seq 0",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "negative duration",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "unknown field status",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "foreign version id",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "400|404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "Version 26e78017-734b-45ce-acc7-064c47aa4804 not found for course fa70f3c4-9966-45be-bf33-4f2477fd476c."
+    },
+    {
+      "kind": "check",
+      "name": "move module 3 to position 1",
+      "method": "PATCH",
+      "path": "/modules/:id/reorder",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "reorder seq 0",
+      "method": "PATCH",
+      "path": "/modules/:id/reorder",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "reorder seq 1001",
+      "method": "PATCH",
+      "path": "/modules/:id/reorder",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "reorder seq text",
+      "method": "PATCH",
+      "path": "/modules/:id/reorder",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "reorder beyond end clamps",
+      "method": "PATCH",
+      "path": "/modules/:id/reorder",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create throwaway module",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "delete module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create TEXT lesson",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create VIDEO lesson",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create DOCUMENT lesson",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create PRACTICE lesson",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create MIXED lesson",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "bad type",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "no title",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "duration 99999",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "seq 0",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "lesson created at an occupied position is inserted there",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "bad block type",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "RICH_TEXT is not a stored block type",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "duplicate block positions",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Each content block needs its own position (sequenceNumber)."
+    },
+    {
+      "kind": "check",
+      "name": "block seq 0",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "unknown module",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "Module 00000000-0000-4000-8000-000000000000 not found."
+    },
+    {
+      "kind": "check",
+      "name": "javascript: link is sanitised or refused",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201|400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Invalid external URL."
+    },
+    {
+      "kind": "check",
+      "name": "xss text",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "script removed from stored text",
+      "method": "DB",
+      "path": "-",
+      "expected": "no <script / onerror",
+      "actual": 0,
+      "result": "PASS",
+      "note": "[{\"id\":\"75339cd5-4555-4790-b0ac-27901aeed564\",\"lessonId\":\"482a04fa-c6f0-4400-b63c-fd3f5cd5089f\",\"blockType\":\"TEXT\",\"titl"
+    },
+    {
+      "kind": "check",
+      "name": "cleanup xss lesson",
+      "method": "DELETE",
+      "path": "/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "update lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "title only update keeps content",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "empty update body",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "200|400",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "move lesson 5 to position 1",
+      "method": "PATCH",
+      "path": "/lessons/:id/reorder",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "lesson order after reorder",
+      "method": "DB",
+      "path": "-",
+      "expected": "moved lesson first; positions 1..n",
+      "actual": 0,
+      "result": "PASS",
+      "note": "status 200; order 1:Mixed | 2:Lesson 1 | 3:Reading (v2) | 4:Watch | 5:Read the PDF | 6:Practise"
+    },
+    {
+      "kind": "check",
+      "name": "lesson reorder seq 0",
+      "method": "PATCH",
+      "path": "/lessons/:id/reorder",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "delete lesson",
+      "method": "DELETE",
+      "path": "/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "moduleId in body",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "courseId in body",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "create external link",
+      "method": "POST",
+      "path": "/resources/external",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create second link",
+      "method": "POST",
+      "path": "/resources/external",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "attach to lesson",
+      "method": "POST",
+      "path": "/lessons/:id/resources",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "attach again (duplicate)",
+      "method": "POST",
+      "path": "/lessons/:id/resources",
+      "expected": "409|400|201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "attach tutor-only",
+      "method": "POST",
+      "path": "/lessons/:id/resources",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "javascript url",
+      "method": "POST",
+      "path": "/resources/external",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "External URLs must use https or http protocol."
+    },
+    {
+      "kind": "check",
+      "name": "ftp url",
+      "method": "POST",
+      "path": "/resources/external",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "External URLs must use https or http protocol."
+    },
+    {
+      "kind": "check",
+      "name": "not a url",
+      "method": "POST",
+      "path": "/resources/external",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Invalid external URL."
+    },
+    {
+      "kind": "check",
+      "name": "bad resource type",
+      "method": "POST",
+      "path": "/resources/external",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "student creates link",
+      "method": "POST",
+      "path": "/resources/external",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "exe refused",
+      "method": "POST",
+      "path": "/resources/upload/initiate",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "File extension .exe is prohibited for security reasons."
+    },
+    {
+      "kind": "check",
+      "name": "wrong mime refused",
+      "method": "POST",
+      "path": "/resources/upload/initiate",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "MIME type application/x-msdownload is not allowed for resource type PDF."
+    },
+    {
+      "kind": "check",
+      "name": "oversize refused",
+      "method": "POST",
+      "path": "/resources/upload/initiate",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "File size 62914560 bytes exceeds allowed limit of 52428800 bytes."
+    },
+    {
+      "kind": "check",
+      "name": "student upload refused",
+      "method": "POST",
+      "path": "/resources/upload/initiate",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "probe",
+      "name": "valid upload initiation",
+      "method": "POST",
+      "path": "/resources/upload/initiate",
+      "expected": "200|201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "upload URL points at a real storage service",
+      "method": "DB",
+      "path": "-",
+      "expected": "not an internal placeholder host",
+      "actual": 0,
+      "result": "FAIL",
+      "note": "https://storage.private.edu-platform.internal"
+    },
+    {
+      "kind": "check",
+      "name": "B attaches A resource to B lesson",
+      "method": "POST",
+      "path": "/lessons/:id/resources",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "Resource b605cd24-a3ac-492d-a39f-9725d3ca67f3 not found."
+    },
+    {
+      "kind": "check",
+      "name": "B attaches own resource to A lesson",
+      "method": "POST",
+      "path": "/lessons/:id/resources",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "B reads A resource",
+      "method": "GET",
+      "path": "/resources/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "You do not have access to this file."
+    },
+    {
+      "kind": "check",
+      "name": "B lists resources: none of A’s",
+      "method": "GET",
+      "path": "/resources",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "detach",
+      "method": "DELETE",
+      "path": "/lessons/:id/resources/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B reads draft content",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B creates module",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B edits module",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B deletes module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B reorders module",
+      "method": "PATCH",
+      "path": "/modules/:id/reorder",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B creates lesson",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B edits lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B deletes lesson",
+      "method": "DELETE",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B reorders lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id/reorder",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B reads lesson",
+      "method": "GET",
+      "path": "/lessons/:id",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B creates version",
+      "method": "POST",
+      "path": "/courses/:id/versions",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "Tutor B submits review",
+      "method": "POST",
+      "path": "/content/:id/submit-review",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "student A reads draft content",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student A creates module",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A edits module",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A deletes module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A reorders module",
+      "method": "PATCH",
+      "path": "/modules/:id/reorder",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A creates lesson",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A edits lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A deletes lesson",
+      "method": "DELETE",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A reorders lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id/reorder",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A reads lesson",
+      "method": "GET",
+      "path": "/lessons/:id",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student A creates version",
+      "method": "POST",
+      "path": "/courses/:id/versions",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student A submits review",
+      "method": "POST",
+      "path": "/content/:id/submit-review",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B reads draft content",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student B creates module",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B edits module",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B deletes module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B reorders module",
+      "method": "PATCH",
+      "path": "/modules/:id/reorder",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B creates lesson",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B edits lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B deletes lesson",
+      "method": "DELETE",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B reorders lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id/reorder",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B reads lesson",
+      "method": "GET",
+      "path": "/lessons/:id",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student B creates version",
+      "method": "POST",
+      "path": "/courses/:id/versions",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student B submits review",
+      "method": "POST",
+      "path": "/content/:id/submit-review",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "anon creates module",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anon edits lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anon deletes module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anon reads draft lesson",
+      "method": "GET",
+      "path": "/lessons/:id",
+      "expected": "401|403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "A edits B module by id",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "A deletes B module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "A adds lesson to B module",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "A creates module in B course",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "A clones B course",
+      "method": "POST",
+      "path": "/courses/:id/versions",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "A edits published lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 1 is PUBLISHED and immutable. Create a new draft version to make edits."
+    },
+    {
+      "kind": "check",
+      "name": "A edits published module",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 1 is PUBLISHED and immutable. Create a new draft version to make edits."
+    },
+    {
+      "kind": "check",
+      "name": "A deletes published module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 1 is PUBLISHED and immutable. Create a new draft version to make edits."
+    },
+    {
+      "kind": "check",
+      "name": "A adds module to published",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "409|201",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 1 is PUBLISHED and immutable. Create a new draft version to make edits."
+    },
+    {
+      "kind": "check",
+      "name": "student A opens lesson",
+      "method": "GET",
+      "path": "/learning/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create draft v2 (clone)",
+      "method": "POST",
+      "path": "/courses/:id/versions",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "second draft while one is open",
+      "method": "POST",
+      "path": "/courses/:id/versions",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Version 2 is DRAFT and still open. Finish or discard it before starting another draft."
+    },
+    {
+      "kind": "probe",
+      "name": "only one open draft per course",
+      "method": "DB",
+      "path": "-",
+      "expected": "1",
+      "actual": 0,
+      "result": "PASS",
+      "note": "open drafts: 1"
+    },
+    {
+      "kind": "check",
+      "name": "edit draft lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "add draft module",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "student A outline",
+      "method": "GET",
+      "path": "/learning/courses/:id/outline",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "student A content tree",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "student A published lesson",
+      "method": "GET",
+      "path": "/learning/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "student A explicitly asks for the draft version",
+      "method": "GET",
+      "path": "/courses/:id/content?versionId=:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished course versions are not accessible."
+    },
+    {
+      "kind": "check",
+      "name": "student A opens the draft lesson by id",
+      "method": "GET",
+      "path": "/learning/lessons/:id",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Lesson does not belong to the active published course version."
+    },
+    {
+      "kind": "check",
+      "name": "student A opens draft lesson via content API",
+      "method": "GET",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished lesson content is not accessible."
+    },
+    {
+      "kind": "check",
+      "name": "student B (not enrolled) draft lesson",
+      "method": "GET",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished lesson content is not accessible."
+    },
+    {
+      "kind": "check",
+      "name": "draft module delete in draft is allowed",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "student A starts the published lesson",
+      "method": "POST",
+      "path": "/learning/lessons/:id/start",
+      "expected": "200|201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "delete draft module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "progress rows survive deleting draft content",
+      "method": "DB",
+      "path": "-",
+      "expected": "1 rows",
+      "actual": 0,
+      "result": "PASS",
+      "note": "1 rows"
+    },
+    {
+      "kind": "check",
+      "name": "rebuild draft content",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "new lesson in v2",
+      "method": "POST",
+      "path": "/modules/:id/lessons",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "tutor submits v2 for review (content API)",
+      "method": "POST",
+      "path": "/content/:id/submit-review",
+      "expected": "200|201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "edit during review",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 2 is waiting for review and cannot be edited. Ask the reviewer to request changes first."
+    },
+    {
+      "kind": "check",
+      "name": "tutor approves own submission",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "publish before approval",
+      "method": "POST",
+      "path": "/courses/:id/versions/:id/publish",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Only an approved course version can be published; this one is IN_REVIEW."
+    },
+    {
+      "kind": "probe",
+      "name": "student A still sees v1 during review",
+      "method": "DB",
+      "path": "-",
+      "expected": "no V2 content",
+      "actual": 0,
+      "result": "PASS",
+      "note": ""
+    },
+    {
+      "kind": "probe",
+      "name": "student B still sees v1 during review",
+      "method": "DB",
+      "path": "-",
+      "expected": "no V2 content",
+      "actual": 0,
+      "result": "PASS",
+      "note": ""
+    },
+    {
+      "kind": "check",
+      "name": "admin2 approves",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "200|201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "admin publishes v2",
+      "method": "POST",
+      "path": "/courses/:id/versions/:id/publish",
+      "expected": "200|201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "student A content",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "student sees the new version",
+      "method": "DB",
+      "path": "-",
+      "expected": "V2 LESSON",
+      "actual": 0,
+      "result": "PASS",
+      "note": ""
+    },
+    {
+      "kind": "probe",
+      "name": "exactly one PUBLISHED version after publishing v2",
+      "method": "DB",
+      "path": "-",
+      "expected": "1",
+      "actual": 0,
+      "result": "PASS",
+      "note": "v1:ARCHIVED v2:PUBLISHED"
+    },
+    {
+      "kind": "probe",
+      "name": "course stays PUBLISHED",
+      "method": "DB",
+      "path": "-",
+      "expected": "PUBLISHED",
+      "actual": 0,
+      "result": "PASS",
+      "note": "PUBLISHED"
+    },
+    {
+      "kind": "check",
+      "name": "student A outline after v2",
+      "method": "GET",
+      "path": "/learning/courses/:id/outline",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "student outline works after a new version",
+      "method": "DB",
+      "path": "-",
+      "expected": "200 + lessons",
+      "actual": 0,
+      "result": "PASS",
+      "note": "{\"course\":{\"id\":\"039d3080-1f1e-43e5-b458-2fa511c3fc55\",\"courseCode\":\"ccmxooabr2-"
+    },
+    {
+      "kind": "check",
+      "name": "enrolled student lesson",
+      "method": "GET",
+      "path": "/learning/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "tutor-only material hidden from enrolled student",
+      "method": "DB",
+      "path": "-",
+      "expected": "absent",
+      "actual": 0,
+      "result": "PASS",
+      "note": ""
+    },
+    {
+      "kind": "check",
+      "name": "enrolled student resources",
+      "method": "GET",
+      "path": "/learning/lessons/:id/resources",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "resources endpoint hides tutor-only",
+      "method": "DB",
+      "path": "-",
+      "expected": "absent",
+      "actual": 0,
+      "result": "PASS",
+      "note": ""
+    },
+    {
+      "kind": "check",
+      "name": "non-enrolled student lesson (learning)",
+      "method": "GET",
+      "path": "/learning/lessons/:id",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Active course enrolment is required."
+    },
+    {
+      "kind": "check",
+      "name": "non-enrolled student lesson (content api)",
+      "method": "GET",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Active course enrolment is required to access this lesson."
+    },
+    {
+      "kind": "check",
+      "name": "non-enrolled student resources",
+      "method": "GET",
+      "path": "/learning/lessons/:id/resources",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Active course enrolment is required."
+    },
+    {
+      "kind": "check",
+      "name": "non-enrolled student reads tutor-only resource",
+      "method": "GET",
+      "path": "/resources/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Resource is restricted to tutors and teachers."
+    },
+    {
+      "kind": "check",
+      "name": "enrolled student reads tutor-only resource",
+      "method": "GET",
+      "path": "/resources/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Resource is restricted to tutors and teachers."
+    },
+    {
+      "kind": "check",
+      "name": "enrolled student reads enrolled-level resource",
+      "method": "GET",
+      "path": "/resources/:id",
+      "expected": "200|403",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "enrolled student can open the student-visible link",
+      "method": "DB",
+      "path": "-",
+      "expected": "200",
+      "actual": 0,
+      "result": "PASS",
+      "note": "200"
+    },
+    {
+      "kind": "check",
+      "name": "non-enrolled student reads it",
+      "method": "GET",
+      "path": "/resources/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "You do not have access to this file."
+    },
+    {
+      "kind": "check",
+      "name": "outline",
+      "method": "GET",
+      "path": "/learning/courses/:id/outline",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "outline lists lessons",
+      "method": "DB",
+      "path": "-",
+      "expected": ">=1 lesson id",
+      "actual": 0,
+      "result": "PASS",
+      "note": "4 ids"
+    },
+    {
+      "kind": "check",
+      "name": "continue",
+      "method": "GET",
+      "path": "/learning/courses/:id/continue",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "continue returns a resume lesson",
+      "method": "DB",
+      "path": "-",
+      "expected": "resumeLesson present",
+      "actual": 0,
+      "result": "PASS",
+      "note": "{\"courseId\":\"039d3080-1f1e-43e5-b458-2fa511c3fc55\",\"courseVersionId\":\"16a87b63-7dd2-4285-9da9-7765cc"
+    },
+    {
+      "kind": "check",
+      "name": "progress",
+      "method": "GET",
+      "path": "/learning/progress/courses/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "progress is reported on the existing progress system",
+      "method": "DB",
+      "path": "-",
+      "expected": "object",
+      "actual": 0,
+      "result": "PASS",
+      "note": ""
+    },
+    {
+      "kind": "check",
+      "name": "student cannot see another’s progress",
+      "method": "GET",
+      "path": "/learning/progress/courses/:id",
+      "expected": "200|403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Active course enrolment is required."
+    },
+    {
+      "kind": "check",
+      "name": "student edits lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student deletes lesson",
+      "method": "DELETE",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student adds module",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student deletes module",
+      "method": "DELETE",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student approves content",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student publishes",
+      "method": "POST",
+      "path": "/courses/:id/versions/:id/publish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    }
+  ]
+}

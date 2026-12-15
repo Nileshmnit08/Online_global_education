@@ -90,14 +90,18 @@ export function TutorCourseList() {
               <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
                 <div><dt className="inline text-slate-500">Status: </dt><dd className="inline font-semibold">{r.detail?.status ?? 'Unavailable'}</dd></div>
                 <div><dt className="inline text-slate-500">Students: </dt><dd className="inline font-semibold">{r.learnerCount ?? 'Unavailable'}</dd></div>
+                {r.moduleCount !== undefined && <div><dt className="inline text-slate-500">Modules: </dt><dd className="inline font-semibold">{r.moduleCount}</dd></div>}
                 {r.lessonCount !== undefined && <div><dt className="inline text-slate-500">Lessons: </dt><dd className="inline font-semibold">{r.lessonCount}</dd></div>}
+                {!!r.contentLessons && <div><dt className="inline text-slate-500">Content complete: </dt><dd className="inline font-semibold">{r.lessonsWithContent ?? 0} of {r.contentLessons} lessons ({Math.round(((r.lessonsWithContent ?? 0) / r.contentLessons) * 100)}%)</dd></div>}
+                {r.workingVersionStatus && <div><dt className="inline text-slate-500">Working version: </dt><dd className="inline font-semibold">{r.workingVersionStatus.replace('_', ' ').toLowerCase()}</dd></div>}
                 {!!r.durationHours && <div><dt className="inline text-slate-500">Duration: </dt><dd className="inline font-semibold">{r.durationHours} hours</dd></div>}
                 {averageProgress(records.data ?? [], r.courseId) !== null && <div><dt className="inline text-slate-500">Average progress: </dt><dd className="inline font-semibold">{averageProgress(records.data ?? [], r.courseId)}%</dd></div>}
                 <div><dt className="inline text-slate-500">Last updated: </dt><dd className="inline font-semibold">{when(r.updatedAt ?? null)}</dd></div>
               </dl>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link href={`/tutor/courses/${r.courseId}`} className="inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 text-sm font-semibold text-white">View course<span className="sr-only">: {r.detail?.courseName}</span></Link>
-                <Link href={`/tutor/courses/${r.courseId}/curriculum`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">{r.detail?.status === 'DRAFT' ? 'Continue editing' : 'Manage course'}<span className="sr-only">: {r.detail?.courseName}</span></Link>
+                <Link href={`/tutor/courses/${r.courseId}/curriculum`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Manage Content<span className="sr-only">: {r.detail?.courseName}</span></Link>
+                <Link href={`/tutor/courses/${r.courseId}/preview`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Preview Course<span className="sr-only">: {r.detail?.courseName}</span></Link>
               </div>
             </li>
           ))}

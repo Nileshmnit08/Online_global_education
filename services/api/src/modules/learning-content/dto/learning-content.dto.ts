@@ -17,18 +17,18 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+// Must match the lesson_content_blocks_block_type_check constraint; any other value would be a 500 from the database.
 export const CONTENT_BLOCK_TYPES = [
   'TEXT',
-  'RICH_TEXT',
   'VIDEO',
   'AUDIO',
+  'PDF',
   'DOCUMENT',
+  'PRESENTATION',
   'IMAGE',
-  'CODE',
-  'FORMULA',
-  'LINK',
-  'CALLOUT',
-  'ACTIVITY_REFERENCE',
+  'EXTERNAL_LINK',
+  'DOWNLOADABLE',
+  'INTERACTIVE',
 ] as const;
 
 export const LESSON_TYPES = [

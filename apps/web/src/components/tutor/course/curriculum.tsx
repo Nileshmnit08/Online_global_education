@@ -2,12 +2,14 @@
 
 import { ChevronDown, ChevronRight, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useApi } from '@/components/query';
 import { Button, Card, EmptyState, ErrorState, LoadingState, Unavailable } from '@/components/ui';
 import {
-  useContentTree, useCreateDraft, useCreateLesson, useCreateModule, useDeleteLesson, useDeleteModule, useReorderModule,
-  useUpdateLesson, useUpdateModule, useVersions,
+  useContentTree, useCreateDraft, useCreateLesson, useCreateModule, useDeleteLesson, useDeleteModule, useReorderLesson, useReorderModule,
+  useSubmitVersionForReview, useUpdateLesson, useUpdateModule, useVersions,
 } from '@/hooks/course-content';
 import {
+  blockForSave, blocksLink, blocksText, isWebUrl, setBlock, type LessonBlock,
   bySequence, changedFields, editState, emptyLesson, emptyModule, lessonPayload, lessonValues, LESSON_TYPES, moduleValues, modulePayload,
   moveTarget, validateLesson, validateModule, type CourseModule, type Lesson, type LessonValues, type ModuleValues,
 } from '@/lib/course-content';
@@ -80,6 +82,37 @@ export function LessonEditor({ initial, submitLabel, onSubmit, onCancel }: {
   );
 }
 
+/** Writes a lesson's text and an optional web link. Other content blocks are kept as they are. */
+export function LessonContentEditor({ lessonId, onClose, onSaved }: { lessonId: string; onClose: () => void; onSaved: () => void }) {
+  const lesson = useApi<{ contentBlocks: LessonBlock[] }>(`/lessons/${lessonId}`);
+  const update = useUpdateLesson();
+  const [text, setText] = useState<string | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [failure, setFailure] = useState('');
+  if (lesson.isError) return <ErrorState message={lesson.error.message} onRetry={() => void lesson.refetch()} />;
+  if (!lesson.data) return <LoadingState />;
+  const blocks = lesson.data.contentBlocks ?? [];
+  const textValue = text ?? blocksText(blocks);
+  const linkValue = link ?? blocksLink(blocks);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFailure('');
+    const url = linkValue.trim();
+    if (url && !isWebUrl(url)) { setFailure('The link must start with http:// or https://.'); return; }
+    let next = setBlock(blocks, 'TEXT', textValue.trim() ? { text: textValue.trim() } : null);
+    next = setBlock(next, 'EXTERNAL_LINK', url ? { url } : null);
+    try { await update.mutateAsync({ id: lessonId, body: { contentBlocks: next.map(blockForSave) } }); onSaved(); } catch (err) { setFailure(msg(err, 'The lesson content could not be saved.')); }
+  };
+  return (
+    <form onSubmit={save} aria-label="Lesson content" className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <Labelled id={`content-text-${lessonId}`} label="Lesson text" hint="Shown to students above the materials."><textarea id={`content-text-${lessonId}`} rows={8} className={`${field} py-2`} value={textValue} onChange={(e) => setText(e.target.value)} /></Labelled>
+      <Labelled id={`content-link-${lessonId}`} label="External link (optional)" hint="A web address students can open. Files cannot be uploaded yet."><input id={`content-link-${lessonId}`} inputMode="url" className={field} value={linkValue} onChange={(e) => setLink(e.target.value)} /></Labelled>
+      {failure && <p role="alert" className="text-sm font-semibold text-red-700">{failure}</p>}
+      <div className="flex gap-2"><Button type="submit" busy={update.isPending}>{update.isPending ? 'Saving…' : 'Save content'}</Button><button type="button" disabled={update.isPending} onClick={onClose} className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Close</button></div>
+    </form>
+  );
+}
+
 // ------------------------------------------------------------------ tree
 
 type Pending = { kind: 'module'; item: CourseModule } | { kind: 'lesson'; item: Lesson } | null;
@@ -97,6 +130,13 @@ function ModuleNode({ mod, index, count, editable }: { mod: CourseModule; index:
   const createLesson = useCreateLesson();
   const updateLesson = useUpdateLesson();
   const deleteLesson = useDeleteLesson();
+  const reorderLesson = useReorderLesson();
+  const [contentLesson, setContentLesson] = useState<string | null>(null);
+  const moveLesson = async (id: string, to: number | null) => {
+    if (!to) return;
+    setFailure(''); setDone('');
+    try { await reorderLesson.mutateAsync({ id, sequenceNumber: to }); setDone('Lesson order updated.'); } catch (e) { setFailure(msg(e, 'The lesson could not be moved.')); }
+  };
   const lessons = bySequence(mod.lessons);
   const up = moveTarget(index, count, -1);
   const down = moveTarget(index, count, 1);
@@ -174,12 +214,17 @@ function ModuleNode({ mod, index, count, editable }: { mod: CourseModule; index:
                       </div>
                       {editable && (
                         <div className="flex flex-wrap gap-1">
-                          <button type="button" disabled aria-label={`Lesson order for ${l.title} cannot be changed`} title="Reordering lessons currently fails on the server, so it is switched off" className="flex size-11 items-center justify-center rounded-lg border border-slate-200 text-slate-300"><ChevronUp className="size-4" /></button>
+                          <button type="button" aria-label={`Move lesson ${l.title} up`} disabled={!moveTarget(i, lessons.length, -1) || reorderLesson.isPending} onClick={() => void moveLesson(l.id, moveTarget(i, lessons.length, -1))} className="flex size-11 items-center justify-center rounded-lg border border-slate-300 disabled:opacity-40"><ChevronUp className="size-4" /></button>
+                          <button type="button" aria-label={`Move lesson ${l.title} down`} disabled={!moveTarget(i, lessons.length, 1) || reorderLesson.isPending} onClick={() => void moveLesson(l.id, moveTarget(i, lessons.length, 1))} className="flex size-11 items-center justify-center rounded-lg border border-slate-300 disabled:opacity-40"><ChevronDown className="size-4" /></button>
+                          <button type="button" aria-label={`Edit content of ${l.title}`} onClick={() => setContentLesson(contentLesson === l.id ? null : l.id)} className="min-h-11 rounded-lg border border-slate-300 px-3 text-xs font-semibold">Content</button>
                           <button type="button" aria-label={`Edit lesson ${l.title}`} onClick={() => setEditLesson(l.id)} className="flex size-11 items-center justify-center rounded-lg border border-slate-300"><Pencil className="size-4" /></button>
                           <button type="button" aria-label={`Delete lesson ${l.title}`} onClick={() => setPending({ kind: 'lesson', item: l })} className="flex size-11 items-center justify-center rounded-lg border border-red-300 text-red-700"><Trash2 className="size-4" /></button>
                         </div>
                       )}
                     </div>
+                  )}
+                  {contentLesson === l.id && editable && (
+                    <div className="mt-3"><LessonContentEditor lessonId={l.id} onClose={() => setContentLesson(null)} onSaved={() => { setContentLesson(null); setDone('Lesson content saved.'); }} /></div>
                   )}
                 </li>
               ))}
@@ -214,6 +259,8 @@ export function CurriculumTree({ courseId }: { courseId: string }) {
   const tree = useContentTree(courseId, shown?.id ?? null);
   const createDraft = useCreateDraft(courseId);
   const createModule = useCreateModule(courseId);
+  const submitReview = useSubmitVersionForReview();
+  const [submitted, setSubmitted] = useState('');
   const [adding, setAdding] = useState(false);
   const [failure, setFailure] = useState('');
 
@@ -230,7 +277,17 @@ export function CurriculumTree({ courseId }: { courseId: string }) {
   return (
     <div className="space-y-4">
       <Card title="Version">
-        {state.state === 'DRAFT' && <p className="text-sm">You are editing <strong>draft version {state.draft!.versionNumber}</strong>. Students keep seeing the published version until an administrator publishes this one.</p>}
+        {state.state === 'DRAFT' && (
+          <div className="space-y-2">
+            <p className="text-sm">You are editing <strong>draft version {state.draft!.versionNumber}</strong>. Students keep seeing the published version until an administrator reviews and publishes this one.</p>
+            <Button type="button" busy={submitReview.isPending} disabled={!modules.length}
+              onClick={async () => { setFailure(''); setSubmitted(''); try { await submitReview.mutateAsync({ versionId: state.draft!.id, notes: 'Submitted from the tutor portal' }); setSubmitted('Submitted for review. An administrator will review it.'); } catch (e) { setFailure(msg(e, 'The draft could not be submitted for review.')); } }}>
+              {submitReview.isPending ? 'Submitting…' : 'Submit changes for review'}
+            </Button>
+            {!modules.length && <p className="text-xs text-slate-500">Add at least one module before submitting.</p>}
+          </div>
+        )}
+        {submitted && <p role="status" className="mt-2 text-sm font-semibold text-emerald-700">{submitted}</p>}
         {state.state === 'IN_REVIEW' && <p className="text-sm">Version {state.inReview!.versionNumber} is <strong>in review</strong> and cannot be edited.</p>}
         {state.state === 'READ_ONLY' && (
           <div className="space-y-2">
@@ -246,7 +303,7 @@ export function CurriculumTree({ courseId }: { courseId: string }) {
         )}
         {failure && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{failure}</p>}
         <p className="mt-3 text-xs text-slate-500">
-          Curriculum here is Course → Module → Lesson. The platform has no chapter level for tutors. Sending a draft for review is not available yet: the server currently fails that step, so a finished draft has to be published by an administrator.
+          Curriculum here is Course → Module → Lesson. The platform has no chapter level for tutors. A finished draft is sent for review, and an administrator approves and publishes it. Published versions are never overwritten while you edit.
         </p>
       </Card>
 

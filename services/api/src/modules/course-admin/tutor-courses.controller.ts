@@ -26,6 +26,12 @@ export class TutorCoursesController {
     return this.service.createDraft(user.userId, dto);
   }
 
+  @Get(':courseId/review-status')
+  @ApiOperation({ summary: 'Review status, changes-requested state and reviewer feedback for an own course' })
+  reviewStatus(@CurrentUser() user: AuthenticatedUser, @Param('courseId', ParseUUIDPipe) courseId: string) {
+    return this.service.reviewStatus(user.userId, courseId);
+  }
+
   @Post(':courseId/submit')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60000 } })

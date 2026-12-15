@@ -1,0 +1,1086 @@
+{
+  "run": "clmxomcshp",
+  "rows": [
+    {
+      "kind": "check",
+      "name": "options A",
+      "method": "GET",
+      "path": "/tutors/me/courses/options",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "options B",
+      "method": "GET",
+      "path": "/tutors/me/courses/options",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous options",
+      "method": "GET",
+      "path": "/tutors/me/courses/options",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "student options",
+      "method": "GET",
+      "path": "/tutors/me/courses/options",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "unauthorised subject",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Selected subject is not in your declared tutor expertise. Update your teaching profile first."
+    },
+    {
+      "kind": "check",
+      "name": "missing title",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "short title",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "bad subject id",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "inject status",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "student creates",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous creates",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "create maths",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create physics",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "create chem (B)",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "A reads own draft",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "A lists own versions",
+      "method": "GET",
+      "path": "/courses/:id/versions",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "A edits own module",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "B reads A draft",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "B lists A versions",
+      "method": "GET",
+      "path": "/courses/:id/versions",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "B edits A module",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "B edits A lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "B adds module to A",
+      "method": "POST",
+      "path": "/courses/:id/modules",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "student reads draft",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "anonymous reads draft",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student reads draft content",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student edits module",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "submit without content",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Lesson \"Lesson 1\" has no content."
+    },
+    {
+      "kind": "check",
+      "name": "B submits A",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "You are not authorized to submit this course."
+    },
+    {
+      "kind": "check",
+      "name": "student submits",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous submits",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "malformed id",
+      "method": "POST",
+      "path": "/tutors/me/courses/not-a-uuid/submit",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed (uuid is expected)"
+    },
+    {
+      "kind": "check",
+      "name": "unknown course",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "You are not authorized to submit this course."
+    },
+    {
+      "kind": "check",
+      "name": "B adds content to A lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    },
+    {
+      "kind": "check",
+      "name": "A adds content",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "submit",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "repeat submit",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "This course version is IN_REVIEW and cannot be submitted again."
+    },
+    {
+      "kind": "check",
+      "name": "edit lesson while in review",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 1 is waiting for review and cannot be edited. Ask the reviewer to request changes first."
+    },
+    {
+      "kind": "check",
+      "name": "edit module while in review",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 1 is waiting for review and cannot be edited. Ask the reviewer to request changes first."
+    },
+    {
+      "kind": "check",
+      "name": "review status",
+      "method": "GET",
+      "path": "/tutors/me/courses/:id/review-status",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "B review status",
+      "method": "GET",
+      "path": "/tutors/me/courses/:id/review-status",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "You are not authorized to view this course."
+    },
+    {
+      "kind": "check",
+      "name": "student review status",
+      "method": "GET",
+      "path": "/tutors/me/courses/:id/review-status",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous review status",
+      "method": "GET",
+      "path": "/tutors/me/courses/:id/review-status",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "queue anonymous",
+      "method": "GET",
+      "path": "/content/reviews?decision=PENDING",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "queue tutor",
+      "method": "GET",
+      "path": "/content/reviews?decision=PENDING",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "queue student",
+      "method": "GET",
+      "path": "/content/reviews?decision=PENDING",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "queue admin",
+      "method": "GET",
+      "path": "/content/reviews?decision=PENDING",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "admin course detail",
+      "method": "GET",
+      "path": "/admin/courses/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "tutor admin detail",
+      "method": "GET",
+      "path": "/admin/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student admin list",
+      "method": "GET",
+      "path": "/admin/courses",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor rejects own",
+      "method": "POST",
+      "path": "/content/:id/reject",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "reject",
+      "method": "POST",
+      "path": "/content/:id/reject",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "review status after changes",
+      "method": "GET",
+      "path": "/tutors/me/courses/:id/review-status",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "B cannot read it",
+      "method": "GET",
+      "path": "/tutors/me/courses/:id/review-status",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "You are not authorized to view this course."
+    },
+    {
+      "kind": "check",
+      "name": "edit after changes requested",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "resubmit",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "tutor approves own",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student approves",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous approves",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "tutor B approves",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "approve",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "approve twice",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "No pending review found for content 1f9d664d-6393-4e06-ab87-0cfbe4f195f6."
+    },
+    {
+      "kind": "check",
+      "name": "reject after approve",
+      "method": "POST",
+      "path": "/content/:id/reject",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "No pending review found for content 1f9d664d-6393-4e06-ab87-0cfbe4f195f6."
+    },
+    {
+      "kind": "check",
+      "name": "approve unknown",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "No pending review found for content 00000000-0000-4000-8000-000000000000."
+    },
+    {
+      "kind": "check",
+      "name": "resubmit an APPROVED version",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "This course version is APPROVED and cannot be submitted again."
+    },
+    {
+      "kind": "check",
+      "name": "edit an APPROVED version",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 1 is approved and cannot be edited. Ask the reviewer to request changes first."
+    },
+    {
+      "kind": "check",
+      "name": "student detail",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student content",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student versions",
+      "method": "GET",
+      "path": "/courses/:id/versions",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "probe",
+      "name": "student enrols in unpublished course",
+      "method": "POST",
+      "path": "/enrolments/courses",
+      "expected": "400|403|404|409",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Cannot enrol in an unpublished or archived course"
+    },
+    {
+      "kind": "probe",
+      "name": "no enrolment row for unpublished course",
+      "method": "DB",
+      "path": "student_course_enrolments",
+      "expected": "0",
+      "actual": 0,
+      "result": "PASS",
+      "note": "enrol status 400"
+    },
+    {
+      "kind": "check",
+      "name": "tutor A publishes",
+      "method": "POST",
+      "path": "/admin/courses/:id/publish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor A publishes version",
+      "method": "POST",
+      "path": "/courses/:id/versions/:id/publish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor A unpublishes",
+      "method": "POST",
+      "path": "/admin/courses/:id/unpublish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor A archives",
+      "method": "POST",
+      "path": "/admin/courses/:id/archive",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor A PUT course",
+      "method": "PUT",
+      "path": "/admin/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor B publishes",
+      "method": "POST",
+      "path": "/admin/courses/:id/publish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor B publishes version",
+      "method": "POST",
+      "path": "/courses/:id/versions/:id/publish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor B unpublishes",
+      "method": "POST",
+      "path": "/admin/courses/:id/unpublish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor B archives",
+      "method": "POST",
+      "path": "/admin/courses/:id/archive",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "tutor B PUT course",
+      "method": "PUT",
+      "path": "/admin/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student publishes",
+      "method": "POST",
+      "path": "/admin/courses/:id/publish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student publishes version",
+      "method": "POST",
+      "path": "/courses/:id/versions/:id/publish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student unpublishes",
+      "method": "POST",
+      "path": "/admin/courses/:id/unpublish",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student archives",
+      "method": "POST",
+      "path": "/admin/courses/:id/archive",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student PUT course",
+      "method": "PUT",
+      "path": "/admin/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous publishes",
+      "method": "POST",
+      "path": "/admin/courses/:id/publish",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous publishes version",
+      "method": "POST",
+      "path": "/courses/:id/versions/:id/publish",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous unpublishes",
+      "method": "POST",
+      "path": "/admin/courses/:id/unpublish",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous archives",
+      "method": "POST",
+      "path": "/admin/courses/:id/archive",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous PUT course",
+      "method": "PUT",
+      "path": "/admin/courses/:id",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "submit (Physics)",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "publish unapproved (Physics)",
+      "method": "POST",
+      "path": "/admin/courses/:id/publish",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "This course is waiting for review. Approve it (or request changes) before publishing."
+    },
+    {
+      "kind": "check",
+      "name": "publish unapproved version (Chem)",
+      "method": "POST",
+      "path": "/courses/:id/versions/:id/publish",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Only an approved course version can be published; this one is DRAFT."
+    },
+    {
+      "kind": "check",
+      "name": "publish",
+      "method": "POST",
+      "path": "/admin/courses/:id/publish",
+      "expected": "200|201",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "publish again",
+      "method": "POST",
+      "path": "/admin/courses/:id/publish",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "This course is already published."
+    },
+    {
+      "kind": "check",
+      "name": "audit logs",
+      "method": "GET",
+      "path": "/content/audit-logs?entityId=:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "COURSE_PUBLISHED audit entry by the admin",
+      "method": "DB",
+      "path": "content_audit_logs",
+      "expected": "b30e1516-249f-4eab-a5f4-45cb5cffda1e",
+      "actual": 0,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "tutor reads audit",
+      "method": "GET",
+      "path": "/content/audit-logs?entityId=:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "detail",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "detail",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "detail",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "A enrols",
+      "method": "POST",
+      "path": "/enrolments/courses",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "B enrols",
+      "method": "POST",
+      "path": "/enrolments/courses",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "A content",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "C content (not enrolled)",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "non-enrolled student does not receive lesson body",
+      "method": "GET",
+      "path": "/courses/:id/content",
+      "expected": "absent",
+      "actual": 200,
+      "result": "PASS",
+      "note": "searched for the lesson text in the response"
+    },
+    {
+      "kind": "check",
+      "name": "student cannot see other drafts",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "student cannot see foreign draft",
+      "method": "GET",
+      "path": "/courses/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Unpublished courses are not visible in the catalogue."
+    },
+    {
+      "kind": "check",
+      "name": "A edits published lesson",
+      "method": "PATCH",
+      "path": "/lessons/:id",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Course version 1 is PUBLISHED and immutable. Create a new draft version to make edits."
+    },
+    {
+      "kind": "check",
+      "name": "A re-submits published",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "This course version is PUBLISHED and cannot be submitted again."
+    },
+    {
+      "kind": "check",
+      "name": "B edits published module",
+      "method": "PATCH",
+      "path": "/modules/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only assigned tutors or academic administrators can edit this course."
+    }
+  ]
+}

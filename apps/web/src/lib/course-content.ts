@@ -110,3 +110,33 @@ export function fileSize(bytes: number | null | undefined) {
 export const lessonsUsing = (tree: ContentTree | null, resourceId: string) =>
   (tree?.modules ?? []).flatMap((m) => m.lessons.filter((l) => (l.resources ?? []).some((r) => r.resourceId === resourceId)).map((l) => ({ module: m.title, lesson: l })));
 export const availability = (r: Resource) => (r.scanStatus === 'INFECTED' || r.scanStatus === 'FAILED' ? 'Blocked (failed scan)' : r.scanStatus === 'PENDING' ? 'Awaiting scan' : r.status === 'ARCHIVED' ? 'Archived' : 'Available');
+
+// ------------------------------------------------------------------ lesson content blocks
+
+export interface LessonBlock { blockType: string; title: string | null; contentPayload: Record<string, unknown>; sequenceNumber: number; isRequired: boolean }
+const renumber = (blocks: LessonBlock[]) => blocks.map((b, i) => ({ ...b, sequenceNumber: i + 1 }));
+
+/** The written text of a lesson: its first TEXT block. */
+export const blocksText = (blocks: LessonBlock[]) => {
+  const b = blocks.find((x) => x.blockType === 'TEXT');
+  return typeof b?.contentPayload.text === 'string' ? b.contentPayload.text : '';
+};
+/** The first external link block's address. */
+export const blocksLink = (blocks: LessonBlock[]) => {
+  const b = blocks.find((x) => x.blockType === 'EXTERNAL_LINK');
+  return typeof b?.contentPayload.url === 'string' ? b.contentPayload.url : '';
+};
+/** True for an http(s) address only, so a script or data URL is never stored as a link. */
+export const isWebUrl = (value: string) => { try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; } };
+
+/** Sets or clears one block of a type and keeps every other block, since saving replaces all blocks. */
+export function setBlock(blocks: LessonBlock[], blockType: 'TEXT' | 'EXTERNAL_LINK', payload: Record<string, unknown> | null): LessonBlock[] {
+  const index = blocks.findIndex((b) => b.blockType === blockType);
+  const next = [...blocks];
+  if (index >= 0) { if (payload) next[index] = { ...next[index], contentPayload: { ...next[index].contentPayload, ...payload } }; else next.splice(index, 1); }
+  else if (payload) next.push({ blockType, title: null, contentPayload: payload, sequenceNumber: 0, isRequired: blockType === 'TEXT' });
+  const ordered = blockType === 'TEXT' ? [...next.filter((b) => b.blockType === 'TEXT'), ...next.filter((b) => b.blockType !== 'TEXT')] : next;
+  return renumber(ordered);
+}
+/** A block as the lesson routes accept it: no null title and no ids. */
+export const blockForSave = ({ title, blockType, contentPayload, sequenceNumber, isRequired }: LessonBlock) => ({ blockType, ...(title ? { title } : {}), contentPayload, sequenceNumber, isRequired });

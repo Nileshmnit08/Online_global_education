@@ -1,0 +1,371 @@
+{
+  "run": "aimxomol9g",
+  "simulatedProvider": true,
+  "liveAi": false,
+  "rows": [
+    {
+      "name": "tutor status",
+      "method": "GET",
+      "path": "/tutors/me/course-ai/status",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "anonymous status",
+      "method": "GET",
+      "path": "/tutors/me/course-ai/status",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "UNAUTHORIZED"
+    },
+    {
+      "name": "student status",
+      "method": "GET",
+      "path": "/tutors/me/course-ai/status",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "unconfigured status",
+      "method": "GET",
+      "path": "/tutors/me/course-ai/status",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "generate description",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "generate outcomes",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/outcomes",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "generate curriculum",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "generate module",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/module",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "generate lesson",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/lesson",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "generate assessment",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/assessment",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "generate without course",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/outcomes",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "html output",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/outcomes",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "anonymous",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "UNAUTHORIZED"
+    },
+    {
+      "name": "student",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "admin (not a tutor)",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "Tutor A uses Chemistry",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "Tutor B uses Maths",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "Tutor B on Tutor A course",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/lesson",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "Tutor A on Tutor B course",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/lesson",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "unknown course id",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/lesson",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "own course, other subject",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/lesson",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "malformed course id",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/lesson",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "BAD_REQUEST"
+    },
+    {
+      "name": "unknown kind",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/approve",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "BAD_REQUEST"
+    },
+    {
+      "name": "publish kind",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/publish",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "BAD_REQUEST"
+    },
+    {
+      "name": "inject status",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "BAD_REQUEST"
+    },
+    {
+      "name": "inject version status",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "BAD_REQUEST"
+    },
+    {
+      "name": "oversized syllabus",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "BAD_REQUEST"
+    },
+    {
+      "name": "bad student level",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "BAD_REQUEST"
+    },
+    {
+      "name": "POST /tutors/me/course-ai/approve",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/approve",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "NOT_FOUND"
+    },
+    {
+      "name": "POST /tutors/me/course-ai/publish",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/publish",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "NOT_FOUND"
+    },
+    {
+      "name": "POST /tutors/me/course-ai/save",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/save",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "NOT_FOUND"
+    },
+    {
+      "name": "tutor cannot approve own course",
+      "method": "POST",
+      "path": "/content/:id/approve",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "note": "FORBIDDEN"
+    },
+    {
+      "name": "provider unconfigured",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "503",
+      "actual": 503,
+      "result": "PASS",
+      "note": "AI_NOT_CONFIGURED"
+    },
+    {
+      "name": "provider timeout",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "504",
+      "actual": 504,
+      "result": "PASS",
+      "note": "AI_TIMEOUT"
+    },
+    {
+      "name": "provider rate",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "429",
+      "actual": 429,
+      "result": "PASS",
+      "note": "AI_RATE_LIMITED"
+    },
+    {
+      "name": "provider down",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "503",
+      "actual": 503,
+      "result": "PASS",
+      "note": "AI_UNAVAILABLE"
+    },
+    {
+      "name": "provider garbage",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "502",
+      "actual": 502,
+      "result": "PASS",
+      "note": "AI_BAD_RESPONSE"
+    },
+    {
+      "name": "real adapter, provider 500",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/description",
+      "expected": "503",
+      "actual": 503,
+      "result": "PASS",
+      "note": "AI_UNAVAILABLE"
+    },
+    {
+      "name": "retry succeeds",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/outcomes",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "generate curriculum",
+      "method": "POST",
+      "path": "/tutors/me/course-ai/generate/curriculum",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "name": "save accepted curriculum",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "name": "tutor submits accepted course",
+      "method": "POST",
+      "path": "/tutors/me/courses/:id/submit",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    }
+  ]
+}

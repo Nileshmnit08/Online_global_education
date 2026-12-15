@@ -122,6 +122,11 @@ export class LearningContentService {
   ): Promise<CourseVersionRecord> {
     await this.assertCanEditCourse(courseId, actor);
     const existing = await this.repo.listCourseVersions(courseId);
+    // One piece of work at a time: a second draft beside an open one (or one under review) would fork the course.
+    const open = existing.find((v) => v.status === 'DRAFT' || v.status === 'IN_REVIEW' || v.status === 'APPROVED');
+    if (open) {
+      throw new ConflictException(`Version ${open.versionNumber} is ${open.status} and still open. Finish or discard it before starting another draft.`);
+    }
     const nextVersionNumber =
       existing.length > 0 ? Math.max(...existing.map((v) => v.versionNumber)) + 1 : 1;
 
@@ -277,10 +282,7 @@ export class LearningContentService {
     const version = await this.resolveEditableVersion(courseId, dto.courseVersionId, actor);
     const existingModules = await this.repo.listModulesByVersion(version.id);
     const sequenceNumber =
-      dto.sequenceNumber ??
-      (existingModules.length > 0
-        ? Math.max(...existingModules.map((m) => m.sequenceNumber ?? m.sequenceOrder)) + 1
-        : 1);
+      existingModules.length > 0 ? Math.max(...existingModules.map((m) => m.sequenceNumber ?? m.sequenceOrder)) + 1 : 1;
 
     const mod = await this.repo.createModule({
       courseId,
@@ -293,6 +295,12 @@ export class LearningContentService {
       status: 'DRAFT',
       createdBy: actor.userId,
     });
+    if (dto.sequenceNumber && dto.sequenceNumber <= existingModules.length) {
+      const order = [...existingModules];
+      order.splice(dto.sequenceNumber - 1, 0, mod);
+      for (let i = 0; i < order.length; i++) await this.repo.updateModule(order[i].id, { sequenceNumber: i + 1 });
+      mod.sequenceNumber = dto.sequenceNumber;
+    }
 
     await this.repo.appendAuditLog({
       actorUserId: actor.userId,
@@ -421,12 +429,10 @@ export class LearningContentService {
     await this.assertCanEditCourse(mod.courseId, actor);
     await this.assertVersionEditable(mod.courseVersionId);
 
+    this.assertBlockPositions(dto.contentBlocks);
     const existingLessons = await this.repo.listLessonsByModule(moduleId);
-    const sequenceNumber =
-      dto.sequenceNumber ??
-      (existingLessons.length > 0
-        ? Math.max(...existingLessons.map((l) => l.sequenceNumber)) + 1
-        : 1);
+    // Always created at the end (positions are unique per module); a requested position is applied afterwards by re-sequencing.
+    const sequenceNumber = existingLessons.length > 0 ? Math.max(...existingLessons.map((l) => l.sequenceNumber)) + 1 : 1;
 
     const lesson = await this.repo.createLesson({
       moduleId,
@@ -451,6 +457,12 @@ export class LearningContentService {
     }));
 
     const contentBlocks = await this.repo.replaceLessonContentBlocks(lesson.id, sanitizedBlocks);
+    if (dto.sequenceNumber && dto.sequenceNumber <= existingLessons.length) {
+      const order = [...existingLessons];
+      order.splice(dto.sequenceNumber - 1, 0, lesson);
+      await this.repo.resequenceLessons(order.map((l) => l.id));
+      lesson.sequenceNumber = dto.sequenceNumber;
+    }
 
     await this.repo.appendAuditLog({
       actorUserId: actor.userId,
@@ -544,6 +556,7 @@ export class LearningContentService {
     }
     await this.assertCanEditCourse(mod.courseId, actor);
     await this.assertVersionEditable(mod.courseVersionId);
+    this.assertBlockPositions(dto.contentBlocks);
 
     const updated = await this.repo.updateLesson(lessonId, {
       title: dto.title?.trim(),
@@ -1000,6 +1013,10 @@ export class LearningContentService {
     if (version.status === 'PUBLISHED') {
       throw new ConflictException('Course version is already published.');
     }
+    // Approval and publication are separate steps: only an approved version can be published.
+    if (version.status !== 'APPROVED') {
+      throw new ConflictException(`Only an approved course version can be published; this one is ${version.status}.`);
+    }
 
     const modules = await this.repo.listModulesByVersion(versionId);
     if (modules.length === 0) {
@@ -1026,6 +1043,19 @@ export class LearningContentService {
     }
 
     const published = await this.repo.updateCourseVersionStatus(versionId, 'PUBLISHED', new Date());
+    // Exactly one version is live. The one students were reading is retired, not deleted, so its history and progress stay.
+    for (const previous of await this.repo.listCourseVersions(courseId)) {
+      if (previous.id !== versionId && previous.status === 'PUBLISHED') {
+        await this.repo.updateCourseVersionStatus(previous.id, 'ARCHIVED');
+        await this.repo.appendAuditLog({
+          actorUserId: actor.userId,
+          actionType: 'ARCHIVE_COURSE_VERSION',
+          entityType: 'VERSION',
+          entityId: previous.id,
+          details: { courseId, reason: 'superseded', supersededBy: versionId },
+        });
+      }
+    }
 
     await this.repo.appendAuditLog({
       actorUserId: actor.userId,
@@ -1077,6 +1107,14 @@ export class LearningContentService {
   ): Promise<ContentAuditLogRecord[]> {
     this.assertAdmin(actor);
     return this.repo.listAuditLogs({ entityType, entityId, limit: 100 });
+  }
+
+  /** Block positions are unique within a lesson; a repeat would be a database error, so refuse it up front. */
+  private assertBlockPositions(blocks?: { sequenceNumber: number }[]): void {
+    if (!blocks) return;
+    if (new Set(blocks.map((b) => b.sequenceNumber)).size !== blocks.length) {
+      throw new BadRequestException('Each content block needs its own position (sequenceNumber).');
+    }
   }
 
   private isAdmin(actor?: AuthenticatedUser | null): boolean {
@@ -1186,6 +1224,12 @@ export class LearningContentService {
     if (version.status === 'PUBLISHED' || version.status === 'ARCHIVED') {
       throw new ConflictException(
         `Course version ${version.versionNumber} is ${version.status} and immutable. Create a new draft version to make edits.`,
+      );
+    }
+    // What a reviewer is looking at, or has approved, must not change underneath them.
+    if (version.status === 'IN_REVIEW' || version.status === 'APPROVED') {
+      throw new ConflictException(
+        `Course version ${version.versionNumber} is ${version.status === 'IN_REVIEW' ? 'waiting for review' : 'approved'} and cannot be edited. Ask the reviewer to request changes first.`,
       );
     }
   }

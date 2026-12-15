@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { Button, Card, EmptyState, ErrorState, LoadingState, Unavailable } from '@/components/ui';
-import { useAttachResource, useContentTree, useDetachResource, useMyResources, useUpdateResource, useVersions } from '@/hooks/course-content';
+import { useAttachResource, useContentTree, useCreateLinkResource, useDetachResource, useMyResources, useUpdateResource, useVersions } from '@/hooks/course-content';
 import {
-  ACCESS_LEVELS, accessLabel, availability, bySequence, changedFields, editState, fileSize, lessonsUsing, RESOURCE_LABEL,
+  ACCESS_LEVELS, accessLabel, availability, bySequence, changedFields, editState, fileSize, isWebUrl, lessonsUsing, RESOURCE_LABEL,
   type ContentTree, type Resource,
 } from '@/lib/course-content';
 import { Labelled, field } from './shared';
@@ -12,13 +12,37 @@ import { Labelled, field } from './shared';
 const msg = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
 
-/** Upload is shown as unavailable because the server cannot currently store a file (see the report). */
+/** Upload is shown as unavailable because there is no connected storage service; links work. */
 export function MaterialUpload() {
+  const create = useCreateLinkResource();
+  const [v, setV] = useState({ title: '', url: '', description: '' });
+  const [failure, setFailure] = useState('');
+  const [done, setDone] = useState('');
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFailure(''); setDone('');
+    if (!v.title.trim()) { setFailure('Enter a title.'); return; }
+    if (!isWebUrl(v.url.trim())) { setFailure('Enter a link that starts with http:// or https://.'); return; }
+    try {
+      await create.mutateAsync({ resourceType: 'REFERENCE_LINK', title: v.title.trim(), externalUrl: v.url.trim(), accessLevel: 'ENROLLED', ...(v.description.trim() ? { description: v.description.trim() } : {}) });
+      setV({ title: '', url: '', description: '' }); setDone('Link material created. Add it to a lesson below.');
+    } catch (err) { setFailure(msg(err, 'The link could not be saved.')); }
+  };
   return (
-    <Card title="Upload material">
-      <Unavailable title="Uploading files is not available yet">
-        The platform checks file type, extension and size correctly (PDF, Word, slides, images, audio, video; up to 50 MB for documents and 15 MB for images), but it cannot save a file today: creating a material fails on the server, and its upload address does not point to a working storage service. Nothing is uploaded from this page so that no half-created material is left behind.
-      </Unavailable>
+    <Card title="Add material">
+      <form onSubmit={add} aria-label="Add link material" className="space-y-3">
+        <Labelled id="link-title" label="Title"><input id="link-title" className={field} value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} /></Labelled>
+        <Labelled id="link-url" label="Web link" hint="Starts with https://"><input id="link-url" inputMode="url" className={field} value={v.url} onChange={(e) => setV({ ...v, url: e.target.value })} /></Labelled>
+        <Labelled id="link-description" label="Description (optional)"><textarea id="link-description" rows={2} className={`${field} py-2`} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} /></Labelled>
+        {failure && <p role="alert" className="text-sm font-semibold text-red-700">{failure}</p>}
+        {done && <p role="status" className="text-sm font-semibold text-emerald-700">{done}</p>}
+        <Button type="submit" busy={create.isPending}>{create.isPending ? 'Saving…' : 'Add link'}</Button>
+      </form>
+      <div className="mt-4">
+        <Unavailable title="Uploading files is not available yet">
+          The platform checks file type, extension and size (PDF, Word, slides, images, audio, video; up to 50 MB for documents and 15 MB for images), but no file storage service is connected, so a file cannot be saved. Nothing is uploaded from this page so that no half-created material is left behind. Web links work.
+        </Unavailable>
+      </div>
     </Card>
   );
 }

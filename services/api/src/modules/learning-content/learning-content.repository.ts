@@ -422,23 +422,26 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
       isRequired: boolean;
     }>,
   ): Promise<LessonContentBlockRecord[]> {
-    await this.prisma.lessonContentBlock.deleteMany({ where: { lessonId } });
-    if (blocks.length === 0) return [];
-
-    const created = await Promise.all(
-      blocks.map((block) =>
-        this.prisma.lessonContentBlock.create({
-          data: {
-            lessonId,
-            blockType: block.blockType,
-            title: block.title ?? null,
-            contentPayload: block.contentPayload as object,
-            sequenceNumber: block.sequenceNumber,
-            isRequired: block.isRequired,
-          },
-        }),
-      ),
-    );
+    // One transaction: if any new block is refused, the lesson keeps the content it had.
+    const created = await this.prisma.$transaction(async (tx) => {
+      await tx.lessonContentBlock.deleteMany({ where: { lessonId } });
+      const rows = [];
+      for (const block of blocks) {
+        rows.push(
+          await tx.lessonContentBlock.create({
+            data: {
+              lessonId,
+              blockType: block.blockType,
+              title: block.title ?? null,
+              contentPayload: block.contentPayload as object,
+              sequenceNumber: block.sequenceNumber,
+              isRequired: block.isRequired,
+            },
+          }),
+        );
+      }
+      return rows;
+    });
     return created.map((b) => this.mapBlock(b));
   }
 

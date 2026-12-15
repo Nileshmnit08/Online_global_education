@@ -148,7 +148,7 @@ test('courses switch between grid and list', async ({ page }) => {
   await expect(list).toHaveClass(/lg:grid-cols-2/);
   await main(page).getByRole('button', { name: 'List', exact: true }).click();
   await expect(list).not.toHaveClass(/lg:grid-cols-2/);
-  await expect(list.getByRole('link', { name: /Manage course/ })).toHaveAttribute('href', '/tutor/courses/c1/curriculum');
+  await expect(list.getByRole('link', { name: /Manage Content/})).toHaveAttribute('href', '/tutor/courses/c1/curriculum');
 });
 
 test('the page fits a 390px screen', async ({ page }) => {

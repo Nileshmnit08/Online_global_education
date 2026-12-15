@@ -14,7 +14,7 @@ export class TutorWorkspaceService {
     const [courses, enrolments, versions] = await Promise.all([
       this.prisma.course.findMany({
         where: { id: { in: ids } },
-        select: { id: true, title: true, status: true, updatedAt: true, estimatedDurationHours: true },
+        select: { id: true, title: true, status: true, updatedAt: true, estimatedDurationHours: true, subjectId: true },
         orderBy: { title: 'asc' },
       }),
       this.prisma.studentCourseEnrolment.findMany({
@@ -43,8 +43,32 @@ export class TutorWorkspaceService {
         ),
       ),
     );
+    // Content completion is judged on the version the tutor is working on: the newest one that is not archived.
+    const working = new Map(ids.map((id) => [id, versions.find((v) => v.courseId === id && v.status !== 'ARCHIVED')]));
+    const progress = new Map(
+      await Promise.all(
+        [...working].map(async ([courseId, v]) => {
+          if (!v) return [courseId, { modules: 0, lessons: 0, withContent: 0, status: null as string | null }] as const;
+          const where = { module: { courseVersionId: v.id } };
+          const [modules, lessons, withContent] = await Promise.all([
+            this.prisma.courseModule.count({ where: { courseVersionId: v.id } }),
+            this.prisma.courseLesson.count({ where }),
+            this.prisma.courseLesson.count({ where: { ...where, OR: [{ contentBlocks: { some: {} } }, { resourceLinks: { some: {} } }] } }),
+          ]);
+          return [courseId, { modules, lessons, withContent, status: v.status as string | null }] as const;
+        }),
+      ),
+    );
+    const subjects = new Map(
+      (await this.prisma.subject.findMany({ where: { id: { in: courses.map((c) => c.subjectId).filter((s): s is string => !!s) } }, select: { id: true, name: true } })).map((s) => [s.id, s.name]),
+    );
     return courses.map((c) => ({
       courseId: c.id,
+      subjectName: (c.subjectId && subjects.get(c.subjectId)) || null,
+      moduleCount: progress.get(c.id)?.modules ?? 0,
+      workingVersionStatus: progress.get(c.id)?.status ?? null,
+      contentLessons: progress.get(c.id)?.lessons ?? 0,
+      lessonsWithContent: progress.get(c.id)?.withContent ?? 0,
       title: c.title,
       status: c.status,
       updatedAt: c.updatedAt,

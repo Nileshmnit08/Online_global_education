@@ -9,18 +9,18 @@ export type LessonType =
   | 'PRACTICE'
   | 'MIXED';
 
+/** Exactly the block types the database CHECK constraint (migration 0024) accepts. */
 export type ContentBlockType =
   | 'TEXT'
-  | 'RICH_TEXT'
   | 'VIDEO'
   | 'AUDIO'
+  | 'PDF'
   | 'DOCUMENT'
+  | 'PRESENTATION'
   | 'IMAGE'
-  | 'CODE'
-  | 'FORMULA'
-  | 'LINK'
-  | 'CALLOUT'
-  | 'ACTIVITY_REFERENCE';
+  | 'EXTERNAL_LINK'
+  | 'DOWNLOADABLE'
+  | 'INTERACTIVE';
 
 export type ResourceType =
   | 'VIDEO'

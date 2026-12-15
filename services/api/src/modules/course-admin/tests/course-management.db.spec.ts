@@ -186,6 +186,9 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     await call(null, 'get', `/courses/${courseId}`).expect(403);
     await data('admin', 'post', `/content/${versionId}/reject`, { reviewNotes: 'Add more detail.' });
     await data('tutorA', 'post', `/content/${versionId}/submit-review`, { contentType: 'VERSION' });
+    // EDU-COURSE-003: publishing no longer answers a pending review; the reviewer approves first.
+    await call('admin', 'post', `/admin/courses/${courseId}/publish`).expect(409);
+    await data('admin', 'post', `/content/${versionId}/approve`, { reviewNotes: 'Approved.' });
     await data('admin', 'post', `/admin/courses/${courseId}/publish`);
     expect(await prisma.contentPublicationReview.count({ where: { contentId: versionId, decision: 'IN_REVIEW' } })).toBe(0);
   });

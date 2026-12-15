@@ -1,12 +1,13 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../../database/prisma.service';
-import { PENDING_IN_DATABASE } from '../learning-content/review-decision';
+import { fromStoredDecision, PENDING_IN_DATABASE } from '../learning-content/review-decision';
 import { tutorCourseIds } from '../learning-content/tutor-course-access';
 import { readinessIssues } from './course-readiness';
 import { CreateTutorCourseDto, SubmitTutorCourseDto } from './dto/tutor-courses.dto';
@@ -131,7 +132,8 @@ export class TutorCoursesService {
         const unit = await tx.academicUnit.create({
           data: {
             courseId: course.id,
-            unitType: 'OUTCOMES',
+            // The academic_units CHECK constraint (migration 0008) allows CHAPTER, MODULE, TOPIC and SUBTOPIC only.
+            unitType: 'CHAPTER',
             unitName: 'Course Learning Outcomes',
             sequenceOrder: 1,
             status: 'DRAFT',
@@ -155,17 +157,21 @@ export class TutorCoursesService {
           const m = dto.modules[mIdx];
           const mod = await tx.courseModule.create({
             data: {
+              // Same shape as LearningContentService.createModule, so the existing edit/review routes can find it.
+              courseId: course.id,
               courseVersionId: version.id,
               title: m.title.trim(),
               description: m.description?.trim() ?? null,
               sequenceOrder: mIdx + 1,
+              sequenceNumber: mIdx + 1,
               status: 'DRAFT',
+              createdBy: userId,
             },
           });
           if (m.lessons?.length) {
             for (let lIdx = 0; lIdx < m.lessons.length; lIdx++) {
               const l = m.lessons[lIdx];
-              await tx.courseLesson.create({
+              const lesson = await tx.courseLesson.create({
                 data: {
                   moduleId: mod.id,
                   title: l.title.trim(),
@@ -177,6 +183,13 @@ export class TutorCoursesService {
                   status: 'DRAFT',
                 },
               });
+              // The text the tutor wrote for the lesson is its content; without it the readiness check refuses the lesson.
+              const text = l.summary?.trim();
+              if (text) {
+                await tx.lessonContentBlock.create({
+                  data: { lessonId: lesson.id, blockType: 'TEXT', title: l.title.trim(), contentPayload: { text }, sequenceNumber: 1 },
+                });
+              }
             }
           }
         }
@@ -199,6 +212,28 @@ export class TutorCoursesService {
         status: course.status,
       };
     });
+  }
+
+  /**
+   * What the tutor needs to know about their course's review. CHANGES_REQUESTED is derived, not stored:
+   * the latest version is back to DRAFT and its most recent review was rejected.
+   */
+  async reviewStatus(userId: string, courseId: string) {
+    const owned = await tutorCourseIds(this.prisma, userId, courseId);
+    if (!owned.includes(courseId)) {
+      throw new ForbiddenException('You are not authorized to view this course.');
+    }
+    const version = await this.prisma.courseVersion.findFirst({ where: { courseId }, orderBy: { versionNumber: 'desc' } });
+    if (!version) throw new NotFoundException('Course not found.');
+    const reviews = await this.prisma.contentPublicationReview.findMany({
+      where: { contentId: version.id },
+      orderBy: { submittedAt: 'desc' },
+      select: { id: true, decision: true, reviewNotes: true, submittedAt: true, reviewedAt: true },
+    });
+    const shown = reviews.map((r) => ({ ...r, decision: fromStoredDecision(r.decision) }));
+    const lifecycleStatus =
+      version.status === 'DRAFT' && shown[0]?.decision === 'REJECTED' ? 'CHANGES_REQUESTED' : version.status;
+    return { courseId, versionId: version.id, versionStatus: version.status, lifecycleStatus, reviews: shown };
   }
 
   async submitForApproval(userId: string, courseId: string, dto: SubmitTutorCourseDto) {
@@ -233,6 +268,9 @@ export class TutorCoursesService {
     if (!course) throw new NotFoundException('Course not found.');
     const latestVersion = course.versions[0];
     if (!latestVersion) throw new BadRequestException('Course has no draft version to submit.');
+    if (latestVersion.status !== 'DRAFT') {
+      throw new ConflictException(`This course version is ${latestVersion.status} and cannot be submitted again.`);
+    }
 
     const issues = readinessIssues({
       title: course.title,

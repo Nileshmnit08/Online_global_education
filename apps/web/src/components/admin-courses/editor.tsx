@@ -31,6 +31,9 @@ export function NewCourse() {
 function Publication({ course }: { course: AdminCourse }) {
   const change = useCourseChange();
   const run = (action: string) => change.mutate({ path: `/admin/courses/${course.id}/${action}` });
+  const [notes, setNotes] = useState('');
+  const inReview = course.version?.status === 'IN_REVIEW';
+  const approved = course.version?.status === 'APPROVED';
   const newDraft = course.status === 'PUBLISHED' && course.version?.status !== 'PUBLISHED';
   const lessons = course.modules.flatMap((m) => m.lessons);
   const required = lessons.filter((l) => l.isMandatory !== false).length;
@@ -47,8 +50,26 @@ function Publication({ course }: { course: AdminCourse }) {
       {lessons.length > 0 && (
         <p className="mb-3 text-sm text-slate-600">To complete the course a learner finishes its {required} required {required === 1 ? 'lesson' : 'lessons'} (of {lessons.length}).</p>
       )}
+      {inReview && (
+        <div className="mb-3 space-y-2 rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900" data-testid="review-panel">
+          <p className="font-semibold">Waiting for your review</p>
+          <p>Approving does not publish the course. Publishing is a separate step.</p>
+          <label className="block font-medium">Feedback for the tutor
+            <textarea className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 font-normal" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Required when requesting changes" />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <ConfirmButton variant="accent" label="Approve" question="Approve this course?" busy={change.isPending}
+              onConfirm={() => change.mutate({ path: `/content/${course.version!.id}/approve`, body: { reviewNotes: notes.trim() || undefined } })} />
+            <Button variant="outline" busy={change.isPending} disabled={!notes.trim()}
+              onClick={() => change.mutate({ path: `/content/${course.version!.id}/reject`, body: { reviewNotes: notes.trim() } })}>
+              Request changes
+            </Button>
+          </div>
+        </div>
+      )}
+      {approved && <p className="mb-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="approved-note">Approved. It is not visible to students until you publish it.</p>}
       <div className="flex flex-wrap items-center gap-2">
-        {(course.status === 'DRAFT' || newDraft) && course.issues.length === 0 && (
+        {(course.status === 'DRAFT' || newDraft) && !inReview && course.issues.length === 0 && (
           <ConfirmButton variant="accent" label={newDraft ? 'Publish changes' : 'Publish'} question="Make this public?" busy={change.isPending} onConfirm={() => run('publish')} />
         )}
         {course.status === 'PUBLISHED' && <ConfirmButton label="Unpublish" question="Hide from the public?" busy={change.isPending} onConfirm={() => run('unpublish')} />}

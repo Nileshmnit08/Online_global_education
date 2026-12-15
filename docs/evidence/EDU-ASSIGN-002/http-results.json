@@ -1,0 +1,538 @@
+{
+  "run": "tamxok3qmr",
+  "rows": [
+    {
+      "check": "anonymous",
+      "method": "GET",
+      "path": "/tutors/me/assignments/overview",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "error": "Unauthorized"
+    },
+    {
+      "check": "student role",
+      "method": "GET",
+      "path": "/tutors/me/assignments/overview",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "anonymous",
+      "method": "GET",
+      "path": "/tutors/me/assignments/options",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "error": "Unauthorized"
+    },
+    {
+      "check": "student role",
+      "method": "GET",
+      "path": "/tutors/me/assignments/options",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "anonymous",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "error": "Unauthorized"
+    },
+    {
+      "check": "student role",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "malformed courseId",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students?courseId=not-a-uuid",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "error": "Validation failed (uuid is expected)"
+    },
+    {
+      "check": "sql-ish search",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students?courseId=:id&search='%20OR%201%3D1%20--",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "very long search",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students?search=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "options A",
+      "method": "GET",
+      "path": "/tutors/me/assignments/options",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "options B",
+      "method": "GET",
+      "path": "/tutors/me/assignments/options",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "eligible math",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "eligible all",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "search",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students?courseId=:id&search=rahul",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "foreign course",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not assigned to this course."
+    },
+    {
+      "check": "nonexistent course",
+      "method": "GET",
+      "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not assigned to this course."
+    },
+    {
+      "check": "A creates in B course",
+      "method": "POST",
+      "path": "/assignments",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not assigned to manage assignments for this course."
+    },
+    {
+      "check": "A targets Foreign",
+      "method": "POST",
+      "path": "/assignments",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Assignments can only be set for students of their course."
+    },
+    {
+      "check": "A targets Priya in Math",
+      "method": "POST",
+      "path": "/assignments",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Assignments can only be set for students of their course."
+    },
+    {
+      "check": "B creates in A course",
+      "method": "POST",
+      "path": "/assignments",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not assigned to manage assignments for this course."
+    },
+    {
+      "check": "student creates",
+      "method": "POST",
+      "path": "/assignments",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "anonymous creates",
+      "method": "POST",
+      "path": "/assignments",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "error": "Unauthorized"
+    },
+    {
+      "check": "create",
+      "method": "POST",
+      "path": "/assignments",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "check": "draft hidden from Rahul",
+      "method": "GET",
+      "path": "/students/me/assignments/:id",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "error": "Published assignment 0034b240-8da6-4a5e-844b-5a60ccafc162 not found."
+    },
+    {
+      "check": "publish",
+      "method": "POST",
+      "path": "/assignments/:id/publish",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "check": "overview A",
+      "method": "GET",
+      "path": "/tutors/me/assignments/overview",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "overview B",
+      "method": "GET",
+      "path": "/tutors/me/assignments/overview",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "student list",
+      "method": "GET",
+      "path": "/students/me/assignments",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "student list",
+      "method": "GET",
+      "path": "/students/me/assignments",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "unrelated student list",
+      "method": "GET",
+      "path": "/students/me/assignments",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "unrelated student detail",
+      "method": "GET",
+      "path": "/students/me/assignments/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "This assignment is not assigned to you."
+    },
+    {
+      "check": "unrelated student list",
+      "method": "GET",
+      "path": "/students/me/assignments",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "unrelated student detail",
+      "method": "GET",
+      "path": "/students/me/assignments/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "This assignment is not assigned to you."
+    },
+    {
+      "check": "Rahul reads Amit submission",
+      "method": "GET",
+      "path": "/assignments/submissions/:id/status",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Cross-student submission access is denied."
+    },
+    {
+      "check": "Amit edits Rahul submission",
+      "method": "PATCH",
+      "path": "/assignments/submissions/:id",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You can only edit your own submission draft."
+    },
+    {
+      "check": "Amit resubmits Rahul submission",
+      "method": "POST",
+      "path": "/assignments/submissions/:id/resubmit",
+      "expected": "403|404",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You can only resubmit your own assignment."
+    },
+    {
+      "check": "student evaluates self",
+      "method": "POST",
+      "path": "/assignments/submissions/:id/evaluate",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "Tutor B evaluates",
+      "method": "POST",
+      "path": "/assignments/submissions/:id/evaluate",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not authorized to manage or grade this assignment."
+    },
+    {
+      "check": "anonymous evaluates",
+      "method": "POST",
+      "path": "/assignments/submissions/:id/evaluate",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "error": "Unauthorized"
+    },
+    {
+      "check": "Tutor B reads assignment",
+      "method": "GET",
+      "path": "/assignments/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not authorized to manage or grade this assignment."
+    },
+    {
+      "check": "Tutor B lists submissions",
+      "method": "GET",
+      "path": "/assignments/:id/submissions",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not authorized to manage or grade this assignment."
+    },
+    {
+      "check": "Tutor B edits",
+      "method": "PATCH",
+      "path": "/assignments/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not authorized to manage or grade this assignment."
+    },
+    {
+      "check": "Tutor B cancels",
+      "method": "POST",
+      "path": "/assignments/:id/cancel",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "You are not authorized to manage or grade this assignment."
+    },
+    {
+      "check": "student reads tutor detail",
+      "method": "GET",
+      "path": "/assignments/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "student lists all submissions",
+      "method": "GET",
+      "path": "/assignments/:id/submissions",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "student cancels",
+      "method": "POST",
+      "path": "/assignments/:id/cancel",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "over max",
+      "method": "POST",
+      "path": "/assignments/submissions/:id/evaluate",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "error": "marksObtained (101) cannot exceed maximumMarks (100)."
+    },
+    {
+      "check": "evaluate Rahul",
+      "method": "POST",
+      "path": "/assignments/submissions/:id/evaluate",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "check": "evaluate Amit",
+      "method": "POST",
+      "path": "/assignments/submissions/:id/evaluate",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "check": "Rahul status",
+      "method": "GET",
+      "path": "/assignments/submissions/:id/status",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "Amit detail",
+      "method": "GET",
+      "path": "/students/me/assignments/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "Rahul edits graded",
+      "method": "PATCH",
+      "path": "/assignments/submissions/:id",
+      "expected": "400|403|409",
+      "actual": 400,
+      "result": "PASS",
+      "error": "Validation failed"
+    },
+    {
+      "check": "unlinked parent",
+      "method": "GET",
+      "path": "/parents/me/children/:id/assignments",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Active verified guardian relationship required"
+    },
+    {
+      "check": "linked, default permissions",
+      "method": "GET",
+      "path": "/parents/me/children/:id/assignments",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Missing required guardian permission: VIEW_ASSIGNMENTS"
+    },
+    {
+      "check": "granted",
+      "method": "GET",
+      "path": "/parents/me/children/:id/assignments",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "parent reads Amit's work",
+      "method": "GET",
+      "path": "/parents/me/children/:id/assignments",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Active verified guardian relationship required"
+    },
+    {
+      "check": "parent cannot grade",
+      "method": "POST",
+      "path": "/assignments/submissions/:id/evaluate",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "error": "Insufficient role permissions"
+    },
+    {
+      "check": "after restart: detail",
+      "method": "GET",
+      "path": "/assignments/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "after restart: submissions",
+      "method": "GET",
+      "path": "/assignments/:id/submissions",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "after restart: Rahul graded",
+      "method": "GET",
+      "path": "/assignments/submissions/:id/status",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "after restart: Amit graded",
+      "method": "GET",
+      "path": "/assignments/submissions/:id/status",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "check": "cancel",
+      "method": "POST",
+      "path": "/assignments/:id/cancel",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    }
+  ]
+}

@@ -1,13 +1,15 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, BookOpen, CheckCircle2, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Problem } from '@/components/admin-courses/shared';
 import { useApi } from '@/components/query';
 import { Button, buttonClass, Card, cx, ErrorState, LoadingState } from '@/components/ui';
 import { api } from '@/lib/api';
+import { AiAssistant } from './ai/assistant';
+import type { DraftModule } from './ai/helpers';
 
 interface ExpertiseItem {
   id: string;
@@ -27,8 +29,6 @@ interface TutorCourseOptions {
   languages: string[];
 }
 
-interface DraftLesson { title: string; summary: string; durationMinutes: number }
-interface DraftModule { title: string; description: string; lessons: DraftLesson[] }
 
 const STEPS = [
   '1. Select Expertise',
@@ -38,17 +38,6 @@ const STEPS = [
   '5. Teaching Resources',
   '6. Assessments',
   '7. Preview & Save',
-] as const;
-
-const AI_ACTIONS = [
-  'Generate Course Description',
-  'Suggest Learning Outcomes',
-  'Generate Curriculum',
-  'Suggest Modules',
-  'Generate Lesson Outlines',
-  'Generate Quiz Questions',
-  'Review Course Quality',
-  'Suggest Missing Topics',
 ] as const;
 
 const inputCls = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm';
@@ -69,7 +58,7 @@ export function TutorCourseBuilder() {
   const [modules, setModules] = useState<DraftModule[]>([
     { title: 'Module 1: Foundations', description: '', lessons: [{ title: 'Introduction & Overview', summary: '', durationMinutes: 20 }] },
   ]);
-  const [aiNotice, setAiNotice] = useState('');
+  const [questionSets, setQuestionSets] = useState<string[]>([]);
   const [savedCourse, setSavedCourse] = useState<{ courseId: string; status: string } | null>(null);
   const [submittedMessage, setSubmittedMessage] = useState('');
 
@@ -312,6 +301,14 @@ export function TutorCourseBuilder() {
                             value={les.durationMinutes}
                             onChange={(e) => setModules(modules.map((m, i) => (i === mIdx ? { ...m, lessons: m.lessons.map((l, j) => (j === lIdx ? { ...l, durationMinutes: Number(e.target.value) || 10 } : l)) } : m)))}
                           />
+                          <textarea
+                            aria-label={`Lesson ${lIdx + 1} content`}
+                            placeholder="What this lesson teaches (required before you can submit)"
+                            rows={2}
+                            className="col-span-full rounded-lg border border-slate-300 bg-white p-2 text-sm"
+                            value={les.summary}
+                            onChange={(e) => setModules(modules.map((m, i) => (i === mIdx ? { ...m, lessons: m.lessons.map((l, j) => (j === lIdx ? { ...l, summary: e.target.value } : l)) } : m)))}
+                          />
                           {mod.lessons.length > 1 && (
                             <Button variant="outline" aria-label="Delete lesson" onClick={() => setModules(modules.map((m, i) => (i === mIdx ? { ...m, lessons: m.lessons.filter((_, j) => j !== lIdx) } : m)))}>
                               <Trash2 className="size-4" />
@@ -350,6 +347,16 @@ export function TutorCourseBuilder() {
               <p className="text-sm text-slate-700">
                 Quizzes, assignments, and practice questions use the existing Assessment & Assignment modules once your draft course is saved.
               </p>
+              {questionSets.length > 0 && (
+                <div className="mt-3 space-y-2" data-testid="question-drafts">
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
+                    Practice questions you accepted from the AI assistant. They are kept here for your review and are <strong>not saved</strong> with the course. Copy what you want to use into the Assessment module.
+                  </p>
+                  {questionSets.map((q, i) => (
+                    <pre key={i} className="whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">{q}</pre>
+                  ))}
+                </div>
+              )}
             </Card>
           )}
 
@@ -395,25 +402,24 @@ export function TutorCourseBuilder() {
         </div>
 
         <aside aria-label="AI Course Assistant">
-          <Card title="AI Course Assistant" action={<Sparkles className="size-4 text-(--accent)" aria-hidden />}>
-            <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
-              AI provider is not configured in this environment. Suggestions require an approved server-side AI provider; AI never saves, submits, approves, or publishes automatically.
-            </p>
-            <div className="space-y-1.5">
-              {AI_ACTIONS.map((action) => (
-                <button
-                  key={action}
-                  type="button"
-                  onClick={() => setAiNotice(`"${action}" is unavailable until an approved server-side AI provider is configured.`)}
-                  className="flex min-h-10 w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-start text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  <BookOpen className="size-3.5 shrink-0 text-(--accent)" aria-hidden />
-                  <span>{action}</span>
-                </button>
-              ))}
-            </div>
-            {aiNotice && <p role="status" className="mt-3 text-xs text-slate-600">{aiNotice}</p>}
-          </Card>
+          <AiAssistant
+            subjectId={selectedExpertise?.subjectId ?? null}
+            subjectName={selectedExpertise?.subjectName ?? ''}
+            educationLevelId={educationLevelId || selectedExpertise?.educationLevelId || undefined}
+            educationLevelName={options.data.educationLevels.find((l) => l.id === (educationLevelId || selectedExpertise?.educationLevelId))?.name}
+            title={title}
+            description={description}
+            difficultyLevel={difficultyLevel}
+            durationHours={estimatedDurationHours}
+            languageCode={languageCode}
+            outcomes={outcomes}
+            modules={modules}
+            setDescription={setDescription}
+            setDurationHours={setEstimatedDurationHours}
+            setOutcomes={(v) => setOutcomes(v.length ? v : [''])}
+            setModules={setModules}
+            onQuestions={(text) => setQuestionSets((prev) => [...prev, text])}
+          />
         </aside>
       </div>
     </div>

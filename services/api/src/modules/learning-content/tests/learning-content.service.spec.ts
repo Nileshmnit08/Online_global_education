@@ -104,7 +104,7 @@ describe('EDU-031: LearningContentService Unit Tests', () => {
         durationMinutes: 20,
         contentBlocks: [
           {
-            blockType: 'RICH_TEXT',
+            blockType: 'TEXT',
             title: 'Intro',
             sequenceNumber: 1,
             contentPayload: { html: '<p>Rumen overview</p><script>alert(1)</script>' },
