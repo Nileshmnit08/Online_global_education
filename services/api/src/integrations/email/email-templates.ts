@@ -65,20 +65,31 @@ export function renderVerificationReminderEmail(ctx: EmailTemplateContext) {
 
 export function renderPasswordResetRequestEmail(ctx: EmailTemplateContext) {
   const expiry = ctx.expiryMinutes ?? 15;
-  const subject = `Reset your password — ${ctx.platformName}`;
+  const brand = ctx.platformName === 'Global Education Platform' ? 'Global Online Education' : ctx.platformName;
+  const subject = `Reset Your ${brand} Password`;
   const htmlBody = `
 <!DOCTYPE html>
 <html lang="${ctx.language}">
 <body style="font-family: Arial, sans-serif; background: #f6f8fb; padding: 24px; color: #1f2937;">
   <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 32px;">
-    <h2 style="color: ${ctx.brandPrimaryColor}; margin-top: 0;">Password reset request</h2>
-    <p>We received a request to reset your ${ctx.platformName} password${ctx.deviceInfo ? ` from ${ctx.deviceInfo}` : ''}. This link expires in ${expiry} minutes.</p>
-    <p><a href="${ctx.resetUrl}" style="display:inline-block;padding:12px 20px;background:${ctx.brandPrimaryColor};color:#fff;text-decoration:none;border-radius:6px;">Reset Password</a></p>
-    <p style="font-size: 12px; color: #6b7280;">If you did not request this, contact ${ctx.supportEmail ?? 'support'}.</p>
+    <p style="margin: 0 0 8px; font-size: 12px; font-weight: bold; letter-spacing: 0.04em; text-transform: uppercase; color: ${ctx.brandPrimaryColor};">${brand}</p>
+    <h2 style="color: ${ctx.brandPrimaryColor}; margin-top: 0;">Reset Your Password</h2>
+    <p>We received a request to reset your ${brand} account password${ctx.deviceInfo ? ` (${ctx.deviceInfo})` : ''}.</p>
+    <p>Click the button below to securely choose a new password.</p>
+    <p><a href="${ctx.resetUrl}" style="display:inline-block;padding:12px 20px;background:${ctx.brandPrimaryColor};color:#fff;text-decoration:none;border-radius:6px;font-weight:bold;">Reset My Password</a></p>
+    <p style="font-size: 13px; color: #374151;">This link works once and expires in ${expiry} minutes.</p>
+    <p style="font-size: 12px; color: #6b7280;">If you did not request this change, you can safely ignore this email. Your existing password will remain unchanged.</p>
   </div>
 </body>
 </html>`.trim();
-  const textBody = `Reset your ${ctx.platformName} password: ${ctx.resetUrl} (expires in ${expiry} minutes).`;
+  const textBody = [
+    `${brand} — Reset Your Password`,
+    '',
+    `We received a request to reset your ${brand} account password.`,
+    `Reset My Password: ${ctx.resetUrl}`,
+    `This link works once and expires in ${expiry} minutes.`,
+    'If you did not request this change, you can safely ignore this email.',
+  ].join('\n');
   return { subject, htmlBody, textBody };
 }
 

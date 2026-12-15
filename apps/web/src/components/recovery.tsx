@@ -17,7 +17,9 @@ export function Recovery() {
     sending: r('sending'), continue: r('continue'), back: r('back'), checkEmail: r('checkEmail'), checkEmailText: r('checkEmailText'),
     resendIn: (seconds) => t('auth.recovery.resendIn', { seconds }), resendEmail: r('resendEmail'), otpTitle: r('otpTitle'),
     otpPlaceholder: r('otpPlaceholder'), verifying: r('verifying'), verifyOtp: r('verifyOtp'),
-    resendOtpIn: (seconds) => t('auth.recovery.resendOtpIn', { seconds }), resendOtp: r('resendOtp'), resetTitle: r('resetTitle'),
+    resendOtpIn: (seconds) => t('auth.recovery.resendOtpIn', { seconds }), resendOtp: r('resendOtp'),
+    validatingToken: r('validatingToken'), invalidTokenTitle: r('invalidTokenTitle'), invalidTokenText: r('invalidTokenText'),
+    requestNewLink: r('requestNewLink'), resetTitle: r('resetTitle'),
     resetHint: r('resetHint'), newPassword: r('newPassword'), confirmPassword: r('confirmPassword'), showPassword: r('showPassword'),
     updating: r('updating'), update: r('update'), tooShort: r('tooShort'), mismatch: r('mismatch'), successTitle: r('successTitle'),
     successText: r('successText'), returnToLogin: r('returnToLogin'), startFailed: r('startFailed'), otpFailed: r('otpFailed'), resetFailed: r('resetFailed'),
@@ -28,10 +30,11 @@ export function Recovery() {
         text={text}
         initialToken={token}
         onRequestForgot={async (identifier) => {
-          if (identifier.includes('@')) await post('/identity/password/forgot', { identifier });
+          if (identifier.includes('@')) await post('/identity/password/forgot', { identifier, language: t.locale });
           else await post('/identity/password/recovery/otp/send', { mobileNumber: identifier });
         }}
         onVerifyOtp={(mobileNumber, otp) => post<{ resetToken: string }>('/identity/password/recovery/otp/verify', { mobileNumber, otp })}
+        onValidateToken={(resetToken) => post<{ valid: boolean }>('/identity/password/reset/validate', { token: resetToken })}
         onResetPassword={async (resetToken, newPassword, confirmPassword) => {
           await post('/identity/password/reset', { token: resetToken, newPassword, confirmPassword });
         }}

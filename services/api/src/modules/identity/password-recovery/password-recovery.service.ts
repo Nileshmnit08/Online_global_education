@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Inject,
   Injectable,
+  Logger,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'crypto';
@@ -50,6 +51,8 @@ const GENERIC_ACK: GenericRecoveryAckView = {
 
 @Injectable()
 export class PasswordRecoveryService {
+  private readonly logger = new Logger(PasswordRecoveryService.name);
+
   constructor(
     @Inject(PASSWORD_RECOVERY_REPOSITORY)
     private readonly recoveryRepo: IPasswordRecoveryRepository,
@@ -112,7 +115,7 @@ export class PasswordRecoveryService {
         1,
         Math.round(this.recoveryPolicy.resetExpirySeconds / 60),
       );
-      await this.emailService.sendPasswordResetEmail(
+      const sendResult = await this.emailService.sendPasswordResetEmail(
         normEmail,
         resetUrl,
         expiryMinutes,
@@ -120,12 +123,24 @@ export class PasswordRecoveryService {
         dto.language ?? 'en',
       );
 
-      await this.recoveryRepo.recordSecurityEvent({
-        userId: user.id,
-        eventType: 'PASSWORD_RESET_REQUESTED',
-        ipAddress: meta.ipAddress,
-        userAgent: meta.userAgent,
-      });
+      if (sendResult.status === 'FAILED') {
+        this.logger.error(
+          `Password reset email failed via ${sendResult.provider}: ${sendResult.errorMessage ?? 'unknown error'}`,
+        );
+        await this.recoveryRepo.recordSecurityEvent({
+          userId: user.id,
+          eventType: 'PASSWORD_RESET_DELIVERY_FAILED',
+          ipAddress: meta.ipAddress,
+          userAgent: meta.userAgent,
+        });
+      } else {
+        await this.recoveryRepo.recordSecurityEvent({
+          userId: user.id,
+          eventType: 'PASSWORD_RESET_REQUESTED',
+          ipAddress: meta.ipAddress,
+          userAgent: meta.userAgent,
+        });
+      }
       return GENERIC_ACK;
     }
 
