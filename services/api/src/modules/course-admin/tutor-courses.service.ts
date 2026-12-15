@@ -45,7 +45,15 @@ export class TutorCoursesService {
     const subjectMap = new Map(subjects.map((s) => [s.id, s]));
     const levelMap = new Map(levels.map((l) => [l.id, l]));
 
-    const expertise = (profile?.subjectExpertise ?? []).map((e) => ({
+    // Creating a course adds an expertise row linked to it, so a tutor with many courses has many rows for the same
+    // subject. The builder needs each subject and level once: keep the declared row (not linked to a course) if there is one.
+    const declared = new Map<string, NonNullable<typeof profile>['subjectExpertise'][number]>();
+    for (const e of profile?.subjectExpertise ?? []) {
+      const key = `${e.subjectId}:${e.educationLevelId ?? ''}`;
+      const kept = declared.get(key);
+      if (!kept || (kept.courseId !== null && e.courseId === null)) declared.set(key, e);
+    }
+    const expertise = [...declared.values()].map((e) => ({
       id: e.id,
       subjectId: e.subjectId,
       subjectName: subjectMap.get(e.subjectId)?.name ?? 'Subject',

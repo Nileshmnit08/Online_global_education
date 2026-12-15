@@ -11,10 +11,15 @@ export class TutorWorkspaceService {
 
   async courses(tutorUserId: string) {
     const ids = await tutorCourseIds(this.prisma, tutorUserId);
+    // A fixed number of queries however many courses the tutor has: this runs on every tutor page, against a
+    // database that may be a network hop away, so one query per course (as it used to be) adds up quickly.
     const [courses, enrolments, versions] = await Promise.all([
       this.prisma.course.findMany({
         where: { id: { in: ids } },
-        select: { id: true, title: true, status: true, updatedAt: true, estimatedDurationHours: true, subjectId: true },
+        select: {
+          id: true, title: true, status: true, updatedAt: true, estimatedDurationHours: true, description: true, difficultyLevel: true,
+          subject: { select: { name: true } }, educationLevel: { select: { name: true } },
+        },
         orderBy: { title: 'asc' },
       }),
       this.prisma.studentCourseEnrolment.findMany({
@@ -28,56 +33,64 @@ export class TutorWorkspaceService {
         orderBy: { versionNumber: 'desc' },
       }),
     ]);
-    // Lessons of the published version; for a course not yet published, of its newest version.
-    const shown = new Map(
-      ids.map((id) => {
-        const own = versions.filter((v) => v.courseId === id);
-        return [id, (own.find((v) => v.status === 'PUBLISHED') ?? own[0])?.id];
-      }),
-    );
-    const lessonCounts = new Map(
-      await Promise.all(
-        [...shown].map(
-          async ([courseId, versionId]) =>
-            [courseId, versionId ? await this.prisma.courseLesson.count({ where: { module: { courseVersionId: versionId } } }) : 0] as const,
-        ),
-      ),
-    );
+    // Lessons shown: the published version, or for a course not yet published its newest version.
     // Content completion is judged on the version the tutor is working on: the newest one that is not archived.
-    const working = new Map(ids.map((id) => [id, versions.find((v) => v.courseId === id && v.status !== 'ARCHIVED')]));
-    const progress = new Map(
-      await Promise.all(
-        [...working].map(async ([courseId, v]) => {
-          if (!v) return [courseId, { modules: 0, lessons: 0, withContent: 0, status: null as string | null }] as const;
-          const where = { module: { courseVersionId: v.id } };
-          const [modules, lessons, withContent] = await Promise.all([
-            this.prisma.courseModule.count({ where: { courseVersionId: v.id } }),
-            this.prisma.courseLesson.count({ where }),
-            this.prisma.courseLesson.count({ where: { ...where, OR: [{ contentBlocks: { some: {} } }, { resourceLinks: { some: {} } }] } }),
-          ]);
-          return [courseId, { modules, lessons, withContent, status: v.status as string | null }] as const;
-        }),
-      ),
-    );
-    const subjects = new Map(
-      (await this.prisma.subject.findMany({ where: { id: { in: courses.map((c) => c.subjectId).filter((s): s is string => !!s) } }, select: { id: true, name: true } })).map((s) => [s.id, s.name]),
-    );
-    return courses.map((c) => ({
-      courseId: c.id,
-      subjectName: (c.subjectId && subjects.get(c.subjectId)) || null,
-      moduleCount: progress.get(c.id)?.modules ?? 0,
-      workingVersionStatus: progress.get(c.id)?.status ?? null,
-      contentLessons: progress.get(c.id)?.lessons ?? 0,
-      lessonsWithContent: progress.get(c.id)?.withContent ?? 0,
-      title: c.title,
-      status: c.status,
-      updatedAt: c.updatedAt,
-      enrolledCount: enrolments.filter((e) => e.courseId === c.id).length,
-      lessonCount: lessonCounts.get(c.id) ?? 0,
-      estimatedDurationHours: Number(c.estimatedDurationHours),
-    }));
+    const shown = new Map<string, string | undefined>();
+    const working = new Map<string, { id: string; status: string } | undefined>();
+    for (const id of ids) {
+      const own = versions.filter((v) => v.courseId === id);
+      shown.set(id, (own.find((v) => v.status === 'PUBLISHED') ?? own[0])?.id);
+      working.set(id, own.find((v) => v.status !== 'ARCHIVED'));
+    }
+    const versionIds = [...new Set([...shown.values(), ...[...working.values()].map((v) => v?.id)].filter((v): v is string => !!v))];
+    const [lessons, moduleCounts] = versionIds.length
+      ? await Promise.all([
+          this.prisma.courseLesson.findMany({
+            where: { module: { courseVersionId: { in: versionIds } } },
+            select: { module: { select: { courseVersionId: true } }, _count: { select: { contentBlocks: true, resourceLinks: true } } },
+          }),
+          this.prisma.courseModule.groupBy({ by: ['courseVersionId'], where: { courseVersionId: { in: versionIds } }, _count: { _all: true } }),
+        ])
+      : [[], []];
+    const perVersion = new Map<string, { lessons: number; withContent: number; modules: number }>();
+    const stats = (versionId: string) => {
+      let s = perVersion.get(versionId);
+      if (!s) perVersion.set(versionId, (s = { lessons: 0, withContent: 0, modules: 0 }));
+      return s;
+    };
+    for (const l of lessons) {
+      if (!l.module.courseVersionId) continue;
+      const s = stats(l.module.courseVersionId);
+      s.lessons += 1;
+      if (l._count.contentBlocks > 0 || l._count.resourceLinks > 0) s.withContent += 1;
+    }
+    for (const m of moduleCounts) if (m.courseVersionId) stats(m.courseVersionId).modules = m._count._all;
+    const enrolledBy = new Map<string, number>();
+    for (const e of enrolments) enrolledBy.set(e.courseId, (enrolledBy.get(e.courseId) ?? 0) + 1);
+    return courses.map((c) => {
+      const w = working.get(c.id);
+      const ws = w ? stats(w.id) : null;
+      const shownId = shown.get(c.id);
+      return {
+        courseId: c.id,
+        // What a course card needs, so no page has to fetch each course separately.
+        subjectName: c.subject?.name ?? null,
+        educationLevelName: c.educationLevel?.name ?? null,
+        difficultyLevel: c.difficultyLevel,
+        shortDescription: c.description,
+        moduleCount: ws?.modules ?? 0,
+        workingVersionStatus: w?.status ?? null,
+        contentLessons: ws?.lessons ?? 0,
+        lessonsWithContent: ws?.withContent ?? 0,
+        title: c.title,
+        status: c.status,
+        updatedAt: c.updatedAt,
+        enrolledCount: enrolledBy.get(c.id) ?? 0,
+        lessonCount: shownId ? stats(shownId).lessons : 0,
+        estimatedDurationHours: Number(c.estimatedDurationHours),
+      };
+    });
   }
-
   /**
    * One row per student and course. Deliberately no email, phone or other profile data: the name, when they
    * enrolled and how far they are on this tutor's course.

@@ -39,19 +39,24 @@ export function useMany<T>(paths: string[]) {
 /** Name, enrolment date and progress of each student on each of the tutor's courses. */
 export const useTutorStudentRecords = () => useApi<TutorStudentRecord[]>(TUTOR_STUDENT_RECORDS);
 
+/** The card fields of a course, taken from the tutor's course list. */
+const listDetail = (c: TutorWorkspaceCourse | undefined): CourseDetail | null =>
+  c ? { id: c.courseId, courseName: c.title, shortDescription: c.shortDescription ?? null, subjectName: c.subjectName ?? null, educationLevelName: c.educationLevelName ?? null, difficultyLevel: c.difficultyLevel ?? null, status: c.status } : null;
+
 /** The courses the API says this tutor is assigned to (the same rule it enforces), with detail and learner counts. */
 export function useTutorCourses({ withLearners = true }: { withLearners?: boolean } = {}) {
   const list = useApi<TutorWorkspaceCourse[]>(TUTOR_COURSES);
   const ids = useMemo(() => (list.data ?? []).map((c) => c.courseId), [list.data]);
-  const details = useMany<CourseDetail>(ids.map((id) => `/courses/${id}`));
+  // The list already carries what a course card shows, so nothing fetches each course separately
+  // (that was one extra request, and about fifteen database queries, per course on every tutor page).
   const learners = useMany<CourseLearners>(withLearners ? ids.map((id) => `/analytics/tutors/me/courses/${id}`) : []);
-  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: details[i]?.data ?? null, learnerCount: learners[i]?.data?.learnerCount ?? null, updatedAt: list.data?.[i]?.updatedAt ?? null, lessonCount: list.data?.[i]?.lessonCount, durationHours: list.data?.[i]?.estimatedDurationHours, moduleCount: list.data?.[i]?.moduleCount, workingVersionStatus: list.data?.[i]?.workingVersionStatus, contentLessons: list.data?.[i]?.contentLessons, lessonsWithContent: list.data?.[i]?.lessonsWithContent }));
+  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: listDetail(list.data?.[i]), learnerCount: learners[i]?.data?.learnerCount ?? null, updatedAt: list.data?.[i]?.updatedAt ?? null, lessonCount: list.data?.[i]?.lessonCount, durationHours: list.data?.[i]?.estimatedDurationHours, moduleCount: list.data?.[i]?.moduleCount, workingVersionStatus: list.data?.[i]?.workingVersionStatus, contentLessons: list.data?.[i]?.contentLessons, lessonsWithContent: list.data?.[i]?.lessonsWithContent }));
   const learnersByCourse = new Map<string, string[]>(ids.flatMap((id, i) => (learners[i]?.data ? [[id, learners[i].data!.learners.map((l) => l.studentId)] as [string, string[]]] : [])));
   return {
     list, rows, learnersByCourse,
-    loading: waiting(list) || details.some(waiting) || learners.some(waiting),
-    failed: failed(list) ? (list.error?.message ?? 'Your courses could not be loaded.') : details.some(failed) || learners.some(failed) ? 'Some course details could not be loaded.' : '',
-    retry: () => { void list.refetch(); details.forEach((d) => void d.refetch()); learners.forEach((l) => void l.refetch()); },
+    loading: waiting(list) || learners.some(waiting),
+    failed: failed(list) ? (list.error?.message ?? 'Your courses could not be loaded.') : learners.some(failed) ? 'Some course details could not be loaded.' : '',
+    retry: () => { void list.refetch(); learners.forEach((l) => void l.refetch()); },
   };
 }
 

@@ -19,7 +19,7 @@ export interface TutorProfileData {
 export interface CourseDetail { id: string; courseName: string; shortDescription: string | null; subjectName: string | null; educationLevelName: string | null; difficultyLevel: string | null; status: string }
 export interface Learner { studentId: string; hasSufficientData: boolean; overallPerformanceScore: number | null; overallCategory: string | null; courseCompletionPercentage: number | null; totalCoursesEnrolled: number | null }
 export interface CourseLearners { courseId: string; learnerCount: number; learners: Learner[] }
-export interface TutorWorkspaceCourse { courseId: string; title: string; status: string; updatedAt: string; enrolledCount: number; lessonCount?: number; estimatedDurationHours?: number; subjectName?: string | null; moduleCount?: number; workingVersionStatus?: string | null; contentLessons?: number; lessonsWithContent?: number }
+export interface TutorWorkspaceCourse { courseId: string; title: string; status: string; updatedAt: string; enrolledCount: number; lessonCount?: number; estimatedDurationHours?: number; subjectName?: string | null; educationLevelName?: string | null; difficultyLevel?: string | null; shortDescription?: string | null; moduleCount?: number; workingVersionStatus?: string | null; contentLessons?: number; lessonsWithContent?: number }
 export interface TutorStudentRecord {
   studentId: string; name: string | null; courseId: string; courseTitle: string; enrolledAt: string;
   completedLessons: number; totalLessons: number; completionStatus: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';

@@ -59,6 +59,24 @@ describe('TutorCoursesService', () => {
     expect(res.languages).toEqual(['en']);
   });
 
+  it('lists each subject and level once, however many courses the tutor has created', async () => {
+    const row = (id: string, courseId: string | null, subjectId = 'sub-math') => ({
+      id, tutorId: 'tp-1', educationPathwayId: 'pw-1', subjectId, courseId, educationLevelId: 'lvl-1', expertiseDescription: null, experienceYears: 5,
+    });
+    const { prisma } = makePrisma({
+      tutorProfile: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'tp-1', userId: 'tutor-1', languages: [],
+          // Each created course added a linked copy of the declared row; the declared one is not first.
+          subjectExpertise: [row('c1', 'course-1'), row('c2', 'course-2'), row('declared', null), row('c3', 'course-3'), row('other', null, 'sub-phys')],
+        }),
+      },
+      subject: { findMany: jest.fn().mockResolvedValue([{ id: 'sub-math', name: 'Mathematics' }, { id: 'sub-phys', name: 'Physics' }]) },
+    });
+    const res = await new TutorCoursesService(prisma).options('tutor-1');
+    expect(res.expertise.map((e) => e.id).sort()).toEqual(['declared', 'other']);
+  });
+
   it('creates a DRAFT course under declared expertise and links expertise', async () => {
     const { prisma, tx } = makePrisma();
     const svc = new TutorCoursesService(prisma);

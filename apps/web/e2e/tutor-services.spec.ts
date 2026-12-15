@@ -91,7 +91,7 @@ test('a tutor with courses but no services gets an actionable empty state', asyn
 test('services without courses are still shown', async ({ page }) => {
   await open(page, { '/tutors/me/courses': { data: [] }, '/tutors/me/students': { data: [] } });
   await expect(services(page)).toContainText('One-to-one algebra');
-  await expect(main(page)).toContainText('No courses are linked to you yet');
+  await expect(main(page)).toContainText('Create your first course');
 });
 
 for (const [name, reply] of [
