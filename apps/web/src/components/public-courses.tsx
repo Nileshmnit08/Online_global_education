@@ -65,7 +65,7 @@ export function PublicCatalogue() {
           <p className="mb-2">Try another word or remove a filter.</p>
           <Button variant="outline" onClick={clear}>Clear search and filters</Button>
         </EmptyState>
-      ) : <EmptyState title="No courses published yet">Published courses will appear here.</EmptyState>;
+      ) : <EmptyState title="No courses are available yet">Published courses will appear here.</EmptyState>;
     }
     return (
       <div aria-busy={catalogue.isPlaceholderData} className={cx('space-y-3', catalogue.isPlaceholderData && 'opacity-60')}>

@@ -44,7 +44,7 @@ test.describe('public catalogue', () => {
   test('an empty catalogue says so', async ({ page }) => {
     await mockApi(page, { '/courses/catalogue': { data: catalogue() } });
     await page.goto('/courses');
-    await expect(page.getByText('No courses published yet')).toBeVisible();
+    await expect(page.getByText('No courses are available yet')).toBeVisible();
   });
 
   for (const [name, broken] of [

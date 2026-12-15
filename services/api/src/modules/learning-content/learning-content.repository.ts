@@ -70,7 +70,8 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
             include: {
               modules: {
                 include: {
-                  lessons: true,
+                  // Only what the counts need: a lesson with no author would otherwise fail the whole request.
+                  lessons: { select: { isPreview: true } },
                 },
               },
             },
@@ -127,7 +128,8 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
           include: {
             modules: {
               include: {
-                lessons: true,
+                // Only what the counts need: a lesson with no author would otherwise fail the whole request.
+                lessons: { select: { isPreview: true } },
               },
             },
           },
