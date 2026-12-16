@@ -49,6 +49,13 @@ export class AssignmentsController {
     return this.assignmentsService.listTutorAssignments(user, courseId);
   }
 
+  @Get('tutors/me/assignments/submissions')
+  @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN', 'INSTITUTION_ADMIN')
+  @ApiOperation({ summary: 'Every attempt on the authenticated tutor\'s own published assignments, in one request' })
+  listTutorSubmissions(@CurrentUser() user: AuthenticatedUser) {
+    return this.assignmentsService.listTutorSubmissions(user);
+  }
+
   @Get('assignments/:assignmentId')
   @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN', 'INSTITUTION_ADMIN')
   @ApiOperation({ summary: 'Get assignment details, targets, and resources' })

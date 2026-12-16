@@ -275,7 +275,11 @@ export interface LearningContentRepository {
   /** Count of mandatory lessons per course version, in two queries however many versions are asked for. */
   countRequiredLessonsByVersion(versionIds: string[]): Promise<Map<string, number>>;
   isUserEnrolledInCourse(userId: string, courseId: string): Promise<boolean>;
+  /** Which of these users are enrolled in the course (same statuses as `isUserEnrolledInCourse`), in one query. */
+  listEnrolledUserIds(userIds: string[], courseId: string): Promise<string[]>;
   isTutorAssignedToCourse(userId: string, courseId: string): Promise<boolean>;
+  /** Every course the tutor teaches, by the same rule as `isTutorAssignedToCourse`, in one query. */
+  listTutorCourseIds(userId: string): Promise<string[]>;
   getUserInstitutionIds(userId: string): Promise<string[]>;
 
   // Versions
@@ -336,6 +340,8 @@ export interface LearningContentRepository {
     createdBy: string;
   }): Promise<CourseLessonRecord>;
   listLessonsByModule(moduleId: string): Promise<CourseLessonRecord[]>;
+  /** The lessons of several modules in one query, each list in lesson order, keyed by module id. */
+  listLessonsByModules(moduleIds: string[]): Promise<Map<string, CourseLessonRecord[]>>;
   getLessonById(lessonId: string): Promise<CourseLessonRecord | null>;
   updateLesson(
     lessonId: string,
@@ -365,6 +371,8 @@ export interface LearningContentRepository {
     }>,
   ): Promise<LessonContentBlockRecord[]>;
   listContentBlocksByLesson(lessonId: string): Promise<LessonContentBlockRecord[]>;
+  /** The content blocks of several lessons in one query, keyed by lesson id. */
+  listContentBlocksByLessons(lessonIds: string[]): Promise<Map<string, LessonContentBlockRecord[]>>;
 
   // Resources
   createLearningResource(input: {
@@ -413,6 +421,8 @@ export interface LearningContentRepository {
     isDownloadable: boolean;
   }): Promise<LessonResourceLinkRecord>;
   listLessonResourceLinks(lessonId: string): Promise<LessonResourceLinkRecord[]>;
+  /** The resource links of several lessons in one query, keyed by lesson id. */
+  listLessonResourceLinksByLessons(lessonIds: string[]): Promise<Map<string, LessonResourceLinkRecord[]>>;
   detachResourceFromLesson(lessonId: string, resourceId: string): Promise<void>;
 
   // Reviews, Access Rules & Audit Logs

@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { ConfirmButton, Problem } from '@/components/admin-courses/shared';
-import { useApi } from '@/components/query';
+import { CATALOGUE_STALE_MS, useApi } from '@/components/query';
 import { Button, Card, cx, EmptyState, ErrorState, LoadingState } from '@/components/ui';
 import { TUTOR_COURSES, useTutorProfile } from '@/hooks/tutor';
 import { api } from '@/lib/api';
@@ -59,9 +59,9 @@ export function TeachingServices() {
   const profile = useTutorProfile();
   const { services, error, retry } = useTeachingServices();
   const expertiseQuery = useApi<unknown>(EXPERTISE);
-  const subjects = useApi<Named>('/academic/subjects?limit=100');
-  const pathways = useApi<Named>('/academic/pathways?limit=100');
-  const levels = useApi<Named>('/academic/levels?limit=100');
+  const subjects = useApi<Named>('/academic/subjects?limit=100', { staleTime: CATALOGUE_STALE_MS });
+  const pathways = useApi<Named>('/academic/pathways?limit=100', { staleTime: CATALOGUE_STALE_MS });
+  const levels = useApi<Named>('/academic/levels?limit=100', { staleTime: CATALOGUE_STALE_MS });
   const courses = useApi<TutorWorkspaceCourse[]>(TUTOR_COURSES);
   const { save, notice } = useWrite();
   const [adding, setAdding] = useState(false);
@@ -76,7 +76,7 @@ export function TeachingServices() {
   const failure = error || shapeError || profile.error?.message || expertiseQuery.error?.message || subjects.error?.message || pathways.error?.message;
 
   if (failure) return <Card title="Teaching services"><ErrorState message={`Teaching services could not be loaded. ${failure}`} onRetry={retryAll} /></Card>;
-  if (!services || !expertise || !profile.data || !subjects.data || !pathways.data) return <Card title="Teaching services"><LoadingState /></Card>;
+  if (!services || !expertise || !profile.data || !subjects.data || !pathways.data) return <Card title="Teaching services"><LoadingState className="min-h-44" /></Card>; // roughly the height of the loaded card, so the list below it does not jump when this arrives last
 
   const name = (list: Named | undefined, id: string | null) => {
     const found = list?.items?.find((x) => x.id === id);

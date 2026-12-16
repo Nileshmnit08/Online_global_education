@@ -110,19 +110,20 @@ export class ClassesService {
     const now = new Date();
     const mine = this.mine(scope);
     const count = (extra: Prisma.LiveClassWhereInput) => this.prisma.liveClass.count({ where: { AND: [mine, extra] } });
-    const [today, upcoming, completed, cancelled, review, scheduled, total, next, recent] = await Promise.all([
+    // Two counts and one grouping instead of seven counts: the tabs are made of the status groups, and a scheduled
+    // class is either still ahead ("upcoming") or ended without being confirmed ("review"); end time is never null.
+    const [today, upcoming, byStatus, next, recent] = await Promise.all([
       count(tabWhere('today', zone, now)),
       count(tabWhere('upcoming', zone, now)),
-      count(tabWhere('completed', zone, now)),
-      count(tabWhere('cancelled', zone, now)),
-      count(tabWhere('review', zone, now)),
-      count({ status: 'SCHEDULED' }),
-      count({}),
+      this.prisma.liveClass.groupBy({ by: ['status'], where: mine, _count: { _all: true } }),
       this.prisma.liveClass.findMany({ where: { AND: [mine, { status: 'SCHEDULED', endAt: { gt: now } }] }, include: withPeople, orderBy: { startAt: 'asc' }, take: 1 }),
       this.prisma.liveClass.findMany({ where: { AND: [mine, { status: 'COMPLETED' }] }, include: withPeople, orderBy: { startAt: 'desc' }, take: 3 }),
     ]);
+    const inStatus = (s: string) => byStatus.find((r) => r.status === s)?._count._all ?? 0;
+    const scheduled = inStatus('SCHEDULED');
+    const total = byStatus.reduce((sum, r) => sum + r._count._all, 0);
     return {
-      today, upcoming, completed, cancelled, review, scheduled, total,
+      today, upcoming, completed: inStatus('COMPLETED'), cancelled: inStatus('CANCELLED'), review: scheduled - upcoming, scheduled, total,
       next: next.length ? (await this.present(scope, next))[0] : null,
       recentCompleted: await this.present(scope, recent),
     };

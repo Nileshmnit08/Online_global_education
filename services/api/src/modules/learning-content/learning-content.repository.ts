@@ -48,6 +48,15 @@ const CATALOGUE_INCLUDE = {
   },
 } satisfies Prisma.CourseInclude;
 
+interface CatalogueRow {
+  id: string; course_code: string | null; slug: string; title: string; description: string | null; difficulty_level: string;
+  language_code: string; estimated_hours: number | null; status: string; subject_id: string | null; education_level_id: string | null;
+  subject_name: string | null; level_name: string | null; pathway_id: string | null;
+  published_version_id: string | null; published_version_number: number | null;
+  module_count: number; lesson_count: number; preview_lesson_count: number;
+  prerequisites: { id: string; title: string | null }[];
+}
+
 @Injectable()
 export class PrismaLearningContentRepository implements LearningContentRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -164,9 +173,65 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     return rows.map((r) => r.languageCode);
   }
 
+  /**
+   * One course as the catalogue shows it, in one statement. The same answer as `getCourseCatalogueItems([id])`, which
+   * reads the course, its subject, level, prerequisites, versions, modules and lessons with a query for each
+   * (seven round trips, on every course page); a database test holds the two together.
+   */
   async getCourseCatalogueItem(courseId: string): Promise<CourseCatalogueItem | null> {
-    const row = await this.prisma.course.findUnique({ where: { id: courseId }, include: CATALOGUE_INCLUDE });
-    return row ? this.mapCatalogueItem(row) : null;
+    const [row] = await this.prisma.$queryRaw<CatalogueRow[]>(Prisma.sql`
+      with active as (
+        select id, version_number, status from course_versions where course_id = ${courseId}::uuid
+         order by (status = 'PUBLISHED') desc, version_number desc limit 1
+      ), published as (
+        select id, version_number from course_versions where course_id = ${courseId}::uuid and status = 'PUBLISHED'
+         order by version_number desc limit 1
+      )
+      select c.id, c.course_code, c.slug, c.title, c.description, c.difficulty_level, c.language_code,
+             c.estimated_duration_hours::float8 as estimated_hours, c.status, c.subject_id, c.education_level_id,
+             s.name as subject_name, el.name as level_name, el.pathway_id,
+             (select id from published) as published_version_id,
+             (select version_number from published) as published_version_number,
+             (select count(*) from course_modules m where m.course_version_id = (select id from active))::int as module_count,
+             (select count(*) from course_lessons l join course_modules m on m.id = l.module_id
+               where m.course_version_id = (select id from active))::int as lesson_count,
+             (select count(*) from course_lessons l join course_modules m on m.id = l.module_id
+               where m.course_version_id = (select id from active) and l.is_preview)::int as preview_lesson_count,
+             coalesce((select json_agg(json_build_object('id', p.id, 'title', case when p.status = 'PUBLISHED' then p.title end))
+                         from course_prerequisites cp join courses p on p.id = cp.prerequisite_course_id
+                        where cp.course_id = c.id and cp.requirement_type = 'REQUIRED'), '[]'::json) as prerequisites
+        from courses c
+        left join subjects s on s.id = c.subject_id
+        left join education_levels el on el.id = c.education_level_id
+       where c.id = ${courseId}::uuid`);
+    if (!row) return null;
+    return {
+      id: row.id,
+      courseCode: row.course_code ?? row.slug,
+      courseName: row.title,
+      shortDescription: row.description,
+      difficultyLevel: row.difficulty_level,
+      languageCode: row.language_code,
+      estimatedHours: Number(row.estimated_hours ?? 0),
+      status: row.status,
+      institutionId: null,
+      subjectId: row.subject_id ?? '',
+      subjectName: row.subject_name ?? null,
+      pathwayId: row.pathway_id ?? null,
+      pathwayName: null,
+      curriculumId: null,
+      curriculumName: null,
+      educationLevelId: row.education_level_id,
+      educationLevelName: row.level_name ?? null,
+      countryId: null,
+      countryName: null,
+      publishedVersionId: row.published_version_id ?? null,
+      publishedVersionNumber: row.published_version_number ?? null,
+      moduleCount: row.module_count,
+      lessonCount: row.lesson_count,
+      previewLessonCount: row.preview_lesson_count,
+      prerequisites: row.prerequisites,
+    } as CourseCatalogueItem;
   }
 
   async getCourseCatalogueItems(courseIds: string[]): Promise<CourseCatalogueItem[]> {
@@ -233,8 +298,25 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     return count > 0;
   }
 
+  async listEnrolledUserIds(userIds: string[], courseId: string): Promise<string[]> {
+    if (!userIds.length) return [];
+    const rows = await this.prisma.studentCourseEnrolment.findMany({
+      where: {
+        studentId: { in: userIds },
+        courseId,
+        status: { in: ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'] },
+      },
+      select: { studentId: true },
+    });
+    return [...new Set(rows.map((r) => r.studentId))];
+  }
+
   async isTutorAssignedToCourse(userId: string, courseId: string): Promise<boolean> {
     return (await tutorCourseIds(this.prisma, userId, courseId)).length > 0;
+  }
+
+  async listTutorCourseIds(userId: string): Promise<string[]> {
+    return tutorCourseIds(this.prisma, userId);
   }
 
   async getUserInstitutionIds(userId: string): Promise<string[]> {
@@ -402,6 +484,17 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     return rows.map((r) => this.mapLesson(r));
   }
 
+  async listLessonsByModules(moduleIds: string[]): Promise<Map<string, CourseLessonRecord[]>> {
+    const out = new Map<string, CourseLessonRecord[]>(moduleIds.map((id) => [id, []]));
+    if (!moduleIds.length) return out;
+    const rows = await this.prisma.courseLesson.findMany({
+      where: { moduleId: { in: moduleIds } },
+      orderBy: { sequenceNumber: 'asc' },
+    });
+    for (const r of rows) out.get(r.moduleId)?.push(this.mapLesson(r));
+    return out;
+  }
+
   async getLessonById(lessonId: string): Promise<CourseLessonRecord | null> {
     const row = await this.prisma.courseLesson.findUnique({ where: { id: lessonId } });
     return row ? this.mapLesson(row) : null;
@@ -471,6 +564,17 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
       orderBy: { sequenceNumber: 'asc' },
     });
     return rows.map((b) => this.mapBlock(b));
+  }
+
+  async listContentBlocksByLessons(lessonIds: string[]): Promise<Map<string, LessonContentBlockRecord[]>> {
+    const out = new Map<string, LessonContentBlockRecord[]>(lessonIds.map((id) => [id, []]));
+    if (!lessonIds.length) return out;
+    const rows = await this.prisma.lessonContentBlock.findMany({
+      where: { lessonId: { in: lessonIds } },
+      orderBy: { sequenceNumber: 'asc' },
+    });
+    for (const b of rows) out.get(b.lessonId)?.push(this.mapBlock(b));
+    return out;
   }
 
   async createLearningResource(input: {
@@ -652,6 +756,28 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
       createdAt: row.createdAt,
       resource: row.resource ? this.mapResource(row.resource) : undefined,
     };
+  }
+
+  async listLessonResourceLinksByLessons(lessonIds: string[]): Promise<Map<string, LessonResourceLinkRecord[]>> {
+    const out = new Map<string, LessonResourceLinkRecord[]>(lessonIds.map((id) => [id, []]));
+    if (!lessonIds.length) return out;
+    const rows = await this.prisma.lessonResourceLink.findMany({
+      where: { lessonId: { in: lessonIds } },
+      orderBy: { displayOrder: 'asc' },
+      include: { resource: true },
+    });
+    for (const row of rows) {
+      out.get(row.lessonId)?.push({
+        id: row.id,
+        lessonId: row.lessonId,
+        resourceId: row.resourceId,
+        displayOrder: row.displayOrder,
+        isDownloadable: row.isDownloadable,
+        createdAt: row.createdAt,
+        resource: row.resource ? this.mapResource(row.resource) : undefined,
+      });
+    }
+    return out;
   }
 
   async listLessonResourceLinks(lessonId: string): Promise<LessonResourceLinkRecord[]> {

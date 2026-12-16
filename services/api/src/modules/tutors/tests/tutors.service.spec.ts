@@ -66,6 +66,72 @@ describe('EDU-025: TutorsService Unit & Security Tests', () => {
     expect((await service.listExpertise(tutorA)).expertise).toHaveLength(0);
   });
 
+  describe('addExpertiseBatch (EDU-PERF-004)', () => {
+    const second = async () =>
+      (await academicRepo.createSubject({ code: 'PHYS', name: 'Physiology', subjectCategory: 'VETERINARY', description: null, isActive: true })).id;
+
+    it('adds several subjects in one call and reports each one', async () => {
+      await service.initOnboarding(tutorA, { categoryCodes: ['VETERINARY_EXPERT'] });
+      const other = await second();
+      const res = await service.addExpertiseBatch(tutorA, [
+        { educationPathwayId: pathwayId, subjectId, experienceYears: 3 },
+        { educationPathwayId: pathwayId, subjectId: other, experienceYears: 5 },
+      ]);
+      expect(res.added).toBe(2);
+      expect(res.results.map((r) => r.ok)).toEqual([true, true]);
+      expect((await service.listExpertise(tutorA)).expertise.map((e) => e.subjectId).sort()).toEqual([subjectId, other].sort());
+    });
+
+    it('lets one entry fail without losing the others, as separate requests did', async () => {
+      await service.initOnboarding(tutorA, { categoryCodes: ['VETERINARY_EXPERT'] });
+      await service.addExpertise(tutorA, { educationPathwayId: pathwayId, subjectId });
+      const other = await second();
+      const res = await service.addExpertiseBatch(tutorA, [
+        { educationPathwayId: pathwayId, subjectId }, // already held
+        { educationPathwayId: pathwayId, subjectId: other },
+        { educationPathwayId: pathwayId, subjectId: '55555555-5555-4555-8555-555555555555' }, // not in the catalogue
+      ]);
+      expect(res.added).toBe(1);
+      expect(res.results[0]).toMatchObject({ ok: false, statusCode: 409 });
+      expect(res.results[1]).toMatchObject({ ok: true });
+      expect(res.results[2]).toMatchObject({ ok: false, statusCode: 400 });
+      expect((await service.listExpertise(tutorA)).expertise).toHaveLength(2);
+    });
+
+    it('rejects the same subject twice inside one request', async () => {
+      await service.initOnboarding(tutorA, { categoryCodes: ['VETERINARY_EXPERT'] });
+      const res = await service.addExpertiseBatch(tutorA, [
+        { educationPathwayId: pathwayId, subjectId },
+        { educationPathwayId: pathwayId, subjectId },
+      ]);
+      expect(res.results.map((r) => r.ok)).toEqual([true, false]);
+      expect((await service.listExpertise(tutorA)).expertise).toHaveLength(1);
+    });
+
+    it('still refuses to let a tutor link themselves to a course, and keeps tutors apart', async () => {
+      await service.initOnboarding(tutorA, { categoryCodes: ['VETERINARY_EXPERT'] });
+      await service.initOnboarding(tutorB, { categoryCodes: ['VETERINARY_EXPERT'] });
+      const res = await service.addExpertiseBatch(tutorA, [
+        { educationPathwayId: pathwayId, subjectId, courseId: '44444444-4444-4444-4444-444444444444' },
+        { educationPathwayId: pathwayId, subjectId },
+      ]);
+      expect(res.results[0]).toMatchObject({ ok: false, statusCode: 403 });
+      expect(res.results[1]).toMatchObject({ ok: true });
+      expect((await service.listExpertise(tutorB)).expertise).toHaveLength(0);
+    });
+
+    it('reports an unknown pathway and an inactive subject as before', async () => {
+      await service.initOnboarding(tutorA, { categoryCodes: ['VETERINARY_EXPERT'] });
+      const inactive = (await academicRepo.createSubject({ code: 'OLD', name: 'Retired', subjectCategory: 'VETERINARY', description: null, isActive: false })).id;
+      const res = await service.addExpertiseBatch(tutorA, [
+        { educationPathwayId: '66666666-6666-4666-8666-666666666666', subjectId },
+        { educationPathwayId: pathwayId, subjectId: inactive },
+      ]);
+      expect(res.results[0]).toMatchObject({ ok: false, statusCode: 400, message: 'Invalid educationPathwayId' });
+      expect(res.results[1]).toMatchObject({ ok: false, statusCode: 400, message: 'This subject is not currently offered.' });
+    });
+  });
+
   it('completes tutor onboarding, prevents duplicate expertise & public doc URLs, and tracks admin verification', async () => {
     await service.initOnboarding(tutorA, { categoryCodes: ['VETERINARY_EXPERT'] });
     await service.updateProfile(tutorA, {

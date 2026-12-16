@@ -94,7 +94,8 @@ export class TutorsRepository implements ITutorsRepository {
 
   /** One transaction: the six reads share a connection and one round of transaction overhead. */
   async getProfileSections(tutorId: string) {
-    const [assigned, qualifications, experiences, expertise, languages, documents] = await this.prisma.$transaction([
+    // Plain reads, so no transaction (it cost a BEGIN and a COMMIT round trip) and no need for one snapshot.
+    const [assigned, qualifications, experiences, expertise, languages, documents] = await Promise.all([
       this.prisma.tutorCategoryAssignment.findMany({ where: { tutorId }, include: { category: true } }),
       this.prisma.tutorQualification.findMany({ where: { tutorId }, orderBy: { createdAt: 'desc' } }),
       this.prisma.tutorExperience.findMany({ where: { tutorId }, orderBy: { startDate: 'desc' } }),

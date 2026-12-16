@@ -11,9 +11,10 @@ function makePrisma(overrides: Record<string, unknown> = {}) {
     },
     tutorSubjectExpertise: { update: jest.fn(), create: jest.fn() },
     academicUnit: { create: jest.fn().mockResolvedValue({ id: 'unit-1' }) },
-    learningObjective: { create: jest.fn() },
-    courseModule: { create: jest.fn().mockResolvedValue({ id: 'mod-1' }) },
-    courseLesson: { create: jest.fn().mockResolvedValue({ id: 'les-1' }) },
+    learningObjective: { createMany: jest.fn() },
+    courseModule: { createManyAndReturn: jest.fn(async ({ data }: { data: { sequenceNumber: number }[] }) => data.map((d) => ({ id: `mod-${d.sequenceNumber}`, sequenceNumber: d.sequenceNumber }))) },
+    courseLesson: { createManyAndReturn: jest.fn(async ({ data }: { data: { moduleId: string; sequenceNumber: number }[] }) => data.map((d) => ({ id: `les-${d.moduleId}-${d.sequenceNumber}`, moduleId: d.moduleId, sequenceNumber: d.sequenceNumber }))) },
+    lessonContentBlock: { createMany: jest.fn() },
     contentPublicationReview: { create: jest.fn().mockResolvedValue({ id: 'rev-1' }) },
     contentAuditLog: { create: jest.fn() },
   };
@@ -39,9 +40,8 @@ function makePrisma(overrides: Record<string, unknown> = {}) {
     },
     subject: { findMany: jest.fn().mockResolvedValue([{ id: 'sub-math', name: 'Mathematics' }]) },
     educationLevel: { findMany: jest.fn().mockResolvedValue([{ id: 'lvl-1', name: 'Grade 10' }]) },
-    tutorSubjectExpertise: { findMany: jest.fn().mockResolvedValue([{ courseId: 'course-1' }]) },
-    groupInstructor: { findMany: jest.fn().mockResolvedValue([]) },
-    groupSubject: { findMany: jest.fn().mockResolvedValue([]) },
+    // The courses the tutor teaches come from one raw query (`tutorCourseIds`).
+    $queryRaw: jest.fn().mockResolvedValue([{ course_id: 'course-1' }]),
     course: { findUnique: jest.fn() },
     $transaction: jest.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
     ...overrides,
@@ -91,6 +91,31 @@ describe('TutorCoursesService', () => {
     expect(tx.course.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'DRAFT' }) }));
     expect(tx.tutorSubjectExpertise.update).toHaveBeenCalled();
     expect(tx.contentAuditLog.create).toHaveBeenCalled();
+  });
+
+  it('writes outcomes, modules, lessons and lesson text with one insert each, however large the draft (EDU-PERF-004)', async () => {
+    const { prisma, tx } = makePrisma();
+    await new TutorCoursesService(prisma).createDraft('tutor-1', {
+      title: 'IGCSE Algebra',
+      subjectId: 'sub-math',
+      description: 'Complete foundational algebra course for IGCSE learners.',
+      learningOutcomes: ['Solve linear equations', ' ', 'Factorise quadratics'],
+      modules: [
+        { title: 'M1', lessons: [{ title: 'L1', summary: 'Intro text', durationMinutes: 10 }, { title: 'L2' }] },
+        { title: 'M2', lessons: [{ title: 'L3', summary: 'More text' }] },
+      ],
+    });
+    expect(tx.learningObjective.createMany).toHaveBeenCalledTimes(1);
+    expect((tx.learningObjective.createMany.mock.calls[0][0] as { data: unknown[] }).data).toHaveLength(2); // blank outcome skipped
+    expect(tx.courseModule.createManyAndReturn).toHaveBeenCalledTimes(1);
+    expect(tx.courseLesson.createManyAndReturn).toHaveBeenCalledTimes(1);
+    const lessons = (tx.courseLesson.createManyAndReturn.mock.calls[0][0] as { data: { moduleId: string; title: string; status: string; sequenceNumber: number }[] }).data;
+    expect(lessons.map((l) => [l.moduleId, l.title, l.sequenceNumber])).toEqual([['mod-1', 'L1', 1], ['mod-1', 'L2', 2], ['mod-2', 'L3', 1]]);
+    expect(lessons.every((l) => l.status === 'DRAFT')).toBe(true);
+    // Only lessons with text get a content block, attached to the right lesson.
+    expect(tx.lessonContentBlock.createMany).toHaveBeenCalledTimes(1);
+    const blocks = (tx.lessonContentBlock.createMany.mock.calls[0][0] as { data: { lessonId: string; title: string }[] }).data;
+    expect(blocks.map((b) => [b.lessonId, b.title])).toEqual([['les-mod-1-1', 'L1'], ['les-mod-2-1', 'L3']]);
   });
 
   it('rejects course creation for a subject outside tutor expertise', async () => {

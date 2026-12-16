@@ -16,7 +16,7 @@ export const TUTOR_ASSIGNMENTS = '/assignments';
 export const TUTOR_COURSES = '/tutors/me/courses';
 export const TUTOR_COURSE_LEARNERS = '/analytics/tutors/me/course-learners';
 export const TUTOR_STUDENT_RECORDS = '/tutors/me/students';
-const MAX_ASSIGNMENTS = 30; // one request per assignment: the API has no tutor-wide submission list
+export const TUTOR_SUBMISSIONS = '/tutors/me/assignments/submissions';
 
 /** Reading /tutors/me/profile creates a draft profile for a tutor who has none. */
 export const useTutorProfile = () => useApi<TutorProfileData>(TUTOR_PROFILE);
@@ -64,18 +64,25 @@ export function useTutorCourses({ withLearners = true }: { withLearners?: boolea
   };
 }
 
-/** Submissions across the tutor's own assignments (one request each, newest assignments first). */
+/**
+ * Submissions across the tutor's own assignments. Two requests however many assignments there are, and they run
+ * together: this used to be the assignment list followed by one request per assignment (up to thirty-one).
+ */
 export function useTutorSubmissions() {
   const list = useTutorAssignmentList();
-  const assignments = useMemo(() => (list.data ?? []).filter((a) => a.status !== 'DRAFT' && a.status !== 'CANCELLED').slice(0, MAX_ASSIGNMENTS), [list.data]);
-  const subs = useMany<TutorSubmission[]>(assignments.map((a) => `/assignments/${a.id}/submissions`));
-  const bySubmission = new Map(assignments.map((a, i) => [a.id, subs[i]?.data ?? []] as [string, TutorSubmission[]]));
+  const subs = useApi<TutorSubmission[]>(TUTOR_SUBMISSIONS);
+  const assignments = useMemo(() => (list.data ?? []).filter((a) => a.status !== 'DRAFT' && a.status !== 'CANCELLED'), [list.data]);
+  const rows = useMemo(() => {
+    const byAssignment = new Map<string, TutorSubmission[]>();
+    for (const s of subs.data ?? []) byAssignment.set(s.assignmentId, [...(byAssignment.get(s.assignmentId) ?? []), s]);
+    return submissionRows(assignments, byAssignment);
+  }, [assignments, subs.data]);
   return {
-    list, assignments, rows: submissionRows(assignments, bySubmission),
-    truncated: (list.data?.length ?? 0) > MAX_ASSIGNMENTS,
-    loading: waiting(list) || subs.some(waiting),
-    failed: failed(list) ? (list.error?.message ?? 'Assignments could not be loaded.') : subs.some(failed) ? 'Some assignments’ submissions could not be loaded.' : '',
-    retry: () => { void list.refetch(); subs.forEach((s) => void s.refetch()); },
+    list, assignments, rows,
+    truncated: false,
+    loading: waiting(list) || waiting(subs),
+    failed: failed(list) ? (list.error?.message ?? 'Assignments could not be loaded.') : failed(subs) ? 'Submissions could not be loaded.' : '',
+    retry: () => { void list.refetch(); void subs.refetch(); },
   };
 }
 

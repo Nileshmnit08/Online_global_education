@@ -137,6 +137,32 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     expect(await tutorCourseIds(prisma, (await tutor()).userId)).toEqual([]);
   });
 
+  it('answers in a single statement however many kinds of link the tutor has (EDU-PERF-004)', async () => {
+    const t = await tutor();
+    await instruct(t.userId, await group(courseA));
+    const raw = jest.spyOn(prisma, '$queryRaw');
+    const profileRead = jest.spyOn(prisma.tutorProfile, 'findUnique');
+    const found = await tutorCourseIds(prisma, t.userId);
+    const one = await tutorCourseIds(prisma, t.userId, courseA);
+    const none = await tutorCourseIds(prisma, t.userId, courseB);
+    expect(found).toEqual([courseA]);
+    expect(one).toEqual([courseA]);
+    expect(none).toEqual([]);
+    expect(raw).toHaveBeenCalledTimes(3); // one statement per question
+    expect(profileRead).not.toHaveBeenCalled();
+    expect(await repo.listTutorCourseIds(t.userId)).toEqual([courseA]);
+    raw.mockRestore();
+    profileRead.mockRestore();
+  });
+
+  it('gives a user with no tutor profile nothing, even with group links to courses', async () => {
+    const t = await tutor();
+    await prisma.$executeRawUnsafe(`delete from tutor_profiles where id = $1::uuid`, t.profileId);
+    await instruct(t.userId, await group(courseA));
+    expect(await tutorCourseIds(prisma, t.userId)).toEqual([]);
+    expect(await can(t.userId, courseA)).toBe(false);
+  });
+
   it('counts courses for many tutors in one query exactly as the per-tutor rule does', async () => {
     const all = await tutor(); // expertise + group + group subject
     await prisma.$executeRawUnsafe(

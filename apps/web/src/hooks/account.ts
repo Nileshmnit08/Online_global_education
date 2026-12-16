@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useApi } from '@/components/query';
+import { CATALOGUE_STALE_MS, useApi } from '@/components/query';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type {
@@ -33,7 +33,7 @@ type Country = { isoCode2: string; name: string };
  * that only that country's residents could use, so the forms then keep their country-code box.
  */
 export const useCountries = () => {
-  const query = useApi<{ items?: Country[] } | Country[]>('/academic/countries?limit=100');
+  const query = useApi<{ items?: Country[] } | Country[]>('/academic/countries?limit=100', { staleTime: CATALOGUE_STALE_MS });
   const list = (Array.isArray(query.data) ? query.data : query.data?.items) ?? [];
   return { data: list.length > 1 ? list : [] };
 };

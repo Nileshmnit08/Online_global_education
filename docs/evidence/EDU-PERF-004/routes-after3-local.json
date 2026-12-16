@@ -1,0 +1,4121 @@
+{
+ "label": "after3-local",
+ "base": "http://localhost:3001",
+ "sidebar": [
+  {
+   "label": "Dashboard",
+   "expectedHref": "/tutor/dashboard",
+   "actualHref": "/tutor/dashboard",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 28,
+   "usableMs": -368,
+   "timedOut": false,
+   "finalPath": "/tutor/dashboard",
+   "fullReload": "no",
+   "h1": "Welcome, perfmxpjipbd-tutor@example.test!",
+   "mainText": "P Welcome, perfmxpjipbd-tutor@example.test! Your specialisation is not set yet Verified Create New Course 1 unread 45 As",
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": -6276,
+     "files": 13
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  },
+  {
+   "label": "My Courses",
+   "expectedHref": "/tutor/courses",
+   "actualHref": "/tutor/courses",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 58,
+   "usableMs": 494,
+   "timedOut": false,
+   "finalPath": "/tutor/courses",
+   "fullReload": "no",
+   "h1": "My courses",
+   "mainText": "My courses + Create New Course Teaching services: not configured Availability: no weekly schedule yet View availability ",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/services",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/subjects?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/pathways?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/expertise",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/levels?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 10578,
+     "files": 15
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 8,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 35
+   }
+  },
+  {
+   "label": "My Students",
+   "expectedHref": "/tutor/students",
+   "actualHref": "/tutor/students",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 70,
+   "usableMs": 474,
+   "timedOut": false,
+   "finalPath": "/tutor/students",
+   "fullReload": "no",
+   "h1": "My students",
+   "mainText": "My students 30 Total Students Enrolled as active, in progress or completed — Active Students Enrolment status is not sho",
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 2927,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  },
+  {
+   "label": "Class Schedule",
+   "expectedHref": "/tutor/classes",
+   "actualHref": "/tutor/classes",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 43,
+   "usableMs": 514,
+   "timedOut": false,
+   "finalPath": "/tutor/classes",
+   "fullReload": "no",
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming cla",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=upcoming",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 5746,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 3,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 20
+   }
+  },
+  {
+   "label": "Live Classes",
+   "expectedHref": "/tutor/live-classes",
+   "actualHref": "/tutor/live-classes",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 56,
+   "usableMs": 413,
+   "timedOut": false,
+   "finalPath": "/tutor/live-classes",
+   "fullReload": "no",
+   "h1": "Live Classes",
+   "mainText": "Live Classes Manage scheduled sessions, launch your classroom link, and conduct live classes. Schedule Class Class Sched",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=50&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 1102,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 2,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 13
+   }
+  },
+  {
+   "label": "Assignments",
+   "expectedHref": "/tutor/assignments",
+   "actualHref": "/tutor/assignments",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 65,
+   "usableMs": 670,
+   "timedOut": false,
+   "finalPath": "/tutor/assignments",
+   "fullReload": "no",
+   "h1": "Assignments",
+   "mainText": "Assignments Set subject-wise work for your students and track each submission. Create Assignment 51 Total Assignments 20",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/options",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1a56adb8-c795-4c74-80da-d8e6d7e80774",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1e76f5e5-e376-42cc-accc-7d85b2478fd5",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/44768ca5-7272-4b29-8686-beb3c984506b",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/overview",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/9dc24e95-0cea-46c9-bf83-90ccb8e49302",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/dc207cda-e3eb-4d8c-9484-c65b4b8d4a8c",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/d1320556-f5cd-4964-97a8-eb0a7c74b078",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/catalogue?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 9974,
+     "files": 15
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 11,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 47
+   }
+  },
+  {
+   "label": "Student Performance",
+   "expectedHref": "/tutor/progress",
+   "actualHref": "/tutor/progress",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 89,
+   "usableMs": 114,
+   "timedOut": false,
+   "finalPath": "/tutor/progress",
+   "fullReload": "no",
+   "h1": "My students",
+   "mainText": "My students STUDENT CATEGORY PERFORMANCE COMPLETION 5dadf246 INSUFFICIENT_DATA — — 91b0d2cf INSUFFICIENT_DATA — — 36b5f6",
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": -3257,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  },
+  {
+   "label": "Reviews & Ratings",
+   "expectedHref": "/tutor/reviews",
+   "actualHref": "/tutor/reviews",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 52,
+   "usableMs": 534,
+   "timedOut": false,
+   "finalPath": "/tutor/reviews",
+   "fullReload": "no",
+   "h1": "Reviews & ratings",
+   "mainText": "Reviews & ratings Reviews Performance Courses Trends Overall rating No published ratings yet A rating appears once a stu",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 12121,
+     "files": 16
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 2,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 6
+   }
+  },
+  {
+   "label": "Earnings",
+   "expectedHref": null,
+   "actualHref": null,
+   "present": false,
+   "disabled": true,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": -6276,
+     "files": 13
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  },
+  {
+   "label": "Messages",
+   "expectedHref": "/tutor/messages",
+   "actualHref": "/tutor/messages",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 73,
+   "usableMs": 440,
+   "timedOut": false,
+   "finalPath": "/tutor/messages",
+   "fullReload": "no",
+   "h1": "Conversations",
+   "mainText": "Inbox Announcements Course Messages Student Queries Conversations Search conversations No conversations yet Messages fro",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/communications/conversations?page=1",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 7575,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 1,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 3
+   }
+  },
+  {
+   "label": "Notifications",
+   "expectedHref": "/tutor/notifications",
+   "actualHref": "/tutor/notifications",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 92,
+   "usableMs": 492,
+   "timedOut": false,
+   "finalPath": "/tutor/notifications",
+   "fullReload": "no",
+   "h1": "Notifications",
+   "mainText": "Notifications Profile Edit profile Account settings Security Notifications Notification preferences Notifications (1 unr",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/students/me/notifications",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 11774,
+     "files": 15
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 1,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 3
+   }
+  },
+  {
+   "label": "Profile & Settings",
+   "expectedHref": "/tutor/profile",
+   "actualHref": "/tutor/profile",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 42,
+   "usableMs": 477,
+   "timedOut": false,
+   "finalPath": "/tutor/profile",
+   "fullReload": "no",
+   "h1": "Tutor profile",
+   "mainText": "Tutor profile Profile Edit profile Account settings Security Notifications Notification preferences P perfmxpjipbd-tutor",
+   "api": {
+    "api": [],
+    "js": {
+     "bytes": 9104,
+     "files": 1
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  }
+ ],
+ "routes": [
+  {
+   "path": "/tutor/profile/edit",
+   "template": "/tutor/profile/edit",
+   "httpStatus": 200,
+   "finalPath": "/tutor/profile/edit",
+   "redirected": false,
+   "domContentLoadedMs": 134,
+   "usableMs": 537,
+   "timedOut": false,
+   "h1": "Edit profile",
+   "mainText": "Edit profile Profile Edit profile Account settings Security Notifications Notification preferences Personal information First name Last name",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 312,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/countries?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/subjects?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/expertise",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/levels?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/pathways?limit=100",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 210,
+     "rawKb": 727
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 37
+   }
+  },
+  {
+   "path": "/tutor/courses/new",
+   "template": "/tutor/courses/new",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses/new",
+   "redirected": false,
+   "domContentLoadedMs": 177,
+   "usableMs": 389,
+   "timedOut": false,
+   "h1": "Create New Course",
+   "mainText": "← Back to My Courses Create New Course 1. Select Expertise 2. Course Information 3. Learning Outcomes 4. Curriculum Builder 5. Teaching Reso",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 284,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses/options",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/course-ai/status",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 203,
+     "rawKb": 704
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 20
+   }
+  },
+  {
+   "path": "/tutor/assignments/new",
+   "template": "/tutor/assignments/new",
+   "httpStatus": 200,
+   "finalPath": "/tutor/assignments/new",
+   "redirected": false,
+   "domContentLoadedMs": 170,
+   "usableMs": 373,
+   "timedOut": false,
+   "h1": "Create Assignment",
+   "mainText": "Create Assignment 1. Subject 2. Course 3. Students 4. Details 5. Deadline 6. Preview & publish Choose a subject you teach perfmxpjipbd Mathe",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 240,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/options",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 197,
+     "rawKb": 681
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 19
+   }
+  },
+  {
+   "path": "/tutor/assignments/pending",
+   "template": "/tutor/assignments/pending",
+   "httpStatus": 200,
+   "finalPath": "/tutor/assignments/pending",
+   "redirected": false,
+   "domContentLoadedMs": 90,
+   "usableMs": 490,
+   "timedOut": false,
+   "h1": "Waiting for your evaluation (15)",
+   "mainText": "All assignments Waiting for your evaluation (15) All assignments → Search ASSIGNMENT STUDENT COURSE ATTEMPT SUBMITTED Perf assignment 0 Stud",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 256,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1a56adb8-c795-4c74-80da-d8e6d7e80774",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1e76f5e5-e376-42cc-accc-7d85b2478fd5",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/44768ca5-7272-4b29-8686-beb3c984506b",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/9dc24e95-0cea-46c9-bf83-90ccb8e49302",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/d1320556-f5cd-4964-97a8-eb0a7c74b078",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/dc207cda-e3eb-4d8c-9484-c65b4b8d4a8c",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 204,
+     "rawKb": 701
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 13,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 51
+   }
+  },
+  {
+   "path": "/tutor/settings",
+   "template": "/tutor/settings",
+   "httpStatus": 200,
+   "finalPath": "/tutor/settings",
+   "redirected": false,
+   "domContentLoadedMs": 85,
+   "usableMs": 334,
+   "timedOut": false,
+   "h1": "Account settings",
+   "mainText": "Account settings Profile Edit profile Account settings Security Notifications Notification preferences Account preferences Language English ",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 176,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/preferences",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 209,
+     "rawKb": 726
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 16
+   }
+  },
+  {
+   "path": "/tutor/settings/notifications",
+   "template": "/tutor/settings/notifications",
+   "httpStatus": 200,
+   "finalPath": "/tutor/settings/notifications",
+   "redirected": false,
+   "domContentLoadedMs": 158,
+   "usableMs": 424,
+   "timedOut": false,
+   "h1": "Notification preferences",
+   "mainText": "Notification preferences Profile Edit profile Account settings Security Notifications Notification preferences Notification preferences Noti",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 252,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notification-preferences",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/preferences",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 209,
+     "rawKb": 726
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 17
+   }
+  },
+  {
+   "path": "/tutor/settings/security",
+   "template": "/tutor/settings/security",
+   "httpStatus": 200,
+   "finalPath": "/tutor/settings/security",
+   "redirected": false,
+   "domContentLoadedMs": 129,
+   "usableMs": 391,
+   "timedOut": false,
+   "h1": "Security settings",
+   "mainText": "Security settings Profile Edit profile Account settings Security Notifications Notification preferences Account details Registered email per",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 188,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/identity/password/security-events",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 209,
+     "rawKb": 726
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 15
+   }
+  },
+  {
+   "path": "/tutor/classes/calendar",
+   "template": "/tutor/classes/calendar",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes/calendar",
+   "redirected": false,
+   "domContentLoadedMs": 88,
+   "usableMs": 439,
+   "timedOut": false,
+   "h1": "Calendar",
+   "mainText": "Calendar Overview Calendar Upcoming History Availability This calendar shows your availability, blocked time and leave. Booked classes are o",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 272,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability/slots?fromDate=2026-11-28&toDate=2027-01-03&viewerTimezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 205,
+     "rawKb": 702
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 30
+   }
+  },
+  {
+   "path": "/tutor/classes/create",
+   "template": "/tutor/classes/create",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes/create",
+   "redirected": false,
+   "domContentLoadedMs": 172,
+   "usableMs": 373,
+   "timedOut": false,
+   "h1": "Create a class",
+   "mainText": "Create a class Back to my classes Course Choose a course PERF004 draft 1797392224138 PERF004 draft 1797392258375 PERF004 draft 1797392295510",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 248,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/options",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 201,
+     "rawKb": 692
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 21
+   }
+  },
+  {
+   "path": "/tutor/classes/history",
+   "template": "/tutor/classes/history",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes/history",
+   "redirected": false,
+   "domContentLoadedMs": 139,
+   "usableMs": 385,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 248,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=completed",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 33
+   }
+  },
+  {
+   "path": "/tutor/classes/upcoming",
+   "template": "/tutor/classes/upcoming",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes/upcoming",
+   "redirected": false,
+   "domContentLoadedMs": 78,
+   "usableMs": 333,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 156,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=upcoming",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 36
+   }
+  },
+  {
+   "path": "/tutor/availability",
+   "template": "/tutor/availability",
+   "httpStatus": 200,
+   "finalPath": "/tutor/availability",
+   "redirected": false,
+   "domContentLoadedMs": 73,
+   "usableMs": 320,
+   "timedOut": false,
+   "h1": "Availability",
+   "mainText": "Availability Overview Calendar Upcoming History Availability Weekly schedules Add schedule No weekly schedule yet Add the weekday time windo",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 212,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 208,
+     "rawKb": 716
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 26
+   }
+  },
+  {
+   "path": "/tutor/performance",
+   "template": "/tutor/performance",
+   "httpStatus": 200,
+   "finalPath": "/tutor/performance",
+   "redirected": false,
+   "domContentLoadedMs": 150,
+   "usableMs": 420,
+   "timedOut": false,
+   "h1": "Teaching performance",
+   "mainText": "Teaching performance Reviews Performance Courses Trends — Overall rating No published ratings yet 0 Total reviews Published only — Five-star",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 268,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 215,
+     "rawKb": 737
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 10,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 51
+   }
+  },
+  {
+   "path": "/tutor/performance/courses",
+   "template": "/tutor/performance/courses",
+   "httpStatus": 200,
+   "finalPath": "/tutor/performance/courses",
+   "redirected": false,
+   "domContentLoadedMs": 117,
+   "usableMs": 602,
+   "timedOut": false,
+   "h1": "Course performance",
+   "mainText": "Course performance Reviews Performance Courses Trends COURSE STUDENTS RATING REVIEWS CLASSES ATTENDANCE ASSIGNMENTS SUBMISSIONS EVALUATED WA",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 204,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 215,
+     "rawKb": 737
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 42
+   }
+  },
+  {
+   "path": "/tutor/performance/trends",
+   "template": "/tutor/performance/trends",
+   "httpStatus": 200,
+   "finalPath": "/tutor/performance/trends",
+   "redirected": false,
+   "domContentLoadedMs": 128,
+   "usableMs": 371,
+   "timedOut": false,
+   "h1": "Performance trends",
+   "mainText": "Performance trends Reviews Performance Courses Trends Published from Published to Months are calendar months in Asia/Calcutta, by the date e",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 232,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 215,
+     "rawKb": 737
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 44
+   }
+  },
+  {
+   "path": "/tutor/evaluations",
+   "template": "/tutor/evaluations",
+   "httpStatus": 200,
+   "finalPath": "/tutor/evaluations",
+   "redirected": false,
+   "domContentLoadedMs": 110,
+   "usableMs": 390,
+   "timedOut": false,
+   "h1": "Your evaluations (0)",
+   "mainText": "All assignments Your evaluations (0) Search Course All courses Evaluation status All Published Draft From To You have not evaluated any subm",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 264,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1a56adb8-c795-4c74-80da-d8e6d7e80774",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1e76f5e5-e376-42cc-accc-7d85b2478fd5",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/9dc24e95-0cea-46c9-bf83-90ccb8e49302",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/44768ca5-7272-4b29-8686-beb3c984506b",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/d1320556-f5cd-4964-97a8-eb0a7c74b078",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/dc207cda-e3eb-4d8c-9484-c65b4b8d4a8c",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 13,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 49
+   }
+  },
+  {
+   "path": "/tutor/earnings",
+   "template": "/tutor/earnings",
+   "httpStatus": 200,
+   "finalPath": "/tutor/earnings",
+   "redirected": false,
+   "domContentLoadedMs": 153,
+   "usableMs": 369,
+   "timedOut": false,
+   "h1": "",
+   "mainText": "Earnings are not available yet Payments have not been built.",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 204,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 194,
+     "rawKb": 675
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 3,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 13
+   }
+  },
+  {
+   "path": "/tutor/notifications",
+   "template": "/tutor/notifications",
+   "httpStatus": 200,
+   "finalPath": "/tutor/notifications",
+   "redirected": false,
+   "domContentLoadedMs": 128,
+   "usableMs": 385,
+   "timedOut": false,
+   "h1": "Notifications",
+   "mainText": "Notifications Profile Edit profile Account settings Security Notifications Notification preferences Notifications (1 unread) Mark all as rea",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 212,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 209,
+     "rawKb": 726
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 23
+   }
+  },
+  {
+   "path": "/tutor/courses",
+   "template": "/tutor/courses",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses",
+   "redirected": false,
+   "domContentLoadedMs": 114,
+   "usableMs": 473,
+   "timedOut": false,
+   "h1": "My courses",
+   "mainText": "My courses + Create New Course Teaching services: not configured Availability: no weekly schedule yet View availability 45 Total courses 40 ",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 268,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/services",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/subjects?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/expertise",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/pathways?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/levels?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 208,
+     "rawKb": 717
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 15,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 81
+   }
+  },
+  {
+   "path": "/tutor/students",
+   "template": "/tutor/students",
+   "httpStatus": 200,
+   "finalPath": "/tutor/students",
+   "redirected": false,
+   "domContentLoadedMs": 187,
+   "usableMs": 551,
+   "timedOut": false,
+   "h1": "My students",
+   "mainText": "My students 30 Total Students Enrolled as active, in progress or completed — Active Students Enrolment status is not shown to tutors 0 Stude",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 496,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 200,
+     "rawKb": 692
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 63
+   }
+  },
+  {
+   "path": "/tutor/assignments",
+   "template": "/tutor/assignments",
+   "httpStatus": 200,
+   "finalPath": "/tutor/assignments",
+   "redirected": false,
+   "domContentLoadedMs": 100,
+   "usableMs": 500,
+   "timedOut": false,
+   "h1": "Assignments",
+   "mainText": "Assignments Set subject-wise work for your students and track each submission. Create Assignment 51 Total Assignments 204 Pending Submission",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 260,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/options",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/overview",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/catalogue?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1a56adb8-c795-4c74-80da-d8e6d7e80774",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1e76f5e5-e376-42cc-accc-7d85b2478fd5",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/44768ca5-7272-4b29-8686-beb3c984506b",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/9dc24e95-0cea-46c9-bf83-90ccb8e49302",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/d1320556-f5cd-4964-97a8-eb0a7c74b078",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/dc207cda-e3eb-4d8c-9484-c65b4b8d4a8c",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 207,
+     "rawKb": 714
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 16,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 70
+   }
+  },
+  {
+   "path": "/tutor/classes",
+   "template": "/tutor/classes",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 74,
+   "usableMs": 256,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 124,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=upcoming",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 36
+   }
+  },
+  {
+   "path": "/tutor/classes?tab=upcoming",
+   "template": "/tutor/classes?tab=upcoming",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 71,
+   "usableMs": 250,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 112,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=upcoming",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 36
+   }
+  },
+  {
+   "path": "/tutor/classes?tab=completed",
+   "template": "/tutor/classes?tab=completed",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 85,
+   "usableMs": 287,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 156,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=completed",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 35
+   }
+  },
+  {
+   "path": "/tutor/classes?tab=cancelled",
+   "template": "/tutor/classes?tab=cancelled",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 73,
+   "usableMs": 223,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 148,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=cancelled",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 33
+   }
+  },
+  {
+   "path": "/tutor/profile",
+   "template": "/tutor/profile",
+   "httpStatus": 200,
+   "finalPath": "/tutor/profile",
+   "redirected": false,
+   "domContentLoadedMs": 93,
+   "usableMs": 288,
+   "timedOut": false,
+   "h1": "Tutor profile",
+   "mainText": "Tutor profile Profile Edit profile Account settings Security Notifications Notification preferences P perfmxpjipbd-tutor@example.test No hea",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 120,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 200,
+     "rawKb": 692
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 34
+   }
+  },
+  {
+   "path": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc",
+   "template": "/tutor/courses/:id",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc",
+   "redirected": false,
+   "domContentLoadedMs": 88,
+   "usableMs": 323,
+   "timedOut": false,
+   "h1": "PERF004 draft 1797392224138",
+   "mainText": "My courses PERF004 draft 1797392224138 Overview Curriculum Materials Students Preview Course information Title PERF004 draft 1797392224138 S",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 256,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/versions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/content",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 201,
+     "rawKb": 693
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 48
+   }
+  },
+  {
+   "path": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/curriculum",
+   "template": "/tutor/courses/:id/curriculum",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/curriculum",
+   "redirected": false,
+   "domContentLoadedMs": 93,
+   "usableMs": 339,
+   "timedOut": false,
+   "h1": "PERF004 draft 1797392224138",
+   "mainText": "My courses PERF004 draft 1797392224138 Overview Curriculum Materials Students Preview Version You are editing draft version 1. Students keep",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 264,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/versions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/content?versionId=355bd413-2cfe-45dd-8ee1-83554018876c",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 203,
+     "rawKb": 702
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 8,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 46
+   }
+  },
+  {
+   "path": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/preview",
+   "template": "/tutor/courses/:id/preview",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/preview",
+   "redirected": false,
+   "domContentLoadedMs": 93,
+   "usableMs": 289,
+   "timedOut": false,
+   "h1": "PERF004 draft 1797392224138",
+   "mainText": "My courses PERF004 draft 1797392224138 Overview Curriculum Materials Students Preview Nothing to preview yet Students see only the published",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 192,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments?courseId=22407bdf-9b08-4795-a19f-4672bff0c3fc",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/versions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 201,
+     "rawKb": 693
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 8,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 37
+   }
+  },
+  {
+   "path": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9",
+   "template": "/tutor/students/:id",
+   "httpStatus": 200,
+   "finalPath": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9",
+   "redirected": false,
+   "domContentLoadedMs": 75,
+   "usableMs": 320,
+   "timedOut": false,
+   "h1": "Student 037d8687",
+   "mainText": "Back to my students Student 037d8687 Student profile perfmxpjipbd Seed course 32 Not started · 0 of 3 lessons · enrolled Dec 16, 2026 perfmx",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 256,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students/037d8687-5e00-4daa-919f-f13c653a32c9",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 201,
+     "rawKb": 696
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 61
+   }
+  },
+  {
+   "path": "/tutor/classes?tab=today",
+   "template": "/tutor/classes?tab=today",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 86,
+   "usableMs": 284,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 124,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=today",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 35
+   }
+  },
+  {
+   "path": "/tutor/assignments/8a3cc592-4efe-4122-8f50-37402c24d1e1",
+   "template": "/tutor/assignments/:id",
+   "httpStatus": 200,
+   "finalPath": "/tutor/assignments/8a3cc592-4efe-4122-8f50-37402c24d1e1",
+   "redirected": false,
+   "domContentLoadedMs": 86,
+   "usableMs": 238,
+   "timedOut": false,
+   "h1": "PERF004 assignment 1797396509139",
+   "mainText": "All assignments PERF004 assignment 1797396509139 COURSE perfmxpjipbd Seed course 1 STATUS Published MAXIMUM MARKS 50 DUE Dec 23, 2026, 10:18",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 140,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3cc592-4efe-4122-8f50-37402c24d1e1",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3cc592-4efe-4122-8f50-37402c24d1e1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 204,
+     "rawKb": 701
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 30
+   }
+  },
+  {
+   "path": "/tutor/reviews",
+   "template": "/tutor/reviews",
+   "httpStatus": 200,
+   "finalPath": "/tutor/reviews",
+   "redirected": false,
+   "domContentLoadedMs": 87,
+   "usableMs": 274,
+   "timedOut": false,
+   "h1": "Reviews & ratings",
+   "mainText": "Reviews & ratings Reviews Performance Courses Trends Overall rating No published ratings yet A rating appears once a student review has been",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 156,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 209,
+     "rawKb": 718
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 19
+   }
+  },
+  {
+   "path": "/tutor/dashboard",
+   "template": "/tutor/dashboard",
+   "httpStatus": 200,
+   "finalPath": "/tutor/dashboard",
+   "redirected": false,
+   "domContentLoadedMs": 92,
+   "usableMs": 319,
+   "timedOut": false,
+   "h1": "Welcome, perfmxpjipbd-tutor@example.test!",
+   "mainText": "P Welcome, perfmxpjipbd-tutor@example.test! Your specialisation is not set yet Verified Create New Course 1 unread 45 Assigned Courses Cours",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 148,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 206,
+     "rawKb": 709
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 12,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 88
+   }
+  },
+  {
+   "path": "/tutor/live-classes",
+   "template": "/tutor/live-classes",
+   "httpStatus": 200,
+   "finalPath": "/tutor/live-classes",
+   "redirected": false,
+   "domContentLoadedMs": 88,
+   "usableMs": 238,
+   "timedOut": false,
+   "h1": "Live Classes",
+   "mainText": "Live Classes Manage scheduled sessions, launch your classroom link, and conduct live classes. Schedule Class Class Schedule 0 Today’s Classe",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 120,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=50&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 199,
+     "rawKb": 687
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 28
+   }
+  },
+  {
+   "path": "/tutor/progress",
+   "template": "/tutor/progress",
+   "httpStatus": 200,
+   "finalPath": "/tutor/progress",
+   "redirected": false,
+   "domContentLoadedMs": 55,
+   "usableMs": 201,
+   "timedOut": false,
+   "h1": "My students",
+   "mainText": "My students STUDENT CATEGORY PERFORMANCE COMPLETION 5dadf246 INSUFFICIENT_DATA — — 91b0d2cf INSUFFICIENT_DATA — — 36b5f680 INSUFFICIENT_DATA",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 92,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 194,
+     "rawKb": 675
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 31
+   }
+  },
+  {
+   "path": "/tutor/messages",
+   "template": "/tutor/messages",
+   "httpStatus": 200,
+   "finalPath": "/tutor/messages",
+   "redirected": false,
+   "domContentLoadedMs": 83,
+   "usableMs": 238,
+   "timedOut": false,
+   "h1": "Conversations",
+   "mainText": "Inbox Announcements Course Messages Student Queries Conversations Search conversations No conversations yet Messages from students appear he",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 140,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/communications/conversations?page=1",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 205,
+     "rawKb": 706
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 26
+   }
+  }
+ ],
+ "links": {
+  "/tutor/profile/edit": 15,
+  "/tutor/courses/new": 11,
+  "/tutor/assignments/new": 11,
+  "/tutor/assignments/pending": 26,
+  "/tutor/settings": 15,
+  "/tutor/settings/notifications": 15,
+  "/tutor/settings/security": 15,
+  "/tutor/classes/calendar": 15,
+  "/tutor/classes/create": 11,
+  "/tutor/classes/history": 16,
+  "/tutor/classes/upcoming": 16,
+  "/tutor/availability": 15,
+  "/tutor/performance": 15,
+  "/tutor/performance/courses": 59,
+  "/tutor/performance/trends": 14,
+  "/tutor/evaluations": 11,
+  "/tutor/earnings": 11,
+  "/tutor/notifications": 15,
+  "/tutor/courses": 149,
+  "/tutor/students": 41,
+  "/tutor/assignments": 65,
+  "/tutor/classes": 16,
+  "/tutor/classes?tab=upcoming": 16,
+  "/tutor/classes?tab=completed": 16,
+  "/tutor/classes?tab=cancelled": 16,
+  "/tutor/profile": 15,
+  "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc": 16,
+  "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/curriculum": 16,
+  "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/preview": 16,
+  "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9": 17,
+  "/tutor/classes?tab=today": 16,
+  "/tutor/assignments/8a3cc592-4efe-4122-8f50-37402c24d1e1": 11,
+  "/tutor/reviews": 14,
+  "/tutor/dashboard": 16,
+  "/tutor/live-classes": 15,
+  "/tutor/progress": 11,
+  "/tutor/messages": 11
+ }
+}

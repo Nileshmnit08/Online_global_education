@@ -1,0 +1,277 @@
+{
+ "label": "after3-local",
+ "api": "http://localhost:3000/api/v1",
+ "note": "",
+ "rows": [
+  {
+   "name": "academic subjects (catalogue)",
+   "method": "GET",
+   "path": "/academic/subjects?limit=100",
+   "status": 200,
+   "ms": 38,
+   "statements": 4,
+   "bytes": 643,
+   "note": ""
+  },
+  {
+   "name": "academic pathways",
+   "method": "GET",
+   "path": "/academic/pathways?limit=100",
+   "status": 200,
+   "ms": 24,
+   "statements": 3,
+   "bytes": 1077,
+   "note": ""
+  },
+  {
+   "name": "expertise list",
+   "method": "GET",
+   "path": "/tutors/me/expertise",
+   "status": 200,
+   "ms": 45,
+   "statements": 3,
+   "bytes": 19462,
+   "note": ""
+  },
+  {
+   "name": "expertise options for a subject",
+   "method": "GET",
+   "path": "/tutors/me/expertise/options?subjectId=:id",
+   "status": 200,
+   "ms": 59,
+   "statements": 10,
+   "bytes": 550,
+   "note": ""
+  },
+  {
+   "name": "expertise add #1",
+   "method": "POST",
+   "path": "/tutors/me/expertise",
+   "status": 201,
+   "ms": 90,
+   "statements": 10,
+   "bytes": 465,
+   "note": ""
+  },
+  {
+   "name": "expertise edit",
+   "method": "PATCH",
+   "path": "/tutors/me/expertise/:id",
+   "status": 200,
+   "ms": 50,
+   "statements": 4,
+   "bytes": 462,
+   "note": ""
+  },
+  {
+   "name": "expertise remove",
+   "method": "DELETE",
+   "path": "/tutors/me/expertise/:id",
+   "status": 200,
+   "ms": 44,
+   "statements": 4,
+   "bytes": 103,
+   "note": ""
+  },
+  {
+   "name": "course options",
+   "method": "GET",
+   "path": "/tutors/me/courses/options",
+   "status": 200,
+   "ms": 27,
+   "statements": 6,
+   "bytes": 541,
+   "note": ""
+  },
+  {
+   "name": "course create (draft, 2 modules x 2 lessons)",
+   "method": "POST",
+   "path": "/tutors/me/courses",
+   "status": 201,
+   "ms": 66,
+   "statements": 13,
+   "bytes": 244,
+   "note": ""
+  },
+  {
+   "name": "course review-status",
+   "method": "GET",
+   "path": "/tutors/me/courses/:id/review-status",
+   "status": 200,
+   "ms": 24,
+   "statements": 4,
+   "bytes": 252,
+   "note": ""
+  },
+  {
+   "name": "course detail",
+   "method": "GET",
+   "path": "/courses/:id",
+   "status": 200,
+   "ms": 24,
+   "statements": 3,
+   "bytes": 882,
+   "note": ""
+  },
+  {
+   "name": "course content (modules+lessons)",
+   "method": "GET",
+   "path": "/courses/:id/content",
+   "status": 200,
+   "ms": 32,
+   "statements": 12,
+   "bytes": 3789,
+   "note": ""
+  },
+  {
+   "name": "course submit for approval",
+   "method": "POST",
+   "path": "/tutors/me/courses/:id/submit",
+   "status": 400,
+   "ms": 46,
+   "statements": 8,
+   "bytes": 151,
+   "note": ""
+  },
+  {
+   "name": "assignment options",
+   "method": "GET",
+   "path": "/tutors/me/assignments/options",
+   "status": 200,
+   "ms": 29,
+   "statements": 6,
+   "bytes": 6297,
+   "note": ""
+  },
+  {
+   "name": "eligible students (no search) 2240",
+   "method": "GET",
+   "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+   "status": 200,
+   "ms": 26,
+   "statements": 3,
+   "bytes": 99,
+   "note": ""
+  },
+  {
+   "name": "eligible students (no search) 1362",
+   "method": "GET",
+   "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+   "status": 200,
+   "ms": 30,
+   "statements": 3,
+   "bytes": 99,
+   "note": ""
+  },
+  {
+   "name": "eligible students (no search) 9225",
+   "method": "GET",
+   "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+   "status": 200,
+   "ms": 24,
+   "statements": 3,
+   "bytes": 99,
+   "note": ""
+  },
+  {
+   "name": "eligible students (no search) 04eb",
+   "method": "GET",
+   "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+   "status": 200,
+   "ms": 15,
+   "statements": 3,
+   "bytes": 99,
+   "note": ""
+  },
+  {
+   "name": "eligible students (no search) 11b9",
+   "method": "GET",
+   "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+   "status": 200,
+   "ms": 40,
+   "statements": 3,
+   "bytes": 99,
+   "note": ""
+  },
+  {
+   "name": "eligible students (no search) 7ff2",
+   "method": "GET",
+   "path": "/tutors/me/assignments/eligible-students?courseId=:id",
+   "status": 200,
+   "ms": 30,
+   "statements": 8,
+   "bytes": 339,
+   "note": ""
+  },
+  {
+   "name": "eligible students search",
+   "method": "GET",
+   "path": "/tutors/me/assignments/eligible-students?courseId=:id&search=a",
+   "status": 200,
+   "ms": 54,
+   "statements": 6,
+   "bytes": 99,
+   "note": ""
+  },
+  {
+   "name": "assignment create (5 targets)",
+   "method": "POST",
+   "path": "/assignments",
+   "status": 201,
+   "ms": 88,
+   "statements": 9,
+   "bytes": 975,
+   "note": ""
+  },
+  {
+   "name": "assignment publish",
+   "method": "POST",
+   "path": "/assignments/:id/publish",
+   "status": 201,
+   "ms": 67,
+   "statements": 6,
+   "bytes": 740,
+   "note": ""
+  },
+  {
+   "name": "assignment detail",
+   "method": "GET",
+   "path": "/assignments/:id",
+   "status": 200,
+   "ms": 11,
+   "statements": 5,
+   "bytes": 979,
+   "note": ""
+  },
+  {
+   "name": "assignment submissions list",
+   "method": "GET",
+   "path": "/assignments/:id/submissions",
+   "status": 200,
+   "ms": 37,
+   "statements": 4,
+   "bytes": 89,
+   "note": ""
+  },
+  {
+   "name": "tutor assignments overview",
+   "method": "GET",
+   "path": "/tutors/me/assignments/overview",
+   "status": 200,
+   "ms": 87,
+   "statements": 7,
+   "bytes": 24048,
+   "note": ""
+  },
+  {
+   "name": "assignments list (tutor-wide)",
+   "method": "GET",
+   "path": "/assignments",
+   "status": 200,
+   "ms": 13,
+   "statements": 3,
+   "bytes": 33106,
+   "note": ""
+  }
+ ]
+}

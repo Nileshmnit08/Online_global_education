@@ -36,10 +36,8 @@ describe('recipientStatus', () => {
 describe('TutorAssignmentsService scoping', () => {
   function build(overrides: Record<string, unknown> = {}) {
     const prisma: any = {
-      tutorProfile: { findUnique: jest.fn().mockResolvedValue(null) },
-      tutorSubjectExpertise: { findMany: jest.fn().mockResolvedValue([]) },
-      groupInstructor: { findMany: jest.fn().mockResolvedValue([]) },
-      groupSubject: { findMany: jest.fn().mockResolvedValue([]) },
+      // The courses the tutor teaches come from one raw query (`tutorCourseIds`); none by default.
+      $queryRaw: jest.fn().mockResolvedValue([]),
       studentCourseEnrolment: { findMany: jest.fn().mockResolvedValue([]) },
       assignment: { findMany: jest.fn().mockResolvedValue([]) },
       ...overrides,
@@ -64,8 +62,7 @@ describe('TutorAssignmentsService scoping', () => {
   it('counts each recipient independently in the overview', async () => {
     const courseId = '22222222-2222-4222-8222-222222222222';
     const { service } = build({
-      tutorProfile: { findUnique: jest.fn().mockResolvedValue({ id: 'tp' }) },
-      tutorSubjectExpertise: { findMany: jest.fn().mockResolvedValue([{ courseId }]) },
+      $queryRaw: jest.fn().mockResolvedValue([{ course_id: courseId }]),
       course: { findMany: jest.fn().mockResolvedValue([{ id: courseId, title: 'Maths', subjectId: 's1', subject: { name: 'Mathematics' } }]) },
       assignment: {
         findMany: jest.fn().mockResolvedValue([

@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useApi } from '@/components/query';
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/lib/session';
-import { failed, useMany, useTutorSubmissions, waiting } from '@/hooks/tutor';
+import { failed, TUTOR_SUBMISSIONS, useMany, useTutorSubmissions, waiting } from '@/hooks/tutor';
 import type { CourseDetail, SubmissionEvaluation, TutorAssignment, TutorSubmission } from '@/lib/tutor';
 
 /** Names for the courses of the tutor's assignments. A course the API will not describe stays unnamed. */
@@ -55,7 +55,8 @@ function useAssignmentWrite<TArg, TResult>(run: (arg: TArg) => Promise<TResult>)
       void client.invalidateQueries({
         predicate: (q) => {
           const [uid, path] = q.queryKey as [string | undefined, unknown];
-          return uid === user?.id && typeof path === 'string' && path.startsWith('/assignments');
+          // The tutor-wide submissions list is a read of the same records, so a grade or a return must refresh it too.
+          return uid === user?.id && typeof path === 'string' && (path.startsWith('/assignments') || path === TUTOR_SUBMISSIONS);
         },
       });
     },

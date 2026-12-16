@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpException,
   Inject,
   Injectable,
   NotFoundException,
@@ -27,7 +28,15 @@ import {
   ITutorsRepository,
   TUTORS_REPOSITORY,
   TutorProfileRecord,
+  TutorSubjectExpertiseRecord,
 } from './interfaces/tutors.interfaces';
+import type { SubjectRecord } from '../academic/interfaces/academic.interfaces';
+
+/** What adding several expertise entries in one request shares, so it is read once. */
+interface ExpertiseContext {
+  existing: TutorSubjectExpertiseRecord[];
+  lists?: Promise<[Awaited<ReturnType<IAcademicRepository['listPathways']>>, Awaited<ReturnType<IAcademicRepository['listLevels']>>]>;
+}
 
 @Injectable()
 export class TutorsService {
@@ -231,33 +240,65 @@ export class TutorsService {
   async addExpertise(userId: string, dto: CreateTutorExpertiseDto) {
     const profile = await this.ensureTutorProfile(userId);
     this.assertNotSuspended(profile);
+    return this.addExpertiseFor(profile.id, dto, { existing: await this.repo.listExpertise(profile.id) });
+  }
 
-    const [pathway, subject] = await Promise.all([
-      this.academicRepo.findPathwayById(dto.educationPathwayId),
-      this.academicRepo.findSubjectById(dto.subjectId),
-    ]);
-    if (!pathway) throw new BadRequestException('Invalid educationPathwayId');
-    if (!subject) throw new BadRequestException('Invalid subjectId');
+  /**
+   * Several subjects in one request. What every subject shares (the profile, the pathway and level lists, the
+   * tutor's existing entries) is read once, so adding five subjects costs little more than adding one; the page
+   * used to send one request, each repeating all of it, per subject. Each entry succeeds or fails on its own, as
+   * it did when sent separately, and the answer says which.
+   */
+  async addExpertiseBatch(userId: string, items: CreateTutorExpertiseDto[]) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+    const ctx: ExpertiseContext = { existing: await this.repo.listExpertise(profile.id) };
+    const results: Array<
+      | { index: number; ok: true; expertise: TutorSubjectExpertiseRecord }
+      | { index: number; ok: false; statusCode: number; message: string }
+    > = [];
+    // In order, not in parallel: a later entry is checked against the earlier ones (duplicates inside one request).
+    for (const [index, dto] of items.entries()) {
+      try {
+        const expertise = await this.addExpertiseFor(profile.id, dto, ctx);
+        ctx.existing.push(expertise);
+        results.push({ index, ok: true, expertise });
+      } catch (e) {
+        if (!(e instanceof HttpException)) throw e;
+        results.push({ index, ok: false, statusCode: e.getStatus(), message: e.message });
+      }
+    }
+    return { results, added: results.filter((r) => r.ok).length };
+  }
 
+  private async addExpertiseFor(tutorId: string, dto: CreateTutorExpertiseDto, ctx: ExpertiseContext) {
     // Expertise linked to a course grants access to it, so only an administrator may make that link.
     if (dto.courseId) {
       throw new ForbiddenException('Only an administrator can assign you to a course.');
     }
-    if (!subject.isActive) throw new BadRequestException('This subject is not currently offered.');
+    const subject = await this.academicRepo.findSubjectById(dto.subjectId);
+    if (!subject) {
+      await this.explainMissingCatalogueEntry(dto);
+      throw new BadRequestException('Invalid subjectId');
+    }
+    if (!subject.isActive) {
+      if (!(await this.academicRepo.findPathwayById(dto.educationPathwayId))) throw new BadRequestException('Invalid educationPathwayId');
+      throw new BadRequestException('This subject is not currently offered.');
+    }
     // The pathway and level must be ones the catalogue offers for this subject (the same rule the options list applies).
-    const options = await this.expertiseOptions(dto.subjectId);
+    const options = await this.expertiseOptionsFor(subject, ctx);
     const offered = options.pathways.find((p) => p.id === dto.educationPathwayId);
-    if (!offered) throw new BadRequestException('This subject is not offered in the selected pathway.');
-    if (dto.educationLevelId) {
-      const level = await this.academicRepo.findLevelById(dto.educationLevelId);
-      if (!level) throw new BadRequestException('Invalid educationLevelId');
-      if (!offered.levels.some((l) => l.id === dto.educationLevelId)) {
-        throw new BadRequestException('This specialisation (education level) does not belong to the selected subject and pathway.');
-      }
+    if (!offered) {
+      // Tell a pathway that does not exist from one the subject is simply not offered in.
+      if (!(await this.academicRepo.findPathwayById(dto.educationPathwayId))) throw new BadRequestException('Invalid educationPathwayId');
+      throw new BadRequestException('This subject is not offered in the selected pathway.');
+    }
+    if (dto.educationLevelId && !offered.levels.some((l) => l.id === dto.educationLevelId)) {
+      if (!(await this.academicRepo.findLevelById(dto.educationLevelId))) throw new BadRequestException('Invalid educationLevelId');
+      throw new BadRequestException('This specialisation (education level) does not belong to the selected subject and pathway.');
     }
 
-    const existingList = await this.repo.listExpertise(profile.id);
-    const duplicate = existingList.some(
+    const duplicate = ctx.existing.some(
       (e) =>
         e.educationPathwayId === dto.educationPathwayId &&
         e.subjectId === dto.subjectId &&
@@ -269,7 +310,7 @@ export class TutorsService {
     }
 
     return this.repo.createExpertise({
-      tutorId: profile.id,
+      tutorId,
       educationPathwayId: dto.educationPathwayId,
       subjectId: dto.subjectId,
       courseId: dto.courseId ?? null,
@@ -279,6 +320,10 @@ export class TutorsService {
     });
   }
 
+  /** Pathway is reported before subject, as when both were looked up first. */
+  private async explainMissingCatalogueEntry(dto: CreateTutorExpertiseDto) {
+    if (!(await this.academicRepo.findPathwayById(dto.educationPathwayId))) throw new BadRequestException('Invalid educationPathwayId');
+  }
   async removeExpertise(userId: string, id: string) {
     const profile = await this.ensureTutorProfile(userId);
     const existing = await this.repo.findExpertiseById(id);
@@ -316,11 +361,16 @@ export class TutorsService {
   async expertiseOptions(subjectId: string) {
     const subject = await this.academicRepo.findSubjectById(subjectId);
     if (!subject) throw new BadRequestException('Invalid subjectId');
-    const [pathways, levels, mappings] = await Promise.all([
-      this.academicRepo.listPathways({ limit: 100, page: 1 }),
-      this.academicRepo.listLevels({ limit: 100, page: 1 }),
-      this.academicRepo.listSubjectMappings({ subjectId }),
-    ]);
+    return this.expertiseOptionsFor(subject);
+  }
+
+  private async expertiseOptionsFor(subject: SubjectRecord, ctx?: ExpertiseContext) {
+    const subjectId = subject.id;
+    // The pathway and level lists do not depend on the subject, so a batch reads them once.
+    const lists = ctx
+      ? (ctx.lists ??= Promise.all([this.academicRepo.listPathways({ limit: 100, page: 1 }), this.academicRepo.listLevels({ limit: 100, page: 1 })]))
+      : Promise.all([this.academicRepo.listPathways({ limit: 100, page: 1 }), this.academicRepo.listLevels({ limit: 100, page: 1 })]);
+    const [[pathways, levels], mappings] = await Promise.all([lists, this.academicRepo.listSubjectMappings({ subjectId })]);
     const mapped = new Set(mappings.filter((m) => m.status === 'ACTIVE').map((m) => m.educationLevelId));
     const published = levels.items.filter((l) => l.status === 'PUBLISHED' && (mapped.size === 0 || mapped.has(l.id)));
     return {

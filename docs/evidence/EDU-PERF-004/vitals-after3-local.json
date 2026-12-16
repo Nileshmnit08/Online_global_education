@@ -1,0 +1,79 @@
+{
+ "label": "after3",
+ "note": "Local web + local API + local PostgreSQL, Edge. Hard loads for CLS/LCP; sidebar client navigations for interaction latency (Event Timing, durationThreshold 16 ms).",
+ "rows": [
+  {
+   "route": "/tutor/dashboard",
+   "cls": 0.02,
+   "shifts": 2,
+   "lcpMs": 188
+  },
+  {
+   "route": "/tutor/courses",
+   "cls": 0,
+   "shifts": 0,
+   "lcpMs": 224
+  },
+  {
+   "route": "/tutor/students",
+   "cls": 0.005,
+   "shifts": 1,
+   "lcpMs": 340
+  },
+  {
+   "route": "/tutor/classes",
+   "cls": 0.001,
+   "shifts": 1,
+   "lcpMs": 180
+  },
+  {
+   "route": "/tutor/live-classes",
+   "cls": 0,
+   "shifts": 0,
+   "lcpMs": 128
+  },
+  {
+   "route": "/tutor/assignments",
+   "cls": 0,
+   "shifts": 0,
+   "lcpMs": 140
+  },
+  {
+   "route": "/tutor/progress",
+   "cls": 0,
+   "shifts": 0,
+   "lcpMs": 160
+  },
+  {
+   "route": "/tutor/reviews",
+   "cls": 0,
+   "shifts": 0,
+   "lcpMs": 172
+  },
+  {
+   "route": "/tutor/messages",
+   "cls": 0,
+   "shifts": 0,
+   "lcpMs": 152
+  },
+  {
+   "route": "/tutor/notifications",
+   "cls": 0,
+   "shifts": 0,
+   "lcpMs": 156
+  },
+  {
+   "route": "/tutor/profile",
+   "cls": 0.001,
+   "shifts": 1,
+   "lcpMs": 124
+  }
+ ],
+ "interactionLatency": {
+  "interactions": 30,
+  "p98ish": 32,
+  "max": 32
+ },
+ "maxCls": 0.02,
+ "maxLcpMs": 340
+}

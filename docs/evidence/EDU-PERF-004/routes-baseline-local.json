@@ -1,0 +1,7607 @@
+{
+ "label": "baseline-local",
+ "base": "http://localhost:3001",
+ "sidebar": [
+  {
+   "label": "Dashboard",
+   "expectedHref": "/tutor/dashboard",
+   "actualHref": "/tutor/dashboard",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 26,
+   "usableMs": -373,
+   "timedOut": false,
+   "finalPath": "/tutor/dashboard",
+   "fullReload": "no",
+   "h1": "Welcome, perfmxpjipbd-tutor@example.test!",
+   "mainText": "P Welcome, perfmxpjipbd-tutor@example.test! Your specialisation is not set yet Verified Create New Course 1 unread 40 As",
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": -6308,
+     "files": 13
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  },
+  {
+   "label": "My Courses",
+   "expectedHref": "/tutor/courses",
+   "actualHref": "/tutor/courses",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 60,
+   "usableMs": 146,
+   "timedOut": false,
+   "finalPath": "/tutor/courses",
+   "fullReload": "no",
+   "h1": "My courses",
+   "mainText": "My courses + Create New Course Teaching services: not configured Availability: no weekly schedule yet View availability ",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/services",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/subjects?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/expertise",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/pathways?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/levels?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 10546,
+     "files": 15
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 8,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 39
+   }
+  },
+  {
+   "label": "My Students",
+   "expectedHref": "/tutor/students",
+   "actualHref": "/tutor/students",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 106,
+   "usableMs": 195,
+   "timedOut": false,
+   "finalPath": "/tutor/students",
+   "fullReload": "no",
+   "h1": "My students",
+   "mainText": "My students 30 Total Students Enrolled as active, in progress or completed — Active Students Enrolment status is not sho",
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 2908,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  },
+  {
+   "label": "Class Schedule",
+   "expectedHref": "/tutor/classes",
+   "actualHref": "/tutor/classes",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 44,
+   "usableMs": 455,
+   "timedOut": false,
+   "finalPath": "/tutor/classes",
+   "fullReload": "no",
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming cla",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=upcoming",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 5731,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 3,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 24
+   }
+  },
+  {
+   "label": "Live Classes",
+   "expectedHref": "/tutor/live-classes",
+   "actualHref": "/tutor/live-classes",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 53,
+   "usableMs": 119,
+   "timedOut": false,
+   "finalPath": "/tutor/live-classes",
+   "fullReload": "no",
+   "h1": "Live Classes",
+   "mainText": "Live Classes Manage scheduled sessions, launch your classroom link, and conduct live classes. Schedule Class Class Sched",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=50&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 1070,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 2,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 17
+   }
+  },
+  {
+   "label": "Assignments",
+   "expectedHref": "/tutor/assignments",
+   "actualHref": "/tutor/assignments",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 55,
+   "usableMs": 218,
+   "timedOut": false,
+   "finalPath": "/tutor/assignments",
+   "fullReload": "no",
+   "h1": "Assignments",
+   "mainText": "Assignments Set subject-wise work for your students and track each submission. Create Assignment 48 Total Assignments 21",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/courses/1a56adb8-c795-4c74-80da-d8e6d7e80774",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/options",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1e76f5e5-e376-42cc-accc-7d85b2478fd5",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/overview",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/44768ca5-7272-4b29-8686-beb3c984506b",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/d1320556-f5cd-4964-97a8-eb0a7c74b078",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/dc207cda-e3eb-4d8c-9484-c65b4b8d4a8c",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/9dc24e95-0cea-46c9-bf83-90ccb8e49302",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/catalogue?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 9943,
+     "files": 15
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 11,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 125
+   }
+  },
+  {
+   "label": "Student Performance",
+   "expectedHref": "/tutor/progress",
+   "actualHref": "/tutor/progress",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 49,
+   "usableMs": 81,
+   "timedOut": false,
+   "finalPath": "/tutor/progress",
+   "fullReload": "no",
+   "h1": "My students",
+   "mainText": "My students STUDENT CATEGORY PERFORMANCE COMPLETION 5dadf246 INSUFFICIENT_DATA — — 91b0d2cf INSUFFICIENT_DATA — — 36b5f6",
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": -3289,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  },
+  {
+   "label": "Reviews & Ratings",
+   "expectedHref": "/tutor/reviews",
+   "actualHref": "/tutor/reviews",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 57,
+   "usableMs": 128,
+   "timedOut": false,
+   "finalPath": "/tutor/reviews",
+   "fullReload": "no",
+   "h1": "Reviews & ratings",
+   "mainText": "Reviews & ratings Reviews Performance Courses Trends Overall rating No published ratings yet A rating appears once a stu",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 12102,
+     "files": 16
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 2,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 6
+   }
+  },
+  {
+   "label": "Earnings",
+   "expectedHref": null,
+   "actualHref": null,
+   "present": false,
+   "disabled": true,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": -6308,
+     "files": 13
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  },
+  {
+   "label": "Messages",
+   "expectedHref": "/tutor/messages",
+   "actualHref": "/tutor/messages",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 63,
+   "usableMs": 420,
+   "timedOut": false,
+   "finalPath": "/tutor/messages",
+   "fullReload": "no",
+   "h1": "Conversations",
+   "mainText": "Inbox Announcements Course Messages Student Queries Conversations Search conversations No conversations yet Messages fro",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/communications/conversations?page=1",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 7561,
+     "files": 14
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 1,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 3
+   }
+  },
+  {
+   "label": "Notifications",
+   "expectedHref": "/tutor/notifications",
+   "actualHref": "/tutor/notifications",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 48,
+   "usableMs": 115,
+   "timedOut": false,
+   "finalPath": "/tutor/notifications",
+   "fullReload": "no",
+   "h1": "Notifications",
+   "mainText": "Notifications Profile Edit profile Account settings Security Notifications Notification preferences Notifications (1 unr",
+   "api": {
+    "api": [
+     {
+      "m": "GET",
+      "path": "/students/me/notifications",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "bytes": 11760,
+     "files": 15
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 1,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 6
+   }
+  },
+  {
+   "label": "Profile & Settings",
+   "expectedHref": "/tutor/profile",
+   "actualHref": "/tutor/profile",
+   "present": true,
+   "disabled": false,
+   "urlChangedMs": 67,
+   "usableMs": 122,
+   "timedOut": false,
+   "finalPath": "/tutor/profile",
+   "fullReload": "no",
+   "h1": "Tutor profile",
+   "mainText": "Tutor profile Profile Edit profile Account settings Security Notifications Notification preferences P perfmxpjipbd-tutor",
+   "api": {
+    "api": [],
+    "js": {
+     "bytes": 9119,
+     "files": 1
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 0,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 0
+   }
+  }
+ ],
+ "routes": [
+  {
+   "path": "/tutor/profile/edit",
+   "template": "/tutor/profile/edit",
+   "httpStatus": 200,
+   "finalPath": "/tutor/profile/edit",
+   "redirected": false,
+   "domContentLoadedMs": 83,
+   "usableMs": 353,
+   "timedOut": false,
+   "h1": "Edit profile",
+   "mainText": "Edit profile Profile Edit profile Account settings Security Notifications Notification preferences Personal information First name Last name",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 204,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/countries?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/subjects?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/pathways?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/levels?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/expertise",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 213,
+     "rawKb": 734
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 38
+   }
+  },
+  {
+   "path": "/tutor/courses/new",
+   "template": "/tutor/courses/new",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses/new",
+   "redirected": false,
+   "domContentLoadedMs": 102,
+   "usableMs": 252,
+   "timedOut": false,
+   "h1": "Create New Course",
+   "mainText": "← Back to My Courses Create New Course 1. Select Expertise 2. Course Information 3. Learning Outcomes 4. Curriculum Builder 5. Teaching Reso",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 172,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses/options",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/course-ai/status",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 206,
+     "rawKb": 712
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 20
+   }
+  },
+  {
+   "path": "/tutor/assignments/new",
+   "template": "/tutor/assignments/new",
+   "httpStatus": 200,
+   "finalPath": "/tutor/assignments/new",
+   "redirected": false,
+   "domContentLoadedMs": 57,
+   "usableMs": 206,
+   "timedOut": false,
+   "h1": "Create Assignment",
+   "mainText": "Create Assignment 1. Subject 2. Course 3. Students 4. Details 5. Deadline 6. Preview & publish Choose a subject you teach perfmxpjipbd Mathe",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 144,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/options",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 200,
+     "rawKb": 688
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 22
+   }
+  },
+  {
+   "path": "/tutor/assignments/pending",
+   "template": "/tutor/assignments/pending",
+   "httpStatus": 200,
+   "finalPath": "/tutor/assignments/pending",
+   "redirected": false,
+   "domContentLoadedMs": 87,
+   "usableMs": 420,
+   "timedOut": false,
+   "h1": "Waiting for your evaluation (0)",
+   "mainText": "All assignments Waiting for your evaluation (0) All assignments → No submissions are waiting for evaluation New submissions from your studen",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 336,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1a56adb8-c795-4c74-80da-d8e6d7e80774",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1e76f5e5-e376-42cc-accc-7d85b2478fd5",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/44768ca5-7272-4b29-8686-beb3c984506b",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/9dc24e95-0cea-46c9-bf83-90ccb8e49302",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/d1320556-f5cd-4964-97a8-eb0a7c74b078",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/dc207cda-e3eb-4d8c-9484-c65b4b8d4a8c",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 207,
+     "rawKb": 709
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 42,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 362
+   }
+  },
+  {
+   "path": "/tutor/settings",
+   "template": "/tutor/settings",
+   "httpStatus": 200,
+   "finalPath": "/tutor/settings",
+   "redirected": false,
+   "domContentLoadedMs": 87,
+   "usableMs": 252,
+   "timedOut": false,
+   "h1": "Account settings",
+   "mainText": "Account settings Profile Edit profile Account settings Security Notifications Notification preferences Account preferences Language English ",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 136,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/preferences",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 212,
+     "rawKb": 734
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 15
+   }
+  },
+  {
+   "path": "/tutor/settings/notifications",
+   "template": "/tutor/settings/notifications",
+   "httpStatus": 200,
+   "finalPath": "/tutor/settings/notifications",
+   "redirected": false,
+   "domContentLoadedMs": 62,
+   "usableMs": 205,
+   "timedOut": false,
+   "h1": "Notification preferences",
+   "mainText": "Notification preferences Profile Edit profile Account settings Security Notifications Notification preferences Notification preferences Noti",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 128,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notification-preferences",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/preferences",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 212,
+     "rawKb": 734
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 17
+   }
+  },
+  {
+   "path": "/tutor/settings/security",
+   "template": "/tutor/settings/security",
+   "httpStatus": 200,
+   "finalPath": "/tutor/settings/security",
+   "redirected": false,
+   "domContentLoadedMs": 57,
+   "usableMs": 239,
+   "timedOut": false,
+   "h1": "Security settings",
+   "mainText": "Security settings Profile Edit profile Account settings Security Notifications Notification preferences Account details Registered email per",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 128,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/identity/password/security-events",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 212,
+     "rawKb": 734
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 15
+   }
+  },
+  {
+   "path": "/tutor/classes/calendar",
+   "template": "/tutor/classes/calendar",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes/calendar",
+   "redirected": false,
+   "domContentLoadedMs": 60,
+   "usableMs": 240,
+   "timedOut": false,
+   "h1": "Calendar",
+   "mainText": "Calendar Overview Calendar Upcoming History Availability This calendar shows your availability, blocked time and leave. Booked classes are o",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 176,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability/slots?fromDate=2026-11-28&toDate=2027-01-03&viewerTimezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 208,
+     "rawKb": 709
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 32
+   }
+  },
+  {
+   "path": "/tutor/classes/create",
+   "template": "/tutor/classes/create",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes/create",
+   "redirected": false,
+   "domContentLoadedMs": 88,
+   "usableMs": 235,
+   "timedOut": false,
+   "h1": "Create a class",
+   "mainText": "Create a class Back to my classes Course Choose a course perfmxpjipbd Seed course 1 perfmxpjipbd Seed course 10 perfmxpjipbd Seed course 11 ",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 164,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/options",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 204,
+     "rawKb": 699
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 23
+   }
+  },
+  {
+   "path": "/tutor/classes/history",
+   "template": "/tutor/classes/history",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes/history",
+   "redirected": false,
+   "domContentLoadedMs": 73,
+   "usableMs": 285,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 164,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=completed",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 206,
+     "rawKb": 708
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 39
+   }
+  },
+  {
+   "path": "/tutor/classes/upcoming",
+   "template": "/tutor/classes/upcoming",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes/upcoming",
+   "redirected": false,
+   "domContentLoadedMs": 78,
+   "usableMs": 282,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 120,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=upcoming",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 206,
+     "rawKb": 708
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 37
+   }
+  },
+  {
+   "path": "/tutor/availability",
+   "template": "/tutor/availability",
+   "httpStatus": 200,
+   "finalPath": "/tutor/availability",
+   "redirected": false,
+   "domContentLoadedMs": 91,
+   "usableMs": 286,
+   "timedOut": false,
+   "h1": "Availability",
+   "mainText": "Availability Overview Calendar Upcoming History Availability Weekly schedules Add schedule No weekly schedule yet Add the weekday time windo",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 152,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 211,
+     "rawKb": 723
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 24
+   }
+  },
+  {
+   "path": "/tutor/performance",
+   "template": "/tutor/performance",
+   "httpStatus": 200,
+   "finalPath": "/tutor/performance",
+   "redirected": false,
+   "domContentLoadedMs": 75,
+   "usableMs": 404,
+   "timedOut": false,
+   "h1": "Teaching performance",
+   "mainText": "Teaching performance Reviews Performance Courses Trends — Overall rating No published ratings yet 0 Total reviews Published only — Five-star",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 172,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 218,
+     "rawKb": 744
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 39,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 299
+   }
+  },
+  {
+   "path": "/tutor/performance/courses",
+   "template": "/tutor/performance/courses",
+   "httpStatus": 200,
+   "finalPath": "/tutor/performance/courses",
+   "redirected": false,
+   "domContentLoadedMs": 71,
+   "usableMs": 498,
+   "timedOut": false,
+   "h1": "Course performance",
+   "mainText": "Course performance Reviews Performance Courses Trends COURSE STUDENTS RATING REVIEWS CLASSES ATTENDANCE ASSIGNMENTS SUBMISSIONS EVALUATED WA",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 124,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 218,
+     "rawKb": 744
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 38,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 285
+   }
+  },
+  {
+   "path": "/tutor/performance/trends",
+   "template": "/tutor/performance/trends",
+   "httpStatus": 200,
+   "finalPath": "/tutor/performance/trends",
+   "redirected": false,
+   "domContentLoadedMs": 59,
+   "usableMs": 342,
+   "timedOut": false,
+   "h1": "Performance trends",
+   "mainText": "Performance trends Reviews Performance Courses Trends Published from Published to Months are calendar months in Asia/Calcutta, by the date e",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 176,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 218,
+     "rawKb": 744
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 38,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 282
+   }
+  },
+  {
+   "path": "/tutor/evaluations",
+   "template": "/tutor/evaluations",
+   "httpStatus": 200,
+   "finalPath": "/tutor/evaluations",
+   "redirected": false,
+   "domContentLoadedMs": 85,
+   "usableMs": 370,
+   "timedOut": false,
+   "h1": "Your evaluations (0)",
+   "mainText": "All assignments Your evaluations (0) Search Course All courses Evaluation status All Published Draft From To You have not evaluated any subm",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 308,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1a56adb8-c795-4c74-80da-d8e6d7e80774",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1e76f5e5-e376-42cc-accc-7d85b2478fd5",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/9dc24e95-0cea-46c9-bf83-90ccb8e49302",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/d1320556-f5cd-4964-97a8-eb0a7c74b078",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/44768ca5-7272-4b29-8686-beb3c984506b",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/dc207cda-e3eb-4d8c-9484-c65b4b8d4a8c",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 206,
+     "rawKb": 707
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 42,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 357
+   }
+  },
+  {
+   "path": "/tutor/earnings",
+   "template": "/tutor/earnings",
+   "httpStatus": 200,
+   "finalPath": "/tutor/earnings",
+   "redirected": false,
+   "domContentLoadedMs": 55,
+   "usableMs": 202,
+   "timedOut": false,
+   "h1": "",
+   "mainText": "Earnings are not available yet Payments have not been built.",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 112,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 197,
+     "rawKb": 683
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 3,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 14
+   }
+  },
+  {
+   "path": "/tutor/notifications",
+   "template": "/tutor/notifications",
+   "httpStatus": 200,
+   "finalPath": "/tutor/notifications",
+   "redirected": false,
+   "domContentLoadedMs": 82,
+   "usableMs": 239,
+   "timedOut": false,
+   "h1": "Notifications",
+   "mainText": "Notifications Profile Edit profile Account settings Security Notifications Notification preferences Notifications (1 unread) Mark all as rea",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 140,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 212,
+     "rawKb": 734
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 23
+   }
+  },
+  {
+   "path": "/tutor/courses",
+   "template": "/tutor/courses",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses",
+   "redirected": false,
+   "domContentLoadedMs": 85,
+   "usableMs": 357,
+   "timedOut": false,
+   "h1": "My courses",
+   "mainText": "My courses + Create New Course Teaching services: not configured Availability: no weekly schedule yet View availability 40 Total courses 40 ",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 204,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/services",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/availability",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/expertise",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/subjects?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/pathways?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/academic/levels?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 211,
+     "rawKb": 724
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 15,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 98
+   }
+  },
+  {
+   "path": "/tutor/students",
+   "template": "/tutor/students",
+   "httpStatus": 200,
+   "finalPath": "/tutor/students",
+   "redirected": false,
+   "domContentLoadedMs": 88,
+   "usableMs": 504,
+   "timedOut": false,
+   "h1": "My students",
+   "mainText": "My students 30 Total Students Enrolled as active, in progress or completed — Active Students Enrolment status is not shown to tutors 0 Stude",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 268,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 699
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 38,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 309
+   }
+  },
+  {
+   "path": "/tutor/assignments",
+   "template": "/tutor/assignments",
+   "httpStatus": 200,
+   "finalPath": "/tutor/assignments",
+   "redirected": false,
+   "domContentLoadedMs": 111,
+   "usableMs": 487,
+   "timedOut": false,
+   "h1": "Assignments",
+   "mainText": "Assignments Set subject-wise work for your students and track each submission. Create Assignment 48 Total Assignments 216 Pending Submission",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 172,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/options",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/assignments/overview",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/catalogue?limit=100",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1a56adb8-c795-4c74-80da-d8e6d7e80774",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/1e76f5e5-e376-42cc-accc-7d85b2478fd5",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/44768ca5-7272-4b29-8686-beb3c984506b",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/9dc24e95-0cea-46c9-bf83-90ccb8e49302",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/d1320556-f5cd-4964-97a8-eb0a7c74b078",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/dc207cda-e3eb-4d8c-9484-c65b4b8d4a8c",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 210,
+     "rawKb": 722
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 45,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 382
+   }
+  },
+  {
+   "path": "/tutor/classes",
+   "template": "/tutor/classes",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 104,
+   "usableMs": 306,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 136,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=upcoming",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 206,
+     "rawKb": 708
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 41
+   }
+  },
+  {
+   "path": "/tutor/classes?tab=upcoming",
+   "template": "/tutor/classes?tab=upcoming",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 83,
+   "usableMs": 286,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 120,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=upcoming",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 206,
+     "rawKb": 708
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 42
+   }
+  },
+  {
+   "path": "/tutor/classes?tab=completed",
+   "template": "/tutor/classes?tab=completed",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 87,
+   "usableMs": 264,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 156,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=completed",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 206,
+     "rawKb": 708
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 37
+   }
+  },
+  {
+   "path": "/tutor/classes?tab=cancelled",
+   "template": "/tutor/classes?tab=cancelled",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 69,
+   "usableMs": 274,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 156,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=cancelled",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 206,
+     "rawKb": 708
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 37
+   }
+  },
+  {
+   "path": "/tutor/profile",
+   "template": "/tutor/profile",
+   "httpStatus": 200,
+   "finalPath": "/tutor/profile",
+   "redirected": false,
+   "domContentLoadedMs": 86,
+   "usableMs": 283,
+   "timedOut": false,
+   "h1": "Tutor profile",
+   "mainText": "Tutor profile Profile Edit profile Account settings Security Notifications Notification preferences P perfmxpjipbd-tutor@example.test No hea",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 120,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 203,
+     "rawKb": 700
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 37
+   }
+  },
+  {
+   "path": "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+   "template": "/tutor/courses/:id",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+   "redirected": false,
+   "domContentLoadedMs": 83,
+   "usableMs": 339,
+   "timedOut": false,
+   "h1": "perfmxpjipbd Seed course 1",
+   "mainText": "My courses perfmxpjipbd Seed course 1 Overview Curriculum Materials Students Preview Course information Title perfmxpjipbd Seed course 1 Sta",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 288,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf/versions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf/content",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 204,
+     "rawKb": 701
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 112
+   }
+  },
+  {
+   "path": "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf/curriculum",
+   "template": "/tutor/courses/:id/curriculum",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf/curriculum",
+   "redirected": false,
+   "domContentLoadedMs": 82,
+   "usableMs": 341,
+   "timedOut": false,
+   "h1": "perfmxpjipbd Seed course 1",
+   "mainText": "My courses perfmxpjipbd Seed course 1 Overview Curriculum Materials Students Preview Version Published version 1 is read-only. Create a draf",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 272,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf/versions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf/content?versionId=bf934bdf-e5cc-43f9-87f8-e33a76a44980",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 206,
+     "rawKb": 709
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 8,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 89
+   }
+  },
+  {
+   "path": "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf/preview",
+   "template": "/tutor/courses/:id/preview",
+   "httpStatus": 200,
+   "finalPath": "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf/preview",
+   "redirected": false,
+   "domContentLoadedMs": 82,
+   "usableMs": 320,
+   "timedOut": false,
+   "h1": "perfmxpjipbd Seed course 1",
+   "mainText": "My courses perfmxpjipbd Seed course 1 Overview Curriculum Materials Students Preview Preview of published version 1, as an enrolled student ",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 292,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments?courseId=7ff2a651-b80a-4025-bc75-624517631ddf",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf/versions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/7ff2a651-b80a-4025-bc75-624517631ddf/content?versionId=bf934bdf-e5cc-43f9-87f8-e33a76a44980",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 204,
+     "rawKb": 701
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 9,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 95
+   }
+  },
+  {
+   "path": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9",
+   "template": "/tutor/students/:id",
+   "httpStatus": 200,
+   "finalPath": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9",
+   "redirected": false,
+   "domContentLoadedMs": 82,
+   "usableMs": 405,
+   "timedOut": false,
+   "h1": "Student 037d8687",
+   "mainText": "Back to my students Student 037d8687 Student profile perfmxpjipbd Seed course 32 Not started · 0 of 3 lessons · enrolled Dec 16, 2026 perfmx",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 208,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students/037d8687-5e00-4daa-919f-f13c653a32c9",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 204,
+     "rawKb": 703
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 38,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 339
+   }
+  },
+  {
+   "path": "/tutor/classes?tab=today",
+   "template": "/tutor/classes?tab=today",
+   "httpStatus": 200,
+   "finalPath": "/tutor/classes",
+   "redirected": false,
+   "domContentLoadedMs": 79,
+   "usableMs": 270,
+   "timedOut": false,
+   "h1": "My classes",
+   "mainText": "My classes Create class Overview Calendar Upcoming History Availability 0 Total classes 0 Today’s classes 0 Upcoming classes 0 Completed cla",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 124,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/filters",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=20&timezone=Asia%2FCalcutta&tab=today",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 206,
+     "rawKb": 708
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 42
+   }
+  },
+  {
+   "path": "/tutor/assignments/da9a61f8-bd66-4915-b857-7f0349ec9a3f",
+   "template": "/tutor/assignments/:id",
+   "httpStatus": 200,
+   "finalPath": "/tutor/assignments/da9a61f8-bd66-4915-b857-7f0349ec9a3f",
+   "redirected": false,
+   "domContentLoadedMs": 76,
+   "usableMs": 235,
+   "timedOut": false,
+   "h1": "Perf assignment 1",
+   "mainText": "All assignments Perf assignment 1 COURSE perfmxpjipbd Seed course 8 STATUS Published MAXIMUM MARKS 100 DUE Jan 15, 2027, 8:35 AM RESUBMISSIO",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 140,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/da9a61f8-bd66-4915-b857-7f0349ec9a3f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/da9a61f8-bd66-4915-b857-7f0349ec9a3f",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/courses/20719b8b-9a4b-4088-8bad-5a26fa79a00a",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 207,
+     "rawKb": 709
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 6,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 45
+   }
+  },
+  {
+   "path": "/tutor/reviews",
+   "template": "/tutor/reviews",
+   "httpStatus": 200,
+   "finalPath": "/tutor/reviews",
+   "redirected": false,
+   "domContentLoadedMs": 60,
+   "usableMs": 204,
+   "timedOut": false,
+   "h1": "Reviews & ratings",
+   "mainText": "Reviews & ratings Reviews Performance Courses Trends Overall rating No published ratings yet A rating appears once a student review has been",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 124,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reputation",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/reviews",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 14,
+     "kb": 212,
+     "rawKb": 725
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 19
+   }
+  },
+  {
+   "path": "/tutor/dashboard",
+   "template": "/tutor/dashboard",
+   "httpStatus": 200,
+   "finalPath": "/tutor/dashboard",
+   "redirected": false,
+   "domContentLoadedMs": 82,
+   "usableMs": 419,
+   "timedOut": false,
+   "h1": "Welcome, perfmxpjipbd-tutor@example.test!",
+   "mainText": "P Welcome, perfmxpjipbd-tutor@example.test! Your specialisation is not set yet Verified Create New Course 1 unread 40 Assigned Courses Cours",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 136,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/course-learners",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/efb9a6f2-c4c1-4da3-be21-0d6c3a00a9ea/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9dfc1d91-d5cd-4a40-84ef-fcf8e0afa1e6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/c619c9d0-6543-4e44-bf8e-b6ccdbb01a3e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/a6cf4429-b792-4d91-b474-197774cfafb8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4fde61ae-e4fe-400c-9b83-c6cd3728849c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/e9b757b1-e9de-4b4c-b73d-d9618875418b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/89c7edbd-1357-4923-bb2e-625ba25e9fe6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/1ebfdda6-7f02-45bc-8dd7-30ed3c6a5c10/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/3e2564ce-745f-413c-905a-61afc7881ab7/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/d7bf039a-3faa-4d53-9b82-a89d75399d42/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/27067e3c-a368-4bef-9c5c-6f09ae9068fa/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85c0bb61-1636-4be4-80fb-2107717445ff/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd96bec5-2f4f-4a6d-b637-f4d25af96e6c/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/0dc85a05-0b43-41bb-8466-0a36f6110843/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ff7af306-6546-42c9-bac5-8a956a60ccde/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/85a64e57-cdb4-4ab4-80fe-0f23bfcd5339/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/ec09b1b4-5a49-480a-8788-b957f7ea22ec/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/bb8035e8-6f22-49d3-99bd-6110caef74b6/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/4a11e3d0-f1d9-4843-98ff-2708bd7d8f37/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/35604796-6012-40b9-a554-252b326b5a66/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/98923309-2161-404e-9996-af9d1ba64ae8/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/b824e4e5-f098-4ffb-b3fa-2c1a0dc32b81/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/aacee468-b27a-4936-ad46-81a46b79fcc1/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/f02f3cc2-4102-4f2e-bd98-645a0a2046a2/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/cd9c3b68-4d06-40b8-a8ce-0a1a86ca358a/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/7a3ae667-6ba1-4c73-876b-337bfaf89342/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/9c2bf933-63aa-4dac-a10a-44433f203a9e/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/82bb027c-0fd2-4c0f-80bd-3e128d604a0f/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/8a3f8482-8f22-4380-b7e9-acbae7327d6b/submissions",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/assignments/162800cf-5615-4c89-96bc-2b7b28596cb7/submissions",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 13,
+     "kb": 209,
+     "rawKb": 716
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 41,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 338
+   }
+  },
+  {
+   "path": "/tutor/live-classes",
+   "template": "/tutor/live-classes",
+   "httpStatus": 200,
+   "finalPath": "/tutor/live-classes",
+   "redirected": false,
+   "domContentLoadedMs": 74,
+   "usableMs": 238,
+   "timedOut": false,
+   "h1": "Live Classes",
+   "mainText": "Live Classes Manage scheduled sessions, launch your classroom link, and conduct live classes. Schedule Class Class Schedule 0 Today’s Classe",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 136,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes?page=1&limit=50&timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 202,
+     "rawKb": 694
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 35
+   }
+  },
+  {
+   "path": "/tutor/progress",
+   "template": "/tutor/progress",
+   "httpStatus": 200,
+   "finalPath": "/tutor/progress",
+   "redirected": false,
+   "domContentLoadedMs": 79,
+   "usableMs": 250,
+   "timedOut": false,
+   "h1": "My students",
+   "mainText": "My students STUDENT CATEGORY PERFORMANCE COMPLETION 5dadf246 INSUFFICIENT_DATA — — 91b0d2cf INSUFFICIENT_DATA — — 36b5f680 INSUFFICIENT_DATA",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 112,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/analytics/tutors/me/students",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 197,
+     "rawKb": 683
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 4,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 35
+   }
+  },
+  {
+   "path": "/tutor/messages",
+   "template": "/tutor/messages",
+   "httpStatus": 200,
+   "finalPath": "/tutor/messages",
+   "redirected": false,
+   "domContentLoadedMs": 85,
+   "usableMs": 234,
+   "timedOut": false,
+   "h1": "Conversations",
+   "mainText": "Inbox Announcements Course Messages Student Queries Conversations Search conversations No conversations yet Messages from students appear he",
+   "hasErrorState": false,
+   "notFound": false,
+   "lcpMs": 152,
+   "api": {
+    "api": [
+     {
+      "m": "POST",
+      "path": "/identity/refresh",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/students/me/notifications/unread-count",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/users/me/profile",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/communications/conversations?page=1",
+      "status": 200,
+      "ms": null
+     },
+     {
+      "m": "GET",
+      "path": "/tutors/me/courses",
+      "status": 200,
+      "ms": null
+     }
+    ],
+    "js": {
+     "files": 12,
+     "kb": 208,
+     "rawKb": 713
+    },
+    "errors": [],
+    "console": [],
+    "failed": [],
+    "duplicates": [],
+    "apiCalls": 5,
+    "slowestApiMs": 0,
+    "bad": [],
+    "dbStatements": 29
+   }
+  }
+ ],
+ "links": {
+  "/tutor/profile/edit": 15,
+  "/tutor/courses/new": 11,
+  "/tutor/assignments/new": 11,
+  "/tutor/assignments/pending": 11,
+  "/tutor/settings": 15,
+  "/tutor/settings/notifications": 15,
+  "/tutor/settings/security": 15,
+  "/tutor/classes/calendar": 15,
+  "/tutor/classes/create": 11,
+  "/tutor/classes/history": 16,
+  "/tutor/classes/upcoming": 16,
+  "/tutor/availability": 15,
+  "/tutor/performance": 14,
+  "/tutor/performance/courses": 54,
+  "/tutor/performance/trends": 14,
+  "/tutor/evaluations": 11,
+  "/tutor/earnings": 11,
+  "/tutor/notifications": 15,
+  "/tutor/courses": 134,
+  "/tutor/students": 41,
+  "/tutor/assignments": 62,
+  "/tutor/classes": 16,
+  "/tutor/classes?tab=upcoming": 16,
+  "/tutor/classes?tab=completed": 16,
+  "/tutor/classes?tab=cancelled": 16,
+  "/tutor/profile": 15,
+  "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf": 16,
+  "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf/curriculum": 16,
+  "/tutor/courses/7ff2a651-b80a-4025-bc75-624517631ddf/preview": 16,
+  "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9": 17,
+  "/tutor/classes?tab=today": 16,
+  "/tutor/assignments/da9a61f8-bd66-4915-b857-7f0349ec9a3f": 11,
+  "/tutor/reviews": 14,
+  "/tutor/dashboard": 16,
+  "/tutor/live-classes": 15,
+  "/tutor/progress": 11,
+  "/tutor/messages": 11
+ }
+}

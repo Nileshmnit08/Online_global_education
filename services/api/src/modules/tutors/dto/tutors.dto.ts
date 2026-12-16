@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsDateString,
@@ -258,6 +260,17 @@ export class CreateTutorExpertiseDto {
   @Min(0)
   @Max(80)
   experienceYears?: number;
+}
+
+/** Several expertise entries added in one request. */
+export class CreateTutorExpertiseBatchDto {
+  @ApiProperty({ type: [CreateTutorExpertiseDto] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => CreateTutorExpertiseDto)
+  items!: CreateTutorExpertiseDto[];
 }
 
 /** What a tutor may change on an existing expertise entry. The subject, pathway, level and course cannot be changed. */

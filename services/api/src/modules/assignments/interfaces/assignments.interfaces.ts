@@ -208,6 +208,8 @@ export interface AssignmentsRepository {
   }): Promise<AssignmentSubmissionRecord>;
   getSubmissionById(submissionId: string): Promise<AssignmentSubmissionRecord | null>;
   listSubmissionsByAssignment(assignmentId: string): Promise<AssignmentSubmissionRecord[]>;
+  /** Attempts on several assignments in a fixed number of queries. */
+  listSubmissionsByAssignments(assignmentIds: string[]): Promise<AssignmentSubmissionRecord[]>;
   listSubmissionsByStudentAndAssignment(
     studentId: string,
     assignmentId: string,

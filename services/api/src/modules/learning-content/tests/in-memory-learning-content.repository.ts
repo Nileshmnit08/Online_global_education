@@ -173,8 +173,16 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
     return this.enrolments.get(userId)?.has(courseId) ?? false;
   }
 
+  async listEnrolledUserIds(userIds: string[], courseId: string): Promise<string[]> {
+    return userIds.filter((id) => this.enrolments.get(id)?.has(courseId));
+  }
+
   async isTutorAssignedToCourse(userId: string, courseId: string): Promise<boolean> {
     return this.tutorAssignments.get(userId)?.has(courseId) ?? false;
+  }
+
+  async listTutorCourseIds(userId: string): Promise<string[]> {
+    return Array.from(this.tutorAssignments.get(userId) ?? []);
   }
 
   async getUserInstitutionIds(userId: string): Promise<string[]> {
@@ -335,6 +343,10 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
       .sort((a, b) => a.sequenceNumber - b.sequenceNumber);
   }
 
+  async listLessonsByModules(moduleIds: string[]): Promise<Map<string, CourseLessonRecord[]>> {
+    return new Map(await Promise.all(moduleIds.map(async (id) => [id, await this.listLessonsByModule(id)] as const)));
+  }
+
   async getLessonById(lessonId: string): Promise<CourseLessonRecord | null> {
     return this.lessons.get(lessonId) ?? null;
   }
@@ -399,6 +411,10 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
 
   async listContentBlocksByLesson(lessonId: string): Promise<LessonContentBlockRecord[]> {
     return this.blocks.get(lessonId) ?? [];
+  }
+
+  async listContentBlocksByLessons(lessonIds: string[]): Promise<Map<string, LessonContentBlockRecord[]>> {
+    return new Map(await Promise.all(lessonIds.map(async (id) => [id, await this.listContentBlocksByLesson(id)] as const)));
   }
 
   async createLearningResource(input: {
@@ -526,6 +542,10 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
     filtered.sort((a, b) => a.displayOrder - b.displayOrder);
     this.lessonLinks.set(input.lessonId, filtered);
     return link;
+  }
+
+  async listLessonResourceLinksByLessons(lessonIds: string[]): Promise<Map<string, LessonResourceLinkRecord[]>> {
+    return new Map(await Promise.all(lessonIds.map(async (id) => [id, await this.listLessonResourceLinks(id)] as const)));
   }
 
   async listLessonResourceLinks(lessonId: string): Promise<LessonResourceLinkRecord[]> {

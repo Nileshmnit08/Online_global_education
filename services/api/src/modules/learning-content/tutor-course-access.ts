@@ -44,28 +44,27 @@ export async function tutorTeachingStats(
  * student visibility and the tutor's course list all come from here. Give `onlyCourseId` to check a single course.
  */
 export async function tutorCourseIds(prisma: PrismaService, userId: string, onlyCourseId?: string): Promise<string[]> {
-  const profile = await prisma.tutorProfile.findUnique({ where: { userId } });
-  if (!profile) return [];
-  const course = onlyCourseId ?? { not: null };
-  const today = new Date(new Date().toISOString().slice(0, 10));
-  const liveGroup = { status: { not: 'ARCHIVED' } };
-  const [expertise, groups, subjects] = await Promise.all([
-    prisma.tutorSubjectExpertise.findMany({ where: { tutorId: profile.id, courseId: course }, select: { courseId: true } }),
-    prisma.groupInstructor.findMany({
-      where: {
-        instructorId: userId,
-        status: 'ACTIVE',
-        assignedFrom: { lte: today },
-        OR: [{ assignedTo: null }, { assignedTo: { gte: today } }],
-        group: { ...liveGroup, courseId: course },
-      },
-      select: { group: { select: { courseId: true } } },
-    }),
-    prisma.groupSubject.findMany({
-      where: { instructorId: userId, courseId: course, status: 'ACTIVE', group: liveGroup },
-      select: { courseId: true },
-    }),
-  ]);
-  const ids = [...expertise.map((e) => e.courseId), ...groups.map((g) => g.group.courseId), ...subjects.map((s) => s.courseId)];
-  return [...new Set(ids.filter((id): id is string => !!id))];
+  const today = new Date().toISOString().slice(0, 10);
+  const only = onlyCourseId ?? null;
+  // One statement for the three sources (it was four, one after another: each one is a round trip to the database).
+  // Every source needs the tutor to have a profile, as before.
+  const rows = await prisma.$queryRaw<{ course_id: string }[]>(Prisma.sql`
+    with mine as (select id as profile_id from tutor_profiles where user_id = ${userId}::uuid)
+    select e.course_id
+      from tutor_subject_expertise e join mine m on m.profile_id = e.tutor_id
+     where e.course_id is not null and (${only}::uuid is null or e.course_id = ${only}::uuid)
+    union
+    select g.course_id
+      from mine m, group_instructors gi join academic_groups g on g.id = gi.group_id
+     where gi.instructor_id = ${userId}::uuid and gi.status = 'ACTIVE'
+       and gi.assigned_from <= ${today}::date and (gi.assigned_to is null or gi.assigned_to >= ${today}::date)
+       and g.status <> 'ARCHIVED' and g.course_id is not null
+       and (${only}::uuid is null or g.course_id = ${only}::uuid)
+    union
+    select gs.course_id
+      from mine m, group_subjects gs join academic_groups g on g.id = gs.group_id
+     where gs.instructor_id = ${userId}::uuid and gs.status = 'ACTIVE'
+       and g.status <> 'ARCHIVED' and gs.course_id is not null
+       and (${only}::uuid is null or gs.course_id = ${only}::uuid)`);
+  return rows.map((r) => r.course_id);
 }

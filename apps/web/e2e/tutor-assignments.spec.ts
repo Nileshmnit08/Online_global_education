@@ -38,7 +38,7 @@ async function setup(page: Page, opts: { expertise?: boolean; empty?: boolean } 
       return route.fulfill(ok({ id: 'as-new' }));
     }
     if (path.endsWith('/publish')) { posted.push({ path, body: null }); return route.fulfill(ok({ id: 'as-new', status: 'PUBLISHED' })); }
-    if (path === '/assignments') return route.fulfill(ok([]));
+    if (path === '/assignments' || path === '/tutors/me/assignments/submissions') return route.fulfill(ok([]));
     return route.fulfill(ok({ items: [] }));
   });
   return posted;

@@ -1,0 +1,218 @@
+{
+ "note": "Local web + local API + local PostgreSQL. Not production latency.",
+ "budgetMs": 1000,
+ "timings": [
+  {
+   "route": "/tutor/dashboard",
+   "label": "Dashboard",
+   "urlChangeMs": 52,
+   "contentVisibleMs": 116,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/courses",
+   "label": "My Courses",
+   "urlChangeMs": 59,
+   "contentVisibleMs": 1032,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/students",
+   "label": "My Students",
+   "urlChangeMs": 66,
+   "contentVisibleMs": 511,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/classes",
+   "label": "Class Schedule",
+   "urlChangeMs": 61,
+   "contentVisibleMs": 925,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/live-classes",
+   "label": "Live Classes",
+   "urlChangeMs": 51,
+   "contentVisibleMs": 891,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/assignments",
+   "label": "Assignments",
+   "urlChangeMs": 51,
+   "contentVisibleMs": 1066,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/progress",
+   "label": "Student Performance",
+   "urlChangeMs": 92,
+   "contentVisibleMs": 471,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/reviews",
+   "label": "Reviews & Ratings",
+   "urlChangeMs": 50,
+   "contentVisibleMs": 909,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/messages",
+   "label": "Messages",
+   "urlChangeMs": 131,
+   "contentVisibleMs": 494,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/notifications",
+   "label": "Notifications",
+   "urlChangeMs": 74,
+   "contentVisibleMs": 458,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/profile",
+   "label": "Profile & Settings",
+   "urlChangeMs": 80,
+   "contentVisibleMs": 467,
+   "spaNavigation": true
+  },
+  {
+   "route": "/tutor/profile",
+   "hardLoadUsableMs": 395,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/profile/edit",
+   "hardLoadUsableMs": 399,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/settings",
+   "hardLoadUsableMs": 362,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/settings/notifications",
+   "hardLoadUsableMs": 300,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/settings/security",
+   "hardLoadUsableMs": 353,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/courses/new",
+   "hardLoadUsableMs": 345,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/assignments/new",
+   "hardLoadUsableMs": 275,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/assignments/pending",
+   "hardLoadUsableMs": 431,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/evaluations",
+   "hardLoadUsableMs": 347,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/classes/calendar",
+   "hardLoadUsableMs": 401,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/classes/create",
+   "hardLoadUsableMs": 330,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/classes/history",
+   "hardLoadUsableMs": 392,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/classes/upcoming",
+   "hardLoadUsableMs": 357,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/availability",
+   "hardLoadUsableMs": 272,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/performance",
+   "hardLoadUsableMs": 293,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/performance/courses",
+   "hardLoadUsableMs": 312,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/performance/trends",
+   "hardLoadUsableMs": 268,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc",
+   "hardLoadUsableMs": 281,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/curriculum",
+   "hardLoadUsableMs": 307,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/courses/22407bdf-9b08-4795-a19f-4672bff0c3fc/preview",
+   "hardLoadUsableMs": 247,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9",
+   "hardLoadUsableMs": 304,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9/progress",
+   "hardLoadUsableMs": 237,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9/assignments",
+   "hardLoadUsableMs": 279,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9/attendance",
+   "hardLoadUsableMs": 261,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9/examinations",
+   "hardLoadUsableMs": 244,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/students/037d8687-5e00-4daa-919f-f13c653a32c9/activity",
+   "hardLoadUsableMs": 329,
+   "kind": "secondary"
+  },
+  {
+   "route": "/tutor/assignments/8a3cc592-4efe-4122-8f50-37402c24d1e1",
+   "hardLoadUsableMs": 225,
+   "kind": "secondary"
+  }
+ ]
+}

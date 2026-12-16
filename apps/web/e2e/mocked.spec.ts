@@ -1668,6 +1668,8 @@ test.describe('tutor portal', () => {
     '/assignments': { data: [asg('a1', 'c1', 'Linear equations'), asg('a2', 'c1', 'Quadratics'), asg('a3', 'c2', 'Draft task', 'DRAFT')] },
     '/assignments/a1/submissions': { data: [sub('p1', 'a1', 'SUBMITTED'), sub('p2', 'a1', 'IN_PROGRESS', { submittedAt: null }), sub('p3', 'a1', 'EVALUATED', { evaluations: [{ evaluatedAt: '2026-06-05T10:00:00Z' }] })] },
     '/assignments/a2/submissions': { data: [sub('p4', 'a2', 'LATE_SUBMITTED', { isLate: true })] },
+    // The tutor-wide list that the dashboard now reads in one request (EDU-PERF-004): the union of the per-assignment arrays.
+    '/tutors/me/assignments/submissions': { data: [sub('p1', 'a1', 'SUBMITTED'), sub('p2', 'a1', 'IN_PROGRESS', { submittedAt: null }), sub('p3', 'a1', 'EVALUATED', { evaluations: [{ evaluatedAt: '2026-06-05T10:00:00Z' }] }), sub('p4', 'a2', 'LATE_SUBMITTED', { isLate: true })] },
     '/students/me/notifications': { data: { unreadCount: 2, notifications: [] } },
     '/students/me/notifications/unread-count': { data: { unreadCount: 2 } },
     '/tutors/me/classes/summary': { data: { ...CLASS_SUMMARY, upcoming: 3, completed: 4, cancelled: 1, scheduled: 3, total: 8 } },
@@ -1700,7 +1702,7 @@ test.describe('tutor portal', () => {
   });
 
   test('a new tutor sees explained empty states, not zeros dressed as data', async ({ page }) => {
-    await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/students': { data: [] }, '/analytics/tutors/me/students': { data: [] }, '/assignments': { data: [] } });
+    await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/students': { data: [] }, '/analytics/tutors/me/students': { data: [] }, '/assignments': { data: [] }, '/tutors/me/assignments/submissions': { data: [] } });
     await expect(main(page)).toContainText('No courses are linked to you yet');
     await expect(main(page)).toContainText('No students are enrolled in your courses yet');
     await expect(main(page)).toContainText('No submissions are waiting for evaluation');
@@ -1708,7 +1710,7 @@ test.describe('tutor portal', () => {
   });
 
   test('an API failure shows a dash and an error, and never a zero', async ({ page }) => {
-    await open(page, '/tutor/dashboard', { '/analytics/tutors/me/students': { status: 403, message: 'Students unavailable.' }, '/assignments': { status: 403, message: 'Assignments unavailable.' } });
+    await open(page, '/tutor/dashboard', { '/analytics/tutors/me/students': { status: 403, message: 'Students unavailable.' }, '/assignments': { status: 403, message: 'Assignments unavailable.' }, '/tutors/me/assignments/submissions': { status: 403, message: 'Assignments unavailable.' } });
     await expect(card(page, 'Total Students')).toContainText('—');
     await expect(card(page, 'Total Students')).not.toContainText(/\b0\b/);
     await expect(card(page, 'Pending Evaluations')).toContainText('—');

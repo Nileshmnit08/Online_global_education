@@ -68,6 +68,7 @@ async function start(page: Page, opts: Opts = {}) {
     if (path === '/analytics/tutors/me/course-learners') return send(200, { courses: [{ courseId: 'c1', learnerCount: 3, studentIds: [] }, { courseId: 'c2', learnerCount: 1, studentIds: [] }] });
     if ((m = path.match(/^\/analytics\/tutors\/me\/courses\/(c\d)$/))) return send(200, { courseId: m[1], learnerCount: m[1] === 'c1' ? 3 : 1, learners: [] });
     if (path === '/assignments') return send(200, [asg('a1', 'c1'), asg('a2', 'c2')]);
+    if (path === '/tutors/me/assignments/submissions') return send(200, Object.values(SUBS).flat());
     if ((m = path.match(/^\/assignments\/(a\d)\/submissions$/))) return send(200, SUBS[m[1]]);
     return send(404, undefined, 'Not mocked');
   });

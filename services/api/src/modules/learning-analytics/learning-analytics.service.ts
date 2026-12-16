@@ -160,8 +160,8 @@ export class LearningAnalyticsService {
     };
   }
 
-  async getStudentSubjectAnalytics(studentId: string, courseIds?: string[]): Promise<SubjectAnalyticsItem[]> {
-    const source = await this.repo.getStudentSourceData(studentId, courseIds);
+  async getStudentSubjectAnalytics(studentId: string, courseIds?: string[], preloaded?: StudentAnalyticsSourceData): Promise<SubjectAnalyticsItem[]> {
+    const source = preloaded ?? (await this.repo.getStudentSourceData(studentId, courseIds));
     return source.subjectBreakdown.map((sub) => {
       const subExams = source.examinations.filter(
         (e) => e.subjectId === sub.subjectId && e.assessmentType === 'FORMAL_EXAM',
@@ -220,8 +220,8 @@ export class LearningAnalyticsService {
     return items;
   }
 
-  async getStudentAssignmentAnalytics(studentId: string, courseIds?: string[]) {
-    const source = await this.repo.getStudentSourceData(studentId, courseIds);
+  async getStudentAssignmentAnalytics(studentId: string, courseIds?: string[], preloaded?: StudentAnalyticsSourceData) {
+    const source = preloaded ?? (await this.repo.getStudentSourceData(studentId, courseIds));
     const eligible = source.assignments.filter((a) => a.status !== 'CANCELLED');
     const submitted = eligible.filter((a) => a.isSubmitted);
     const late = submitted.filter((a) => a.isLate);
@@ -253,8 +253,9 @@ export class LearningAnalyticsService {
     studentId: string,
     assessmentType: 'FORMAL_EXAM' | 'PRACTICE_QUIZ' | 'ALL' = 'FORMAL_EXAM',
     courseIds?: string[],
+    preloaded?: StudentAnalyticsSourceData,
   ) {
-    const source = await this.repo.getStudentSourceData(studentId, courseIds);
+    const source = preloaded ?? (await this.repo.getStudentSourceData(studentId, courseIds));
     const formalExams = source.examinations.filter((e) => e.assessmentType === 'FORMAL_EXAM');
     const practiceQuizzes = source.examinations.filter((e) => e.assessmentType === 'PRACTICE_QUIZ');
     const target =
@@ -401,11 +402,13 @@ export class LearningAnalyticsService {
       }
       courseIds = await this.repo.listCourseIdsForTutor(actor.userId);
     }
+    // The four sections are figured from the same source data, which used to be read four times over.
+    const source = await this.repo.getStudentSourceData(studentId, courseIds);
     const [overview, subjects, assignments, examinations] = await Promise.all([
-      this.getStudentOverview(studentId, undefined, courseIds),
-      this.getStudentSubjectAnalytics(studentId, courseIds),
-      this.getStudentAssignmentAnalytics(studentId, courseIds),
-      this.getStudentExaminationAnalytics(studentId, 'ALL', courseIds),
+      this.getStudentOverview(studentId, undefined, courseIds, source),
+      this.getStudentSubjectAnalytics(studentId, courseIds, source),
+      this.getStudentAssignmentAnalytics(studentId, courseIds, source),
+      this.getStudentExaminationAnalytics(studentId, 'ALL', courseIds, source),
     ]);
     return { overview, subjects, assignments, examinations };
   }

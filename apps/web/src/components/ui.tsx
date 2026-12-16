@@ -5,9 +5,9 @@ import { Msg } from '@/i18n/msg';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
-export function Brand({ light }: { light?: boolean }) {
+export function Brand({ light, href = '/' }: { light?: boolean; href?: string }) {
   return (
-    <Link href="/" className={cx('flex items-center gap-2 font-bold leading-tight', light ? 'text-white' : 'text-navy-900')}>
+    <Link href={href} className={cx('flex items-center gap-2 font-bold leading-tight', light ? 'text-white' : 'text-navy-900')}>
       <GraduationCap className={cx('size-8 shrink-0', !light && 'text-blue-700')} aria-hidden />
       <span className="text-sm">
         Global Online

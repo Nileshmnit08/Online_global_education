@@ -59,6 +59,7 @@ async function start(page: Page, opts: Opts = {}) {
       return DETAIL[m[1]] ? send(200, DETAIL[m[1]]) : send(403, undefined, 'Student is outside your assigned academic scope.');
     }
     if (path === '/assignments') return send(200, [asg('a1', 'c1', 'Essay', '2026-06-01T00:00:00Z'), asg('a2', 'c1', 'Report', '2026-06-03T00:00:00Z'), asg('a3', 'c2', 'Poster', '2027-01-01T00:00:00Z')]);
+    if (path === '/tutors/me/assignments/submissions') return opts.failSubmissions ? send(500, undefined, 'boom') : send(200, Object.values(SUBS).flat());
     if ((m = path.match(/^\/assignments\/(a\d)\/submissions$/))) return opts.failSubmissions ? send(500, undefined, 'boom') : send(200, SUBS[m[1]]);
     return send(404, undefined, 'Not mocked');
   });

@@ -1,0 +1,79 @@
+{
+ "label": "baseline",
+ "checks": [
+  {
+   "name": "sidebar \"My Courses\" is client-side navigation",
+   "ok": true,
+   "detail": "/tutor/courses"
+  },
+  {
+   "name": "sidebar \"My Students\" is client-side navigation",
+   "ok": true,
+   "detail": "/tutor/students"
+  },
+  {
+   "name": "sidebar \"Assignments\" is client-side navigation",
+   "ok": true,
+   "detail": "/tutor/assignments"
+  },
+  {
+   "name": "browser Back returns to previous tutor page, no reload",
+   "ok": true,
+   "detail": "http://localhost:3001/tutor/students"
+  },
+  {
+   "name": "browser Forward works, no reload",
+   "ok": true,
+   "detail": "http://localhost:3001/tutor/assignments"
+  },
+  {
+   "name": "Earnings entry is shown disabled with a \"Soon\" badge, not a dead link",
+   "ok": true,
+   "detail": "aria-disabled span, no href"
+  },
+  {
+   "name": "notification bell/sidebar goes to /tutor/notifications",
+   "ok": true,
+   "detail": "http://localhost:3001/tutor/notifications"
+  },
+  {
+   "name": "logo link target",
+   "ok": true,
+   "detail": "href=/ (leaves the portal for the public home page)"
+  },
+  {
+   "name": "account menu links",
+   "ok": true,
+   "detail": "1 -> /tutor/notifications | Settings -> /tutor/settings"
+  },
+  {
+   "name": "account menu Settings opens /tutor/settings",
+   "ok": true,
+   "detail": "http://localhost:3001/tutor/settings"
+  },
+  {
+   "name": "language selector present",
+   "ok": true,
+   "detail": "BUTTON "
+  },
+  {
+   "name": "no uncaught JS errors during navigation",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile drawer opens",
+   "ok": true
+  },
+  {
+   "name": "mobile drawer closes after choosing a page, SPA navigation",
+   "ok": true,
+   "detail": "http://localhost:3001/tutor/courses"
+  },
+  {
+   "name": "no horizontal overflow on mobile",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

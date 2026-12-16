@@ -3,7 +3,7 @@
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { Search, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useApi } from '@/components/query';
+import { CATALOGUE_STALE_MS, useApi } from '@/components/query';
 import { Button, cx, ErrorState, LoadingState } from '@/components/ui';
 import { ConfirmDialog, field } from '@/components/tutor/course/shared';
 import { api } from '@/lib/api';
@@ -21,9 +21,9 @@ const TONE = { good: 'bg-emerald-50 text-emerald-800', wait: 'bg-amber-50 text-a
 /** Subjects and specialisations on the tutor's profile: list, add from the catalogue, edit details, remove. */
 export function ExpertiseManager({ verificationStatus }: { verificationStatus: string }) {
   const list = useApi<{ expertise: ExpertiseEntry[] }>(EXPERTISE);
-  const catalogue = useApi<{ items: CatalogueSubject[] }>('/academic/subjects?limit=100');
-  const pathways = useApi<{ items: { id: string; pathwayName: string }[] }>('/academic/pathways?limit=100');
-  const levels = useApi<{ items: { id: string; name: string }[] }>('/academic/levels?limit=100');
+  const catalogue = useApi<{ items: CatalogueSubject[] }>('/academic/subjects?limit=100', { staleTime: CATALOGUE_STALE_MS });
+  const pathways = useApi<{ items: { id: string; pathwayName: string }[] }>('/academic/pathways?limit=100', { staleTime: CATALOGUE_STALE_MS });
+  const levels = useApi<{ items: { id: string; name: string }[] }>('/academic/levels?limit=100', { staleTime: CATALOGUE_STALE_MS });
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -163,10 +163,19 @@ function AddDialog({ subjects, existing, onClose, onSaved }: { subjects: Catalog
     setBusy(true);
     const errors: string[] = [];
     let added = 0;
-    for (const item of create) {
-      try { await api(EXPERTISE, { method: 'POST', body: JSON.stringify(item.body) }); added += 1; } catch (e) {
-        errors.push(`${subjects.find((s) => s.id === item.subjectId)?.name ?? 'Subject'}: ${msg(e, 'could not be added')}`);
+    const nameOf = (id: string) => subjects.find((s) => s.id === id)?.name ?? 'Subject';
+    try {
+      // One request for everything selected (it was one request per subject, one after another). Each entry still
+      // succeeds or fails on its own, and the answer says which.
+      const res = await api<{ results: ({ index: number; ok: true } | { index: number; ok: false; message: string })[] }>(`${EXPERTISE}/batch`, {
+        method: 'POST', body: JSON.stringify({ items: create.map((c) => c.body) }),
+      });
+      for (const r of res.results) {
+        if (r.ok) added += 1; else errors.push(`${nameOf(create[r.index].subjectId)}: ${r.message || 'could not be added'}`);
       }
+    } catch (e) {
+      // Nothing is claimed as saved when the request itself failed.
+      for (const c of create) errors.push(`${nameOf(c.subjectId)}: ${msg(e, 'could not be added')}`);
     }
     setBusy(false);
     await client.invalidateQueries();

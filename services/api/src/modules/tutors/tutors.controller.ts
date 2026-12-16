@@ -17,6 +17,7 @@ import {
   AdminTutorApplicationsQueryDto,
   AdminTutorDecisionDto,
   CreateTutorExperienceDto,
+  CreateTutorExpertiseBatchDto,
   CreateTutorExpertiseDto,
   CreateTutorQualificationDto,
   InitTutorOnboardingDto,
@@ -133,6 +134,15 @@ export class TutorsController {
     @Body() dto: CreateTutorExpertiseDto,
   ) {
     return this.tutorsService.addExpertise(user.userId, dto);
+  }
+
+  @Post('expertise/batch')
+  @ApiOperation({ summary: 'Add several subject expertise entries in one request; each succeeds or fails on its own' })
+  addExpertiseBatch(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateTutorExpertiseBatchDto,
+  ) {
+    return this.tutorsService.addExpertiseBatch(user.userId, dto.items);
   }
 
   @Get('expertise/options')

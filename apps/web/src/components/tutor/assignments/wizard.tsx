@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Problem } from '@/components/admin-courses/shared';
 import { useApi } from '@/components/query';
 import { Button, buttonClass, Card, cx, ErrorState, LoadingState } from '@/components/ui';
@@ -43,6 +43,12 @@ export function TutorAssignmentWizard() {
   const [courseId, setCourseId] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState('');
+  // The list is asked for once typing pauses, not on every keystroke (each ask is a request to the server).
+  const [searchTerm, setSearchTerm] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setSearchTerm(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
   const [title, setTitle] = useState('');
   const [instructions, setInstructions] = useState('');
   const [description, setDescription] = useState('');
@@ -55,7 +61,7 @@ export function TutorAssignmentWizard() {
   const [done, setDone] = useState<{ id: string; published: boolean } | null>(null);
 
   const students = useApi<{ items: Student[] }>(
-    courseId ? `/tutors/me/assignments/eligible-students?courseId=${courseId}${search ? `&search=${encodeURIComponent(search)}` : ''}` : null,
+    courseId ? `/tutors/me/assignments/eligible-students?courseId=${courseId}${searchTerm ? `&search=${encodeURIComponent(searchTerm)}` : ''}` : null,
   );
 
   const subjectCourses = useMemo(

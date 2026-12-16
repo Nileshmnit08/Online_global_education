@@ -147,62 +147,66 @@ export class TutorCoursesService {
             status: 'DRAFT',
           },
         });
-        for (let i = 0; i < dto.learningOutcomes.length; i++) {
-          const text = dto.learningOutcomes[i].trim();
-          if (!text) continue;
-          await tx.learningObjective.create({
-            data: {
-              academicUnitId: unit.id,
-              code: `LO-${i + 1}`,
-              statement: text,
-            },
+        // One insert for all outcomes (it was one per outcome).
+        const outcomes = dto.learningOutcomes
+          .map((o, i) => ({ code: `LO-${i + 1}`, statement: o.trim() }))
+          .filter((o) => o.statement);
+        if (outcomes.length) {
+          await tx.learningObjective.createMany({
+            data: outcomes.map((o) => ({ academicUnitId: unit.id, code: o.code, statement: o.statement })),
           });
         }
       }
 
+      // Modules, lessons and lesson text are each written with one insert for the whole course, not one per row,
+      // so the number of statements no longer grows with the size of the draft.
       if (dto.modules?.length) {
-        for (let mIdx = 0; mIdx < dto.modules.length; mIdx++) {
-          const m = dto.modules[mIdx];
-          const mod = await tx.courseModule.create({
-            data: {
-              // Same shape as LearningContentService.createModule, so the existing edit/review routes can find it.
-              courseId: course.id,
-              courseVersionId: version.id,
-              title: m.title.trim(),
-              description: m.description?.trim() ?? null,
-              sequenceOrder: mIdx + 1,
-              sequenceNumber: mIdx + 1,
-              status: 'DRAFT',
-              createdBy: userId,
-            },
+        const modules = await tx.courseModule.createManyAndReturn({
+          data: dto.modules.map((m, mIdx) => ({
+            // Same shape as LearningContentService.createModule, so the existing edit/review routes can find it.
+            courseId: course.id,
+            courseVersionId: version.id,
+            title: m.title.trim(),
+            description: m.description?.trim() ?? null,
+            sequenceOrder: mIdx + 1,
+            sequenceNumber: mIdx + 1,
+            status: 'DRAFT' as const,
+            createdBy: userId,
+          })),
+        });
+        // Matched by position number, not by the order rows come back in.
+        const moduleIdAt = new Map(modules.map((row) => [row.sequenceNumber, row.id]));
+        const lessonRows = dto.modules.flatMap((m, mIdx) =>
+          (m.lessons ?? []).map((l, lIdx) => ({
+            moduleId: moduleIdAt.get(mIdx + 1) as string,
+            title: l.title.trim(),
+            description: l.summary?.trim() ?? null,
+            lessonType: 'TEXT' as const,
+            durationMinutes: l.durationMinutes ?? 15,
+            sequenceNumber: lIdx + 1,
+            createdBy: userId,
+            status: 'DRAFT' as const,
+            summaryText: l.summary?.trim() ?? '',
+          })),
+        );
+        if (lessonRows.length) {
+          const lessons = await tx.courseLesson.createManyAndReturn({
+            data: lessonRows.map(({ summaryText: _summary, ...row }) => row),
           });
-          if (m.lessons?.length) {
-            for (let lIdx = 0; lIdx < m.lessons.length; lIdx++) {
-              const l = m.lessons[lIdx];
-              const lesson = await tx.courseLesson.create({
-                data: {
-                  moduleId: mod.id,
-                  title: l.title.trim(),
-                  description: l.summary?.trim() ?? null,
-                  lessonType: 'TEXT',
-                  durationMinutes: l.durationMinutes ?? 15,
-                  sequenceNumber: lIdx + 1,
-                  createdBy: userId,
-                  status: 'DRAFT',
-                },
-              });
-              // The text the tutor wrote for the lesson is its content; without it the readiness check refuses the lesson.
-              const text = l.summary?.trim();
-              if (text) {
-                await tx.lessonContentBlock.create({
-                  data: { lessonId: lesson.id, blockType: 'TEXT', title: l.title.trim(), contentPayload: { text }, sequenceNumber: 1 },
-                });
-              }
-            }
-          }
+          const lessonIdAt = new Map(lessons.map((row) => [`${row.moduleId}:${row.sequenceNumber}`, row.id]));
+          // The text the tutor wrote for the lesson is its content; without it the readiness check refuses the lesson.
+          const blocks = lessonRows
+            .filter((l) => l.summaryText)
+            .map((l) => ({
+              lessonId: lessonIdAt.get(`${l.moduleId}:${l.sequenceNumber}`) as string,
+              blockType: 'TEXT' as const,
+              title: l.title,
+              contentPayload: { text: l.summaryText },
+              sequenceNumber: 1,
+            }));
+          if (blocks.length) await tx.lessonContentBlock.createMany({ data: blocks });
         }
       }
-
       await tx.contentAuditLog.create({
         data: {
           actorUserId: userId,

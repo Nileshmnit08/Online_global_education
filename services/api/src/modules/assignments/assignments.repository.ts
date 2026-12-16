@@ -120,13 +120,10 @@ export class PrismaAssignmentsRepository implements AssignmentsRepository {
   ): Promise<AssignmentTargetRecord[]> {
     await this.prisma.assignmentTarget.deleteMany({ where: { assignmentId } });
     if (targets.length === 0) return [];
-    const created = await Promise.all(
-      targets.map((t) =>
-        this.prisma.assignmentTarget.create({
-          data: { assignmentId, targetType: t.targetType, targetId: t.targetId },
-        }),
-      ),
-    );
+    // One insert for all targets (it was one per target).
+    const created = await this.prisma.assignmentTarget.createManyAndReturn({
+      data: targets.map((t) => ({ assignmentId, targetType: t.targetType, targetId: t.targetId })),
+    });
     return created.map((t) => ({
       id: t.id,
       assignmentId: t.assignmentId,
@@ -306,6 +303,16 @@ export class PrismaAssignmentsRepository implements AssignmentsRepository {
   async listSubmissionsByAssignment(assignmentId: string): Promise<AssignmentSubmissionRecord[]> {
     const rows = await this.prisma.assignmentSubmission.findMany({
       where: { assignmentId },
+      orderBy: [{ updatedAt: 'desc' }],
+      include: { files: true, evaluations: true, revisionRequests: true },
+    });
+    return rows.map((r) => this.mapSubmission(r));
+  }
+
+  async listSubmissionsByAssignments(assignmentIds: string[]): Promise<AssignmentSubmissionRecord[]> {
+    if (!assignmentIds.length) return [];
+    const rows = await this.prisma.assignmentSubmission.findMany({
+      where: { assignmentId: { in: assignmentIds } },
       orderBy: [{ updatedAt: 'desc' }],
       include: { files: true, evaluations: true, revisionRequests: true },
     });

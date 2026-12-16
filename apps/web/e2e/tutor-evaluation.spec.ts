@@ -58,6 +58,7 @@ async function start(page: Page, opts: Opts = {}) {
     if (path === '/identity/refresh') return send(200, { accessToken: 't', expiresInSeconds: 900, user: { id: ME, email: 'x@example.test', mobileNumber: null, accountStatus: 'ACTIVE', roles: [opts.role ?? 'TUTOR'] } });
     if (path === '/students/me/notifications') return send(200, { unreadCount: 0, notifications: [] });
     if (path === '/assignments') return send(200, state.assignments);
+    if (path === '/tutors/me/assignments/submissions') return send(200, all);
     if ((m = path.match(/^\/courses\/(c\d)$/))) return send(200, course(m[1], m[1] === 'c1' ? 'Algebra Basics' : 'Cell Biology'));
     if ((m = path.match(/^\/assignments\/([^/]+)$/))) { const a = state.assignments.find((x) => x.id === m![1]); const foreign = m[1] === 'other' || m[1].startsWith('11111111'); return a ? send(200, a) : send(foreign ? 403 : 404, undefined, foreign ? 'You are not authorized to manage or grade this assignment.' : 'Assignment not found.'); }
     if ((m = path.match(/^\/assignments\/([^/]+)\/submissions$/))) return state.subs[m[1]] ? send(200, state.subs[m[1]]) : send(403, undefined, 'You are not authorized to manage or grade this assignment.');

@@ -6,7 +6,13 @@ import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { ErrorState, LoadingState } from './ui';
 
-export function useApi<T>(path: string | null, options?: { refetchOnMount?: 'always'; refetchInterval?: number }) {
+/**
+ * Subjects, pathways, levels and countries are the same for every user and change rarely, so a page that has them
+ * does not ask again for ten minutes. Only used for those public lists, never for anything about the signed-in user.
+ */
+export const CATALOGUE_STALE_MS = 10 * 60_000;
+
+export function useApi<T>(path: string | null, options?: { refetchOnMount?: 'always'; refetchInterval?: number; staleTime?: number }) {
   const { status, user } = useSession();
   return useQuery({
     queryKey: [user?.id, path],

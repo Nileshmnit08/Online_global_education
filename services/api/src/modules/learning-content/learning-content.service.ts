@@ -237,33 +237,33 @@ export class LearningContentService {
 
     const institutionIds = actor && !canEdit ? await this.repo.getUserInstitutionIds(actor.userId) : [];
     const modules = await this.repo.listModulesByVersion(targetVersion.id);
-    const enrichedModules = await Promise.all(
-      modules.map(async (mod) => {
-        const lessons = await this.repo.listLessonsByModule(mod.id);
-        const enrichedLessons = await Promise.all(
-          lessons.map(async (lesson) => {
-            const allowLessonContent = hasFullLessonAccess || lesson.isPreview;
-            const shown = canEdit ? lesson : withoutAuthor(lesson);
-            if (!allowLessonContent) {
-              return { ...shown };
-            }
-            const [contentBlocks, resources] = await Promise.all([
-              this.repo.listContentBlocksByLesson(lesson.id),
-              this.repo.listLessonResourceLinks(lesson.id),
-            ]);
-            return {
-              ...shown,
-              contentBlocks,
-              resources: canEdit ? resources : learnerResources(resources, { enrolled: isEnrolled, institutionIds }).map(publicLink),
-            };
-          }),
-        );
+    // Lessons, blocks and resource links are read for the whole version at once, three queries however many
+    // modules and lessons there are (it was two queries per lesson plus one per module).
+    const lessonsByModule = await this.repo.listLessonsByModules(modules.map((m) => m.id));
+    const openLessons = [...lessonsByModule.values()].flat().filter((l) => hasFullLessonAccess || l.isPreview);
+    const [blocksByLesson, linksByLesson] = await Promise.all([
+      this.repo.listContentBlocksByLessons(openLessons.map((l) => l.id)),
+      this.repo.listLessonResourceLinksByLessons(openLessons.map((l) => l.id)),
+    ]);
+    const enrichedModules = modules.map((mod) => {
+      const enrichedLessons = (lessonsByModule.get(mod.id) ?? []).map((lesson) => {
+        const allowLessonContent = hasFullLessonAccess || lesson.isPreview;
+        const shown = canEdit ? lesson : withoutAuthor(lesson);
+        if (!allowLessonContent) {
+          return { ...shown };
+        }
+        const resources = linksByLesson.get(lesson.id) ?? [];
         return {
-          ...(canEdit ? mod : withoutAuthor(mod)),
-          lessons: enrichedLessons,
+          ...shown,
+          contentBlocks: blocksByLesson.get(lesson.id) ?? [],
+          resources: canEdit ? resources : learnerResources(resources, { enrolled: isEnrolled, institutionIds }).map(publicLink),
         };
-      }),
-    );
+      });
+      return {
+        ...(canEdit ? mod : withoutAuthor(mod)),
+        lessons: enrichedLessons,
+      };
+    });
 
     return {
       course,

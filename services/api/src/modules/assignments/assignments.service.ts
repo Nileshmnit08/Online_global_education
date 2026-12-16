@@ -126,12 +126,25 @@ export class AssignmentsService {
     });
     if (isAdmin) return list;
     // Writing an assignment does not keep access to it after the tutor leaves the course.
-    const courses = [...new Set(list.map((a) => a.courseId))];
-    const teaching = new Set<string>();
-    for (const id of courses) {
-      if (await this.contentRepo.isTutorAssignedToCourse(actor.userId, id)) teaching.add(id);
-    }
+    // One lookup of the courses the tutor teaches, not one access check (several queries) per course.
+    const teaching = new Set(await this.contentRepo.listTutorCourseIds(actor.userId));
     return list.filter((a) => teaching.has(a.courseId));
+  }
+
+  /**
+   * Every attempt on the tutor's own published assignments, in the same shape as `listAssignmentSubmissions`, with
+   * the assignment id on each. The tutor's assignments page used to fetch this one assignment at a time.
+   */
+  async listTutorSubmissions(actor: AuthenticatedUser) {
+    // Always the caller's own assignments (an administrator is not handed every tutor's attempts here).
+    const own = await this.repo.listAssignments({ createdBy: actor.userId });
+    let visible = own;
+    if (!this.isAdmin(actor)) {
+      const teaching = new Set(await this.contentRepo.listTutorCourseIds(actor.userId));
+      visible = own.filter((a) => teaching.has(a.courseId));
+    }
+    const ids = visible.filter((a) => a.status !== 'DRAFT' && a.status !== 'CANCELLED').map((a) => a.id);
+    return this.repo.listSubmissionsByAssignments(ids);
   }
 
   async getTutorAssignmentDetail(assignmentId: string, actor: AuthenticatedUser) {
@@ -711,9 +724,16 @@ export class AssignmentsService {
     const groups = await this.repo.getGroupCourseIds(
       targets.filter((t) => t.targetType === 'ACADEMIC_GROUP').map((t) => t.targetId),
     );
+    // One query for every student target, not one per student.
+    const enrolled = new Set(
+      await this.contentRepo.listEnrolledUserIds(
+        targets.filter((t) => t.targetType === 'STUDENT').map((t) => t.targetId),
+        courseId,
+      ),
+    );
     for (const target of targets) {
       const inCourse =
-        (target.targetType === 'STUDENT' && (await this.contentRepo.isUserEnrolledInCourse(target.targetId, courseId))) ||
+        (target.targetType === 'STUDENT' && enrolled.has(target.targetId)) ||
         (target.targetType === 'COURSE_ENROLMENT' && target.targetId === courseId) ||
         (target.targetType === 'ACADEMIC_GROUP' && groups.get(target.targetId) === courseId) ||
         (target.targetType === 'CLASS' && this.isAdmin(actor));

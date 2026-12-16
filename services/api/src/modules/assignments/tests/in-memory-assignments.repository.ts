@@ -248,6 +248,13 @@ export class InMemoryAssignmentsRepository implements AssignmentsRepository {
       .map((s) => this.hydrateSubmission(s));
   }
 
+  async listSubmissionsByAssignments(assignmentIds: string[]): Promise<AssignmentSubmissionRecord[]> {
+    const wanted = new Set(assignmentIds);
+    return Array.from(this.submissions.values())
+      .filter((s) => wanted.has(s.assignmentId))
+      .map((s) => this.hydrateSubmission(s));
+  }
+
   async listSubmissionsByStudentAndAssignment(
     studentId: string,
     assignmentId: string,

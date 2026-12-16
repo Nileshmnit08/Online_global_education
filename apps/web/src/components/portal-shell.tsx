@@ -70,7 +70,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
   }, [pathname]);
 
   // Lesson and submission pages live outside their sidebar entry's path but belong to it.
-  const section = pathname.replace(/^\/student\/learning\//, '/student/courses/').replace(/^\/student\/submissions/, '/student/assignments').replace(/^\/tutor\/settings/, '/tutor/profile').replace(/^\/tutor\/(submissions|evaluations)/, '/tutor/assignments').replace(/^\/tutor\/availability/, '/tutor/classes').replace(/^\/tutor\/performance/, '/tutor/reviews');
+  const section = pathname.replace(/^\/student\/learning\//, '/student/courses/').replace(/^\/student\/submissions/, '/student/assignments').replace(/^\/tutor\/settings/, '/tutor/profile').replace(/^\/tutor\/(submissions|evaluations)/, '/tutor/assignments').replace(/^\/tutor\/availability/, '/tutor/classes').replace(/^\/tutor\/performance/, '/tutor/progress');
   const current = NAV[portal].find((e) => section.startsWith(`/${portal}/${e.slug}`));
   const others = portalsFor(user!.roles).filter((p) => p !== portal);
   const portalName = t(PORTAL_KEY[portal]);
@@ -81,7 +81,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
 
   const sidebar = (mini: boolean) => (
     <div className="flex h-full flex-col gap-3 overflow-y-auto bg-navy-900 p-3 text-slate-200">
-      <div className={cx('px-1 py-2', mini && 'flex justify-center [&_span]:hidden')}><Brand light /></div>
+      <div className={cx('px-1 py-2', mini && 'flex justify-center [&_span]:hidden')}><Brand light href={portal === 'tutor' ? '/tutor/dashboard' : '/'} /></div>
       {!mini && <div className="rounded-lg bg-(--accent) px-3 py-2 text-sm font-bold text-white">{portalName} {t('portal.titleSuffix')}</div>}
       <nav aria-label={`${portalName} ${t('nav.main')}`} className="space-y-1">
         {NAV[portal].map(({ slug, labelKey, icon: Icon, soon, preview }) => {
