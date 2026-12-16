@@ -1,0 +1,52 @@
+{
+ "label": "jwt-sequential",
+ "rttMs": 80,
+ "connectionLimit": 1,
+ "lightEndpoint": {
+  "p50": 516,
+  "p95": 535,
+  "min": 497
+ },
+ "oldPattern_40_calls": [
+  {
+   "wallMs": 50877,
+   "statuses": "503",
+   "slowest": 48017
+  },
+  {
+   "wallMs": 54746,
+   "statuses": "503",
+   "slowest": 47800
+  },
+  {
+   "wallMs": 54875,
+   "statuses": "503",
+   "slowest": 47780
+  }
+ ],
+ "newPattern_batch": [
+  {
+   "wallMs": 7880,
+   "statuses": "200,200"
+  },
+  {
+   "wallMs": 2510,
+   "statuses": "200,200"
+  },
+  {
+   "wallMs": 2536,
+   "statuses": "200,200"
+  }
+ ],
+ "learningCourses_ms": [
+  11835,
+  10691,
+  10573
+ ],
+ "oldPattern_student_courseMeta_calls": 10,
+ "oldPattern_student_courseMeta_wallMs": [
+  12068,
+  11978,
+  12123
+ ]
+}

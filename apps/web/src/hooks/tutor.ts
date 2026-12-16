@@ -14,6 +14,7 @@ export const TUTOR_PROFILE = '/tutors/me/profile';
 export const TUTOR_STUDENTS = '/analytics/tutors/me/students';
 export const TUTOR_ASSIGNMENTS = '/assignments';
 export const TUTOR_COURSES = '/tutors/me/courses';
+export const TUTOR_COURSE_LEARNERS = '/analytics/tutors/me/course-learners';
 export const TUTOR_STUDENT_RECORDS = '/tutors/me/students';
 const MAX_ASSIGNMENTS = 30; // one request per assignment: the API has no tutor-wide submission list
 
@@ -49,14 +50,17 @@ export function useTutorCourses({ withLearners = true }: { withLearners?: boolea
   const ids = useMemo(() => (list.data ?? []).map((c) => c.courseId), [list.data]);
   // The list already carries what a course card shows, so nothing fetches each course separately
   // (that was one extra request, and about fifteen database queries, per course on every tutor page).
-  const learners = useMany<CourseLearners>(withLearners ? ids.map((id) => `/analytics/tutors/me/courses/${id}`) : []);
-  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: listDetail(list.data?.[i]), learnerCount: learners[i]?.data?.learnerCount ?? null, updatedAt: list.data?.[i]?.updatedAt ?? null, lessonCount: list.data?.[i]?.lessonCount, durationHours: list.data?.[i]?.estimatedDurationHours, moduleCount: list.data?.[i]?.moduleCount, workingVersionStatus: list.data?.[i]?.workingVersionStatus, contentLessons: list.data?.[i]?.contentLessons, lessonsWithContent: list.data?.[i]?.lessonsWithContent }));
-  const learnersByCourse = new Map<string, string[]>(ids.flatMap((id, i) => (learners[i]?.data ? [[id, learners[i].data!.learners.map((l) => l.studentId)] as [string, string[]]] : [])));
+  // One request for every course's learner count and student ids. This used to be one request per course
+  // (about forty on a tutor with forty courses), which also tripped the API's per-minute request limit.
+  const learners = useApi<{ courses: { courseId: string; learnerCount: number; studentIds: string[] }[] }>(withLearners ? TUTOR_COURSE_LEARNERS : null);
+  const learnerSummary = useMemo(() => new Map((learners.data?.courses ?? []).map((c) => [c.courseId, c])), [learners.data]);
+  const rows: CourseRow[] = ids.map((courseId, i) => ({ courseId, detail: listDetail(list.data?.[i]), learnerCount: learnerSummary.get(courseId)?.learnerCount ?? null, updatedAt: list.data?.[i]?.updatedAt ?? null, lessonCount: list.data?.[i]?.lessonCount, durationHours: list.data?.[i]?.estimatedDurationHours, moduleCount: list.data?.[i]?.moduleCount, workingVersionStatus: list.data?.[i]?.workingVersionStatus, contentLessons: list.data?.[i]?.contentLessons, lessonsWithContent: list.data?.[i]?.lessonsWithContent }));
+  const learnersByCourse = new Map<string, string[]>(ids.flatMap((id) => { const s = learnerSummary.get(id); return s ? [[id, s.studentIds] as [string, string[]]] : []; }));
   return {
     list, rows, learnersByCourse,
-    loading: waiting(list) || learners.some(waiting),
-    failed: failed(list) ? (list.error?.message ?? 'Your courses could not be loaded.') : learners.some(failed) ? 'Some course details could not be loaded.' : '',
-    retry: () => { void list.refetch(); learners.forEach((l) => void l.refetch()); },
+    loading: waiting(list) || (withLearners && waiting(learners)),
+    failed: failed(list) ? (list.error?.message ?? 'Your courses could not be loaded.') : withLearners && failed(learners) ? 'Some course details could not be loaded.' : '',
+    retry: () => { void list.refetch(); void learners.refetch(); },
   };
 }
 

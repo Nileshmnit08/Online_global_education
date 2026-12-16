@@ -28,6 +28,7 @@ const DATA: Record<string, unknown> = {
   '/tutors/me/courses': [{ courseId: 'c1', title: 'Algebra Basics', status: 'PUBLISHED', updatedAt: '2026-06-02T10:00:00Z', enrolledCount: 1, lessonCount: 8, estimatedDurationHours: 6 }],
   '/tutors/me/students': [{ studentId: 'st1', name: 'Ravi Kumar', courseId: 'c1', courseTitle: 'Algebra Basics', enrolledAt: '2026-05-01T10:00:00Z', completedLessons: 2, totalLessons: 8, completionStatus: 'IN_PROGRESS' }],
   '/courses/c1': { id: 'c1', courseName: 'Algebra Basics', shortDescription: null, subjectName: 'Mathematics', educationLevelName: 'Level 7', difficultyLevel: 'BEGINNER', status: 'PUBLISHED' },
+  '/analytics/tutors/me/course-learners': { courses: [{ courseId: 'c1', learnerCount: 1, studentIds: [] }] },
   '/analytics/tutors/me/courses/c1': { courseId: 'c1', learnerCount: 1, learners: [] },
   '/tutors/me/classes': { items: [], total: 0, page: 1, limit: 20 },
   '/tutors/me/classes/summary': { today: 0, upcoming: 0, completed: 0, cancelled: 0, review: 0, scheduled: 0, total: 3, next: null, recentCompleted: [] },

@@ -89,6 +89,9 @@ export interface LearningCourseDashboardItem {
   shortDescription: string | null;
   languageCode: string;
   difficultyLevel: string;
+  subjectName: string | null;
+  educationLevelName: string | null;
+  estimatedHours: number;
   totalModules: number;
   totalRequiredLessons: number;
   completedLessons: number;

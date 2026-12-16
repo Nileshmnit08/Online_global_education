@@ -1660,6 +1660,7 @@ test.describe('tutor portal', () => {
     '/users/me/profile': { data: { email: 'meera@example.test', mobileNumber: '+910000000001', emailVerified: true, mobileVerified: false, profile: { firstName: 'Meera', lastName: 'Nair', displayName: 'Meera Nair' } } },
     '/courses/c1': { data: COURSE('c1', 'Algebra Basics', 'Mathematics', 'PUBLISHED') },
     '/courses/c2': { data: COURSE('c2', 'Cell Biology', 'Biology', 'DRAFT') },
+    '/analytics/tutors/me/course-learners': { data: { courses: [{ courseId: 'c1', learnerCount: 2, studentIds: ['s1000000-aaaa', 's2000000-aaaa'] }, { courseId: 'c2', learnerCount: 5, studentIds: ['s1000000-aaaa'] }] } },
     '/analytics/tutors/me/courses/c1': { data: { courseId: 'c1', learnerCount: 2, learners: [learner('s1000000-aaaa'), learner('s2000000-aaaa')] } },
     '/analytics/tutors/me/courses/c2': { data: { courseId: 'c2', learnerCount: 5, learners: [learner('s1000000-aaaa')] } },
     '/analytics/tutors/me/students': { data: [learner('s1000000-aaaa'), learner('s2000000-aaaa', { hasSufficientData: false })] },
@@ -1873,6 +1874,7 @@ test.describe('tutor courses', () => {
         else if (path === '/courses/c9') reply = { data: course('c9', 'Not mine') };
         else if (path === '/courses/c1/versions') reply = { data: versions };
         else if (path === '/courses/c1/content') reply = { data: query.includes('versionId=v2') ? tree('v2', 'DRAFT') : tree('v1', 'PUBLISHED') };
+        else if (path === '/analytics/tutors/me/course-learners') reply = { data: { courses: [{ courseId: 'c1', learnerCount: 2, studentIds: ['aaaa1111-x', 'bbbb2222-y'] }] } };
         else if (path === '/analytics/tutors/me/courses/c1') reply = { data: { courseId: 'c1', learnerCount: 2, learners: [learner('aaaa1111-x'), learner('bbbb2222-y')] } };
         else if (path === '/analytics/tutors/me/students') reply = { data: [learner('aaaa1111-x'), learner('bbbb2222-y')] };
         else if (path === '/resources') reply = { data: [PDF, SECRET, RAW] };

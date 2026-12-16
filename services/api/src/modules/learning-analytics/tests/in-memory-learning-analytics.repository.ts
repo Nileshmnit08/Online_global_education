@@ -45,6 +45,12 @@ export class InMemoryLearningAnalyticsRepository implements LearningAnalyticsRep
     return this.tutorCourses.get(tutorUserId) ?? [];
   }
 
+  async getStudentSourceDataMany(studentIds: string[], courseIds?: string[]): Promise<Map<string, StudentAnalyticsSourceData>> {
+    const result = new Map<string, StudentAnalyticsSourceData>();
+    for (const id of studentIds) result.set(id, await this.getStudentSourceData(id, courseIds));
+    return result;
+  }
+
   async getStudentSourceData(studentId: string, courseIds?: string[]): Promise<StudentAnalyticsSourceData> {
     this.sourceReads.push({ studentId, courseIds });
     return (
@@ -69,6 +75,10 @@ export class InMemoryLearningAnalyticsRepository implements LearningAnalyticsRep
 
   async listStudentIdsForCourse(courseId: string): Promise<string[]> {
     return this.courseStudents.get(courseId) ?? [];
+  }
+
+  async listStudentIdsByCourse(courseIds: string[]): Promise<Map<string, string[]>> {
+    return new Map(courseIds.map((id) => [id, [...new Set(this.courseStudents.get(id) ?? [])]]));
   }
 
   async listStudentIdsForInstitution(institutionId: string): Promise<string[]> {

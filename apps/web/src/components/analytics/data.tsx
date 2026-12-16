@@ -50,8 +50,7 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const assignments = useAssignments();
   const history = useLearningHistory();
   const exam = useExamAnalytics();
-  const ids = useMemo(() => (courses.data ?? []).map((c) => c.courseId), [courses.data]);
-  const subj = useCourseSubjects(ids);
+   const subj = useCourseSubjects();
   const subjectOf = subj.subjectOf;
   const period = useMemo(() => resolvePeriod(filters), [filters]);
 

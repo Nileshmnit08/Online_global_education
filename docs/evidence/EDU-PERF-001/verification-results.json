@@ -1,0 +1,92 @@
+{
+ "at": "2026-12-15T17:43:22.037Z",
+ "total": 17,
+ "passed": 17,
+ "results": [
+  {
+   "name": "course-learners: anonymous is refused (401)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "course-learners: a student is refused (403)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "course-learners: another tutor sees none of this tutor's courses",
+   "pass": true,
+   "detail": "courses=0"
+  },
+  {
+   "name": "course-learners: the assigned tutor sees all 40 courses",
+   "pass": true,
+   "detail": "courses=40"
+  },
+  {
+   "name": "course-learners: learner total equals the 300 seeded enrolments",
+   "pass": true,
+   "detail": "total=300"
+  },
+  {
+   "name": "per-course analytics still refuses another tutor (403)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "course-learners matches the per-course endpoint for 8 courses (counts and student ids)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "per-course analytics (batched path) returns one overview per learner",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tutor students analytics (batched path) returns one overview per distinct learner",
+   "pass": true,
+   "detail": "n=30"
+  },
+  {
+   "name": "learning/courses: subject, level, hours equal /courses/:id for each of 10 courses; modules and required lessons present",
+   "pass": true,
+   "detail": "{\"sample\":{\"subjectName\":\"perfmxosgd53 Mathematics\",\"totalModules\":2,\"totalRequiredLessons\":3}}"
+  },
+  {
+   "name": "session revoked by logout is refused on the very next request",
+   "pass": true,
+   "detail": "before=200 logout=200 after=401"
+  },
+  {
+   "name": "an invalid token is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "login button shows a busy/disabled state within 150 ms of the click (measured with polling overhead)",
+   "pass": true,
+   "detail": "88 ms (includes the polling step)"
+  },
+  {
+   "name": "My Courses shows a learner count per course (not \"Unavailable\")",
+   "pass": true,
+   "detail": "cards with counts=40 sum=300"
+  },
+  {
+   "name": "\"Add subjects\" dialog opens within 200 ms of the click",
+   "pass": true,
+   "detail": "138 ms"
+  },
+  {
+   "name": "student My Courses shows the subject of the enrolled courses",
+   "pass": true,
+   "detail": "Mathematics shown"
+  },
+  {
+   "name": "student My Courses makes no per-course /courses/:id request",
+   "pass": true,
+   "detail": "requests=0"
+  }
+ ]
+}

@@ -116,9 +116,13 @@ export interface StudentAnalyticsSourceData {
 export interface LearningAnalyticsRepository {
   /** With `courseIds`, only records belonging to those courses: what a tutor of them may see. */
   getStudentSourceData(studentId: string, courseIds?: string[]): Promise<StudentAnalyticsSourceData>;
+  /** The same figures for many students at once; every requested student has an entry. */
+  getStudentSourceDataMany(studentIds: string[], courseIds?: string[]): Promise<Map<string, StudentAnalyticsSourceData>>;
   listCourseIdsForTutor(tutorUserId: string): Promise<string[]>;
   listStudentIdsForTutor(tutorUserId: string): Promise<string[]>;
   listStudentIdsForCourse(courseId: string): Promise<string[]>;
+  /** Learners of many courses in one query: course id -> student ids (every requested course has an entry). */
+  listStudentIdsByCourse(courseIds: string[]): Promise<Map<string, string[]>>;
   listStudentIdsForInstitution(institutionId: string): Promise<string[]>;
   getUserInstitutionIds(userId: string): Promise<string[]>;
 

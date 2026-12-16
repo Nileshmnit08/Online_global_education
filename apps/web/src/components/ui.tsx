@@ -152,9 +152,10 @@ export const ErrorState = ({ message, onRetry }: { message: string; onRetry?: ()
   </Notice>
 );
 
-export function LoadingState({ label = <Msg k="common.loading" /> }: { label?: ReactNode }) {
+export function LoadingState({ label = <Msg k="common.loading" />, className }: { label?: ReactNode; className?: string }) {
   return (
-    <div role="status" className="space-y-2 py-2">
+    // Holds a realistic block of space so the content that replaces it does not push the rest of the page down.
+    <div role="status" className={cx('min-h-32 space-y-2 py-2', className)}>
       <span className="sr-only">{label}…</span>
       {[0, 1, 2].map((i) => (
         <div key={i} className="h-4 animate-pulse rounded bg-slate-100" />

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { tutorCourseIds } from '../learning-content/tutor-course-access';
 import {
@@ -7,6 +8,16 @@ import {
   LearningAnalyticsRepository,
   StudentAnalyticsSourceData,
 } from './interfaces/learning-analytics.interfaces';
+
+/** What the figures of one student are built from. */
+interface SourceRows {
+  courseProgress: { totalRequiredLessons: number; completedLessons: number }[];
+  lessonProgress: { watchedSeconds: number }[];
+  submissions: Prisma.AssignmentSubmissionGetPayload<{ include: { assignment: true; evaluations: true } }>[];
+  examResults: Prisma.ExaminationResultGetPayload<{ include: { attempt: { include: { examination: true } } } }>[];
+  learningEvents: { occurredAt: Date }[];
+  setWork: { id: string; status: string; dueAt: Date }[];
+}
 
 @Injectable()
 export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepository {
@@ -47,6 +58,104 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
         this.listAssignmentsSetForStudent(studentId, courseIds),
       ]);
 
+    return this.build({ courseProgress, lessonProgress, submissions, examResults, learningEvents, setWork });
+  }
+
+  /**
+   * The same figures as `getStudentSourceData`, for many students, in a fixed number of queries. A tutor's
+   * student list used to run about eleven queries per student at once, which on a remote database took
+   * longer than the connection pool would wait. Each student's rows are exactly what the per-student
+   * queries would have returned, so both go through `build`.
+   */
+  async getStudentSourceDataMany(studentIds: string[], courseIds?: string[]): Promise<Map<string, StudentAnalyticsSourceData>> {
+    const result = new Map<string, StudentAnalyticsSourceData>();
+    if (studentIds.length === 0) return result;
+    const inCourses = courseIds && { in: courseIds };
+    const inStudents = { in: studentIds };
+    const lessonIds = courseIds
+      ? (await this.prisma.courseLesson.findMany({ where: { module: { courseId: inCourses } }, select: { id: true } })).map((l) => l.id)
+      : undefined;
+    const [courseProgress, lessonProgress, submissions, examResults, events, enrolments, memberships, classAssignments] = await Promise.all([
+      this.prisma.studentCourseProgress.findMany({ where: { studentId: inStudents, courseId: inCourses } }),
+      this.prisma.studentLessonProgress.findMany({
+        where: { studentId: inStudents, lessonId: lessonIds && { in: lessonIds } },
+        select: { studentId: true, watchedSeconds: true },
+      }),
+      this.prisma.assignmentSubmission.findMany({
+        where: { studentId: inStudents, assignment: courseIds && { courseId: inCourses } },
+        include: { assignment: true, evaluations: { where: { evaluationStatus: 'PUBLISHED' } } },
+        orderBy: { attemptNumber: 'desc' },
+      }),
+      this.prisma.examinationResult.findMany({
+        where: { studentId: inStudents, publishedAt: { not: null }, attempt: courseIds && { examination: { courseId: inCourses } } },
+        include: { attempt: { include: { examination: true } } },
+      }),
+      // The newest 500 events of each student, as the per-student query takes.
+      this.prisma.$queryRaw<{ student_id: string; occurred_at: Date }[]>(Prisma.sql`
+        select student_id::text as student_id, occurred_at from (
+          select student_id, occurred_at, row_number() over (partition by student_id order by occurred_at desc) as rn
+          from student_learning_events
+          where student_id = any(${studentIds}::uuid[]) ${courseIds ? Prisma.sql`and course_id = any(${courseIds}::uuid[])` : Prisma.empty}
+        ) ranked where rn <= 500 order by student_id, occurred_at desc`),
+      this.prisma.studentCourseEnrolment.findMany({
+        where: { studentId: inStudents, status: { in: ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'] } },
+        select: { studentId: true, courseId: true },
+      }),
+      this.prisma.academicGroupMembership.findMany({ where: { studentId: inStudents, status: 'ACTIVE' }, select: { studentId: true, groupId: true } }),
+      this.prisma.studentClassAssignment.findMany({
+        where: { studentEnrolment: { studentId: inStudents }, status: 'ACTIVE' },
+        select: { classId: true, studentEnrolment: { select: { studentId: true } } },
+      }),
+    ]);
+
+    // Work set for each student, by the same targeting `listAssignmentsSetForStudent` applies.
+    const enrolledBy = new Map<string, Set<string>>();
+    for (const e of enrolments) {
+      if (courseIds && !courseIds.includes(e.courseId)) continue;
+      (enrolledBy.get(e.studentId) ?? enrolledBy.set(e.studentId, new Set()).get(e.studentId)!).add(e.courseId);
+    }
+    const groupsBy = new Map<string, Set<string>>();
+    const addGroup = (studentId: string, id: string) => (groupsBy.get(studentId) ?? groupsBy.set(studentId, new Set()).get(studentId)!).add(id);
+    for (const m of memberships) addGroup(m.studentId, m.groupId);
+    for (const c of classAssignments) addGroup(c.studentEnrolment.studentId, c.classId);
+    const allEnrolled = [...new Set([...enrolledBy.values()].flatMap((s) => [...s]))];
+    const candidates = allEnrolled.length === 0 ? [] : await this.prisma.assignment.findMany({
+      where: { status: 'PUBLISHED', courseId: { in: allEnrolled }, targets: { some: {} } },
+      select: { id: true, status: true, dueAt: true, courseId: true, targets: { select: { targetType: true, targetId: true } } },
+    });
+
+    const group = <T extends { studentId: string }>(rows: T[]) => {
+      const by = new Map<string, T[]>();
+      for (const r of rows) (by.get(r.studentId) ?? by.set(r.studentId, []).get(r.studentId)!).push(r);
+      return by;
+    };
+    const progressBy = group(courseProgress), lessonsBy = group(lessonProgress), subsBy = group(submissions), examsBy = group(examResults);
+    const eventsBy = new Map<string, { occurredAt: Date }[]>();
+    for (const r of events) (eventsBy.get(r.student_id) ?? eventsBy.set(r.student_id, []).get(r.student_id)!).push({ occurredAt: r.occurred_at });
+
+    for (const studentId of studentIds) {
+      const enrolled = enrolledBy.get(studentId) ?? new Set<string>();
+      const groups = groupsBy.get(studentId) ?? new Set<string>();
+      const setWork = candidates
+        .filter((a) => enrolled.has(a.courseId) && a.targets.some((t) =>
+          (t.targetType === 'STUDENT' && t.targetId === studentId)
+          || (t.targetType === 'COURSE_ENROLMENT' && enrolled.has(t.targetId))
+          || ((t.targetType === 'ACADEMIC_GROUP' || t.targetType === 'CLASS') && groups.has(t.targetId))))
+        .map((a) => ({ id: a.id, status: a.status, dueAt: a.dueAt }));
+      result.set(studentId, this.build({
+        courseProgress: progressBy.get(studentId) ?? [],
+        lessonProgress: lessonsBy.get(studentId) ?? [],
+        submissions: subsBy.get(studentId) ?? [],
+        examResults: examsBy.get(studentId) ?? [],
+        learningEvents: eventsBy.get(studentId) ?? [],
+        setWork,
+      }));
+    }
+    return result;
+  }
+
+  private build(rows: SourceRows): StudentAnalyticsSourceData {
+    const { courseProgress, lessonProgress, submissions, examResults, learningEvents, setWork } = rows;
     const totalRequiredLessons = courseProgress.reduce((s, c) => s + c.totalRequiredLessons, 0);
     const completedRequiredLessons = courseProgress.reduce((s, c) => s + c.completedLessons, 0);
     const totalWatchedSeconds = lessonProgress.reduce((s, l) => s + l.watchedSeconds, 0);
@@ -164,6 +273,17 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
       select: { studentId: true },
     });
     return Array.from(new Set(enrolments.map((e) => e.studentId)));
+  }
+
+  async listStudentIdsByCourse(courseIds: string[]): Promise<Map<string, string[]>> {
+    const byCourse = new Map<string, Set<string>>(courseIds.map((id) => [id, new Set<string>()]));
+    if (courseIds.length === 0) return new Map();
+    const enrolments = await this.prisma.studentCourseEnrolment.findMany({
+      where: { courseId: { in: courseIds }, status: { in: ['ACTIVE', 'IN_PROGRESS', 'COMPLETED'] } },
+      select: { courseId: true, studentId: true },
+    });
+    for (const e of enrolments) byCourse.get(e.courseId)?.add(e.studentId);
+    return new Map([...byCourse].map(([id, ids]) => [id, [...ids]]));
   }
 
   async listStudentIdsForInstitution(institutionId: string): Promise<string[]> {

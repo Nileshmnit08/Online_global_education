@@ -10,6 +10,9 @@ export interface LearningCourse {
   courseStatus: string;
   lastAccessedAt?: string | null;
   lastAccessedLessonId?: string | null;
+  subjectName?: string | null;
+  educationLevelName?: string | null;
+  estimatedHours?: number;
 }
 export interface CourseEnrolment {
   id: string;

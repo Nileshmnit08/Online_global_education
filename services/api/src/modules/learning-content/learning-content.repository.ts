@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { fromStoredDecision, toStoredDecision } from './review-decision';
 import {
@@ -26,6 +27,26 @@ import {
   ScanStatus,
 } from './interfaces/learning-content.interfaces';
 import { tutorCourseIds } from './tutor-course-access';
+
+const CATALOGUE_INCLUDE = {
+  subject: true,
+  educationLevel: true,
+  prerequisites: {
+    where: { requirementType: 'REQUIRED' },
+    include: { prerequisiteCourse: { select: { id: true, title: true, status: true } } },
+  },
+  versions: {
+    orderBy: { versionNumber: 'desc' },
+    include: {
+      modules: {
+        include: {
+          // Only what the counts need: a lesson with no author would otherwise fail the whole request.
+          lessons: { select: { isPreview: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.CourseInclude;
 
 @Injectable()
 export class PrismaLearningContentRepository implements LearningContentRepository {
@@ -144,30 +165,29 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
   }
 
   async getCourseCatalogueItem(courseId: string): Promise<CourseCatalogueItem | null> {
-    const row = await this.prisma.course.findUnique({
-      where: { id: courseId },
-      include: {
-        subject: true,
-        educationLevel: true,
-        prerequisites: {
-          where: { requirementType: 'REQUIRED' },
-          include: { prerequisiteCourse: { select: { id: true, title: true, status: true } } },
-        },
-        versions: {
-          orderBy: { versionNumber: 'desc' },
-          include: {
-            modules: {
-              include: {
-                // Only what the counts need: a lesson with no author would otherwise fail the whole request.
-                lessons: { select: { isPreview: true } },
-              },
-            },
-          },
-        },
-      },
-    });
-    if (!row) return null;
+    const row = await this.prisma.course.findUnique({ where: { id: courseId }, include: CATALOGUE_INCLUDE });
+    return row ? this.mapCatalogueItem(row) : null;
+  }
 
+  async getCourseCatalogueItems(courseIds: string[]): Promise<CourseCatalogueItem[]> {
+    if (courseIds.length === 0) return [];
+    const rows = await this.prisma.course.findMany({ where: { id: { in: courseIds } }, include: CATALOGUE_INCLUDE });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    // The caller's order, as when each course was asked for in turn.
+    return courseIds.flatMap((id) => { const r = byId.get(id); return r ? [this.mapCatalogueItem(r)] : []; });
+  }
+
+  async countRequiredLessonsByVersion(versionIds: string[]): Promise<Map<string, number>> {
+    if (versionIds.length === 0) return new Map();
+    const modules = await this.prisma.courseModule.findMany({ where: { courseVersionId: { in: versionIds } }, select: { id: true, courseVersionId: true } });
+    const versionOf = new Map(modules.map((m) => [m.id, m.courseVersionId]));
+    const counts = await this.prisma.courseLesson.groupBy({ by: ['moduleId'], where: { moduleId: { in: [...versionOf.keys()] }, isMandatory: true }, _count: { _all: true } });
+    const result = new Map<string, number>(versionIds.map((id) => [id, 0]));
+    for (const c of counts) { const v = versionOf.get(c.moduleId); if (v) result.set(v, (result.get(v) ?? 0) + c._count._all); }
+    return result;
+  }
+
+  private mapCatalogueItem(row: Prisma.CourseGetPayload<{ include: typeof CATALOGUE_INCLUDE }>): CourseCatalogueItem {
     const publishedVersion = row.versions.find((v) => v.status === 'PUBLISHED') ?? null;
     const activeVersion = publishedVersion ?? row.versions[0] ?? null;
     const modules = activeVersion?.modules ?? [];

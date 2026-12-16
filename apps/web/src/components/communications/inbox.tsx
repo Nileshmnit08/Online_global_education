@@ -11,6 +11,7 @@ import { api } from '@/lib/api';
 import type { Contact, Conversation, ConversationList, Thread } from '@/lib/communications';
 import { words } from '@/lib/discovery';
 import { useSession } from '@/lib/session';
+import { useDebounced } from '@/lib/useDebounced';
 import { formatWhen } from '@/lib/student';
 
 export type InboxView = 'all' | 'course' | 'queries';
@@ -128,7 +129,8 @@ export function Inbox({ portal, view = 'all' }: { portal: 'student' | 'tutor'; v
   const [composing, setComposing] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const list = useApi<ConversationList>(`/communications/conversations?page=${page}${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ''}`, { refetchInterval: REFRESH_MS, refetchOnMount: 'always' });
+  const typed = useDebounced(search.trim());
+  const list = useApi<ConversationList>(`/communications/conversations?page=${page}${typed ? `&search=${encodeURIComponent(typed)}` : ''}`, { refetchInterval: REFRESH_MS, refetchOnMount: 'always' });
   const [held, setHeld] = useState<Conversation | null>(null);
   const current = list.data?.items.find((c) => c.enquiryId === selected);
   // Keep the open conversation on screen while the list is searched or paged.

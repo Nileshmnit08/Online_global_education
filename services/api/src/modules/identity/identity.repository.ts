@@ -6,6 +6,7 @@ import {
   AuthEventInput,
   CreateUserInput,
   IIdentityRepository,
+  AuthContextRecord,
   SessionRecord,
   UserWithRoles,
 } from './interfaces/identity.interfaces';
@@ -119,6 +120,33 @@ export class IdentityRepository implements IIdentityRepository {
 
   async findSessionById(sessionId: string): Promise<SessionRecord | null> {
     return this.prisma.userSession.findUnique({ where: { id: sessionId } });
+  }
+
+  /**
+   * Session, user and live roles in a single query. Reading them with the ordinary finders takes four
+   * sequential round trips (session, user, role assignments, roles), on every authenticated request, which
+   * is where most of a light request's time went on a remote database. The rules are unchanged: a role
+   * counts only while active and unexpired (`isLiveRole`), and a deleted user is treated as absent.
+   */
+  async findAuthContext(sessionId: string, userId: string): Promise<AuthContextRecord> {
+    const [row] = await this.prisma.$queryRaw<{
+      session_id: string | null; expires_at: Date | null; revoked_at: Date | null;
+      user_id: string | null; email: string | null; mobile_number: string | null;
+      account_status: string | null; security_version: number | null; deleted_at: Date | null; roles: string[] | null;
+    }[]>(Prisma.sql`
+      select s.id::text as session_id, s.expires_at, s.revoked_at,
+             u.id::text as user_id, u.email, u.mobile_number, u.account_status, u.security_version, u.deleted_at,
+             (select coalesce(array_agg(r.code), '{}') from user_roles ur join roles r on r.id = ur.role_id
+               where ur.user_id = u.id and ur.status = 'ACTIVE' and (ur.expires_at is null or ur.expires_at > now())) as roles
+      from (select 1) one
+      left join user_sessions s on s.id = ${sessionId}::uuid
+      left join users u on u.id = ${userId}::uuid`);
+    return {
+      session: row?.session_id ? { id: row.session_id, expiresAt: row.expires_at as Date, revokedAt: row.revoked_at } : null,
+      user: row?.user_id && !row.deleted_at
+        ? { id: row.user_id, email: row.email, mobileNumber: row.mobile_number, accountStatus: row.account_status as string, securityVersion: Number(row.security_version), roles: row.roles ?? [] }
+        : null,
+    };
   }
 
   async rotateSessionToken(

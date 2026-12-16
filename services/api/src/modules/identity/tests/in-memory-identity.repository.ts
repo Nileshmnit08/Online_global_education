@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import {
+  AuthContextRecord,
   AuthEventInput,
   CreateUserInput,
   IIdentityRepository,
@@ -67,6 +68,11 @@ export class InMemoryIdentityRepository implements IIdentityRepository {
 
   async findSessionById(sessionId: string): Promise<SessionRecord | null> {
     return this.sessions.find((s) => s.id === sessionId) ?? null;
+  }
+
+  async findAuthContext(sessionId: string, userId: string): Promise<AuthContextRecord> {
+    const [session, user] = await Promise.all([this.findSessionById(sessionId), this.findUserById(userId)]);
+    return { session, user };
   }
 
   async rotateSessionToken(

@@ -8,6 +8,7 @@ import { field } from '@/components/tutor/course/shared';
 import { figure, useApi } from '@/components/query';
 import { Button, buttonClass, Card, cx, EmptyState, ErrorState, LoadingState, StatCard } from '@/components/ui';
 import { type AdminFilters, API_BASE, type Audience, type ClassPage, type ClassSummary, historyError, viewerZone } from '@/lib/classes';
+import { useDebounced } from '@/lib/useDebounced';
 import { ClassCalendar } from './calendar';
 import { ClassCard } from './shared';
 
@@ -35,7 +36,9 @@ export function MyClasses({ audience, initial, nav }: { audience: Audience; init
   const courses = lists.data?.courses ?? [];
 
   const set = (key: keyof typeof filter) => (e: { target: { value: string } }) => { setFilter({ ...filter, [key]: e.target.value }); setPage(1); };
-  const query = Object.entries(filter).filter(([, v]) => v.trim()).map(([k, v]) => `&${k}=${encodeURIComponent(v.trim())}`).join('');
+  // The text box waits for a pause in typing; the dropdowns and dates apply at once.
+  const typed = useDebounced(filter.q);
+  const query = Object.entries({ ...filter, q: typed }).filter(([, v]) => v.trim()).map(([k, v]) => `&${k}=${encodeURIComponent(v.trim())}`).join('');
   const list = useApi<ClassPage>(view === 'list' ? `${base}?page=${page}&limit=20&timezone=${zone}${tab === 'all' ? '' : `&tab=${tab}`}${query}` : null, { refetchOnMount: 'always', refetchInterval: 60_000 });
 
   const count = (t: Tab) => summary.data ? (t === 'all' ? summary.data.total : summary.data[t]) : null;

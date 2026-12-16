@@ -8,9 +8,8 @@ const row = (courseVersionId: string, completedLessons: number) => ({
 function service(rows: ReturnType<typeof row>[]) {
   const delivery = { listEnrolledCourseIds: async () => ['c1'], listCourseProgressByStudent: async () => rows };
   const content = {
-    getCourseCatalogueItem: async () => ({ id: 'c1', publishedVersionId: 'v2' }),
-    listModulesByVersion: async () => [{ id: 'm1' }],
-    listLessonsByModule: async () => [{ id: 'l1', isMandatory: true }, { id: 'l2', isMandatory: true }],
+    getCourseCatalogueItems: async () => [{ id: 'c1', publishedVersionId: 'v2', moduleCount: 1, subjectName: 'Maths', educationLevelName: 'Grade 9', estimatedHours: 4 }],
+    countRequiredLessonsByVersion: async () => new Map([['v2', 2]]),
   };
   return new LearningDeliveryService(delivery as never, content as never, {} as never, {} as never);
 }

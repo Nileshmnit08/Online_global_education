@@ -137,6 +137,18 @@ export class InMemoryLearningContentRepository implements LearningContentReposit
     return c ? this.computeCourseCounts(c) : null;
   }
 
+  async getCourseCatalogueItems(courseIds: string[]): Promise<CourseCatalogueItem[]> {
+    return courseIds.flatMap((id) => { const c = this.courses.get(id); return c ? [this.computeCourseCounts(c)] : []; });
+  }
+
+  async countRequiredLessonsByVersion(versionIds: string[]): Promise<Map<string, number>> {
+    return new Map(versionIds.map((versionId) => {
+      const mods = Array.from(this.modules.values()).filter((m) => m.courseVersionId === versionId);
+      const count = mods.reduce((n, m) => n + Array.from(this.lessons.values()).filter((l) => l.moduleId === m.id && l.isMandatory).length, 0);
+      return [versionId, count];
+    }));
+  }
+
   private computeCourseCounts(course: CourseCatalogueItem): CourseCatalogueItem {
     const versions = Array.from(this.versions.values()).filter((v) => v.courseId === course.id);
     const pub = versions.find((v) => v.status === 'PUBLISHED') ?? null;

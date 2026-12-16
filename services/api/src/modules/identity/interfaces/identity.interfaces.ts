@@ -58,6 +58,12 @@ export interface AuthEventInput {
   deviceInformation: Record<string, unknown>;
 }
 
+/** What authenticating one request needs: the session and the user it names, read together. */
+export interface AuthContextRecord {
+  session: Pick<SessionRecord, 'id' | 'revokedAt' | 'expiresAt'> | null;
+  user: Pick<UserWithRoles, 'id' | 'email' | 'mobileNumber' | 'accountStatus' | 'securityVersion' | 'roles'> | null;
+}
+
 export const IDENTITY_REPOSITORY = Symbol('IDENTITY_REPOSITORY');
 
 export interface IIdentityRepository {
@@ -73,6 +79,8 @@ export interface IIdentityRepository {
     expiresAt: Date;
   }): Promise<SessionRecord>;
   findSessionById(sessionId: string): Promise<SessionRecord | null>;
+  /** The session and the user (with live roles) in one database round trip; runs on every authenticated request. */
+  findAuthContext(sessionId: string, userId: string): Promise<AuthContextRecord>;
   rotateSessionToken(sessionId: string, newRefreshTokenHash: string, newExpiresAt: Date): Promise<void>;
   revokeSession(sessionId: string): Promise<void>;
   revokeAllUserSessions(userId: string): Promise<void>;

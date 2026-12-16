@@ -270,6 +270,10 @@ export interface LearningContentRepository {
   /** Language codes that have at least one published course. */
   listPublishedLanguages(): Promise<string[]>;
   getCourseCatalogueItem(courseId: string): Promise<CourseCatalogueItem | null>;
+  /** Several courses in a fixed number of queries; courses that do not exist are left out. */
+  getCourseCatalogueItems(courseIds: string[]): Promise<CourseCatalogueItem[]>;
+  /** Count of mandatory lessons per course version, in two queries however many versions are asked for. */
+  countRequiredLessonsByVersion(versionIds: string[]): Promise<Map<string, number>>;
   isUserEnrolledInCourse(userId: string, courseId: string): Promise<boolean>;
   isTutorAssignedToCourse(userId: string, courseId: string): Promise<boolean>;
   getUserInstitutionIds(userId: string): Promise<string[]>;

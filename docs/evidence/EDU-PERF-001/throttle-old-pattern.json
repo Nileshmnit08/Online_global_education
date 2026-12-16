@@ -1,0 +1,18 @@
+{
+ "note": "API with the DEFAULT global rate limit (60 requests per minute per client). Old pattern = what the tutor pages did: one analytics call per course (40), plus the course list. New pattern = list + one batch call.",
+ "oldPattern": {
+  "requests": 41,
+  "ok": 41,
+  "tooManyRequests429": 0
+ },
+ "oldPatternSecondPageViewSameMinute": {
+  "requests": 41,
+  "ok": 21,
+  "tooManyRequests429": 20
+ },
+ "newPattern": {
+  "requests": 6,
+  "ok": 6,
+  "tooManyRequests429": 0
+ }
+}

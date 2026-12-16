@@ -65,16 +65,16 @@ export class LearningDeliveryService {
     // Progress is kept per version: after a course is republished, older rows no longer apply.
     const progressByVersion = new Map(progressRows.map((p) => [p.courseVersionId, p]));
 
-    const items: LearningCourseDashboardItem[] = [];
-    for (const courseId of enrolledCourseIds) {
-      const course = await this.contentRepo.getCourseCatalogueItem(courseId);
-      if (!course || !course.publishedVersionId) continue;
+    // Every course and its mandatory-lesson count in a fixed number of queries. This used to ask for each
+    // course in turn (several queries each), which took seconds for a student with a handful of courses.
+    const catalogue = await this.contentRepo.getCourseCatalogueItems(enrolledCourseIds);
+    const versionIds = catalogue.flatMap((c) => (c.publishedVersionId ? [c.publishedVersionId] : []));
+    const requiredByVersion = await this.contentRepo.countRequiredLessonsByVersion(versionIds);
 
-      const modules = await this.contentRepo.listModulesByVersion(course.publishedVersionId);
-      const allLessons = (
-        await Promise.all(modules.map((m) => this.contentRepo.listLessonsByModule(m.id)))
-      ).flat();
-      const requiredCount = allLessons.filter((l) => l.isMandatory).length;
+    const items: LearningCourseDashboardItem[] = [];
+    for (const course of catalogue) {
+      if (!course.publishedVersionId) continue;
+      const requiredCount = requiredByVersion.get(course.publishedVersionId) ?? 0;
       const existingProgress = progressByVersion.get(course.publishedVersionId);
 
       items.push({
@@ -84,7 +84,11 @@ export class LearningDeliveryService {
         shortDescription: course.shortDescription,
         languageCode: course.languageCode,
         difficultyLevel: course.difficultyLevel,
-        totalModules: modules.length,
+        // Already loaded with the course; lets the student pages show subject and level without a request per course.
+        subjectName: course.subjectName,
+        educationLevelName: course.educationLevelName,
+        estimatedHours: course.estimatedHours,
+        totalModules: course.moduleCount,
         totalRequiredLessons: existingProgress?.totalRequiredLessons ?? requiredCount,
         completedLessons: existingProgress?.completedLessons ?? 0,
         progressPercentage: existingProgress?.progressPercentage ?? 0,

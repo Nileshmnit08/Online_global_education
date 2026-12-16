@@ -18,6 +18,7 @@ import {
   OverallScoreWeights,
   PerformanceCategory,
   StudentAnalyticsOverview,
+  StudentAnalyticsSourceData,
   SubjectAnalyticsItem,
   TopicAnalyticsItem,
 } from './interfaces/learning-analytics.interfaces';
@@ -68,8 +69,10 @@ export class LearningAnalyticsService {
     studentId: string,
     query?: AnalyticsFilterQueryDto,
     courseIds?: string[],
+    /** Figures already read for this student (for many students at once); read here when not given. */
+    preloaded?: StudentAnalyticsSourceData,
   ): Promise<StudentAnalyticsOverview> {
-    const source = await this.repo.getStudentSourceData(studentId, courseIds);
+    const source = preloaded ?? (await this.repo.getStudentSourceData(studentId, courseIds));
     const courseCompletion =
       source.totalRequiredLessons > 0
         ? Number(((source.completedRequiredLessons / source.totalRequiredLessons) * 100).toFixed(2))
@@ -356,7 +359,23 @@ export class LearningAnalyticsService {
   async getTutorStudentsSummary(actor: AuthenticatedUser) {
     const courseIds = await this.repo.listCourseIdsForTutor(actor.userId);
     const studentIds = await this.repo.listStudentIdsForTutor(actor.userId);
-    return Promise.all(studentIds.map((sid) => this.getStudentOverview(sid, undefined, courseIds)));
+    const sources = await this.repo.getStudentSourceDataMany(studentIds, courseIds);
+    return Promise.all(studentIds.map((sid) => this.getStudentOverview(sid, undefined, courseIds, sources.get(sid))));
+  }
+
+  /**
+   * Learner count and student ids for every course the tutor is assigned to, in two queries. The tutor pages
+   * need only these, and asking course by course made one request (and several queries) per course.
+   */
+  async getTutorCourseLearners(actor: AuthenticatedUser) {
+    const courseIds = await this.repo.listCourseIdsForTutor(actor.userId);
+    const byCourse = await this.repo.listStudentIdsByCourse(courseIds);
+    return {
+      courses: courseIds.map((courseId) => {
+        const studentIds = byCourse.get(courseId) ?? [];
+        return { courseId, learnerCount: studentIds.length, studentIds };
+      }),
+    };
   }
 
   async getTutorCourseAnalytics(courseId: string, actor: AuthenticatedUser) {
@@ -364,7 +383,8 @@ export class LearningAnalyticsService {
       throw new ForbiddenException('You are not assigned to this course.');
     }
     const students = await this.repo.listStudentIdsForCourse(courseId);
-    const overviews = await Promise.all(students.map((sid) => this.getStudentOverview(sid, undefined, [courseId])));
+    const sources = await this.repo.getStudentSourceDataMany(students, [courseId]);
+    const overviews = await Promise.all(students.map((sid) => this.getStudentOverview(sid, undefined, [courseId], sources.get(sid))));
     return {
       courseId,
       learnerCount: overviews.length,

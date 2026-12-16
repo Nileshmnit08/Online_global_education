@@ -124,6 +124,13 @@ export class LearningAnalyticsController {
     return this.analyticsService.getTutorStudentsSummary(user);
   }
 
+  @Get('tutors/me/course-learners')
+  @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Learner count and student ids for each of the tutor’s assigned courses' })
+  getTutorCourseLearners(@CurrentUser() user: AuthenticatedUser) {
+    return this.analyticsService.getTutorCourseLearners(user);
+  }
+
   @Get('tutors/me/courses/:courseId')
   @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
   @ApiOperation({ summary: 'Get course-level analytics for tutor-assigned course' })

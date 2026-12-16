@@ -1,0 +1,396 @@
+{
+ "fkTotal": 539,
+ "fkWithoutIndex": 360,
+ "hotTablesMissing": [
+  {
+   "tbl": "academic_group_memberships",
+   "col": "enrolment_id",
+   "conname": "academic_group_memberships_enrolment_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "assignment_evaluations",
+   "col": "evaluator_id",
+   "conname": "assignment_evaluations_evaluator_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "assignment_evaluations",
+   "col": "evaluator_user_id",
+   "conname": "assignment_evaluations_evaluator_user_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "assignments",
+   "col": "course_version_id",
+   "conname": "assignments_course_version_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "assignments",
+   "col": "institution_id",
+   "conname": "assignments_institution_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "assignments",
+   "col": "lesson_id",
+   "conname": "assignments_lesson_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "assignments",
+   "col": "module_id",
+   "conname": "assignments_module_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "assignments",
+   "col": "tutor_id",
+   "conname": "assignments_tutor_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "course_lessons",
+   "col": "academic_unit_id",
+   "conname": "course_lessons_academic_unit_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "course_lessons",
+   "col": "created_by",
+   "conname": "course_lessons_created_by_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "course_modules",
+   "col": "academic_unit_id",
+   "conname": "course_modules_academic_unit_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "course_modules",
+   "col": "course_id",
+   "conname": "course_modules_course_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "course_modules",
+   "col": "created_by",
+   "conname": "course_modules_created_by_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "course_versions",
+   "col": "created_by",
+   "conname": "course_versions_created_by_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "courses",
+   "col": "category_id",
+   "conname": "courses_category_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "courses",
+   "col": "currency_id",
+   "conname": "courses_currency_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "courses",
+   "col": "education_level_id",
+   "conname": "courses_education_level_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "courses",
+   "col": "institution_id",
+   "conname": "courses_institution_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "courses",
+   "col": "subject_id",
+   "conname": "courses_subject_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "courses",
+   "col": "tutor_id",
+   "conname": "courses_tutor_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "examination_attempts",
+   "col": "student_id",
+   "conname": "examination_attempts_student_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "examination_results",
+   "col": "student_id",
+   "conname": "examination_results_student_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "group_instructors",
+   "col": "assigned_by",
+   "conname": "group_instructors_assigned_by_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "group_instructors",
+   "col": "group_id",
+   "conname": "group_instructors_group_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "live_classes",
+   "col": "course_id",
+   "conname": "live_classes_course_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "live_classes",
+   "col": "created_by",
+   "conname": "live_classes_created_by_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "live_classes",
+   "col": "institution_id",
+   "conname": "live_classes_institution_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "live_classes",
+   "col": "schedule_id",
+   "conname": "live_classes_schedule_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_class_assignments",
+   "col": "academic_year_id",
+   "conname": "student_class_assignments_academic_year_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_class_assignments",
+   "col": "class_id",
+   "conname": "student_class_assignments_class_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_class_assignments",
+   "col": "student_enrolment_id",
+   "conname": "student_class_assignments_student_enrolment_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_course_enrolments",
+   "col": "course_id",
+   "conname": "student_course_enrolments_course_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_course_enrolments",
+   "col": "course_version_id",
+   "conname": "student_course_enrolments_course_version_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_course_enrolments",
+   "col": "student_enrolment_id",
+   "conname": "student_course_enrolments_student_enrolment_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_course_progress",
+   "col": "course_id",
+   "conname": "student_course_progress_course_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_course_progress",
+   "col": "course_version_id",
+   "conname": "student_course_progress_course_version_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_course_progress",
+   "col": "last_accessed_lesson_id",
+   "conname": "student_course_progress_last_accessed_lesson_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_learning_events",
+   "col": "course_id",
+   "conname": "student_learning_events_course_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_learning_events",
+   "col": "lesson_id",
+   "conname": "student_learning_events_lesson_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_learning_events",
+   "col": "module_id",
+   "conname": "student_learning_events_module_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_lesson_progress",
+   "col": "course_version_id",
+   "conname": "student_lesson_progress_course_version_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_lesson_progress",
+   "col": "last_content_block_id",
+   "conname": "student_lesson_progress_last_content_block_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "student_lesson_progress",
+   "col": "lesson_id",
+   "conname": "student_lesson_progress_lesson_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "tutor_subject_expertise",
+   "col": "course_id",
+   "conname": "tutor_subject_expertise_course_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "tutor_subject_expertise",
+   "col": "education_level_id",
+   "conname": "tutor_subject_expertise_education_level_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "tutor_subject_expertise",
+   "col": "education_pathway_id",
+   "conname": "tutor_subject_expertise_education_pathway_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "tutor_subject_expertise",
+   "col": "subject_id",
+   "conname": "tutor_subject_expertise_subject_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "user_roles",
+   "col": "assigned_by",
+   "conname": "user_roles_assigned_by_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "user_roles",
+   "col": "role_id",
+   "conname": "user_roles_role_id_fkey",
+   "indexed": false
+  },
+  {
+   "tbl": "user_sessions",
+   "col": "device_id",
+   "conname": "user_sessions_device_id_fkey",
+   "indexed": false
+  }
+ ],
+ "rowCounts": [
+  {
+   "relname": "student_course_enrolments",
+   "n_live_tup": "300"
+  },
+  {
+   "relname": "course_lessons",
+   "n_live_tup": "180"
+  },
+  {
+   "relname": "course_modules",
+   "n_live_tup": "120"
+  },
+  {
+   "relname": "user_sessions",
+   "n_live_tup": "98"
+  },
+  {
+   "relname": "tutor_subject_expertise",
+   "n_live_tup": "62"
+  },
+  {
+   "relname": "course_versions",
+   "n_live_tup": "60"
+  },
+  {
+   "relname": "courses",
+   "n_live_tup": "60"
+  },
+  {
+   "relname": "user_roles",
+   "n_live_tup": "41"
+  },
+  {
+   "relname": "notifications",
+   "n_live_tup": "16"
+  },
+  {
+   "relname": "assignment_evaluations",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "examination_results",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "examination_attempts",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "student_class_assignments",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "academic_group_memberships",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "group_instructors",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "live_classes",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "student_course_progress",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "student_lesson_progress",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "student_learning_events",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "assignments",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "assignment_targets",
+   "n_live_tup": "0"
+  },
+  {
+   "relname": "assignment_submissions",
+   "n_live_tup": "0"
+  }
+ ]
+}

@@ -34,12 +34,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Invalid access token');
     }
 
-    const session = await this.identityRepo.findSessionById(payload.sid);
+    // Session and user are read together, in one round trip: this runs on every authenticated request.
+    // Nothing is cached, so a revoked session or a disabled account is refused on the very next request.
+    const { session, user } = await this.identityRepo.findAuthContext(payload.sid, payload.sub);
     if (!session || session.revokedAt || session.expiresAt < new Date()) {
       throw new UnauthorizedException('Session is revoked or expired');
     }
 
-    const user = await this.identityRepo.findUserById(payload.sub);
     if (!user || user.accountStatus !== 'ACTIVE') {
       throw new UnauthorizedException('Account is inactive or unavailable');
     }

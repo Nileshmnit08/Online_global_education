@@ -1,0 +1,52 @@
+{
+ "label": "all-fixes",
+ "rttMs": 80,
+ "connectionLimit": 1,
+ "lightEndpoint": {
+  "p50": 216,
+  "p95": 246,
+  "min": 202
+ },
+ "oldPattern_40_calls": [
+  {
+   "wallMs": 37917,
+   "statuses": "200,503",
+   "slowest": 35375
+  },
+  {
+   "wallMs": 37301,
+   "statuses": "200,503",
+   "slowest": 34635
+  },
+  {
+   "wallMs": 36453,
+   "statuses": "200,503",
+   "slowest": 35219
+  }
+ ],
+ "newPattern_batch": [
+  {
+   "wallMs": 2055,
+   "statuses": "200,200"
+  },
+  {
+   "wallMs": 1915,
+   "statuses": "200,200"
+  },
+  {
+   "wallMs": 1787,
+   "statuses": "200,200"
+  }
+ ],
+ "learningCourses_ms": [
+  2297,
+  1209,
+  1207
+ ],
+ "oldPattern_student_courseMeta_calls": 10,
+ "oldPattern_student_courseMeta_wallMs": [
+  9471,
+  8959,
+  8840
+ ]
+}

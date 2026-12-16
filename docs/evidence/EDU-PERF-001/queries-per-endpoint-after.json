@@ -1,0 +1,146 @@
+[
+ {
+  "role": "admin",
+  "endpoint": "/admin/oversight/tutors",
+  "status": 200,
+  "queries": 30
+ },
+ {
+  "role": "student",
+  "endpoint": "/students/me/dashboard",
+  "status": 200,
+  "queries": 28
+ },
+ {
+  "role": "student",
+  "endpoint": "/students/me/notifications",
+  "status": 200,
+  "queries": 26
+ },
+ {
+  "role": "admin",
+  "endpoint": "/admin/oversight/summary",
+  "status": 200,
+  "queries": 24
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/analytics/tutors/me/students",
+  "status": 200,
+  "queries": 21
+ },
+ {
+  "role": "student",
+  "endpoint": "/students/me/classes/summary",
+  "status": 200,
+  "queries": 19
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/analytics/tutors/me/courses/:id",
+  "status": 200,
+  "queries": 18
+ },
+ {
+  "role": "admin",
+  "endpoint": "/admin/courses",
+  "status": 200,
+  "queries": 15
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/tutors/me/courses",
+  "status": 200,
+  "queries": 13
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/tutors/me/classes/summary",
+  "status": 200,
+  "queries": 13
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/tutors/me/students",
+  "status": 200,
+  "queries": 12
+ },
+ {
+  "role": "student",
+  "endpoint": "/learning/courses",
+  "status": 200,
+  "queries": 12
+ },
+ {
+  "role": "parent",
+  "endpoint": "/parents/me/dashboard",
+  "status": 200,
+  "queries": 12
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/tutors/me/profile",
+  "status": 200,
+  "queries": 10
+ },
+ {
+  "role": "student",
+  "endpoint": "/courses/catalogue",
+  "status": 200,
+  "queries": 10
+ },
+ {
+  "role": "student",
+  "endpoint": "/courses/:id",
+  "status": 200,
+  "queries": 10
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/tutors/me/courses/options",
+  "status": 200,
+  "queries": 7
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/analytics/tutors/me/course-learners",
+  "status": 200,
+  "queries": 6
+ },
+ {
+  "role": "student",
+  "endpoint": "/students/me/assignments",
+  "status": 200,
+  "queries": 5
+ },
+ {
+  "role": "student",
+  "endpoint": "/enrolments/me/courses",
+  "status": 200,
+  "queries": 5
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/tutors/me/expertise",
+  "status": 200,
+  "queries": 3
+ },
+ {
+  "role": "student",
+  "endpoint": "/students/me/notifications/unread-count",
+  "status": 200,
+  "queries": 3
+ },
+ {
+  "role": "tutor",
+  "endpoint": "/assignments",
+  "status": 200,
+  "queries": 2
+ },
+ {
+  "role": "student",
+  "endpoint": "/learning/history",
+  "status": 200,
+  "queries": 2
+ }
+]

@@ -20,20 +20,31 @@ export const useExaminations = () => useApi<Examination[]>('/students/me/examina
 export const useLearningHistory = () => useApi<LearningEvent[]>('/learning/history', fresh);
 export const usePlannerActivity = () => useApi<{ events: PlannerEvent[] }>('/students/me/learning-activity', fresh);
 
-/** Subject per course, from the public course metadata (the learning list does not carry it). */
-export function useCourseSubjects(courseIds: string[]) {
+/**
+ * Subject, level and hours per enrolled course. The learning list now carries them, so this reads the same
+ * cached list (no refetch of its own) instead of asking for each course separately, which was one request
+ * per enrolled course on every student page.
+ */
+export function useCourseSubjects(courseIds: string[] = []) {
   const { user } = useSession();
-  const results = useQueries({
-    queries: courseIds.map((id) => ({
-      queryKey: [user?.id, `/courses/${id}`],
-      queryFn: () => api<CourseMeta>(`/courses/${id}`),
-      enabled: !!user,
-    })),
+  const list = useApi<LearningCourse[]>('/learning/courses');
+  const byId = new Map((list.data ?? []).map((c) => [c.courseId, c]));
+  // A course the student is no longer enrolled in is not in that list (an old assignment, say): only those are asked for.
+  // A list item without subjectName comes from an older API reply: it is asked for the same way.
+  const missing = list.data
+    ? [...new Set([...courseIds, ...list.data.map((c) => c.courseId)])].filter((id) => byId.get(id)?.subjectName === undefined)
+    : [];
+  const extra = useQueries({
+    queries: missing.map((id) => ({ queryKey: [user?.id, `/courses/${id}`], queryFn: () => api<CourseMeta>(`/courses/${id}`), enabled: !!user })),
   });
-  const metaOf = (courseId: string) => results[courseIds.indexOf(courseId)]?.data;
+  const metaOf = (courseId: string): CourseMeta | undefined => {
+    const c = byId.get(courseId);
+    if (c && c.subjectName !== undefined) return { courseName: c.courseName, subjectName: c.subjectName ?? null, educationLevelName: c.educationLevelName ?? null, estimatedHours: c.estimatedHours ?? 0 };
+    return extra[missing.indexOf(courseId)]?.data;
+  };
   return {
-    loading: results.some((r) => r.isPending),
-    failed: results.filter((r) => r.isError),
+    loading: list.isPending || extra.some((r) => r.isPending),
+    failed: [...(list.isError ? [list] : []), ...extra.filter((r) => r.isError)],
     metaOf,
     subjectOf: (courseId: string) => metaOf(courseId)?.subjectName,
   };

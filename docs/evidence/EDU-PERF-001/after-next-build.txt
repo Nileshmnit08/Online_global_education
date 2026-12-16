@@ -1,0 +1,152 @@
+
+> @edu/web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 615ms
+- Experiments (use with caution):
+  ✓ externalDir
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.6s
+  Running TypeScript ...
+  Finished TypeScript in 12.4s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/81) ...
+  Generating static pages using 7 workers (20/81) 
+  Generating static pages using 7 workers (40/81) 
+  Generating static pages using 7 workers (60/81) 
+✓ Generating static pages using 7 workers (81/81) in 794ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /about
+├ ƒ /admin/[section]
+├ ƒ /admin/certificates
+├ ƒ /admin/classes
+├ ƒ /admin/classes/[id]
+├ ƒ /admin/communication
+├ ƒ /admin/courses
+├ ƒ /admin/courses/[courseId]
+├ ƒ /admin/courses/[courseId]/preview
+├ ƒ /admin/courses/new
+├ ƒ /admin/dashboard
+├ ƒ /admin/enrolments
+├ ƒ /admin/live-classes
+├ ƒ /admin/login
+├ ƒ /admin/performance
+├ ƒ /admin/students
+├ ƒ /admin/students/[studentId]
+├ ƒ /admin/tutors
+├ ƒ /admin/tutors/[tutorId]
+├ ƒ /contact
+├ ƒ /courses
+├ ƒ /courses/[courseId]
+├ ƒ /dashboard
+├ ƒ /dashboard/courses/[courseId]/learn
+├ ƒ /dashboard/my-courses
+├ ƒ /forgot-password
+├ ƒ /login
+├ ƒ /no-portal
+├ ƒ /parent/[section]
+├ ƒ /parent/dashboard
+├ ƒ /privacy
+├ ƒ /register
+├ ƒ /reset-password
+├ ƒ /student/[section]
+├ ƒ /student/achievements
+├ ƒ /student/analytics
+├ ƒ /student/analytics/academic-performance
+├ ƒ /student/analytics/attendance
+├ ƒ /student/analytics/course-progress
+├ ƒ /student/analytics/reports
+├ ƒ /student/assignments
+├ ƒ /student/assignments/[assignmentId]
+├ ƒ /student/assignments/[assignmentId]/submit
+├ ƒ /student/certificates
+├ ƒ /student/certificates/[certificateId]
+├ ƒ /student/classes
+├ ƒ /student/classes/[id]
+├ ƒ /student/classes/book
+├ ƒ /student/courses
+├ ƒ /student/courses/[courseId]
+├ ƒ /student/courses/[courseId]/curriculum
+├ ƒ /student/courses/[courseId]/learn
+├ ƒ /student/courses/[courseId]/materials
+├ ƒ /student/dashboard
+├ ƒ /student/examinations
+├ ƒ /student/examinations/[examId]
+├ ƒ /student/examinations/[examId]/attempt
+├ ƒ /student/examinations/[examId]/instructions
+├ ƒ /student/examinations/results
+├ ƒ /student/examinations/results/[attemptId]
+├ ƒ /student/explore
+├ ƒ /student/explore/[courseId]
+├ ƒ /student/learning/[contentId]
+├ ƒ /student/live-classes
+├ ƒ /student/messages
+├ ƒ /student/notifications
+├ ƒ /student/profile
+├ ƒ /student/profile/edit
+├ ƒ /student/settings
+├ ƒ /student/settings/notifications
+├ ƒ /student/settings/preferences
+├ ƒ /student/settings/security
+├ ƒ /student/submissions
+├ ƒ /student/submissions/[submissionId]
+├ ƒ /terms
+├ ƒ /tutor/[section]
+├ ƒ /tutor/assignments
+├ ƒ /tutor/assignments/[assignmentId]
+├ ƒ /tutor/assignments/new
+├ ƒ /tutor/assignments/pending
+├ ƒ /tutor/availability
+├ ƒ /tutor/classes
+├ ƒ /tutor/classes/[classId]
+├ ƒ /tutor/classes/[classId]/manage
+├ ƒ /tutor/classes/calendar
+├ ƒ /tutor/classes/create
+├ ƒ /tutor/classes/history
+├ ƒ /tutor/classes/upcoming
+├ ƒ /tutor/courses
+├ ƒ /tutor/courses/[courseId]
+├ ƒ /tutor/courses/[courseId]/curriculum
+├ ƒ /tutor/courses/[courseId]/materials
+├ ƒ /tutor/courses/[courseId]/preview
+├ ƒ /tutor/courses/[courseId]/students
+├ ƒ /tutor/courses/new
+├ ƒ /tutor/dashboard
+├ ƒ /tutor/evaluations
+├ ƒ /tutor/evaluations/[evaluationId]
+├ ƒ /tutor/live-classes
+├ ƒ /tutor/messages
+├ ƒ /tutor/notifications
+├ ƒ /tutor/performance
+├ ƒ /tutor/performance/courses
+├ ƒ /tutor/performance/trends
+├ ƒ /tutor/profile
+├ ƒ /tutor/profile/edit
+├ ƒ /tutor/reviews
+├ ƒ /tutor/reviews/[reviewId]
+├ ƒ /tutor/settings
+├ ƒ /tutor/settings/notifications
+├ ƒ /tutor/settings/security
+├ ƒ /tutor/students
+├ ƒ /tutor/students/[studentId]
+├ ƒ /tutor/students/[studentId]/activity
+├ ƒ /tutor/students/[studentId]/assignments
+├ ƒ /tutor/students/[studentId]/attendance
+├ ƒ /tutor/students/[studentId]/examinations
+├ ƒ /tutor/students/[studentId]/progress
+├ ƒ /tutor/submissions/[submissionId]
+├ ƒ /tutor/submissions/[submissionId]/evaluate
+├ ƒ /tutors
+├ ƒ /tutors/[slug]
+├ ƒ /verify-certificate/[certificateNumber]
+└ ƒ /verify-email
+
+
+ƒ  (Dynamic)  server-rendered on demand
+

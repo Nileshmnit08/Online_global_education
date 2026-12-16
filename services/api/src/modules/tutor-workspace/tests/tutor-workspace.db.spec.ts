@@ -162,6 +162,22 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     expect(whole.examinations).toHaveLength(2);
   });
 
+  it('reads many students at once and gets exactly what reading them one by one gives (EDU-PERF-001)', async () => {
+    const idle = await user('idle');
+    const ofTutor = await analytics.listCourseIdsForTutor(tutor);
+    for (const scope of [ofTutor, undefined, []]) {
+      const many = await analytics.getStudentSourceDataMany([student, idle], scope);
+      for (const who of [student, idle]) expect(many.get(who)).toEqual(await analytics.getStudentSourceData(who, scope));
+    }
+    expect(await analytics.getStudentSourceDataMany([], undefined)).toEqual(new Map());
+  });
+
+  it('lists the learners of every course in one call, matching one-by-one reads (EDU-PERF-001)', async () => {
+    const byCourse = await analytics.listStudentIdsByCourse([mine.id, other.id]);
+    expect(byCourse.get(mine.id)).toEqual(await analytics.listStudentIdsForCourse(mine.id));
+    expect(byCourse.get(other.id)).toEqual(await analytics.listStudentIdsForCourse(other.id));
+  });
+
   it('returns nothing for a tutor who has no courses', async () => {
     const none = await analytics.getStudentSourceData(student, []);
     expect(none).toMatchObject({ enrolledCoursesCount: 0, assignments: [], examinations: [], validatedLearningMinutes: 0 });

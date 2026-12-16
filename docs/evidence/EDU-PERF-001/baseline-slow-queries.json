@@ -1,0 +1,217 @@
+{
+ "from": "2026-12-15 20:05:00",
+ "statements": 151567,
+ "distinct": 325,
+ "top": [
+  {
+   "sql": "SELECT \"public\".\"student_learning_events\".\"id\", \"public\".\"student_learning_events\".\"student_id\", \"public\".\"student_learning_events\".\"course_id\", \"public\".\"student_learning_events\".\"module_id\", \"public\".\"student_learning_events\".\"lesson_id\", \"public\".\"student_learning_events\".\"event_type\", \"public\".\"student_learning_events\".\"event_id\", \"public\".\"student_learning_events\".\"device_id\", \"public\".\"stude",
+   "n": 11866,
+   "total": 1352.5,
+   "max": 4.3,
+   "avg": 0.11
+  },
+  {
+   "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"course_lessons\".\"module_id\") WHERE (\"j1\".\"course_id\" IN ($n) AND (\"j1\".\"id\" IS NOT NULL)) OFFSET $n",
+   "n": 11403,
+   "total": 926,
+   "max": 3.7,
+   "avg": 0.08
+  },
+  {
+   "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"course_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_course_enrolments\".\"student_id\" = $n AND \"public\".\"student_course_enrolments\".\"status\" IN ($n,$n,$n,$n)) OFFSET $n",
+   "n": 11922,
+   "total": 646.6,
+   "max": 2,
+   "avg": 0.05
+  },
+  {
+   "sql": "SELECT \"public\".\"examination_results\".\"id\", \"public\".\"examination_results\".\"attempt_id\", \"public\".\"examination_results\".\"student_id\", \"public\".\"examination_results\".\"total_marks\", \"public\".\"examination_results\".\"marks_obtained\", \"public\".\"examination_results\".\"percentage\", \"public\".\"examination_results\".\"pass_status\", \"public\".\"examination_results\".\"published_at\", \"public\".\"examination_results\".\"c",
+   "n": 11862,
+   "total": 587.4,
+   "max": 3,
+   "avg": 0.05
+  },
+  {
+   "sql": "SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\", \"public\".\"assignment_submissions\".\"student_id\", \"public\".\"assignment_submissions\".\"attempt_number\", \"public\".\"assignment_submissions\".\"written_answer\", \"public\".\"assignment_submissions\".\"submission_comments\", \"public\".\"assignment_submissions\".\"submission_status\", \"public\".\"assignment_submissions\".\"sub",
+   "n": 11827,
+   "total": 509.6,
+   "max": 3.5,
+   "avg": 0.04
+  },
+  {
+   "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"status\", \"public\".\"assignments\".\"due_at\" FROM \"public\".\"assignments\" WHERE (\"public\".\"assignments\".\"status\" = $n AND \"public\".\"assignments\".\"course_id\" IN ($n) AND (\"public\".\"assignments\".\"id\") IN (SELECT \"t1\".\"assignment_id\" FROM \"public\".\"assignment_targets\" AS \"t1\" WHERE (((\"t1\".\"target_type\" = $n AND \"t1\".\"target_id\" = $n) OR (\"t1\".\"t",
+   "n": 11386,
+   "total": 473.7,
+   "max": 1.7,
+   "avg": 0.04
+  },
+  {
+   "sql": "SELECT \"public\".\"users\".\"id\", \"public\".\"users\".\"email\", \"public\".\"users\".\"normalized_email\", \"public\".\"users\".\"mobile_number\", \"public\".\"users\".\"normalized_mobile\", \"public\".\"users\".\"password_hash\", \"public\".\"users\".\"account_status\", \"public\".\"users\".\"email_verified_at\", \"public\".\"users\".\"mobile_verified_at\", \"public\".\"users\".\"password_changed_at\", \"public\".\"users\".\"security_version\", \"public\".\"us",
+   "n": 3264,
+   "total": 430.8,
+   "max": 2.2,
+   "avg": 0.13
+  },
+  {
+   "sql": "SELECT \"public\".\"student_lesson_progress\".\"id\", \"public\".\"student_lesson_progress\".\"student_id\", \"public\".\"student_lesson_progress\".\"lesson_id\", \"public\".\"student_lesson_progress\".\"course_version_id\", \"public\".\"student_lesson_progress\".\"lesson_status\", \"public\".\"student_lesson_progress\".\"progress_percentage\", \"public\".\"student_lesson_progress\".\"last_content_block_id\", \"public\".\"student_lesson_prog",
+   "n": 11831,
+   "total": 424.7,
+   "max": 8.1,
+   "avg": 0.04
+  },
+  {
+   "sql": "SELECT \"public\".\"student_class_assignments\".\"id\", \"public\".\"student_class_assignments\".\"class_id\" FROM \"public\".\"student_class_assignments\" LEFT JOIN \"public\".\"student_enrolments\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"student_class_assignments\".\"student_enrolment_id\") WHERE ((\"j1\".\"student_id\" = $n AND (\"j1\".\"id\" IS NOT NULL)) AND \"public\".\"student_class_assignments\".\"status\" = $n) OFFSET $n",
+   "n": 11865,
+   "total": 396.4,
+   "max": 3.7,
+   "avg": 0.03
+  },
+  {
+   "sql": "SELECT \"public\".\"student_course_progress\".\"id\", \"public\".\"student_course_progress\".\"student_id\", \"public\".\"student_course_progress\".\"course_id\", \"public\".\"student_course_progress\".\"course_version_id\", \"public\".\"student_course_progress\".\"total_required_lessons\", \"public\".\"student_course_progress\".\"completed_lessons\", \"public\".\"student_course_progress\".\"progress_percentage\", \"public\".\"student_course",
+   "n": 11901,
+   "total": 376.3,
+   "max": 3.5,
+   "avg": 0.03
+  },
+  {
+   "sql": "SELECT \"public\".\"academic_group_memberships\".\"id\", \"public\".\"academic_group_memberships\".\"group_id\" FROM \"public\".\"academic_group_memberships\" WHERE (\"public\".\"academic_group_memberships\".\"student_id\" = $n AND \"public\".\"academic_group_memberships\".\"status\" = $n) OFFSET $n",
+   "n": 11862,
+   "total": 359.6,
+   "max": 2.9,
+   "avg": 0.03
+  },
+  {
+   "sql": "SELECT \"public\".\"tutor_profiles\".\"id\", \"public\".\"tutor_profiles\".\"user_id\", \"public\".\"tutor_profiles\".\"professional_bio\", \"public\".\"tutor_profiles\".\"experience_years\", \"public\".\"tutor_profiles\".\"verification_status\", \"public\".\"tutor_profiles\".\"profile_status\", \"public\".\"tutor_profiles\".\"professional_display_name\", \"public\".\"tutor_profiles\".\"headline\", \"public\".\"tutor_profiles\".\"country_id\", \"publi",
+   "n": 2013,
+   "total": 240.5,
+   "max": 1,
+   "avg": 0.12
+  },
+  {
+   "sql": "SELECT \"public\".\"user_sessions\".\"id\", \"public\".\"user_sessions\".\"user_id\", \"public\".\"user_sessions\".\"refresh_token_hash\", \"public\".\"user_sessions\".\"device_id\", \"public\".\"user_sessions\".\"ip_address\", \"public\".\"user_sessions\".\"expires_at\", \"public\".\"user_sessions\".\"revoked_at\", \"public\".\"user_sessions\".\"created_at\" FROM \"public\".\"user_sessions\" WHERE (\"public\".\"user_sessions\".\"id\" = $n AND N=N) LIMIT",
+   "n": 3019,
+   "total": 198.3,
+   "max": 1.6,
+   "avg": 0.07
+  },
+  {
+   "sql": "SELECT \"public\".\"user_roles\".\"id\", \"public\".\"user_roles\".\"user_id\", \"public\".\"user_roles\".\"role_id\", \"public\".\"user_roles\".\"scope_type\"::text, \"public\".\"user_roles\".\"institution_id\", \"public\".\"user_roles\".\"organisation_id\", \"public\".\"user_roles\".\"status\", \"public\".\"user_roles\".\"expires_at\", \"public\".\"user_roles\".\"assigned_at\", \"public\".\"user_roles\".\"assigned_by\" FROM \"public\".\"user_roles\" WHERE \"p",
+   "n": 3252,
+   "total": 194.2,
+   "max": 1.8,
+   "avg": 0.06
+  },
+  {
+   "sql": "SELECT \"public\".\"roles\".\"id\", \"public\".\"roles\".\"code\", \"public\".\"roles\".\"name\", \"public\".\"roles\".\"description\", \"public\".\"roles\".\"scope_type\"::text, \"public\".\"roles\".\"is_system\", \"public\".\"roles\".\"is_active\", \"public\".\"roles\".\"created_at\", \"public\".\"roles\".\"updated_at\" FROM \"public\".\"roles\" WHERE \"public\".\"roles\".\"id\" IN ($n) OFFSET $n",
+   "n": 3253,
+   "total": 143.6,
+   "max": 1.1,
+   "avg": 0.04
+  },
+  {
+   "sql": "SELECT \"public\".\"group_instructors\".\"id\", \"public\".\"group_instructors\".\"group_id\" FROM \"public\".\"group_instructors\" LEFT JOIN \"public\".\"academic_groups\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"group_instructors\".\"group_id\") WHERE (\"public\".\"group_instructors\".\"instructor_id\" = $n AND \"public\".\"group_instructors\".\"status\" = $n AND \"public\".\"group_instructors\".\"assigned_from\" <= $n AND (\"public\".\"group_",
+   "n": 1742,
+   "total": 137.9,
+   "max": 8.4,
+   "avg": 0.08
+  },
+  {
+   "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"course_lessons\".\"module_id\") WHERE (\"j1\".\"course_id\" IN ($n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n,$n) AND (\"j1\".\"id\" IS NOT NULL)) OFFSET $n",
+   "n": 431,
+   "total": 124,
+   "max": 16.1,
+   "avg": 0.29
+  },
+  {
+   "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_course_enrolments\".\"course_id\" = $n AND \"public\".\"student_course_enrolments\".\"status\" IN ($n,$n,$n)) OFFSET $n",
+   "n": 1528,
+   "total": 116.7,
+   "max": 1.1,
+   "avg": 0.08
+  },
+  {
+   "sql": "SELECT \"public\".\"group_subjects\".\"id\", \"public\".\"group_subjects\".\"course_id\" FROM \"public\".\"group_subjects\" LEFT JOIN \"public\".\"academic_groups\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"group_subjects\".\"group_id\") WHERE (\"public\".\"group_subjects\".\"instructor_id\" = $n AND \"public\".\"group_subjects\".\"course_id\" IS NOT NULL AND \"public\".\"group_subjects\".\"status\" = $n AND (\"j1\".\"status\" <> $n AND (\"j1\".\"id\"",
+   "n": 1676,
+   "total": 114.8,
+   "max": 4.1,
+   "avg": 0.07
+  },
+  {
+   "sql": "SELECT \"public\".\"tutor_subject_expertise\".\"id\", \"public\".\"tutor_subject_expertise\".\"course_id\" FROM \"public\".\"tutor_subject_expertise\" WHERE (\"public\".\"tutor_subject_expertise\".\"tutor_id\" = $n AND \"public\".\"tutor_subject_expertise\".\"course_id\" IS NOT NULL) OFFSET $n",
+   "n": 1677,
+   "total": 105.4,
+   "max": 2,
+   "avg": 0.06
+  },
+  {
+   "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"course_lessons\".\"module_id\") WHERE (\"public\".\"course_lessons\".\"is_mandatory\" = $n AND (\"j1\".\"course_version_id\" = $n AND (\"j1\".\"id\" IS NOT NULL))) OFFSET $n",
+   "n": 808,
+   "total": 92.7,
+   "max": 3.3,
+   "avg": 0.11
+  },
+  {
+   "sql": "SELECT \"public\".\"course_modules\".\"id\", \"public\".\"course_modules\".\"course_id\", \"public\".\"course_modules\".\"course_version_id\", \"public\".\"course_modules\".\"title\", \"public\".\"course_modules\".\"description\", \"public\".\"course_modules\".\"academic_unit_id\", \"public\".\"course_modules\".\"sequence_order\", \"public\".\"course_modules\".\"sequence_number\", \"public\".\"course_modules\".\"estimated_duration_minutes\", \"public\"",
+   "n": 861,
+   "total": 87.7,
+   "max": 1.3,
+   "avg": 0.1
+  },
+  {
+   "sql": "SELECT \"public\".\"live_classes\".\"id\", \"public\".\"live_classes\".\"course_id\", \"public\".\"live_classes\".\"tutor_id\", \"public\".\"live_classes\".\"title\", \"public\".\"live_classes\".\"description\", \"public\".\"live_classes\".\"scheduled_start_at\", \"public\".\"live_classes\".\"scheduled_end_at\", \"public\".\"live_classes\".\"timezone\", \"public\".\"live_classes\".\"provider_code\", \"public\".\"live_classes\".\"meeting_url\", \"public\".\"li",
+   "n": 315,
+   "total": 74.9,
+   "max": 10.8,
+   "avg": 0.24
+  },
+  {
+   "sql": "SELECT \"public\".\"courses\".\"id\", \"public\".\"courses\".\"course_code\", \"public\".\"courses\".\"title\", \"public\".\"courses\".\"slug\", \"public\".\"courses\".\"subject_id\", \"public\".\"courses\".\"education_level_id\", \"public\".\"courses\".\"description\", \"public\".\"courses\".\"difficulty_level\", \"public\".\"courses\".\"estimated_duration_hours\", \"public\".\"courses\".\"language_code\", \"public\".\"courses\".\"version\", \"public\".\"courses\".",
+   "n": 609,
+   "total": 70.9,
+   "max": 2.3,
+   "avg": 0.12
+  },
+  {
+   "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"status\", \"public\".\"assignments\".\"due_at\" FROM \"public\".\"assignments\" WHERE (\"public\".\"assignments\".\"status\" = $n AND \"public\".\"assignments\".\"course_id\" IN ($n,$n,$n,$n,$n,$n,$n,$n,$n,$n) AND (\"public\".\"assignments\".\"id\") IN (SELECT \"t1\".\"assignment_id\" FROM \"public\".\"assignment_targets\" AS \"t1\" WHERE (((\"t1\".\"target_type\" = $n AND \"t1\".\"t",
+   "n": 440,
+   "total": 66.9,
+   "max": 3.2,
+   "avg": 0.15
+  },
+  {
+   "sql": "SELECT \"public\".\"course_versions\".\"id\", \"public\".\"course_versions\".\"course_id\", \"public\".\"course_versions\".\"version_number\", \"public\".\"course_versions\".\"change_summary\", \"public\".\"course_versions\".\"status\", \"public\".\"course_versions\".\"published_at\", \"public\".\"course_versions\".\"created_by\", \"public\".\"course_versions\".\"created_at\" FROM \"public\".\"course_versions\" WHERE \"public\".\"course_versions\".\"cou",
+   "n": 602,
+   "total": 61.4,
+   "max": 1.4,
+   "avg": 0.1
+  },
+  {
+   "sql": "SELECT \"public\".\"course_lessons\".\"id\", \"public\".\"course_lessons\".\"module_id\", \"public\".\"course_lessons\".\"title\", \"public\".\"course_lessons\".\"description\", \"public\".\"course_lessons\".\"lesson_type\", \"public\".\"course_lessons\".\"sequence_number\", \"public\".\"course_lessons\".\"duration_minutes\", \"public\".\"course_lessons\".\"is_preview\", \"public\".\"course_lessons\".\"is_mandatory\", \"public\".\"course_lessons\".\"learn",
+   "n": 569,
+   "total": 57.9,
+   "max": 1.2,
+   "avg": 0.1
+  },
+  {
+   "sql": "SELECT \"public\".\"education_levels\".\"id\", \"public\".\"education_levels\".\"pathway_id\", \"public\".\"education_levels\".\"parent_level_id\", \"public\".\"education_levels\".\"code\", \"public\".\"education_levels\".\"name\", \"public\".\"education_levels\".\"sequence_order\", \"public\".\"education_levels\".\"description\", \"public\".\"education_levels\".\"status\", \"public\".\"education_levels\".\"created_at\", \"public\".\"education_levels\".\"",
+   "n": 647,
+   "total": 57.6,
+   "max": 1.3,
+   "avg": 0.09
+  },
+  {
+   "sql": "SELECT \"public\".\"course_lessons\".\"id\", \"public\".\"course_lessons\".\"module_id\", COALESCE(\"aggr_selection_0_LessonContentBlock\".\"_aggr_count_contentBlocks\", N) AS \"_aggr_count_contentBlocks\", COALESCE(\"aggr_selection_1_LessonResourceLink\".\"_aggr_count_resourceLinks\", N) AS \"_aggr_count_resourceLinks\" FROM \"public\".\"course_lessons\" LEFT JOIN (SELECT \"public\".\"lesson_content_blocks\".\"lesson_id\", COUNT(",
+   "n": 53,
+   "total": 57.5,
+   "max": 4.5,
+   "avg": 1.09
+  },
+  {
+   "sql": "SELECT \"public\".\"course_lessons\".\"id\", \"public\".\"course_lessons\".\"is_preview\", \"public\".\"course_lessons\".\"module_id\" FROM \"public\".\"course_lessons\" WHERE \"public\".\"course_lessons\".\"module_id\" IN ($n,$n) OFFSET $n",
+   "n": 514,
+   "total": 50.4,
+   "max": 1.3,
+   "avg": 0.1
+  }
+ ]
+}

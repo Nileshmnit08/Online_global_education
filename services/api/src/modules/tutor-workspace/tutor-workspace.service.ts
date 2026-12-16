@@ -112,19 +112,18 @@ export class TutorWorkspaceService {
     const studentIds = [...new Set(enrolments.map((e) => e.studentId))];
 
     // Required lessons of each course's current published version.
-    const required = new Map<string, string[]>();
-    await Promise.all(
-      ids.map(async (courseId) => {
-        const version = versions.find((v) => v.courseId === courseId);
-        const lessons = version
-          ? await this.prisma.courseLesson.findMany({
-              where: { isMandatory: true, module: { courseVersionId: version.id } },
-              select: { id: true },
-            })
-          : [];
-        required.set(courseId, lessons.map((l) => l.id));
-      }),
-    );
+    // One read for all the courses (it was one per course), grouped by version afterwards.
+    const currentVersion = new Map(ids.flatMap((courseId) => { const v = versions.find((x) => x.courseId === courseId); return v ? [[courseId, v.id] as [string, string]] : []; }));
+    const lessonRows = currentVersion.size === 0 ? [] : await this.prisma.courseLesson.findMany({
+      where: { isMandatory: true, module: { courseVersionId: { in: [...currentVersion.values()] } } },
+      select: { id: true, module: { select: { courseVersionId: true } } },
+    });
+    const lessonsOfVersion = new Map<string, string[]>();
+    for (const l of lessonRows) {
+      const version = l.module.courseVersionId;
+      if (version) (lessonsOfVersion.get(version) ?? lessonsOfVersion.set(version, []).get(version)!).push(l.id);
+    }
+    const required = new Map<string, string[]>(ids.map((courseId) => [courseId, lessonsOfVersion.get(currentVersion.get(courseId) ?? '') ?? []]));
     const [profiles, progress] = await Promise.all([
       this.prisma.userProfile.findMany({ where: { userId: { in: studentIds } } }),
       this.prisma.studentLessonProgress.findMany({

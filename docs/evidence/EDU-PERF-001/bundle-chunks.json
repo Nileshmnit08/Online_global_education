@@ -1,0 +1,107 @@
+{
+  "totalRawKB": 3176.0,
+  "largest": [
+    {
+      "file": "0c9-i32gzt29v.js",
+      "rawKB": 224.2,
+      "gzipKB": 71.3
+    },
+    {
+      "file": "3ja0o479-n8bv.js",
+      "rawKB": 161.8,
+      "gzipKB": 45.6
+    },
+    {
+      "file": "1w5w0qs6k2jtk.js",
+      "rawKB": 142.5,
+      "gzipKB": 43.3
+    },
+    {
+      "file": "1ydfoh7qac8zt.js",
+      "rawKB": 127.0,
+      "gzipKB": 26.8
+    },
+    {
+      "file": "0cz1d0mv5g_q7.js",
+      "rawKB": 110.0,
+      "gzipKB": 39.0
+    },
+    {
+      "file": "19h7t6r4r_40l.js",
+      "rawKB": 60.2,
+      "gzipKB": 17.4
+    },
+    {
+      "file": "1yft2auhonth8.js",
+      "rawKB": 56.6,
+      "gzipKB": 12.2
+    },
+    {
+      "file": "3t13b-zw0t86j.js",
+      "rawKB": 50.1,
+      "gzipKB": 15.6
+    },
+    {
+      "file": "18fujrhgn5x0o.js",
+      "rawKB": 46.0,
+      "gzipKB": 15.7
+    },
+    {
+      "file": "39o60mbd25gcs.js",
+      "rawKB": 45.6,
+      "gzipKB": 12.1
+    },
+    {
+      "file": "3fqjy4lw60713.js",
+      "rawKB": 40.1,
+      "gzipKB": 13.6
+    },
+    {
+      "file": "04_k9n-l0yzjm.js",
+      "rawKB": 35.1,
+      "gzipKB": 11.8
+    },
+    {
+      "file": "391qn79ohsnfj.js",
+      "rawKB": 34.8,
+      "gzipKB": 11.1
+    },
+    {
+      "file": "0n6926dpx-__x.js",
+      "rawKB": 34.3,
+      "gzipKB": 11.8
+    },
+    {
+      "file": "3gq5lkeeg49jg.js",
+      "rawKB": 34.3,
+      "gzipKB": 8.5
+    },
+    {
+      "file": "29g0-9s01_0m1.js",
+      "rawKB": 32.6,
+      "gzipKB": 8.8
+    },
+    {
+      "file": "3scwuju3a7kbn.js",
+      "rawKB": 32.3,
+      "gzipKB": 10.9
+    },
+    {
+      "file": "1q158fqejhkm7.js",
+      "rawKB": 31.8,
+      "gzipKB": 11.1
+    },
+    {
+      "file": "1k92pmdoz_8j5.js",
+      "rawKB": 31.7,
+      "gzipKB": 7.4
+    },
+    {
+      "file": "2funa-gqcyov4.js",
+      "rawKB": 31.0,
+      "gzipKB": 10.0
+    }
+  ],
+  "note": "Largest client JS chunks of the production build (apps/web/.next/static/chunks).",
+  "chunkCount": 155
+}

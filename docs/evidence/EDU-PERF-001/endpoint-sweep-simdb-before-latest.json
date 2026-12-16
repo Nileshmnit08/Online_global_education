@@ -1,0 +1,204 @@
+{
+ "label": "simdb-before-latest",
+ "note": "API with connection_limit=1 and a TCP proxy adding ~80ms round trip to a local PostgreSQL (SIMULATED remote database). Sequential, 5 samples each.",
+ "rows": [
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/students",
+   "status": 503,
+   "bytes": 172,
+   "p50": 16664,
+   "max": 16792,
+   "min": 12510
+  },
+  {
+   "role": "student",
+   "endpoint": "/learning/courses",
+   "status": 200,
+   "bytes": 5360,
+   "p50": 10724,
+   "max": 11828,
+   "min": 10623
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/students",
+   "status": 200,
+   "bytes": 81043,
+   "p50": 5409,
+   "max": 5923,
+   "min": 5309
+  },
+  {
+   "role": "admin",
+   "endpoint": "/admin/oversight/tutors",
+   "status": 200,
+   "bytes": 1489,
+   "p50": 3314,
+   "max": 4226,
+   "min": 3313
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/notifications",
+   "status": 200,
+   "bytes": 6496,
+   "p50": 3034,
+   "max": 4725,
+   "min": 3013
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/dashboard",
+   "status": 200,
+   "bytes": 4720,
+   "p50": 2335,
+   "max": 3314,
+   "min": 2331
+  },
+  {
+   "role": "admin",
+   "endpoint": "/admin/oversight/summary",
+   "status": 200,
+   "bytes": 4639,
+   "p50": 1931,
+   "max": 3332,
+   "min": 1915
+  },
+  {
+   "role": "admin",
+   "endpoint": "/admin/courses",
+   "status": 200,
+   "bytes": 10399,
+   "p50": 1832,
+   "max": 2937,
+   "min": 1831
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/courses",
+   "status": 200,
+   "bytes": 19460,
+   "p50": 1618,
+   "max": 1715,
+   "min": 1614
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/classes/summary",
+   "status": 200,
+   "bytes": 207,
+   "p50": 1551,
+   "max": 2623,
+   "min": 1531
+  },
+  {
+   "role": "parent",
+   "endpoint": "/parents/me/dashboard",
+   "status": 200,
+   "bytes": 492,
+   "p50": 1518,
+   "max": 2112,
+   "min": 1512
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/classes/summary",
+   "status": 200,
+   "bytes": 207,
+   "p50": 1432,
+   "max": 2116,
+   "min": 1419
+  },
+  {
+   "role": "student",
+   "endpoint": "/courses/catalogue",
+   "status": 200,
+   "bytes": 16128,
+   "p50": 1333,
+   "max": 2008,
+   "min": 1331
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/profile",
+   "status": 200,
+   "bytes": 18531,
+   "p50": 1318,
+   "max": 1903,
+   "min": 1315
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/course-learners",
+   "status": 200,
+   "bytes": 15182,
+   "p50": 917,
+   "max": 5230,
+   "min": 900
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/courses/options",
+   "status": 200,
+   "bytes": 618,
+   "p50": 915,
+   "max": 1328,
+   "min": 913
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/assignments",
+   "status": 200,
+   "bytes": 89,
+   "p50": 817,
+   "max": 817,
+   "min": 815
+  },
+  {
+   "role": "student",
+   "endpoint": "/enrolments/me/courses",
+   "status": 200,
+   "bytes": 6459,
+   "p50": 811,
+   "max": 916,
+   "min": 804
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/expertise",
+   "status": 200,
+   "bytes": 17702,
+   "p50": 619,
+   "max": 717,
+   "min": 607
+  },
+  {
+   "role": "student",
+   "endpoint": "/learning/history",
+   "status": 200,
+   "bytes": 89,
+   "p50": 518,
+   "max": 613,
+   "min": 504
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/assignments",
+   "status": 200,
+   "bytes": 89,
+   "p50": 516,
+   "max": 619,
+   "min": 499
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/notifications/unread-count",
+   "status": 200,
+   "bytes": 105,
+   "p50": 516,
+   "max": 531,
+   "min": 500
+  }
+ ]
+}

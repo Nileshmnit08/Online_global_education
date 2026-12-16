@@ -227,4 +227,21 @@ describe('EDU-035: LearningAnalyticsService Unit Tests', () => {
     await service.getTutorStudentDetail(studentId, admin);
     for (const read of repo.sourceReads) expect(read.courseIds).toBeUndefined();
   });
+
+  it('lists the learners of every assigned course in one call and never another tutor’s (EDU-PERF-001)', async () => {
+    const [a, b, empty, someoneElses] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+    const [s1, s2] = [randomUUID(), randomUUID()];
+    repo.tutorCourses.set(tutor.userId, [a, b, empty]);
+    repo.seedCourseStudents(a, [s1, s2]);
+    repo.seedCourseStudents(b, [s1]);
+    repo.seedCourseStudents(someoneElses, [s2]);
+
+    const result = await service.getTutorCourseLearners(tutor);
+    expect(result.courses.map((c) => c.courseId)).toEqual([a, b, empty]);
+    expect(result.courses.map((c) => c.learnerCount)).toEqual([2, 1, 0]);
+    expect(result.courses[0].studentIds.sort()).toEqual([s1, s2].sort());
+    expect(result.courses.some((c) => c.courseId === someoneElses)).toBe(false);
+    // No per-student analytics are computed for this summary.
+    expect(repo.sourceReads).toHaveLength(0);
+  });
 });
