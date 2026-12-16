@@ -162,11 +162,12 @@ describe('EDU-025: Tutor Onboarding & Admin Verification API Integration Tests',
       .send({ categoryCodes: ['DAIRY_EXPERT'] })
       .expect(201);
 
-    await request(app.getHttpServer())
+    const profileRes = await request(app.getHttpServer())
       .put('/api/v1/tutors/me/profile')
       .set('Authorization', `Bearer ${tutorToken}`)
       .send({ professionalDisplayName: 'Dr. Anand Kulkarni', headline: 'Dairy Specialist' })
       .expect(200);
+    const ownTutorId: string = profileRes.body.data.profile.id;
 
     await request(app.getHttpServer())
       .post('/api/v1/tutors/me/qualifications')
@@ -192,7 +193,7 @@ describe('EDU-025: Tutor Onboarding & Admin Verification API Integration Tests',
       .send({
         documentType: 'DEGREE_CERTIFICATE',
         documentName: 'mvsc.pdf',
-        storageReference: 'private/tutors/mvsc.pdf',
+        storageReference: `private/tutors/${ownTutorId}/mvsc.pdf`,
         mimeType: 'application/pdf',
         fileSize: 2048,
       })

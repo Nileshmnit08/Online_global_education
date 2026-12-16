@@ -1,0 +1,32 @@
+{
+ "note": "Local API and local PostgreSQL on loopback; the first three requests of each row are discarded as warm-up. Not production latency.",
+ "rows": [
+  {
+   "endpoint": "GET /tutors/me/verification-status",
+   "runs": 40,
+   "status": 200,
+   "bytes": 796,
+   "p50": 17.2,
+   "p95": 34.9,
+   "max": 43.8
+  },
+  {
+   "endpoint": "GET /tutors/me/profile (the full bundle the page already loaded)",
+   "runs": 40,
+   "status": 200,
+   "bytes": 2477,
+   "p50": 24.5,
+   "p95": 34.4,
+   "max": 37.3
+  },
+  {
+   "endpoint": "POST /tutors/me/submit (duplicate of a pending submission)",
+   "runs": 40,
+   "status": 201,
+   "bytes": 235,
+   "p50": 19.5,
+   "p95": 34.9,
+   "max": 39.1
+  }
+ ]
+}

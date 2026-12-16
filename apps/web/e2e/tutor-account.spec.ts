@@ -50,6 +50,7 @@ async function start(page: Page, opts: Opts = {}) {
       Object.assign(state.profile, body, { updatedAt: NOW });
       return send(200, {});
     }
+    if (path === '/tutors/me/verification-status') return send(200, { tutorId: 'tp', verificationStatus: state.profile.verificationStatus, profileCompletionPercentage: state.profile.profileCompletionPercentage, submittedAt: null, verifiedAt: null, feedback: null, canSubmit: false, requirements: { mandatory: [], optional: [] } });
     if (path === '/tutors/me/languages' && m_ === 'PUT') { state.languages = body.languages; return send(200, { languages: body.languages }); }
     if (path === '/tutors/me/qualifications' && m_ === 'POST') { const q = { id: `q${state.qualifications.length + 3}`, specialisation: null, completionYear: null, verificationStatus: 'PENDING', ...body }; state.qualifications.push(q); return send(201, q); }
     if ((m = path.match(/^\/tutors\/me\/qualifications\/([^/]+)$/))) {

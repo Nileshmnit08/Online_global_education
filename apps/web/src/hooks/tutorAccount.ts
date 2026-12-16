@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { OwnAccount, PasswordValues } from '@/lib/tutorAccount';
 import type { TeachingLanguage } from '@/lib/tutor';
+import type { VerificationStatus } from '@/lib/tutorVerification';
 
 // Every path is a "me" route: the API takes the tutor from the token, never from anything the browser sends.
 export const TUTOR_PROFILE_PATH = '/tutors/me/profile';
@@ -28,7 +29,13 @@ function useWrite<TIn, TOut>(send: (input: TIn) => Promise<TOut>, invalidate: st
   });
 }
 
-export const useSaveTutorProfile = () => useWrite((patch: Record<string, string | number>) => api<unknown>(TUTOR_PROFILE_PATH, body('PUT', patch)), [TUTOR_PROFILE_PATH]);
+export const TUTOR_VERIFICATION_PATH = '/tutors/me/verification-status';
+/** The latest status each time the page opens (a reviewer may have decided since), and never polled. */
+export const useTutorVerification = () => useApi<VerificationStatus>(TUTOR_VERIFICATION_PATH, fresh);
+/** One submission at a time: the button is disabled while this is pending, and the API ignores a repeat. */
+export const useSubmitVerification = () => useWrite(() => api<{ verificationStatus: string; submittedAt: string | null; alreadySubmitted: boolean }>('/tutors/me/submit', body('POST', { declarationAccepted: true })), [TUTOR_VERIFICATION_PATH, TUTOR_PROFILE_PATH]);
+
+export const useSaveTutorProfile =() => useWrite((patch: Record<string, string | number>) => api<unknown>(TUTOR_PROFILE_PATH, body('PUT', patch)), [TUTOR_PROFILE_PATH]);
 export const useSaveOwnProfile = () => useWrite((patch: Record<string, string>) => api<unknown>(OWN_ACCOUNT_PATH, body('PUT', patch)), [OWN_ACCOUNT_PATH]);
 export const useSaveLanguages = () => useWrite((languages: TeachingLanguage[]) => api<unknown>('/tutors/me/languages', body('PUT', { languages })), [TUTOR_PROFILE_PATH]);
 export const useAddQualification = () => useWrite((data: Record<string, string | number>) => api<unknown>('/tutors/me/qualifications', body('POST', data)), [TUTOR_PROFILE_PATH]);

@@ -26,10 +26,29 @@ import {
 } from './dto/tutors.dto';
 import {
   ITutorsRepository,
+  MAX_TUTOR_DOCUMENTS,
   TUTORS_REPOSITORY,
+  TUTOR_PENDING_STATUSES,
+  TUTOR_SUBMITTABLE_STATUSES,
+  TutorDocumentRecord,
   TutorProfileRecord,
+  TutorSectionCounts,
   TutorSubjectExpertiseRecord,
 } from './interfaces/tutors.interfaces';
+
+/** What a tutor may see of a verification document: never the storage path, and never who reviewed it. */
+function documentView(d: TutorDocumentRecord) {
+  return {
+    id: d.id,
+    documentType: d.documentType,
+    documentName: d.documentName,
+    mimeType: d.mimeType,
+    fileSize: d.fileSize,
+    verificationStatus: d.verificationStatus,
+    rejectionReason: d.rejectionReason,
+    uploadedAt: d.uploadedAt,
+  };
+}
 import type { SubjectRecord } from '../academic/interfaces/academic.interfaces';
 
 /** What adding several expertise entries in one request shares, so it is read once. */
@@ -404,31 +423,41 @@ export class TutorsService {
     const profile = await this.ensureTutorProfile(userId);
     this.assertNotSuspended(profile);
 
-    if (
-      dto.storageReference.startsWith('http://') ||
-      dto.storageReference.startsWith('https://') ||
-      dto.storageReference.startsWith('/public/')
-    ) {
-      throw new BadRequestException('Documents must use private object storage references');
+    // The reference must name an object under this tutor's own private folder. A tutor can therefore not
+    // register another tutor's file (or a path that climbs out of the folder) as their own document.
+    const prefix = `private/tutors/${profile.id}/`;
+    const leaf = dto.storageReference.startsWith(prefix) ? dto.storageReference.slice(prefix.length) : '';
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/.test(leaf) || leaf.includes('..')) {
+      throw new BadRequestException('A document reference must be a file in your own private folder');
     }
 
-    return this.repo.createDocument({
-      tutorId: profile.id,
-      documentType: dto.documentType,
-      documentName: dto.documentName,
-      storageReference: dto.storageReference,
-      mimeType: dto.mimeType,
-      fileSize: dto.fileSize,
-      verificationStatus: 'PENDING',
-      reviewedBy: null,
-      reviewedAt: null,
-      rejectionReason: null,
-    });
+    const existing = await this.repo.listDocuments(profile.id);
+    // Sending the same reference again (a retry, a double click) returns the document already recorded.
+    const same = existing.find((d) => d.storageReference === dto.storageReference);
+    if (same) return documentView(same);
+    if (existing.length >= MAX_TUTOR_DOCUMENTS) {
+      throw new BadRequestException(`At most ${MAX_TUTOR_DOCUMENTS} verification documents can be kept`);
+    }
+
+    return documentView(
+      await this.repo.createDocument({
+        tutorId: profile.id,
+        documentType: dto.documentType,
+        documentName: dto.documentName,
+        storageReference: dto.storageReference,
+        mimeType: dto.mimeType,
+        fileSize: dto.fileSize,
+        verificationStatus: 'PENDING',
+        reviewedBy: null,
+        reviewedAt: null,
+        rejectionReason: null,
+      }),
+    );
   }
 
   async listDocuments(userId: string) {
     const profile = await this.ensureTutorProfile(userId);
-    return { documents: await this.repo.listDocuments(profile.id) };
+    return { documents: (await this.repo.listDocuments(profile.id)).map(documentView) };
   }
 
   // --- Submit & Verification Status ---
@@ -437,43 +466,119 @@ export class TutorsService {
     if (!dto.declarationAccepted) {
       throw new BadRequestException('Verification declaration must be accepted');
     }
-    const bundle = await this.getFullTutorProfile(userId);
-    this.assertNotSuspended(bundle.profile);
+    const { profile, counts } = await this.snapshot(userId);
+    this.assertNotSuspended(profile);
 
-    if (bundle.completion.missingItems.length > 0) {
+    // Waiting for a reviewer already: a second click or a retried request changes nothing and says so.
+    if (TUTOR_PENDING_STATUSES.includes(profile.verificationStatus)) return this.submission(profile, true);
+    if (profile.verificationStatus === 'APPROVED') {
+      throw new ConflictException('Your profile is already verified');
+    }
+
+    // The server decides completeness itself, from the stored profile; nothing the browser says is trusted.
+    const { completion } = this.completionFor(profile, counts);
+    if (completion.missingItems.length > 0) {
       throw new BadRequestException(
-        `Profile incomplete before submission: ${bundle.completion.missingItems.join(', ')}`,
+        `Profile incomplete before submission: ${completion.missingItems.join(', ')}`,
       );
     }
 
-    const updated = await this.repo.upsertProfile(userId, {
+    const updated = await this.repo.transitionVerification(userId, TUTOR_SUBMITTABLE_STATUSES, {
       onboardingStatus: 'COMPLETED',
       profileStatus: 'ACTIVE',
       verificationStatus: 'SUBMITTED',
       submittedAt: new Date(),
     });
+    if (updated) return this.submission(updated, false);
 
+    // Another request got there first. If it was a submission, this one is its duplicate.
+    const now = await this.repo.findProfileByUserId(userId);
+    if (now && TUTOR_PENDING_STATUSES.includes(now.verificationStatus)) return this.submission(now, true);
+    throw new ConflictException('Your verification status changed. Reload the page and try again.');
+  }
+
+  private submission(profile: TutorProfileRecord, alreadySubmitted: boolean) {
     return {
-      tutorId: updated.id,
-      verificationStatus: updated.verificationStatus,
-      submittedAt: updated.submittedAt,
+      tutorId: profile.id,
+      verificationStatus: profile.verificationStatus,
+      submittedAt: profile.submittedAt,
+      alreadySubmitted,
     };
   }
 
+  /**
+   * What the profile page needs to show the verification card, and nothing else: the status, the dates, the
+   * reviewer's message to the tutor (never the reviewer's own notes), and which requirements are met. The same
+   * rule that decides whether a submission is accepted decides `canSubmit`.
+   */
   async getVerificationStatus(userId: string) {
-    const profile = await this.ensureTutorProfile(userId);
-    const reviews = await this.repo.listVerificationReviews(profile.id);
-    const latest = reviews[0] ?? null;
-    // Never expose reviewer-only internal reviewNotes to tutors
+    // Two statements: the profile with its section counts, then the latest decision.
+    const { profile, counts } = await this.snapshot(userId);
+    const { completion, requirements } = this.completionFor(profile, counts);
+    const latest = await this.repo.findLatestVerificationReview(profile.id);
+    const status = profile.verificationStatus;
+    // A reviewer's message is shown only while it is still the current decision.
+    const feedback =
+      latest && latest.reviewStatus === status && (status === 'ADDITIONAL_INFORMATION_REQUIRED' || status === 'REJECTED')
+        ? { decision: status, message: latest.additionalInformationRequested, decidedAt: latest.reviewedAt }
+        : null;
+    const canSubmit =
+      TUTOR_SUBMITTABLE_STATUSES.includes(status) && completion.missingItems.length === 0;
     return {
       tutorId: profile.id,
       onboardingStatus: profile.onboardingStatus,
-      verificationStatus: profile.verificationStatus,
-      profileCompletionPercentage: profile.profileCompletionPercentage,
+      verificationStatus: status,
+      profileCompletionPercentage: completion.percentage,
       submittedAt: profile.submittedAt,
       verifiedAt: profile.verifiedAt,
+      // Kept for existing callers.
       additionalInformationRequested: latest?.additionalInformationRequested ?? null,
+      feedback,
+      requirements,
+      canSubmit,
     };
+  }
+
+  /** The tutor's profile and section counts in one read; the profile is created first if the tutor has none yet. */
+  private async snapshot(userId: string) {
+    const found = await this.repo.getVerificationSnapshot(userId);
+    if (found) return found;
+    await this.ensureTutorProfile(userId);
+    const created = await this.repo.getVerificationSnapshot(userId);
+    if (!created) throw new NotFoundException('Tutor profile not found');
+    return created;
+  }
+
+  /** Completeness and the requirement checklist worked out from the counts; the one place both are derived. */
+  private completionFor(profile: TutorProfileRecord, s: TutorSectionCounts) {
+    const completion = this.computeCompletion(
+      profile,
+      s.categories,
+      s.qualifications,
+      s.experiences,
+      s.expertise,
+      s.languages,
+      s.documents,
+    );
+    const missing = new Set(completion.missingItems);
+    const requirements = {
+      // What the platform has always required before a submission is accepted.
+      mandatory: [
+        'professionalDisplayName_and_headline',
+        'tutor_categories',
+        'qualifications',
+        'subject_expertise',
+        'teaching_languages',
+        'verification_documents',
+      ].map((code) => ({ code, met: !missing.has(code) })),
+      // Recommended; they raise the completion figure but never block a submission.
+      optional: [
+        { code: 'teaching_experience', met: s.experiences > 0 },
+        { code: 'professional_biography', met: !!profile.professionalBio?.trim() },
+        { code: 'profile_photo', met: !!profile.profilePhotoReference },
+      ],
+    };
+    return { completion, requirements };
   }
 
   // --- Admin Verification Workflows ---
@@ -549,7 +654,8 @@ export class TutorsService {
       reviewerUserId,
       reviewStatus: 'REJECTED',
       reviewNotes: dto.reviewNotes ?? null,
-      additionalInformationRequested: null,
+      // The message the tutor is shown with the decision. reviewNotes stays the reviewers' own and is never sent to a tutor.
+      additionalInformationRequested: dto.additionalInformationRequested ?? null,
     });
     await this.safeNotifyTutor(
       profile.userId,
@@ -566,6 +672,9 @@ export class TutorsService {
     dto: AdminTutorDecisionDto,
   ) {
     const profile = await this.requireTutorById(tutorId);
+    if (profile.userId === reviewerUserId) {
+      throw new ForbiddenException('Tutors cannot review their own application');
+    }
     const updated = await this.repo.upsertProfile(profile.userId, {
       verificationStatus: 'ADDITIONAL_INFORMATION_REQUIRED',
     });
@@ -588,6 +697,9 @@ export class TutorsService {
 
   async suspendTutor(reviewerUserId: string, tutorId: string, dto: AdminTutorDecisionDto) {
     const profile = await this.requireTutorById(tutorId);
+    if (profile.userId === reviewerUserId) {
+      throw new ForbiddenException('Tutors cannot review their own application');
+    }
     const updated = await this.repo.upsertProfile(profile.userId, {
       verificationStatus: 'SUSPENDED',
     });

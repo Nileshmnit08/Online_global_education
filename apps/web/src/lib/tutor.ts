@@ -80,7 +80,7 @@ export const progressRow = (s: ProgressItem): [string, string, string | number, 
 ];
 
 export const VERIFICATION: Record<string, string> = {
-  DRAFT: 'Not submitted for verification', SUBMITTED: 'Awaiting review', UNDER_REVIEW: 'Under review', INFORMATION_REQUESTED: 'More information requested',
+  DRAFT: 'Not submitted for verification', SUBMITTED: 'Awaiting review', UNDER_REVIEW: 'Under review', ADDITIONAL_INFORMATION_REQUIRED: 'Changes required', INFORMATION_REQUESTED: 'Changes required',
   VERIFIED: 'Verified', APPROVED: 'Verified', REJECTED: 'Not approved', SUSPENDED: 'Suspended',
 };
 export const verificationLabel = (s: string | null | undefined) => (s ? VERIFICATION[s] ?? s.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()) : 'Not available');

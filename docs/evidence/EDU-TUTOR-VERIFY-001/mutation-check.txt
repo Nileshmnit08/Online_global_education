@@ -1,0 +1,20 @@
+mutation check 2026-12-16T16:42:48
+--- M1 conditional update ignores the current status
+Tests:       1 failed, 21 passed, 22 total
+restored identical: True
+--- M2 a pending profile is submitted again
+Tests:       2 failed, 20 passed, 22 total
+restored identical: True
+--- M4 any private/tutors path accepted as own
+Tests:       3 failed, 19 passed, 22 total
+restored identical: True
+--- M5 reviewers notes shown to the tutor
+Tests:       2 failed, 20 passed, 22 total
+restored identical: True
+--- M6 canSubmit ignores missing requirements
+Tests:       2 failed, 20 passed, 22 total
+restored identical: True
+--- M7 submit no longer checks completeness
+Tests:       3 failed, 19 passed, 22 total
+restored identical: True
+mutation done

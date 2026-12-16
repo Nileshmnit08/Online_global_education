@@ -1,0 +1,81 @@
+{
+ "cycles": 40,
+ "each": "dashboard -> profile -> edit profile -> profile -> dashboard (client-side navigation, no reload)",
+ "totalSeconds": 19,
+ "slowestCycleMs": 1282,
+ "apiRequests": 215,
+ "abortedRequests": 0,
+ "requestsPerCycle": 5.4,
+ "statusRequestsPerCycle": 2,
+ "requestsByPath": {
+  "POST /identity/login": 1,
+  "GET /users/me/profile": 42,
+  "POST /identity/refresh": 1,
+  "GET /students/me/notifications/unread-count": 1,
+  "GET /tutors/me/profile": 1,
+  "GET /tutors/me/classes/summary": 41,
+  "GET /tutors/me/courses": 1,
+  "GET /tutors/me/dashboard/summary": 1,
+  "GET /tutors/me/classes": 41,
+  "GET /tutors/me/verification-status": 80,
+  "GET /academic/countries": 1,
+  "GET /tutors/me/expertise": 1,
+  "GET /academic/subjects": 1,
+  "GET /academic/pathways": 1,
+  "GET /academic/levels": 1
+ },
+ "samples": [
+  {
+   "tag": "start",
+   "usedHeapMB": 5.48,
+   "nodes": 535,
+   "listeners": 372,
+   "documents": 2,
+   "apiRequestsSoFar": 10
+  },
+  {
+   "tag": "after 10 round trips",
+   "usedHeapMB": 7.67,
+   "nodes": 552,
+   "listeners": 397,
+   "documents": 3,
+   "apiRequestsSoFar": 65
+  },
+  {
+   "tag": "after 20 round trips",
+   "usedHeapMB": 7.91,
+   "nodes": 552,
+   "listeners": 397,
+   "documents": 3,
+   "apiRequestsSoFar": 115
+  },
+  {
+   "tag": "after 30 round trips",
+   "usedHeapMB": 8.11,
+   "nodes": 552,
+   "listeners": 397,
+   "documents": 3,
+   "apiRequestsSoFar": 165
+  },
+  {
+   "tag": "after 40 round trips",
+   "usedHeapMB": 8.26,
+   "nodes": 552,
+   "listeners": 397,
+   "documents": 3,
+   "apiRequestsSoFar": 215
+  },
+  {
+   "tag": "idle after 40",
+   "usedHeapMB": 8.26,
+   "nodes": 552,
+   "listeners": 397,
+   "documents": 3,
+   "apiRequestsSoFar": 215
+  }
+ ],
+ "heapGrowthMB_fromFirstCheckpoint": 0.59,
+ "nodeGrowth": 0,
+ "listenerGrowth": 0,
+ "note": "Heap sampled after two forced garbage collections via CDP. Local Edge, local API. Not production."
+}

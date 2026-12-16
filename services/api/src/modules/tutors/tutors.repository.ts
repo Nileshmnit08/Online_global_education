@@ -57,6 +57,39 @@ export class TutorsRepository implements ITutorsRepository {
     return this.mapProfile(row);
   }
 
+  async getVerificationSnapshot(userId: string) {
+    const row = await this.prisma.tutorProfile.findUnique({
+      where: { userId },
+      include: {
+        _count: { select: { categoryAssignments: true, qualifications: true, experiences: true, subjectExpertise: true, languages: true, documents: true } },
+      },
+    });
+    if (!row) return null;
+    const { _count: c, ...profile } = row;
+    return {
+      profile: this.mapProfile(profile),
+      counts: { categories: c.categoryAssignments, qualifications: c.qualifications, experiences: c.experiences, expertise: c.subjectExpertise, languages: c.languages, documents: c.documents },
+    };
+  }
+
+  async findLatestVerificationReview(tutorId: string): Promise<TutorVerificationReviewRecord | null> {
+    return this.prisma.tutorVerificationReview.findFirst({ where: { tutorId }, orderBy: { reviewedAt: 'desc' } });
+  }
+
+  async transitionVerification(
+    userId: string,
+    from: readonly TutorVerificationStatus[],
+    data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>,
+  ): Promise<TutorProfileRecord | null> {
+    // One conditional UPDATE: only a row still in one of the `from` states changes, whoever else is writing.
+    const { count } = await this.prisma.tutorProfile.updateMany({
+      where: { userId, verificationStatus: { in: [...from] } },
+      data,
+    });
+    if (count === 0) return null;
+    return this.findProfileByUserId(userId);
+  }
+
   async listApplications(filter?: {
     verificationStatus?: TutorVerificationStatus;
   }): Promise<TutorProfileRecord[]> {

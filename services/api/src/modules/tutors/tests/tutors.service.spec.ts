@@ -182,10 +182,11 @@ describe('EDU-025: TutorsService Unit & Security Tests', () => {
       }),
     ).rejects.toThrow(BadRequestException);
 
+    const ownTutorId = (await service.getFullTutorProfile(tutorA)).profile.id;
     await service.uploadDocument(tutorA, {
       documentType: 'DEGREE_CERTIFICATE',
       documentName: 'bvsc.pdf',
-      storageReference: 'private/tutors/bvsc.pdf',
+      storageReference: `private/tutors/${ownTutorId}/bvsc.pdf`,
       mimeType: 'application/pdf',
       fileSize: 1024,
     });

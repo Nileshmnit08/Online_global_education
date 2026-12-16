@@ -1,0 +1,736 @@
+
+Running 272 tests using 2 workers
+
+(node:1764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   2 e2e\mocked.spec.ts:90:5 ΓÇ║ route protection ΓÇ║ signed-out visitor cannot open /student/dashboard (1.3s)
+  ok   1 e2e\tutor-account.spec.ts:90:3 ΓÇ║ profile page ΓÇ║ shows real profile data, a completion figure from the platform, and its missing items (2.1s)
+  ok   3 e2e\mocked.spec.ts:90:5 ΓÇ║ route protection ΓÇ║ signed-out visitor cannot open /tutor/dashboard (1.2s)
+  ok   4 e2e\tutor-account.spec.ts:107:3 ΓÇ║ profile page ΓÇ║ the six pages are linked from the section tabs (1.5s)
+  ok   5 e2e\mocked.spec.ts:90:5 ΓÇ║ route protection ΓÇ║ signed-out visitor cannot open /parent/dashboard (1.2s)
+  ok   6 e2e\tutor-account.spec.ts:117:3 ΓÇ║ profile page ΓÇ║ a failed profile load shows an error with retry, not an empty profile (1.2s)
+  ok   7 e2e\mocked.spec.ts:90:5 ΓÇ║ route protection ΓÇ║ signed-out visitor cannot open /admin/dashboard (1.0s)
+  ok   9 e2e\mocked.spec.ts:90:5 ΓÇ║ route protection ΓÇ║ signed-out visitor cannot open /admin/users (1.0s)
+  ok   8 e2e\tutor-account.spec.ts:125:3 ΓÇ║ edit profile ΓÇ║ only changed professional fields are sent; success shows after the API answers and survives a reload (2.2s)
+  ok  10 e2e\mocked.spec.ts:99:5 ΓÇ║ route protection ΓÇ║ student is sent home from other portals (2.1s)
+  ok  11 e2e\tutor-account.spec.ts:141:3 ΓÇ║ edit profile ΓÇ║ nothing is sent while nothing changed (1.5s)
+  ok  13 e2e\tutor-account.spec.ts:149:3 ΓÇ║ edit profile ΓÇ║ validation errors are shown and nothing is sent (1.7s)
+  ok  12 e2e\mocked.spec.ts:99:5 ΓÇ║ route protection ΓÇ║ tutor is sent home from other portals (2.1s)
+  ok  14 e2e\tutor-account.spec.ts:163:3 ΓÇ║ edit profile ΓÇ║ a rejected save is reported and never shown as saved (1.5s)
+  ok  15 e2e\mocked.spec.ts:99:5 ΓÇ║ route protection ΓÇ║ parent is sent home from other portals (1.8s)
+  ok  16 e2e\tutor-account.spec.ts:172:3 ΓÇ║ edit profile ΓÇ║ personal information saves through the account profile and email stays read-only (1.8s)
+  ok  17 e2e\mocked.spec.ts:99:5 ΓÇ║ route protection ΓÇ║ admin is sent home from other portals (2.0s)
+  ok  18 e2e\tutor-account.spec.ts:189:3 ΓÇ║ edit profile ΓÇ║ country falls back to a code field when the catalogue is unavailable (1.5s)
+  ok  19 e2e\mocked.spec.ts:108:3 ΓÇ║ route protection ΓÇ║ an expired session returns to login (1.0s)
+  ok  20 e2e\tutor-account.spec.ts:196:3 ΓÇ║ edit profile ΓÇ║ languages: one primary is required, then they save (1.8s)
+  ok  22 e2e\tutor-account.spec.ts:214:3 ΓÇ║ edit profile ΓÇ║ qualifications: approved ones are read-only; pending ones can be edited, added and removed after confirmation (1.7s)
+  ok  23 e2e\tutor-account.spec.ts:251:3 ΓÇ║ edit profile ΓÇ║ admin-controlled items are listed as such and offered no field (870ms)
+  ok  24 e2e\tutor-account.spec.ts:263:3 ΓÇ║ account settings and security ΓÇ║ preferences save through the API and persist after a reload (1.2s)
+  ok  25 e2e\tutor-account.spec.ts:276:3 ΓÇ║ account settings and security ΓÇ║ privacy is stated as unavailable, with no invented controls (713ms)
+  ok  26 e2e\tutor-account.spec.ts:283:3 ΓÇ║ account settings and security ΓÇ║ security: the password is changed only when the API accepts the current one (1.1s)
+  ok  27 e2e\tutor-account.spec.ts:308:3 ΓÇ║ account settings and security ΓÇ║ security: account details, no per-device list, and sign-out-everywhere is confirmed first (773ms)
+  ok  28 e2e\tutor-account.spec.ts:321:3 ΓÇ║ notification center ΓÇ║ lists real notifications with an unread count in the header, and filters them (858ms)
+  ok  29 e2e\tutor-account.spec.ts:341:3 ΓÇ║ notification center ΓÇ║ marking read changes the count only after the API confirms (878ms)
+  ok  30 e2e\tutor-account.spec.ts:353:3 ΓÇ║ notification center ΓÇ║ a failed mark-as-read leaves the notification unread and says so (760ms)
+  ok  31 e2e\tutor-account.spec.ts:361:3 ΓÇ║ notification center ΓÇ║ mark all as read updates every notification after confirmation (908ms)
+  ok  32 e2e\tutor-account.spec.ts:371:3 ΓÇ║ notification center ΓÇ║ a link is offered only for an in-portal tutor path (871ms)
+  ok  33 e2e\tutor-account.spec.ts:380:3 ΓÇ║ notification center ΓÇ║ empty and failed states are explained; nothing is invented (756ms)
+  ok  34 e2e\tutor-account.spec.ts:388:1 ΓÇ║ notification failure shows a retry (2.0s)
+  ok  35 e2e\tutor-account.spec.ts:395:3 ΓÇ║ notification preferences ΓÇ║ lists tutor categories and states which channels exist; security cannot be switched (869ms)
+  ok  36 e2e\tutor-account.spec.ts:409:3 ΓÇ║ notification preferences ΓÇ║ only the changed email choices are sent, and they persist (1.2s)
+  ok  37 e2e\tutor-account.spec.ts:425:5 ΓÇ║ responsive ΓÇ║ no horizontal overflow on mobile: /tutor/profile (677ms)
+  ok  38 e2e\tutor-account.spec.ts:425:5 ΓÇ║ responsive ΓÇ║ no horizontal overflow on mobile: /tutor/profile/edit (725ms)
+  ok  39 e2e\tutor-account.spec.ts:425:5 ΓÇ║ responsive ΓÇ║ no horizontal overflow on mobile: /tutor/settings (686ms)
+  ok  40 e2e\tutor-account.spec.ts:425:5 ΓÇ║ responsive ΓÇ║ no horizontal overflow on mobile: /tutor/settings/security (700ms)
+  ok  41 e2e\tutor-account.spec.ts:425:5 ΓÇ║ responsive ΓÇ║ no horizontal overflow on mobile: /tutor/notifications (697ms)
+  ok  42 e2e\tutor-account.spec.ts:425:5 ΓÇ║ responsive ΓÇ║ no horizontal overflow on mobile: /tutor/settings/notifications (740ms)
+  x   43 e2e\tutor-account.spec.ts:451:3 ΓÇ║ saving when something goes wrong ΓÇ║ a lost connection keeps the input and says so (1.4s)
+(node:3376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   44 e2e\tutor-account.spec.ts:457:3 ΓÇ║ saving when something goes wrong ΓÇ║ an unavailable database is named, not reported as success (1.6s)
+(node:2668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   21 e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every student sidebar entry opens (30.2s)
+(node:29372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   45 e2e\tutor-account.spec.ts:463:3 ΓÇ║ saving when something goes wrong ΓÇ║ a server that never answers ends in a time-out message, not an endless spinner (16.9s)
+(node:10488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  47 e2e\tutor-account.spec.ts:473:3 ΓÇ║ saving when something goes wrong ΓÇ║ clicking again while saving sends nothing more (1.4s)
+  ok  48 e2e\tutor-account.spec.ts:487:3 ΓÇ║ saving when something goes wrong ΓÇ║ an expired session goes to sign-in (1.1s)
+  x   46 e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every tutor sidebar entry opens (30.2s)
+(node:25328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   49 e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every parent sidebar entry opens (30.1s)
+(node:3016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   50 e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every admin sidebar entry opens (30.1s)
+(node:26056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  51 e2e\mocked.spec.ts:134:3 ΓÇ║ authentication forms ΓÇ║ login validates, shows API errors and signs in (1.3s)
+  ok  52 e2e\mocked.spec.ts:155:3 ΓÇ║ authentication forms ΓÇ║ registration offers no admin role and validates the fields (699ms)
+  ok  53 e2e\mocked.spec.ts:171:3 ΓÇ║ loading, empty and error states ΓÇ║ student dashboard shows loading then empty states (2.5s)
+  ok  54 e2e\mocked.spec.ts:187:5 ΓÇ║ loading, empty and error states ΓÇ║ a failing /enrolments/me/courses shows no invented number (1.9s)
+  ok  55 e2e\mocked.spec.ts:187:5 ΓÇ║ loading, empty and error states ΓÇ║ a failing /learning/courses shows no invented number (1.8s)
+  ok  56 e2e\mocked.spec.ts:187:5 ΓÇ║ loading, empty and error states ΓÇ║ a failing /students/me/assignments shows no invented number (1.9s)
+  ok  57 e2e\mocked.spec.ts:187:5 ΓÇ║ loading, empty and error states ΓÇ║ a failing /students/me/examinations shows no invented number (1.9s)
+  ok  58 e2e\mocked.spec.ts:196:5 ΓÇ║ loading, empty and error states ΓÇ║ a failing /students/me/dashboard leaves the dashboard usable (1.9s)
+  ok  59 e2e\mocked.spec.ts:196:5 ΓÇ║ loading, empty and error states ΓÇ║ a failing /learning/history leaves the dashboard usable (1.9s)
+  ok  60 e2e\mocked.spec.ts:196:5 ΓÇ║ loading, empty and error states ΓÇ║ a failing /students/me/learning-activity leaves the dashboard usable (1.9s)
+  x   61 e2e\mocked.spec.ts:204:3 ΓÇ║ loading, empty and error states ΓÇ║ a session that expires while on the dashboard returns to login (30.2s)
+(node:1104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  62 e2e\mocked.spec.ts:219:5 ΓÇ║ responsive layout ΓÇ║ public pages fit 360px (2.3s)
+  ok  63 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every student page fits 360px (3.5s)
+  x   64 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every tutor page fits 360px (30.2s)
+(node:12840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  65 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every parent page fits 360px (2.6s)
+  ok  66 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every admin page fits 360px (3.6s)
+  ok  67 e2e\mocked.spec.ts:219:5 ΓÇ║ responsive layout ΓÇ║ public pages fit 768px (1.9s)
+  ok  68 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every student page fits 768px (2.6s)
+  ok  69 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every tutor page fits 768px (2.1s)
+  ok  70 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every parent page fits 768px (1.6s)
+  ok  71 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every admin page fits 768px (2.4s)
+  ok  72 e2e\mocked.spec.ts:219:5 ΓÇ║ responsive layout ΓÇ║ public pages fit 1280px (2.2s)
+  ok  73 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every student page fits 1280px (2.6s)
+  ok  74 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every tutor page fits 1280px (2.2s)
+  ok  75 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every parent page fits 1280px (1.8s)
+  ok  76 e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every admin page fits 1280px (2.7s)
+  ok  77 e2e\mocked.spec.ts:284:3 ΓÇ║ courses and learning ΓÇ║ lists, searches, filters and sorts courses (1.0s)
+  ok  78 e2e\mocked.spec.ts:308:3 ΓÇ║ courses and learning ΓÇ║ a student with no enrolments gets an empty state (560ms)
+  ok  79 e2e\mocked.spec.ts:313:3 ΓÇ║ courses and learning ΓÇ║ course details show the hierarchy and actions (809ms)
+  ok  80 e2e\mocked.spec.ts:325:7 ΓÇ║ courses and learning ΓÇ║ course page / explains a 403 (568ms)
+  ok  81 e2e\mocked.spec.ts:325:7 ΓÇ║ courses and learning ΓÇ║ course page /curriculum explains a 403 (542ms)
+  ok  82 e2e\mocked.spec.ts:325:7 ΓÇ║ courses and learning ΓÇ║ course page /materials explains a 403 (543ms)
+  ok  83 e2e\mocked.spec.ts:325:7 ΓÇ║ courses and learning ΓÇ║ course page / explains a 404 (557ms)
+  ok  84 e2e\mocked.spec.ts:325:7 ΓÇ║ courses and learning ΓÇ║ course page /curriculum explains a 404 (567ms)
+  ok  85 e2e\mocked.spec.ts:325:7 ΓÇ║ courses and learning ΓÇ║ course page /materials explains a 404 (569ms)
+  ok  86 e2e\mocked.spec.ts:334:3 ΓÇ║ courses and learning ΓÇ║ a server fault offers a retry (1.9s)
+  ok  87 e2e\mocked.spec.ts:339:3 ΓÇ║ courses and learning ΓÇ║ curriculum collapses, expands and marks resources (709ms)
+  ok  88 e2e\mocked.spec.ts:349:3 ΓÇ║ courses and learning ΓÇ║ empty curriculum and materials are explained (835ms)
+  ok  89 e2e\mocked.spec.ts:356:3 ΓÇ║ courses and learning ΓÇ║ a material opens through a freshly requested link (1.2s)
+  ok  90 e2e\mocked.spec.ts:374:3 ΓÇ║ courses and learning ΓÇ║ a material that was withdrawn shows an error (807ms)
+  ok  91 e2e\mocked.spec.ts:380:3 ΓÇ║ courses and learning ΓÇ║ previous and next follow the curriculum, and opening never completes (1.2s)
+  ok  92 e2e\mocked.spec.ts:402:3 ΓÇ║ courses and learning ΓÇ║ a refused completion shows the reason (701ms)
+  ok  93 e2e\mocked.spec.ts:408:3 ΓÇ║ courses and learning ΓÇ║ a video reports only the seconds actually watched (707ms)
+  ok  94 e2e\mocked.spec.ts:432:3 ΓÇ║ courses and learning ΓÇ║ a refused lesson explains itself (551ms)
+  ok  95 e2e\mocked.spec.ts:438:5 ΓÇ║ courses and learning ΓÇ║ course pages fit 360px (4.4s)
+  ok  96 e2e\mocked.spec.ts:438:5 ΓÇ║ courses and learning ΓÇ║ course pages fit 768px (4.9s)
+  ok  97 e2e\mocked.spec.ts:438:5 ΓÇ║ courses and learning ΓÇ║ course pages fit 1280px (4.9s)
+  ok  98 e2e\mocked.spec.ts:497:3 ΓÇ║ assignments and submissions ΓÇ║ lists assignments with status and released marks, and filters, searches and sorts them (1.1s)
+  ok  99 e2e\mocked.spec.ts:529:3 ΓÇ║ assignments and submissions ΓÇ║ an empty list and a failing list are explained (2.1s)
+  ok 100 e2e\mocked.spec.ts:537:3 ΓÇ║ assignments and submissions ΓÇ║ summarises the work, shows descriptions and offers Under Review only when something is (1.2s)
+  ok 101 e2e\mocked.spec.ts:552:3 ΓÇ║ assignments and submissions ΓÇ║ details show instructions, the deadline in the profile time zone and attachments (980ms)
+  ok 102 e2e\mocked.spec.ts:565:3 ΓÇ║ assignments and submissions ΓÇ║ a closed assignment offers no submission (734ms)
+  ok 103 e2e\mocked.spec.ts:571:3 ΓÇ║ assignments and submissions ΓÇ║ a late submission is offered with a warning when allowed (598ms)
+  ok 104 e2e\mocked.spec.ts:578:5 ΓÇ║ assignments and submissions ΓÇ║ a 403 on an assignment or submission is explained (819ms)
+  ok 105 e2e\mocked.spec.ts:578:5 ΓÇ║ assignments and submissions ΓÇ║ a 404 on an assignment or submission is explained (892ms)
+  ok 106 e2e\mocked.spec.ts:589:3 ΓÇ║ assignments and submissions ΓÇ║ refuses files of the wrong type before any upload (707ms)
+  ok 107 e2e\mocked.spec.ts:605:3 ΓÇ║ assignments and submissions ΓÇ║ upload shows progress, can be cancelled, retried and removed (918ms)
+  ok 108 e2e\mocked.spec.ts:628:3 ΓÇ║ assignments and submissions ΓÇ║ confirms before submitting and reports success only after the API does (2.9s)
+  ok 109 e2e\mocked.spec.ts:659:3 ΓÇ║ assignments and submissions ΓÇ║ a failed submission says so and keeps the work (934ms)
+  ok 110 e2e\mocked.spec.ts:672:3 ΓÇ║ assignments and submissions ΓÇ║ history lists submitted attempts and shows marks only once released (1.0s)
+  ok 111 e2e\mocked.spec.ts:694:3 ΓÇ║ assignments and submissions ΓÇ║ a revision request is shown and allows another attempt (598ms)
+  ok 112 e2e\mocked.spec.ts:703:5 ΓÇ║ assignments and submissions ΓÇ║ assignment pages fit 360px (4.2s)
+  ok 113 e2e\mocked.spec.ts:703:5 ΓÇ║ assignments and submissions ΓÇ║ assignment pages fit 768px (4.6s)
+  ok 114 e2e\mocked.spec.ts:703:5 ΓÇ║ assignments and submissions ΓÇ║ assignment pages fit 1280px (4.8s)
+  ok 115 e2e\mocked.spec.ts:820:3 ΓÇ║ examinations ΓÇ║ lists examinations with availability, schedule, marks and filters (853ms)
+  ok 116 e2e\mocked.spec.ts:840:3 ΓÇ║ examinations ΓÇ║ shows where the student stands on each examination (1.2s)
+  ok 117 e2e\mocked.spec.ts:867:3 ΓÇ║ examinations ΓÇ║ a released score without released answers shows no marking or key (800ms)
+  ok 118 e2e\mocked.spec.ts:878:3 ΓÇ║ examinations ΓÇ║ the question list can show only unanswered or marked questions (826ms)
+  ok 119 e2e\mocked.spec.ts:893:3 ΓÇ║ examinations ΓÇ║ an empty list and a failing list are explained (2.2s)
+  ok 120 e2e\mocked.spec.ts:903:3 ΓÇ║ examinations ΓÇ║ details show the schedule, marks, questions, negative marking and attempts (726ms)
+  ok 121 e2e\mocked.spec.ts:912:3 ΓÇ║ examinations ΓÇ║ an examination that has not opened or has closed offers no start (960ms)
+  ok 122 e2e\mocked.spec.ts:925:5 ΓÇ║ examinations ΓÇ║ a 403 on an examination is explained (842ms)
+  ok 123 e2e\mocked.spec.ts:925:5 ΓÇ║ examinations ΓÇ║ a 404 on an examination is explained (846ms)
+  ok 124 e2e\mocked.spec.ts:935:3 ΓÇ║ examinations ΓÇ║ instructions must be acknowledged, and only Start creates an attempt (848ms)
+  ok 125 e2e\mocked.spec.ts:949:3 ΓÇ║ examinations ΓÇ║ a refused start says why and stays on the instructions (776ms)
+  ok 126 e2e\mocked.spec.ts:959:3 ΓÇ║ examinations ΓÇ║ the player is distraction free and shows every supported question type (1.1s)
+  ok 127 e2e\mocked.spec.ts:986:3 ΓÇ║ examinations ΓÇ║ answers are saved as given, in the form the API reads, and emptied ones are sent as empty (1.8s)
+  ok 128 e2e\mocked.spec.ts:1022:3 ΓÇ║ examinations ΓÇ║ a number that is not a number is not saved (1.4s)
+  ok 129 e2e\mocked.spec.ts:1031:3 ΓÇ║ examinations ΓÇ║ marking for review is saved and shown (509ms)
+  ok 130 e2e\mocked.spec.ts:1039:3 ΓÇ║ examinations ΓÇ║ a reload restores the answers and carries on with the same time left (896ms)
+  ok 131 e2e\mocked.spec.ts:1056:3 ΓÇ║ examinations ΓÇ║ the countdown uses the server clock, not the device clock (568ms)
+  ok 132 e2e\mocked.spec.ts:1064:3 ΓÇ║ examinations ΓÇ║ the device clock being wrong does not submit anything; at zero the server decides (4.0s)
+  ok 133 e2e\mocked.spec.ts:1073:3 ΓÇ║ examinations ΓÇ║ losing the connection keeps the answers, says so, and saves them when it returns (8.6s)
+  ok 134 e2e\mocked.spec.ts:1084:3 ΓÇ║ examinations ΓÇ║ a server error is retried and shown (8.6s)
+  ok 135 e2e\mocked.spec.ts:1093:3 ΓÇ║ examinations ΓÇ║ submitting shows the summary, warns, refuses unsaved work and prevents duplicates (1.8s)
+  ok 136 e2e\mocked.spec.ts:1128:3 ΓÇ║ examinations ΓÇ║ an attempt that is already submitted opens as submitted, and cannot be changed (453ms)
+  ok 137 e2e\mocked.spec.ts:1136:3 ΓÇ║ examinations ΓÇ║ a refused submission shows the reason and the attempt stays open (589ms)
+  ok 138 e2e\mocked.spec.ts:1147:3 ΓÇ║ examinations ΓÇ║ without an attempt in the address the player sends you to the instructions (532ms)
+  ok 139 e2e\mocked.spec.ts:1154:3 ΓÇ║ examinations ΓÇ║ another studentΓÇÖs attempt is refused (488ms)
+  ok 140 e2e\mocked.spec.ts:1161:3 ΓÇ║ examinations ΓÇ║ a session that ends mid-examination returns to login (779ms)
+  ok 141 e2e\mocked.spec.ts:1173:3 ΓÇ║ examinations ΓÇ║ results appear only when released, and show the platformΓÇÖs own figures (882ms)
+  ok 142 e2e\mocked.spec.ts:1194:3 ΓÇ║ examinations ΓÇ║ a result that belongs to someone else is refused (566ms)
+  ok 143 e2e\mocked.spec.ts:1200:3 ΓÇ║ examinations ΓÇ║ performance figures come from the platform, and nothing is made up without them (878ms)
+  ok 144 e2e\mocked.spec.ts:1214:5 ΓÇ║ examinations ΓÇ║ examination pages fit 360px (5.3s)
+  ok 145 e2e\mocked.spec.ts:1214:5 ΓÇ║ examinations ΓÇ║ examination pages fit 768px (6.6s)
+  ok 146 e2e\mocked.spec.ts:1214:5 ΓÇ║ examinations ΓÇ║ examination pages fit 1280px (6.6s)
+  ok 147 e2e\mocked.spec.ts:1269:3 ΓÇ║ student analytics ΓÇ║ the overview shows figures calculated from the records (1.0s)
+  ok 148 e2e\mocked.spec.ts:1282:3 ΓÇ║ student analytics ΓÇ║ missing data is shown as unavailable, never as zero (1.2s)
+  ok 149 e2e\mocked.spec.ts:1297:3 ΓÇ║ student analytics ΓÇ║ assignment analytics ignore drafts, unreleased marks and missing marks (1.2s)
+  ok 150 e2e\mocked.spec.ts:1308:3 ΓÇ║ student analytics ΓÇ║ charts carry a table alternative (1.3s)
+  ok 151 e2e\mocked.spec.ts:1317:3 ΓÇ║ student analytics ΓÇ║ filters update every section and carry across pages (1.2s)
+  ok 152 e2e\mocked.spec.ts:1329:3 ΓÇ║ student analytics ΓÇ║ a custom date range filters assignments by due date, and a bad range is explained (1.1s)
+  ok 153 e2e\mocked.spec.ts:1341:3 ΓÇ║ student analytics ΓÇ║ subject performance keeps lessons and marks separate (943ms)
+  ok 154 e2e\mocked.spec.ts:1350:3 ΓÇ║ student analytics ΓÇ║ insights state the figures they rest on (963ms)
+  ok 155 e2e\mocked.spec.ts:1357:3 ΓÇ║ student analytics ΓÇ║ a course opens its own page (1.1s)
+  ok 156 e2e\mocked.spec.ts:1363:3 ΓÇ║ student analytics ΓÇ║ attendance is reported as not recorded, without numbers (1.1s)
+  ok 157 e2e\mocked.spec.ts:1369:3 ΓÇ║ student analytics ΓÇ║ learning activity does not invent study time (811ms)
+  ok 158 e2e\mocked.spec.ts:1376:3 ΓÇ║ student analytics ΓÇ║ the report holds the studentΓÇÖs own figures and can be printed (1.1s)
+  ok 159 e2e\mocked.spec.ts:1390:3 ΓÇ║ student analytics ΓÇ║ a failed source is named and the rest still show (2.1s)
+  ok 160 e2e\mocked.spec.ts:1397:3 ΓÇ║ student analytics ΓÇ║ a session that has ended returns to login (683ms)
+  ok 161 e2e\mocked.spec.ts:1403:3 ΓÇ║ student analytics ΓÇ║ only ΓÇ£meΓÇ¥ endpoints are requested, with no student id from the browser (754ms)
+  ok 162 e2e\mocked.spec.ts:1414:5 ΓÇ║ student analytics ΓÇ║ analytics pages fit 360px (4.8s)
+  ok 163 e2e\mocked.spec.ts:1414:5 ΓÇ║ student analytics ΓÇ║ analytics pages fit 768px (5.2s)
+  ok 164 e2e\mocked.spec.ts:1414:5 ΓÇ║ student analytics ΓÇ║ analytics pages fit 1280px (5.1s)
+  ok 165 e2e\mocked.spec.ts:1470:3 ΓÇ║ student account ΓÇ║ profile page shows the studentΓÇÖs own details and only real fields (628ms)
+  ok 166 e2e\mocked.spec.ts:1481:3 ΓÇ║ student account ΓÇ║ profile load failure and forbidden access show an error, not data (557ms)
+  ok 167 e2e\mocked.spec.ts:1488:3 ΓÇ║ student account ΓÇ║ editing sends only changed permitted fields and confirms only after the API answers (766ms)
+  ok 168 e2e\mocked.spec.ts:1502:3 ΓÇ║ student account ΓÇ║ validation messages appear per field and nothing is sent (786ms)
+  ok 169 e2e\mocked.spec.ts:1516:3 ΓÇ║ student account ΓÇ║ a rejected save shows the server message and no success (690ms)
+  ok 170 e2e\mocked.spec.ts:1525:3 ΓÇ║ student account ΓÇ║ unsaved changes are guarded when leaving (730ms)
+  ok 171 e2e\mocked.spec.ts:1536:3 ΓÇ║ student account ΓÇ║ photo: bad type, mismatched extension, oversize and unreadable files are refused with nothing uploaded (1.5s)
+  ok 172 e2e\mocked.spec.ts:1551:3 ΓÇ║ student account ΓÇ║ notifications: list, mark read, mark all, filters, load more (879ms)
+  ok 173 e2e\mocked.spec.ts:1574:3 ΓÇ║ student account ΓÇ║ a failed mark-as-read leaves the notification unread and says so (650ms)
+  ok 174 e2e\mocked.spec.ts:1582:3 ΓÇ║ student account ΓÇ║ an empty notification list and a failed list are explained (577ms)
+  ok 175 e2e\mocked.spec.ts:1588:3 ΓÇ║ student account ΓÇ║ notification preferences: only changed rows are sent, security and push are not offered (774ms)
+  ok 176 e2e\mocked.spec.ts:1601:3 ΓÇ║ student account ΓÇ║ preferences save through the verified endpoints (1.0s)
+  ok 177 e2e\mocked.spec.ts:1611:3 ΓÇ║ student account ΓÇ║ security: no invented password or session controls; sign out of all devices needs confirmation (841ms)
+  ok 178 e2e\mocked.spec.ts:1624:3 ΓÇ║ student account ΓÇ║ an expired session sends the student to sign in (582ms)
+  ok 179 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 360px on /student/profile (532ms)
+  ok 180 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 768px on /student/profile (666ms)
+  ok 181 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 1280px on /student/profile (592ms)
+  ok 182 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 360px on /student/profile/edit (546ms)
+  ok 183 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 768px on /student/profile/edit (635ms)
+  ok 184 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 1280px on /student/profile/edit (654ms)
+  ok 185 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 360px on /student/settings (544ms)
+  ok 186 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 768px on /student/settings (554ms)
+  ok 187 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 1280px on /student/settings (562ms)
+  ok 188 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 360px on /student/settings/preferences (715ms)
+  ok 189 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 768px on /student/settings/preferences (552ms)
+  ok 190 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 1280px on /student/settings/preferences (563ms)
+  ok 191 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 360px on /student/settings/notifications (583ms)
+  ok 192 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 768px on /student/settings/notifications (557ms)
+  ok 193 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 1280px on /student/settings/notifications (559ms)
+  ok 194 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 360px on /student/settings/security (567ms)
+  ok 195 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 768px on /student/settings/security (584ms)
+  ok 196 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 1280px on /student/settings/security (606ms)
+  ok 197 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 360px on /student/notifications (550ms)
+  ok 198 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 768px on /student/notifications (553ms)
+  ok 199 e2e\mocked.spec.ts:1633:7 ΓÇ║ student account ΓÇ║ no horizontal overflow at 1280px on /student/notifications (551ms)
+  ok 200 e2e\mocked.spec.ts:1709:3 ΓÇ║ tutor portal ΓÇ║ dashboard statistics are computed from the records, not made up (757ms)
+  ok 201 e2e\mocked.spec.ts:1728:3 ΓÇ║ tutor portal ΓÇ║ a new tutor sees explained empty states, not zeros dressed as data (685ms)
+  ok 202 e2e\mocked.spec.ts:1737:3 ΓÇ║ tutor portal ΓÇ║ an API failure shows a dash and an error, and never a zero (707ms)
+  x  203 e2e\mocked.spec.ts:1745:3 ΓÇ║ tutor portal ΓÇ║ courses: search, subject, status and sort (30.2s)
+(node:7664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 204 e2e\mocked.spec.ts:1761:3 ΓÇ║ tutor portal ΓÇ║ students: named where known, filtered by course, detail opens, and the limits are stated (1.3s)
+  ok 205 e2e\mocked.spec.ts:1785:3 ΓÇ║ tutor portal ΓÇ║ a student outside the tutorΓÇÖs scope is refused with the APIΓÇÖs message (654ms)
+  ok 206 e2e\mocked.spec.ts:1790:3 ΓÇ║ tutor portal ΓÇ║ class figures come from the class records (612ms)
+  ok 207 e2e\mocked.spec.ts:1797:3 ΓÇ║ tutor portal ΓÇ║ class figures that cannot be loaded show a dash and the error, never a zero (649ms)
+  ok 208 e2e\mocked.spec.ts:1806:3 ΓÇ║ tutor portal ΓÇ║ assignments: the evaluation dashboard counts submissions and links to the queue (788ms)
+  x  209 e2e\mocked.spec.ts:1818:3 ΓÇ║ tutor portal ΓÇ║ profile shows real fields and offers no verification or role controls (5.7s)
+(node:19056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 210 e2e\mocked.spec.ts:1829:3 ΓÇ║ tutor portal ΓÇ║ profile fails visibly when the API does (809ms)
+  x  211 e2e\mocked.spec.ts:1835:3 ΓÇ║ tutor portal ΓÇ║ sidebar: Earnings is disabled, notifications bell shows the unread count (5.7s)
+(node:29596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 212 e2e\mocked.spec.ts:1843:3 ΓÇ║ tutor portal ΓÇ║ role protection and session expiry (3.2s)
+  ok 213 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 360px on /tutor/dashboard (685ms)
+  ok 214 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 768px on /tutor/dashboard (736ms)
+  ok 215 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 1280px on /tutor/dashboard (645ms)
+  ok 216 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 360px on /tutor/profile (592ms)
+  ok 217 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 768px on /tutor/profile (554ms)
+  ok 218 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 1280px on /tutor/profile (783ms)
+  ok 219 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 360px on /tutor/courses (768ms)
+  ok 220 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 768px on /tutor/courses (1.0s)
+  ok 221 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 1280px on /tutor/courses (879ms)
+  ok 222 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 360px on /tutor/students (835ms)
+  ok 223 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 768px on /tutor/students (817ms)
+  ok 224 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 1280px on /tutor/students (808ms)
+  ok 225 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 360px on /tutor/students/s1000000-aaaa (929ms)
+  ok 226 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 768px on /tutor/students/s1000000-aaaa (834ms)
+  ok 227 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 1280px on /tutor/students/s1000000-aaaa (927ms)
+  ok 228 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 360px on /tutor/classes (808ms)
+  ok 229 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 768px on /tutor/classes (983ms)
+  ok 230 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 1280px on /tutor/classes (835ms)
+  ok 231 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 360px on /tutor/assignments (771ms)
+  ok 232 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 768px on /tutor/assignments (802ms)
+  ok 233 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 1280px on /tutor/assignments (967ms)
+  ok 234 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 360px on /tutor/notifications (712ms)
+  ok 235 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 768px on /tutor/notifications (736ms)
+  ok 236 e2e\mocked.spec.ts:1859:7 ΓÇ║ tutor portal ΓÇ║ no horizontal overflow at 1280px on /tutor/notifications (685ms)
+  ok 237 e2e\mocked.spec.ts:1934:3 ΓÇ║ tutor courses ΓÇ║ a course that is not linked to the tutor is refused and no content call is made (1.7s)
+  ok 238 e2e\mocked.spec.ts:1944:3 ΓÇ║ tutor courses ΓÇ║ course details: counts from the API, and a failed source shows a dash not zero (706ms)
+  ok 239 e2e\mocked.spec.ts:1956:3 ΓÇ║ tutor courses ΓÇ║ curriculum: a published-only course is read-only and offers a draft copy that clones it (717ms)
+  ok 240 e2e\mocked.spec.ts:1965:3 ΓÇ║ tutor courses ΓÇ║ curriculum: an empty course and an in-review version (1.2s)
+  ok 241 e2e\mocked.spec.ts:1977:3 ΓÇ║ tutor courses ΓÇ║ curriculum: validation blocks the request; success appears only after the API confirms; a conflict shows its message (1.2s)
+  x  242 e2e\mocked.spec.ts:1995:3 ΓÇ║ tutor courses ΓÇ║ curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off (6.1s)
+(node:3524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 243 e2e\mocked.spec.ts:2010:3 ΓÇ║ tutor courses ΓÇ║ curriculum: deleting asks first; cancel sends nothing; a refused delete is reported and the item stays (1.2s)
+  ok 244 e2e\mocked.spec.ts:2024:3 ΓÇ║ tutor courses ΓÇ║ materials: metadata, access level, upload explained, edit sends only changes, attach and detach (1.0s)
+  ok 245 e2e\mocked.spec.ts:2043:3 ΓÇ║ tutor courses ΓÇ║ materials: read-only without a draft, and an empty library is explained (1.3s)
+  ok 246 e2e\mocked.spec.ts:2054:3 ΓÇ║ tutor courses ΓÇ║ students tab: authorised list, search, empty state and failure (1.7s)
+  ok 247 e2e\mocked.spec.ts:2070:3 ΓÇ║ tutor courses ΓÇ║ preview shows the published version only, hides restricted and unscanned materials, and writes nothing (1.2s)
+  ok 248 e2e\mocked.spec.ts:2085:3 ΓÇ║ tutor courses ΓÇ║ other roles and anonymous visitors are turned away from course pages (2.8s)
+  ok 249 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 360px on course details (560ms)
+  ok 250 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 768px on course details (588ms)
+  ok 251 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 1280px on course details (567ms)
+  ok 252 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 360px on course/curriculum (536ms)
+  ok 253 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 768px on course/curriculum (565ms)
+  ok 254 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 1280px on course/curriculum (570ms)
+  ok 255 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 360px on course/materials (593ms)
+  ok 256 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 768px on course/materials (570ms)
+  ok 257 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 1280px on course/materials (564ms)
+  ok 258 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 360px on course/students (527ms)
+  ok 259 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 768px on course/students (552ms)
+  ok 260 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 1280px on course/students (606ms)
+  ok 261 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 360px on course/preview (779ms)
+  ok 262 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 768px on course/preview (817ms)
+  ok 263 e2e\mocked.spec.ts:2101:7 ΓÇ║ tutor courses ΓÇ║ no horizontal overflow at 1280px on course/preview (620ms)
+  ok 264 e2e\mocked.spec.ts:2114:3 ΓÇ║ parent assignments ΓÇ║ says when no child is linked (633ms)
+  ok 265 e2e\mocked.spec.ts:2120:3 ΓÇ║ parent assignments ΓÇ║ shows a failure and offers to try again, never zeros (2.0s)
+  ok 266 e2e\mocked.spec.ts:2128:3 ΓÇ║ parent assignments ΓÇ║ shows loading while the answer is on its way (2.5s)
+  ok 267 e2e\mocked.spec.ts:2143:3 ΓÇ║ parent live classes ΓÇ║ explains when no child is linked, and is no longer marked as coming soon (701ms)
+  ok 268 e2e\mocked.spec.ts:2151:3 ΓÇ║ parent live classes ΓÇ║ says there are no classes only after the platform has said so (2.5s)
+  ok 269 e2e\mocked.spec.ts:2160:3 ΓÇ║ parent live classes ΓÇ║ says the service is unavailable, with no zeros and no empty schedule (1.9s)
+  ok 270 e2e\mocked.spec.ts:2169:3 ΓÇ║ parent live classes ΓÇ║ shows a failure and offers to try again (2.0s)
+  ok 271 e2e\mocked.spec.ts:2177:3 ΓÇ║ parent live classes ΓÇ║ keeps a failed list apart from an empty one (2.0s)
+  ok 272 e2e\mocked.spec.ts:2184:3 ΓÇ║ parent live classes ΓÇ║ does not show figures for a child whose classes are not shared (695ms)
+
+
+  1) e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every student sidebar entry opens ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-student-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-role-navigation-every-student-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-student-sidebar-entry-opens\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  2) e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every tutor sidebar entry opens ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  3) e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every parent sidebar entry opens ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Parent navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  4) e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every admin sidebar entry opens ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Admin navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  5) e2e\mocked.spec.ts:204:3 ΓÇ║ loading, empty and error states ΓÇ║ a session that expires while on the dashboard returns to login 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Examinations' })
+
+
+      208 |     await page.unroute('**/api/v1/**');
+      209 |     await mockApi(page, null, { '/students/me/examinations': { status: 401 } });
+    > 210 |     await page.getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Examinations' }).click();
+          |                                                                                                                    ^
+      211 |     await expect(page).toHaveURL(/\/login\?next=/);
+      212 |   });
+      213 | });
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:210:116
+
+    Error Context: test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  6) e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every tutor page fits 360px ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\mocked-responsive-layout-every-tutor-page-fits-360px\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-responsive-layout-every-tutor-page-fits-360px\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-responsive-layout-every-tutor-page-fits-360px\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  7) e2e\mocked.spec.ts:1745:3 ΓÇ║ tutor portal ΓÇ║ courses: search, subject, status and sort ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\Users\dell\AppData\Local\Temp\playwright_chromiumdev_profile-qTDi1S --remote-debugging-pipe --no-startup-window
+    <launched> pid=16156
+    [pid=16156][err] [16156:22564:1216/161026.491:ERROR:components\named_mojo_ipc_server\named_mojo_server_endpoint_connector_win.cc:200] Failed to claim pipe name plugin_browser_pipe_Default_; another process may already own it: Access is denied. (0x5)
+    [pid=16156][err] [16156:5208:1216/161104.911:ERROR:components\edge_smartscreen\browser\smartscreen_dns_resolver.cc:109] SmartScreenDnsResolver::OnComplete Error: -105 DidTimeOut: 0 URL: https://files.example.test/worksheet?sig=1
+    [pid=16156][err] [16156:5208:1216/161105.156:ERROR:components\edge_smartscreen\browser\smartscreen_dns_resolver.cc:109] SmartScreenDnsResolver::OnComplete Error: -105 DidTimeOut: 0 URL: https://files.example.test/worksheet?sig=2
+    [pid=16156][err] [16156:5208:1216/161128.740:ERROR:components\edge_smartscreen\browser\smartscreen_dns_resolver.cc:109] SmartScreenDnsResolver::OnComplete Error: -105 DidTimeOut: 0 URL: https://files.example.test/guide
+    [pid=16156][err] [16156:5208:1216/161141.918:ERROR:components\segmentation_platform\internal\execution\processing\feature_processor_state.cc:48] Processing error occured: model EdgeClientSignals failed with UmaValidationError, message: 
+    [pid=16156] <gracefully close start>
+    Call log:
+      - waiting for getByRole('main').getByLabel('Subject')
+        - locator resolved to <select id="course-subject" class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm">ΓÇª</select>
+      - attempting select option action
+        2 ├ù waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+        - waiting 20ms
+        2 ├ù waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+          - waiting 100ms
+        57 ├ù waiting for element to be visible and enabled
+           - did not find some options
+         - retrying select option action
+           - waiting 500ms
+        - waiting for element to be visible and enabled
+
+
+      1749 |     await main(page).getByLabel('Sort by').selectOption('students');
+      1750 |     await expect(items.first()).toContainText('Cell Biology'); // 5 students > 2
+    > 1751 |     await main(page).getByLabel('Subject').selectOption('Mathematics');
+           |                                            ^
+      1752 |     await expect(items).toHaveCount(1);
+      1753 |     await main(page).getByLabel('Subject').selectOption('');
+      1754 |     await main(page).getByLabel('Status').selectOption('DRAFT');
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1751:44
+
+    Error Context: test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  8) e2e\mocked.spec.ts:1818:3 ΓÇ║ tutor portal ΓÇ║ profile shows real fields and offers no verification or role controls 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main')
+    Expected substring: "Mathematics, Biology"
+    Received string:    "Tutor profileProfileEdit profileAccount settingsSecurityNotificationsNotification preferencesMNDr Meera NairMaths tutorVerified80%Edit profileMy coursesVerificationCould not load thisNot mockedTry againProfile status80%Every item the platform checks is filled in.Verification statusVerifiedProfile last updatedNot providedThe percentage is worked out by the platform from the profile items it checks; it is not a fixed figure.Personal and contactEmailmeera@example.test VerifiedMobile number+910000000001NameMeera NairPreferred languageNot providedLocationPune ┬╖ Asia/KolkataVerificationVerifiedTeaching profileTutor categorySchool tutorCurrent roleNot providedTeaching experience10 yearsLanguagesEN (primary)Teaching subjectsNot providedBiographyTen years teaching.QualificationsNo qualifications added yet.Verification status, roles and permissions are set by the platform and cannot be changed here. Update your details under Edit profile."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('main') with timeout 5000ms
+      - waiting for getByRole('main')
+        14 ├ù locator resolved to <main class="min-w-0 flex-1 space-y-4 p-3 sm:p-5">ΓÇª</main>
+           - unexpected value "Tutor profileProfileEdit profileAccount settingsSecurityNotificationsNotification preferencesMNDr Meera NairMaths tutorVerified80%Edit profileMy coursesVerificationCould not load thisNot mockedTry againProfile status80%Every item the platform checks is filled in.Verification statusVerifiedProfile last updatedNot providedThe percentage is worked out by the platform from the profile items it checks; it is not a fixed figure.Personal and contactEmailmeera@example.test VerifiedMobile number+910000000001NameMeera NairPreferred languageNot providedLocationPune ┬╖ Asia/KolkataVerificationVerifiedTeaching profileTutor categorySchool tutorCurrent roleNot providedTeaching experience10 yearsLanguagesEN (primary)Teaching subjectsNot providedBiographyTen years teaching.QualificationsNo qualifications added yet.Verification status, roles and permissions are set by the platform and cannot be changed here. Update your details under Edit profile."
+
+
+      1822 |     await expect(main(page)).toContainText('10 years');
+      1823 |     await expect(main(page)).toContainText('Ten years teaching.');
+    > 1824 |     await expect(main(page)).toContainText('Mathematics, Biology');
+           |                              ^
+      1825 |     await expect(main(page).getByRole('textbox')).toHaveCount(0);
+      1826 |     await expect(main(page).getByRole('combobox')).toHaveCount(0);
+      1827 |   });
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1824:30
+
+    Error Context: test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  9) e2e\mocked.spec.ts:1835:3 ΓÇ║ tutor portal ΓÇ║ sidebar: Earnings is disabled, notifications bell shows the unread count 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]')
+    Expected substring: "Earnings"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]') with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]')
+
+
+      1837 |     const nav = page.getByRole('navigation', { name: 'Tutor navigation' });
+      1838 |     await expect(nav.getByRole('link', { name: /Earnings/ })).toHaveCount(0);
+    > 1839 |     await expect(nav.locator('[aria-disabled="true"]')).toContainText('Earnings');
+           |                                                         ^
+      1840 |     await expect(page.getByRole('link', { name: 'Notifications, 2 unread' })).toHaveAttribute('href', '/tutor/notifications');
+      1841 |   });
+      1842 |
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1839:57
+
+    Error Context: test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  10) e2e\mocked.spec.ts:1995:3 ΓÇ║ tutor courses ΓÇ║ curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off 
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator: getByRole('main').getByRole('button', { name: /Lesson order for Variables/ })
+    Expected: disabled
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeDisabled" getByRole('main').getByRole('button', { name: /Lesson order for Variables/ }) with timeout 5000ms
+      - waiting for getByRole('main').getByRole('button', { name: /Lesson order for Variables/ })
+
+
+      2005 |     expect(hits.find((h) => h.path === '/modules/m2/reorder')!.body).toEqual({ sequenceNumber: 1 });
+      2006 |     await expect(main(page).getByRole('button', { name: 'Move module Algebra up' })).toBeDisabled(); // first item
+    > 2007 |     await expect(main(page).getByRole('button', { name: /Lesson order for Variables/ })).toBeDisabled();
+           |                                                                                          ^
+      2008 |   });
+      2009 |
+      2010 |   test('curriculum: deleting asks first; cancel sends nothing; a refused delete is reported and the item stays', async ({ page }) => {
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:2007:90
+
+    Error Context: test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  11) e2e\tutor-account.spec.ts:451:3 ΓÇ║ saving when something goes wrong ΓÇ║ a lost connection keeps the input and says so 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "Cannot reach the server"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">Cannot reach the server. Check your connection.</p> aka getByText('Cannot reach the server.')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">ΓÇª</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('main').getByRole('alert')
+
+
+      443 |   }
+      444 |   const stillThere = async (page: Page, message: string) => {
+    > 445 |     await expect(main(page).getByRole('alert')).toContainText(message);
+          |                                                 ^
+      446 |     await expect(main(page).getByLabel(HEADLINE)).toHaveValue('Kept after a failure');
+      447 |     await expect(main(page)).not.toContainText('was saved');
+      448 |     await expect(save(page)).toBeEnabled();
+        at stillThere (D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:445:49)
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:454:11
+
+    Error Context: test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  12) e2e\tutor-account.spec.ts:457:3 ΓÇ║ saving when something goes wrong ΓÇ║ an unavailable database is named, not reported as success 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "database is temporarily unavailable"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">Our database is temporarily unavailable. Please tΓÇª</p> aka getByText('Our database is temporarily')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">ΓÇª</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('main').getByRole('alert')
+
+
+      443 |   }
+      444 |   const stillThere = async (page: Page, message: string) => {
+    > 445 |     await expect(main(page).getByRole('alert')).toContainText(message);
+          |                                                 ^
+      446 |     await expect(main(page).getByLabel(HEADLINE)).toHaveValue('Kept after a failure');
+      447 |     await expect(main(page)).not.toContainText('was saved');
+      448 |     await expect(save(page)).toBeEnabled();
+        at stillThere (D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:445:49)
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:460:11
+
+    Error Context: test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  13) e2e\tutor-account.spec.ts:463:3 ΓÇ║ saving when something goes wrong ΓÇ║ a server that never answers ends in a time-out message, not an endless spinner 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "took too long"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">The server took too long to respond.</p> aka getByText('The server took too long to')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">ΓÇª</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 25000ms
+      - waiting for getByRole('main').getByRole('alert')
+        33 ├ù locator resolved to <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">ΓÇª</div>
+           - unexpected value "Could not load thisNot mockedTry again"
+
+
+      466 |     await edit(page, () => { sent++; });
+      467 |     await save(page).click();
+    > 468 |     await expect(main(page).getByRole('alert')).toContainText('took too long', { timeout: 25_000 });
+          |                                                 ^
+      469 |     await stillThere(page, 'took too long');
+      470 |     expect(sent).toBe(1); // never sent again on its own
+      471 |   });
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:468:49
+
+    Error Context: test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  13 failed
+    e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every student sidebar entry opens ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every tutor sidebar entry opens ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every parent sidebar entry opens ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    e2e\mocked.spec.ts:119:5 ΓÇ║ role navigation ΓÇ║ every admin sidebar entry opens ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    e2e\mocked.spec.ts:204:3 ΓÇ║ loading, empty and error states ΓÇ║ a session that expires while on the dashboard returns to login 
+    e2e\mocked.spec.ts:230:7 ΓÇ║ responsive layout ΓÇ║ every tutor page fits 360px ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    e2e\mocked.spec.ts:1745:3 ΓÇ║ tutor portal ΓÇ║ courses: search, subject, status and sort ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    e2e\mocked.spec.ts:1818:3 ΓÇ║ tutor portal ΓÇ║ profile shows real fields and offers no verification or role controls 
+    e2e\mocked.spec.ts:1835:3 ΓÇ║ tutor portal ΓÇ║ sidebar: Earnings is disabled, notifications bell shows the unread count 
+    e2e\mocked.spec.ts:1995:3 ΓÇ║ tutor courses ΓÇ║ curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off 
+    e2e\tutor-account.spec.ts:451:3 ΓÇ║ saving when something goes wrong ΓÇ║ a lost connection keeps the input and says so 
+    e2e\tutor-account.spec.ts:457:3 ΓÇ║ saving when something goes wrong ΓÇ║ an unavailable database is named, not reported as success 
+    e2e\tutor-account.spec.ts:463:3 ΓÇ║ saving when something goes wrong ΓÇ║ a server that never answers ends in a time-out message, not an endless spinner 
+  259 passed (9.3m)

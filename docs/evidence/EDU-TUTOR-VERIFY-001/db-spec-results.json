@@ -1,0 +1,365 @@
+{
+  "run": "tvmxq0vuv6",
+  "rows": [
+    {
+      "group": "access",
+      "name": "visitor get /tutors/me/verification-status",
+      "result": "PASS",
+      "detail": "GET /tutors/me/verification-status -> 401 (wanted 401)"
+    },
+    {
+      "group": "access",
+      "name": "student get /tutors/me/verification-status",
+      "result": "PASS",
+      "detail": "GET /tutors/me/verification-status -> 403 (wanted 403)"
+    },
+    {
+      "group": "access",
+      "name": "parent get /tutors/me/verification-status",
+      "result": "PASS",
+      "detail": "GET /tutors/me/verification-status -> 403 (wanted 403)"
+    },
+    {
+      "group": "access",
+      "name": "visitor post /tutors/me/submit",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 401 (wanted 401)"
+    },
+    {
+      "group": "access",
+      "name": "student post /tutors/me/submit",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 403 (wanted 403)"
+    },
+    {
+      "group": "access",
+      "name": "parent post /tutors/me/submit",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 403 (wanted 403)"
+    },
+    {
+      "group": "access",
+      "name": "visitor get /tutors/me/documents",
+      "result": "PASS",
+      "detail": "GET /tutors/me/documents -> 401 (wanted 401)"
+    },
+    {
+      "group": "access",
+      "name": "student get /tutors/me/documents",
+      "result": "PASS",
+      "detail": "GET /tutors/me/documents -> 403 (wanted 403)"
+    },
+    {
+      "group": "access",
+      "name": "parent get /tutors/me/documents",
+      "result": "PASS",
+      "detail": "GET /tutors/me/documents -> 403 (wanted 403)"
+    },
+    {
+      "group": "incomplete",
+      "name": "no declaration",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 400 (wanted 400)"
+    },
+    {
+      "group": "incomplete",
+      "name": "incomplete",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 400 (wanted 400)"
+    },
+    {
+      "group": "incomplete",
+      "name": "only the document missing",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 400 (wanted 400)"
+    },
+    {
+      "group": "submit",
+      "name": "submit",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 201 (wanted 201)"
+    },
+    {
+      "group": "submit",
+      "name": "duplicate submit",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 201 (wanted 201)"
+    },
+    {
+      "group": "submit",
+      "name": "retry after a requirement was removed",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 201 (wanted 201)"
+    },
+    {
+      "group": "submit",
+      "name": "eight concurrent submits",
+      "result": "PASS",
+      "detail": "201,201,201,201,201,201,201,201"
+    },
+    {
+      "group": "submit",
+      "name": "verificationStatus in profile",
+      "result": "PASS",
+      "detail": "PUT /tutors/me/profile -> 400 (wanted 400)"
+    },
+    {
+      "group": "submit",
+      "name": "verifiedAt in profile",
+      "result": "PASS",
+      "detail": "PUT /tutors/me/profile -> 400 (wanted 400)"
+    },
+    {
+      "group": "submit",
+      "name": "status in submit body",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 400 (wanted 400)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor approve own",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/approve -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor approve another",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/approve -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "student approve",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/approve -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "visitor approve",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/approve -> 401 (wanted 401)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor reject own",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/reject -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor reject another",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/reject -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "student reject",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/reject -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "visitor reject",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/reject -> 401 (wanted 401)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor request-information own",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/request-information -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor request-information another",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/request-information -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "student request-information",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/request-information -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "visitor request-information",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/request-information -> 401 (wanted 401)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor suspend own",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/suspend -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor suspend another",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/suspend -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "student suspend",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/suspend -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "visitor suspend",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/suspend -> 401 (wanted 401)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor reads applications",
+      "result": "PASS",
+      "detail": "GET /admin/tutors/applications -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor reads review",
+      "result": "PASS",
+      "detail": "GET /admin/tutors/:id/review -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "tutor reads verification-history",
+      "result": "PASS",
+      "detail": "GET /admin/tutors/:id/verification-history -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "admin-tutor approve own",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/approve -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "admin-tutor reject own",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/reject -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "admin-tutor request-information own",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/request-information -> 403 (wanted 403)"
+    },
+    {
+      "group": "isolation",
+      "name": "admin-tutor suspend own",
+      "result": "PASS",
+      "detail": "POST /admin/tutors/:id/suspend -> 403 (wanted 403)"
+    },
+    {
+      "group": "review",
+      "name": "resubmit after changes requested",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 201 (wanted 201)"
+    },
+    {
+      "group": "review",
+      "name": "resubmit after rejection",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 201 (wanted 201)"
+    },
+    {
+      "group": "review",
+      "name": "submit when verified",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 409 (wanted 409)"
+    },
+    {
+      "group": "review",
+      "name": "submit when suspended",
+      "result": "PASS",
+      "detail": "POST /tutors/me/submit -> 403 (wanted 403)"
+    },
+    {
+      "group": "documents",
+      "name": "another tutor's folder",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "no folder",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "climbing out of the folder",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "nested path",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "public url",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "too large",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "empty file",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "executable type",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "tutor-set review state",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "tutor-set reviewer",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "documents",
+      "name": "add",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 201 (wanted 201)"
+    },
+    {
+      "group": "documents",
+      "name": "add again",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 201 (wanted 201)"
+    },
+    {
+      "group": "documents",
+      "name": "the twenty-first",
+      "result": "PASS",
+      "detail": "POST /tutors/me/documents -> 400 (wanted 400)"
+    },
+    {
+      "group": "cost",
+      "name": "statements",
+      "result": "PASS",
+      "detail": "status 2, first submit 3, duplicate submit 1; 12 documents on file"
+    }
+  ]
+}

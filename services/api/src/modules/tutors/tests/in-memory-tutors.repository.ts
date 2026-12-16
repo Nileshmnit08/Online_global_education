@@ -70,6 +70,31 @@ export class InMemoryTutorsRepository implements ITutorsRepository {
     return record;
   }
 
+  async getVerificationSnapshot(userId: string) {
+    const profile = await this.findProfileByUserId(userId);
+    if (!profile) return null;
+    const s = await this.getProfileSections(profile.id);
+    return {
+      profile,
+      counts: { categories: s.categories.length, qualifications: s.qualifications.length, experiences: s.experiences.length, expertise: s.expertise.length, languages: s.languages.length, documents: s.documents.length },
+    };
+  }
+
+  async findLatestVerificationReview(tutorId: string): Promise<TutorVerificationReviewRecord | null> {
+    const own = this.reviews.filter((r) => r.tutorId === tutorId);
+    return own.sort((a, b) => b.reviewedAt.getTime() - a.reviewedAt.getTime())[0] ?? null;
+  }
+
+  async transitionVerification(
+    userId: string,
+    from: readonly TutorVerificationStatus[],
+    data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>,
+  ): Promise<TutorProfileRecord | null> {
+    const existing = await this.findProfileByUserId(userId);
+    if (!existing || !from.includes(existing.verificationStatus)) return null;
+    return this.upsertProfile(userId, data);
+  }
+
   async listApplications(filter?: {
     verificationStatus?: TutorVerificationStatus;
   }): Promise<TutorProfileRecord[]> {

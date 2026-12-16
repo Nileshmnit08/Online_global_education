@@ -1,0 +1,19 @@
+{
+  "note": "Local throwaway PostgreSQL and local API; synthetic accounts. Not production.",
+  "incomplete": {
+    "phase": "NOT_SUBMITTED",
+    "submitButton": 0
+  },
+  "submit": {
+    "submitRequests": 1,
+    "adminQueueContainsTutor": true
+  },
+  "verified": {
+    "phase": "VERIFIED"
+  },
+  "access": {
+    "visitorEndsAt": "/login",
+    "studentEndsAt": "/student/dashboard",
+    "secondTutorPhase": "PENDING"
+  }
+}

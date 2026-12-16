@@ -20,6 +20,17 @@ export const ALLOWED_TUTOR_DOC_MIME_TYPES = [
 ] as const;
 
 export const MAX_TUTOR_DOC_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+/** A tutor's list of verification documents is bounded, so no list the page or an admin reads can grow without limit. */
+export const MAX_TUTOR_DOCUMENTS = 20;
+
+/** The states a profile can be submitted (or resubmitted) from. */
+export const TUTOR_SUBMITTABLE_STATUSES: readonly TutorVerificationStatus[] = [
+  'DRAFT',
+  'ADDITIONAL_INFORMATION_REQUIRED',
+  'REJECTED',
+];
+/** The states in which a submission is waiting for a reviewer: submitting again changes nothing. */
+export const TUTOR_PENDING_STATUSES: readonly TutorVerificationStatus[] = ['SUBMITTED', 'UNDER_REVIEW'];
 
 export interface TutorProfileRecord {
   id: string;
@@ -128,13 +139,38 @@ export interface TutorVerificationReviewRecord {
   createdAt: Date;
 }
 
+/** How many rows of each section a tutor has: all the completeness rule needs, without reading the rows. */
+export interface TutorSectionCounts {
+  categories: number;
+  qualifications: number;
+  experiences: number;
+  expertise: number;
+  languages: number;
+  documents: number;
+}
+
 export interface ITutorsRepository {
+  /** The profile and its section counts, in one statement. Null when the user has no tutor profile yet. */
+  getVerificationSnapshot(
+    userId: string,
+  ): Promise<{ profile: TutorProfileRecord; counts: TutorSectionCounts } | null>;
+  /** The most recent decision only, so the status never reads the whole review history. */
+  findLatestVerificationReview(tutorId: string): Promise<TutorVerificationReviewRecord | null>;
   findProfileByUserId(userId: string): Promise<TutorProfileRecord | null>;
   findProfileById(tutorId: string): Promise<TutorProfileRecord | null>;
   upsertProfile(
     userId: string,
     data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>,
   ): Promise<TutorProfileRecord>;
+  /**
+   * Changes the profile only if its verification status is one of `from` at the moment of the write, in one
+   * statement, so two submissions racing each other cannot both succeed. Returns null when it was not applied.
+   */
+  transitionVerification(
+    userId: string,
+    from: readonly TutorVerificationStatus[],
+    data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>,
+  ): Promise<TutorProfileRecord | null>;
   listApplications(filter?: {
     verificationStatus?: TutorVerificationStatus;
   }): Promise<TutorProfileRecord[]>;

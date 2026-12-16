@@ -324,7 +324,7 @@ export class UploadTutorDocumentDto {
   @MaxLength(255)
   documentName!: string;
 
-  @ApiProperty({ example: 'private/tutors/docs/bvsc-degree.pdf' })
+  @ApiProperty({ example: 'private/tutors/<your tutor id>/bvsc-degree.pdf' })
   @IsString()
   @MaxLength(512)
   storageReference!: string;
