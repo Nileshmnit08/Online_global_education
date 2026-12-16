@@ -1,15 +1,16 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Clock, Download, ShieldAlert, UserCheck, Users } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { control, ConfirmButton, Labelled, Problem } from '@/components/admin-courses/shared';
-import { Query, useApi } from '@/components/query';
-import { Button, Card, cx, EmptyState, Table } from '@/components/ui';
+import { figure, Query, useApi } from '@/components/query';
+import { Button, Card, cx, EmptyState, StatCard, Table } from '@/components/ui';
 import {
   assignableRoles, deliveryMessage, fullName, GROUPS, mayManage, PAGE_SIZE, roleLabel,
-  type Account, type AccountEvent, type AccountRow, type Delivery,
+  type Account, type AccountEvent, type AccountRow, type AccountSummary, type Delivery,
 } from '@/lib/accounts';
-import { api } from '@/lib/api';
+import { api, apiFile } from '@/lib/api';
 import { words } from '@/lib/discovery';
 import { ACCOUNT_STATUSES, day } from '@/lib/oversight';
 import { useSession } from '@/lib/session';
@@ -30,9 +31,12 @@ export function Accounts() {
   const [role, setRole] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [viewing, setViewing] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const client = useQueryClient();
 
   useEffect(() => {
     const t = setTimeout(() => { setSearch(text.trim()); setPage(1); }, 300);
@@ -45,17 +49,67 @@ export function Accounts() {
   if (search) params.set('query', search);
   if (role) params.set('role', role);
   if (status) params.set('status', status);
+  const summary = useApi<AccountSummary>('/admin/users/summary');
   const list = useApi<AccountRow[]>(`/admin/users?${params}`);
   const actorRoles = user?.roles ?? [];
 
-  if (selected) return <AccountDetail id={selected} onBack={() => setSelected(null)} />;
+  const bulk = useMutation({
+    mutationFn: (body: { userIds: string[]; status: 'ACTIVE' | 'SUSPENDED' }) =>
+      send<{ updatedCount: number; status: string }>('POST', '/admin/users/bulk-status', body),
+    onSuccess: (res) => {
+      setSelected([]);
+      setNotice({ ok: true, text: `Updated ${res.updatedCount} account(s) to ${words(res.status)}.` });
+      void client.invalidateQueries();
+    },
+    onError: (err: unknown) => {
+      setNotice({ ok: false, text: err instanceof Error ? err.message : 'Bulk update failed.' });
+    },
+  });
 
-  const reset = (apply: () => void) => { apply(); setPage(1); };
+  if (viewing) return <AccountDetail id={viewing} onBack={() => setViewing(null)} />;
+
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const exportParams = new URLSearchParams();
+      if (group) exportParams.set('group', group);
+      if (search) exportParams.set('query', search);
+      if (role) exportParams.set('role', role);
+      if (status) exportParams.set('status', status);
+      const blob = await apiFile(`/admin/users/export?${exportParams}`);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'users-export.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setNotice({ ok: false, text: err instanceof Error ? err.message : 'Export failed.' });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const toggleRow = (id: string) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const reset = (apply: () => void) => { apply(); setPage(1); setSelected([]); };
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">User and credential management</h2>
-        {!creating && <Button variant="accent" onClick={() => { setCreating(true); setNotice(null); }}>Create user</Button>}
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" busy={exporting} onClick={() => void exportCsv()}>
+            <Download className="size-4" aria-hidden /> Export CSV
+          </Button>
+          {!creating && <Button variant="accent" onClick={() => { setCreating(true); setNotice(null); }}>Create user</Button>}
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard icon={Users} label="Total Users" value={figure(summary, (s) => s.totalUsers)} />
+        <StatCard icon={UserCheck} label="Active Users" value={figure(summary, (s) => s.activeUsers)} />
+        <StatCard icon={Clock} label="Pending Users" value={figure(summary, (s) => s.pendingUsers)} />
+        <StatCard icon={ShieldAlert} label="Suspended Users" value={figure(summary, (s) => s.suspendedUsers)} />
       </div>
       <Notice notice={notice} />
       {creating && <CreateAccount roles={assignableRoles(actorRoles)} onClose={() => setCreating(false)} onCreated={(n) => { setCreating(false); setNotice(n); }} />}
@@ -66,6 +120,26 @@ export function Accounts() {
           </button>
         ))}
       </div>
+      {selected.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
+          <span className="font-semibold">{selected.length} selected</span>
+          <div className="flex flex-wrap gap-2">
+            <ConfirmButton
+              label="Activate selected"
+              question={`Activate ${selected.length} selected account(s)?`}
+              busy={bulk.isPending}
+              onConfirm={() => bulk.mutate({ userIds: selected, status: 'ACTIVE' })}
+            />
+            <ConfirmButton
+              label="Suspend selected"
+              question={`Suspend ${selected.length} selected account(s) and revoke their active sessions?`}
+              busy={bulk.isPending}
+              onConfirm={() => bulk.mutate({ userIds: selected, status: 'SUSPENDED' })}
+            />
+            <Button variant="outline" onClick={() => setSelected([])}>Clear</Button>
+          </div>
+        </div>
+      )}
       <Card>
         <div className="mb-3 grid gap-3 sm:grid-cols-3">
           <Labelled label="Search by name, email or phone">
@@ -74,7 +148,7 @@ export function Accounts() {
           <Labelled label="Role">
             <select className={control} value={role} onChange={(e) => reset(() => setRole(e.target.value))}>
               <option value="">Any role</option>
-              {['SUPER_ADMIN', 'PLATFORM_ADMIN', 'TUTOR', 'STUDENT', 'PARENT'].map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
+              {['SUPER_ADMIN', 'OPERATIONS_ADMIN', 'ACADEMIC_ADMIN', 'PLATFORM_ADMIN', 'TUTOR', 'STUDENT', 'PARENT'].map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
             </select>
           </Labelled>
           <Labelled label="Account status">
@@ -89,15 +163,23 @@ export function Accounts() {
             <>
               {rows.length ? (
                 <Table
-                  head={['Name', 'Email', 'Role', 'Status', 'Registered', 'Last sign-in', 'Actions']}
+                  head={['', 'Name', 'Email', 'Role', 'Status', 'Registered', 'Last sign-in', 'Actions']}
                   rows={rows.slice(0, PAGE_SIZE).map((a) => [
+                    <input
+                      key="sel"
+                      type="checkbox"
+                      aria-label={`Select ${fullName(a)}`}
+                      checked={selected.includes(a.id)}
+                      onChange={() => toggleRow(a.id)}
+                      className="size-4 rounded border-slate-300"
+                    />,
                     fullName(a),
                     <span key="e" className="break-all">{a.email ?? '—'}</span>,
                     a.roles.map(roleLabel).join(', ') || 'No role',
                     words(a.accountStatus),
                     day(a.createdAt),
                     a.lastLoginAt ? day(a.lastLoginAt) : 'Never',
-                    <button key="v" type="button" className="min-h-11 font-semibold text-(--accent) underline" onClick={() => setSelected(a.id)}>
+                    <button key="v" type="button" className="min-h-11 font-semibold text-(--accent) underline" onClick={() => setViewing(a.id)}>
                       View<span className="sr-only"> {fullName(a)}</span>
                     </button>,
                   ])}
@@ -210,11 +292,16 @@ function AccountCards({ account: a }: { account: Account }) {
             ['Email', a.email ?? '—'],
             ['Role', a.roles.map(roleLabel).join(', ') || 'No role'],
             ['Status', words(a.accountStatus)],
+            ['Email verification', a.emailVerifiedAt ? `Verified (${day(a.emailVerifiedAt)})` : 'Unverified'],
+            ['Mobile verification', a.mobileVerifiedAt ? `Verified (${day(a.mobileVerifiedAt)})` : 'Unverified'],
             ['Registered', day(a.createdAt)],
             ['Last sign-in', a.lastLoginAt ? day(a.lastLoginAt) : 'Never'],
             ['Signed-in devices', a.activeSessions],
+            ...(a.relatedSummary && a.roles.includes('STUDENT') ? [['Active enrolments', a.relatedSummary.activeEnrolments]] : []),
+            ...(a.relatedSummary?.tutorVerificationStatus ? [['Tutor verification', words(a.relatedSummary.tutorVerificationStatus)]] : []),
+            ...(a.relatedSummary && a.roles.includes('PARENT') ? [['Linked students', a.relatedSummary.linkedStudents]] : []),
           ].map(([label, value]) => (
-            <div key={label}><dt className="text-xs uppercase text-slate-500">{label}</dt><dd className="break-all font-semibold">{value}</dd></div>
+            <div key={String(label)}><dt className="text-xs uppercase text-slate-500">{label}</dt><dd className="break-all font-semibold">{value}</dd></div>
           ))}
         </dl>
         {a.invitationPending && <p className="mt-3 text-sm text-slate-600">No password has been set yet.</p>}

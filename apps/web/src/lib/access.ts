@@ -5,7 +5,7 @@ export const PORTAL_ROLES: Record<Portal, string[]> = {
   student: ['STUDENT'],
   tutor: ['TUTOR'],
   parent: ['PARENT'],
-  admin: ['SUPER_ADMIN', 'PLATFORM_ADMIN'],
+  admin: ['SUPER_ADMIN', 'OPERATIONS_ADMIN', 'ACADEMIC_ADMIN', 'PLATFORM_ADMIN'],
 };
 
 const ORDER: Portal[] = ['admin', 'tutor', 'parent', 'student'];

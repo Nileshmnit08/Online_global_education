@@ -64,3 +64,9 @@ export class MeetingLinkDto {
   /** Empty removes the link. */
   @IsString() @MaxLength(500) meetingUrl!: string;
 }
+
+export class UpdateClassDto {
+  @IsOptional() @IsString() @MaxLength(200) title?: string;
+  @IsOptional() @IsString() @MaxLength(2000) description?: string;
+  @IsOptional() @IsString() @MaxLength(500) meetingUrl?: string;
+}

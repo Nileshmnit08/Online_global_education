@@ -143,9 +143,10 @@ export class UsersRepository implements IUsersRepository {
   }): Promise<AdminUserSummary[]> {
     const holds = (codes: string[]) => ({ userRoles: { some: { status: 'ACTIVE', role: { code: { in: codes } } } } });
     const groups: Record<string, Prisma.UserWhereInput> = {
-      administrators: holds(['SUPER_ADMIN', 'PLATFORM_ADMIN', 'INSTITUTION_ADMIN', 'FINANCE_ADMIN']),
+      administrators: holds(['SUPER_ADMIN', 'OPERATIONS_ADMIN', 'ACADEMIC_ADMIN', 'PLATFORM_ADMIN', 'INSTITUTION_ADMIN', 'FINANCE_ADMIN']),
       tutors: holds(['TUTOR', 'TEACHER']),
       students: holds(['STUDENT']),
+      parents: holds(['PARENT']),
       pending: { accountStatus: 'PENDING' },
       deactivated: { accountStatus: { in: ['SUSPENDED', 'LOCKED', 'CLOSED'] } },
     };

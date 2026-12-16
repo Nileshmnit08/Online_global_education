@@ -1,9 +1,10 @@
 import {
-  Activity, Award, BarChart3, Bell, BookOpen, Building2, ClipboardList, Compass, FileText, GraduationCap,
-  LayoutDashboard, Library, LineChart, ListChecks, MessageSquare, Radio, Settings, Star, Trophy, UserCheck, UserCircle, Users, Video, Wallet, type LucideIcon,
+  Activity, Award, BarChart3, Bell, BookOpen, Building2, CalendarCheck2, ClipboardList, Compass, FileText, GraduationCap,
+  HeartHandshake, Layers, LayoutDashboard, Library, LifeBuoy, LineChart, ListChecks, MessageSquare, Radio, Settings, Star, Trophy, UserCheck, UserCircle, Users, Video, Wallet, type LucideIcon,
 } from 'lucide-react';
 import type { MessageKey } from '@/i18n/translate';
 import type { Portal } from './access';
+import { ADMIN_SECTION_PERMISSION } from './admin-rbac';
 
 export interface NavEntry {
   slug: string;
@@ -14,6 +15,8 @@ export interface NavEntry {
   soon?: boolean;
   /** Planned feature with a page that says so: clickable and marked "Coming soon". */
   preview?: boolean;
+  /** Optional RBAC permission required to view this entry in the admin portal. */
+  permission?: string;
 }
 
 const n = (slug: string, label: string, labelKey: MessageKey, icon: LucideIcon, soon?: boolean): NavEntry => ({
@@ -25,7 +28,16 @@ const n = (slug: string, label: string, labelKey: MessageKey, icon: LucideIcon, 
 });
 const dashboard = n('dashboard', 'Dashboard', 'portal.nav.dashboard', LayoutDashboard);
 const settings = n('settings', 'Profile & Settings', 'portal.nav.profileSettings', Settings);
-const adminLiveClasses: NavEntry = { slug: 'live-classes', label: 'Live Classes', labelKey: 'portal.nav.liveClasses', icon: Radio, preview: true };
+const a = (slug: string, label: string, labelKey: MessageKey, icon: LucideIcon, preview?: boolean): NavEntry => ({
+  slug,
+  label,
+  labelKey,
+  icon,
+  preview,
+  permission: ADMIN_SECTION_PERMISSION[slug],
+});
+
+const adminLiveClasses: NavEntry = a('live-classes', 'Live Classes', 'portal.nav.liveClasses', Radio, true);
 const liveClasses: NavEntry = n('live-classes', 'Live Classes', 'portal.nav.liveClasses', Radio);
 
 export const NAV: Record<Portal, NavEntry[]> = {
@@ -71,21 +83,29 @@ export const NAV: Record<Portal, NavEntry[]> = {
     settings,
   ],
   admin: [
-    dashboard,
-    n('users', 'Users & Roles', 'portal.nav.users', Users),
-    n('students', 'Students', 'portal.nav.adminStudents', GraduationCap),
-    n('tutors', 'Tutors', 'portal.nav.tutors', UserCheck),
-    n('courses', 'Course Management', 'portal.nav.courseManagement', Library),
-    n('enrolments', 'Enrolments', 'portal.nav.enrolments', ListChecks),
-    n('content', 'Courses & Content', 'portal.nav.content', BookOpen),
-    n('classes', 'Classes', 'portal.nav.adminClasses', Video),
+    a('dashboard', 'Dashboard', 'portal.nav.dashboard', LayoutDashboard),
+    a('users', 'Users & Roles', 'portal.nav.users', Users),
+    a('tutors', 'Tutors', 'portal.nav.tutors', UserCheck),
+    a('students', 'Students', 'portal.nav.adminStudents', GraduationCap),
+    a('parents', 'Parents', 'portal.nav.parents', HeartHandshake),
+    a('courses', 'Course Management', 'portal.nav.courseManagement', Library),
+    a('classes', 'Classes', 'portal.nav.adminClasses', Video),
+    a('assignments', 'Assignments', 'portal.nav.assignments', ClipboardList),
+    a('examinations', 'Examinations', 'portal.nav.examinations', FileText),
+    a('academic-management', 'Academic Management', 'portal.nav.academicManagement', Layers, true),
+    a('attendance', 'Attendance', 'portal.nav.attendance', CalendarCheck2, true),
+    a('enrolments', 'Enrolments', 'portal.nav.enrolments', ListChecks),
+    a('content', 'Courses & Content', 'portal.nav.content', BookOpen),
     adminLiveClasses,
-    n('performance', 'Academic Performance', 'portal.nav.performance', BarChart3),
-    n('certificates', 'Certificates', 'portal.nav.certificates', Award),
-    n('communication', 'Communication', 'portal.nav.communication', MessageSquare),
-    n('institutions', 'Institutions', 'portal.nav.institutions', Building2),
-    n('reports', 'Reports & Analytics', 'portal.nav.adminReports', Activity),
-    n('settings', 'System Settings', 'portal.nav.systemSettings', Settings),
+    a('performance', 'Academic Performance', 'portal.nav.performance', BarChart3),
+    a('certificates', 'Certificates', 'portal.nav.certificates', Award),
+    a('communication', 'Communication', 'portal.nav.communication', MessageSquare),
+    a('communications', 'Communication Center', 'portal.nav.notifications', Bell),
+    a('institutions', 'Institutions', 'portal.nav.institutions', Building2),
+    a('reports', 'Reports & Analytics', 'portal.nav.adminReports', Activity),
+    a('academic-reports', 'Academic Reports', 'portal.nav.reports', BarChart3),
+    a('support', 'Support', 'portal.nav.support', LifeBuoy, true),
+    a('settings', 'System Settings', 'portal.nav.systemSettings', Settings),
   ],
 };
 

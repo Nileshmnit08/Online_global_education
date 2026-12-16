@@ -3,12 +3,14 @@
 import { Award, BookOpen, CheckCircle2, ClipboardCheck, ClipboardList, FilePen, GraduationCap, ListChecks, UserCheck } from 'lucide-react';
 import Link from 'next/link';
 import { AcademicActivity } from '@/components/admin-academic/records';
+import { SuperAdminDashboard } from '@/components/admin-dashboard/SuperAdminDashboard';
 import { ClassStatCards } from '@/components/classes/dashboard';
 import { StatusBadge } from '@/components/admin-courses/shared';
 import { figure, useApi } from '@/components/query';
 import { Card, CardLink, ComingSoon, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
 import { useCourseSummary } from '@/hooks/courseAdmin';
 import { OVERSIGHT, type Summary } from '@/lib/oversight';
+import { useSession } from '@/lib/session';
 
 function Queue({ label, href, path, pick }: { label: string; href: string; path: string; pick: (data: never) => unknown[] }) {
   const q = useApi<never>(path);
@@ -23,6 +25,14 @@ function Queue({ label, href, path, pick }: { label: string; href: string; path:
 }
 
 export default function AdminDashboard() {
+  const { user } = useSession();
+  if (user?.roles.includes('SUPER_ADMIN')) {
+    return <SuperAdminDashboard />;
+  }
+  return <OperationalAdminDashboard />;
+}
+
+function OperationalAdminDashboard() {
   const summary = useCourseSummary();
   const academic = useApi<Summary>(`${OVERSIGHT}/summary`);
   const health = useApi<{ database: { connected: boolean } }>('/health');

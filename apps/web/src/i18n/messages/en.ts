@@ -662,6 +662,10 @@ export const en = {
       communication: 'Communication',
       institutions: 'Institutions',
       adminReports: 'Reports & Analytics',
+      parents: 'Parents',
+      academicManagement: 'Academic Management',
+      attendance: 'Attendance',
+      support: 'Support',
       systemSettings: 'System Settings',
     },
     studentDashboard: {

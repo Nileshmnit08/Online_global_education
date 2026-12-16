@@ -12,10 +12,24 @@ export interface AccountRow {
   lastLoginAt: string | null;
 }
 
+export interface AccountSummary {
+  totalUsers: number;
+  activeUsers: number;
+  pendingUsers: number;
+  suspendedUsers: number;
+}
+
 export interface Account extends AccountRow {
   activeSessions: number;
   invitationPending: boolean;
   linkExpiresAt: string | null;
+  emailVerifiedAt?: string | null;
+  mobileVerifiedAt?: string | null;
+  relatedSummary?: {
+    activeEnrolments: number;
+    tutorVerificationStatus: string | null;
+    linkedStudents: number;
+  };
 }
 
 export interface AccountEvent {
@@ -34,12 +48,15 @@ export const GROUPS = [
   ['administrators', 'Administrators'],
   ['tutors', 'Tutors'],
   ['students', 'Students'],
+  ['parents', 'Parents'],
   ['pending', 'Pending invitations'],
   ['deactivated', 'Deactivated'],
 ] as const;
 
 export const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: 'Super Admin',
+  OPERATIONS_ADMIN: 'Operations Admin',
+  ACADEMIC_ADMIN: 'Academic Admin',
   PLATFORM_ADMIN: 'Admin',
   TUTOR: 'Tutor',
   STUDENT: 'Student',

@@ -1,10 +1,11 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../../common/decorators/auth.decorators';
 import { RequirePermissions } from '../authorization/decorators/authorization.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
-import { ChangeRoleDto, CreateAccountDto, UpdateAccountDto } from './account-admin.dto';
+import { SearchUsersQueryDto } from '../users/dto/users.dto';
+import { BulkAccountStatusDto, ChangeRoleDto, CreateAccountDto, UpdateAccountDto } from './account-admin.dto';
 import { AccountAdminService } from './account-admin.service';
 
 const SENDS_MAIL = { default: { limit: 10, ttl: 60000 } };
@@ -16,6 +17,26 @@ const SENDS_MAIL = { default: { limit: 10, ttl: 60000 } };
 @Controller('api/v1/admin/users')
 export class AccountAdminController {
   constructor(private readonly accounts: AccountAdminService) {}
+
+  @Get('summary')
+  @ApiOperation({ summary: 'User counts by account status (total, active, pending, suspended)' })
+  summary() {
+    return this.accounts.summary();
+  }
+
+  @Get('export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="users-export.csv"')
+  @ApiOperation({ summary: 'Export filtered user accounts as CSV' })
+  exportCsv(@CurrentUser() actor: AuthenticatedUser, @Query() query: SearchUsersQueryDto) {
+    return this.accounts.exportUsersCsv(actor, query);
+  }
+
+  @Post('bulk-status')
+  @ApiOperation({ summary: 'Bulk activate or suspend selected user accounts atomically' })
+  bulkStatus(@CurrentUser() actor: AuthenticatedUser, @Body() dto: BulkAccountStatusDto) {
+    return this.accounts.bulkUpdateStatus(actor, dto);
+  }
 
   @Get(':id')
   @ApiOperation({ summary: 'One account, with last sign-in and invitation state' })

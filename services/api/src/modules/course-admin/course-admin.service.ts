@@ -521,10 +521,35 @@ export class CourseAdminService {
 
   private async setStatus(actorId: string, courseId: string, previous: string, status: string, action: string) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.course.update({ where: { id: courseId }, data: { status } });
+      const updated = await tx.course.updateMany({ where: { id: courseId, status: previous }, data: { status } });
+      if (updated.count === 0) {
+        throw new ConflictException('Course status changed concurrently. Refresh and try again.');
+      }
       await this.audit(tx, actorId, action, courseId, { previousStatus: previous });
     });
     return this.detail(courseId);
+  }
+
+  async activity(courseId: string) {
+    const course = await this.prisma.course.findUnique({
+      where: { id: courseId },
+      select: { id: true, versions: { select: { id: true } } },
+    });
+    if (!course) throw new NotFoundException('Course not found.');
+    const entityIds = [course.id, ...course.versions.map((v) => v.id)];
+    const logs = await this.prisma.contentAuditLog.findMany({
+      where: { entityId: { in: entityIds } },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        actionType: true,
+        entityType: true,
+        actorUserId: true,
+        createdAt: true,
+      },
+    });
+    return { items: logs };
   }
 
   private async load(courseId: string): Promise<CourseRow> {

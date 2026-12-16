@@ -51,6 +51,7 @@ import { TUTOR_SERVICES_REPOSITORY } from './services/tutor-services.interfaces'
 import { TutorServicesRepository } from './services/tutor-services.repository';
 import { TutorServicesService } from './services/tutor-services.service';
 import { AdminTutorsController, TutorsController } from './tutors.controller';
+import { AdminTutorManagementService } from './admin-tutor-management.service';
 import { TutorsRepository } from './tutors.repository';
 import { TutorsService } from './tutors.service';
 
@@ -86,6 +87,7 @@ import { TutorsService } from './tutors.service';
   ],
   providers: [
     TutorsService,
+    AdminTutorManagementService,
     TutorAvailabilityService,
     TutorServicePricingService,
     TutorServicesService,

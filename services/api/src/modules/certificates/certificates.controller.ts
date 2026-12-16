@@ -69,7 +69,7 @@ export class CertificateVerificationController {
 
 @ApiTags('Admin Certificates')
 @ApiBearerAuth()
-@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN')
+@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'ACADEMIC_ADMIN')
 @Controller('api/v1/admin/certificates')
 export class AdminCertificatesController {
   constructor(private readonly service: CertificatesService) {}

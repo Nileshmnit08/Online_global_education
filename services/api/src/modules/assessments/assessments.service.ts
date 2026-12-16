@@ -34,6 +34,7 @@ export const ASSESSMENTS_REPOSITORY = 'ASSESSMENTS_REPOSITORY';
 
 const ADMIN_ROLES = new Set([
   'SUPER_ADMIN',
+  'ACADEMIC_ADMIN',
   'PLATFORM_ADMIN',
   'ACADEMIC_MANAGER',
   'CONTENT_MANAGER',
@@ -328,6 +329,9 @@ export class AssessmentsService {
       throw new ForbiddenException('You do not own this examination.');
     }
     await this.assertCourseScope(exam.courseId, actor);
+    if (exam.status === 'CANCELLED' || exam.status === 'CLOSED' || exam.status === 'RESULTS_PUBLISHED') {
+      throw new BadRequestException(`Cannot publish an examination with status ${exam.status}.`);
+    }
     const updated = await this.repo.updateExamination(examId, { status: 'PUBLISHED' });
     await this.repo.appendExamAuditLog({
       examinationId: examId,

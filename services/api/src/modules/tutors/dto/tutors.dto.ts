@@ -366,3 +366,18 @@ export class AdminTutorDecisionDto {
   @MaxLength(1000)
   additionalInformationRequested?: string;
 }
+
+export const DOCUMENT_REVIEW_DECISIONS = ['APPROVED', 'REJECTED', 'REPLACEMENT_REQUESTED'] as const;
+export type DocumentReviewDecision = (typeof DOCUMENT_REVIEW_DECISIONS)[number];
+
+export class ReviewTutorDocumentDto {
+  @ApiProperty({ enum: DOCUMENT_REVIEW_DECISIONS })
+  @IsIn(DOCUMENT_REVIEW_DECISIONS)
+  decision!: DocumentReviewDecision;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}

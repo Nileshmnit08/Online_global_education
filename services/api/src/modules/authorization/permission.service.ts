@@ -5,10 +5,25 @@ import {
   PermissionRecord,
 } from './interfaces/authorization.interfaces';
 
+const MAX_PERMISSION_CACHE_ENTRIES = 5000;
+
 @Injectable()
 export class PermissionService {
   private readonly userPermissionCache = new Map<string, { permissions: string[]; expiresAt: number }>();
   private readonly ttlMs = 60_000;
+
+  private setCache(key: string, permissions: string[]) {
+    if (this.userPermissionCache.size >= MAX_PERMISSION_CACHE_ENTRIES) {
+      const oldestKey = this.userPermissionCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        this.userPermissionCache.delete(oldestKey);
+      }
+    }
+    this.userPermissionCache.set(key, {
+      permissions,
+      expiresAt: Date.now() + this.ttlMs,
+    });
+  }
 
   constructor(
     @Inject(AUTHORIZATION_REPOSITORY)
@@ -39,10 +54,7 @@ export class PermissionService {
     );
 
     if (activeAssignments.length === 0) {
-      this.userPermissionCache.set(cacheKey, {
-        permissions: [],
-        expiresAt: Date.now() + this.ttlMs,
-      });
+      this.setCache(cacheKey, []);
       return [];
     }
 
@@ -58,10 +70,7 @@ export class PermissionService {
     }
 
     const permissions = Array.from(permSet);
-    this.userPermissionCache.set(cacheKey, {
-      permissions,
-      expiresAt: Date.now() + this.ttlMs,
-    });
+    this.setCache(cacheKey, permissions);
     return permissions;
   }
 

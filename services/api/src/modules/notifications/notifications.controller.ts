@@ -138,7 +138,7 @@ export class StudentNotificationsController {
 
 @ApiTags('Admin Announcements')
 @ApiBearerAuth()
-@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'INSTITUTION_ADMIN', 'ACADEMIC_MANAGER', 'TUTOR')
+@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'OPERATIONS_ADMIN', 'ACADEMIC_ADMIN', 'INSTITUTION_ADMIN', 'ACADEMIC_MANAGER', 'TUTOR')
 @Controller('api/v1/admin/announcements')
 export class AdminAnnouncementsController {
   constructor(

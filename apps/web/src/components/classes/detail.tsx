@@ -68,6 +68,9 @@ export function ClassDetail({ audience, id }: { audience: Audience; id: string }
         </dl>
         <div className="mt-3 flex flex-wrap gap-2">
           <JoinLink item={c} />
+          {audience === 'admin' && c.status === 'SCHEDULED' && (
+            <Link href={`/admin/classes/${c.id}/edit`} className={buttonClass('outline')}>Edit class</Link>
+          )}
           {c.status === 'SCHEDULED' && Date.parse(c.endAt) > Date.now() && (
             <a className={buttonClass('outline')} download="class.ics" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(calendarFile(c))}`}>Add to calendar</a>
           )}

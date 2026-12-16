@@ -6,7 +6,7 @@ import { AcademicOversightService } from './academic-oversight.service';
 
 @ApiTags('Admin Academic Oversight')
 @ApiBearerAuth()
-@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN')
+@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'OPERATIONS_ADMIN', 'ACADEMIC_ADMIN')
 @Controller('api/v1/admin/oversight')
 export class AcademicOversightController {
   constructor(private readonly oversight: AcademicOversightService) {}

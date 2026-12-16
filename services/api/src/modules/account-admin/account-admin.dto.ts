@@ -1,7 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsEmail, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
-export const ACCOUNT_ROLES = ['SUPER_ADMIN', 'PLATFORM_ADMIN', 'TUTOR', 'STUDENT', 'PARENT'] as const;
+export const ACCOUNT_ROLES = [
+  'SUPER_ADMIN',
+  'OPERATIONS_ADMIN',
+  'ACADEMIC_ADMIN',
+  'PLATFORM_ADMIN',
+  'TUTOR',
+  'STUDENT',
+  'PARENT',
+] as const;
 export type AccountRole = (typeof ACCOUNT_ROLES)[number];
 
 const MOBILE = /^\+?[0-9\s\-()]{7,20}$/;
@@ -64,4 +72,24 @@ export class ChangeRoleDto {
   @ApiProperty({ enum: ACCOUNT_ROLES })
   @IsIn(ACCOUNT_ROLES)
   role!: AccountRole;
+}
+
+export class BulkAccountStatusDto {
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ArrayUnique()
+  @IsUUID('4', { each: true })
+  userIds!: string[];
+
+  @ApiProperty({ enum: ['ACTIVE', 'SUSPENDED'] })
+  @IsIn(['ACTIVE', 'SUSPENDED'])
+  status!: 'ACTIVE' | 'SUSPENDED';
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
 }

@@ -2,6 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
   UnauthorizedException,
@@ -38,12 +40,24 @@ interface RefreshJwtPayload {
   type: 'refresh';
 }
 
+interface LoginAttemptState {
+  count: number;
+  firstAttemptAt: number;
+  lockedUntil?: number;
+}
+
+const LOGIN_MAX_FAILURES = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+const MAX_TRACKED_LOGIN_KEYS = 10_000;
+
 @Injectable()
 export class IdentityService {
   private readonly accessSecret: string;
   private readonly accessTtlSeconds: number;
   private readonly refreshSecret: string;
   private readonly refreshTtlSeconds: number;
+  private readonly failedLoginAttempts = new Map<string, LoginAttemptState>();
 
   constructor(
     @Inject(IDENTITY_REPOSITORY) private readonly identityRepo: IIdentityRepository,
@@ -68,6 +82,44 @@ export class IdentityService {
 
   private hashToken(token: string): string {
     return createHash('sha256').update(token).digest('hex');
+  }
+
+  private getAttemptKey(normEmail: string | null, normMobile: string | null, raw: string): string {
+    return normEmail ?? normMobile ?? raw.trim().toLowerCase();
+  }
+
+  private assertNotLockedOut(key: string): void {
+    const entry = this.failedLoginAttempts.get(key);
+    if (!entry) return;
+    const now = Date.now();
+    if (entry.lockedUntil && entry.lockedUntil > now) {
+      throw new HttpException(
+        'Too many failed login attempts. Please try again later.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    if (now - entry.firstAttemptAt > LOGIN_WINDOW_MS) {
+      this.failedLoginAttempts.delete(key);
+    }
+  }
+
+  private recordFailedAttempt(key: string): void {
+    const now = Date.now();
+    const existing = this.failedLoginAttempts.get(key);
+    if (!existing || now - existing.firstAttemptAt > LOGIN_WINDOW_MS) {
+      if (this.failedLoginAttempts.size >= MAX_TRACKED_LOGIN_KEYS) {
+        const firstKey = this.failedLoginAttempts.keys().next().value;
+        if (firstKey !== undefined) this.failedLoginAttempts.delete(firstKey);
+      }
+      this.failedLoginAttempts.set(key, { count: 1, firstAttemptAt: now });
+      return;
+    }
+
+    const nextCount = existing.count + 1;
+    existing.count = nextCount;
+    if (nextCount >= LOGIN_MAX_FAILURES) {
+      existing.lockedUntil = now + LOGIN_LOCKOUT_MS;
+    }
   }
 
   private toUserView(user: UserWithRoles): IdentityUserView {
@@ -198,6 +250,8 @@ export class IdentityService {
   async login(dto: LoginDto, meta: RequestContextMeta): Promise<AuthResponseView> {
     const normEmail = dto.identifier.includes('@') ? normalizeEmail(dto.identifier) : null;
     const normMobile = !normEmail ? normalizeMobile(dto.identifier) : null;
+    const attemptKey = this.getAttemptKey(normEmail, normMobile, dto.identifier);
+    this.assertNotLockedOut(attemptKey);
 
     let user: UserWithRoles | null = null;
     if (normEmail) {
@@ -207,6 +261,7 @@ export class IdentityService {
     }
 
     if (!user || !user.passwordHash) {
+      this.recordFailedAttempt(attemptKey);
       await this.identityRepo.recordAuthEvent({
         userId: null,
         eventType: 'LOGIN_FAILED',
@@ -218,6 +273,7 @@ export class IdentityService {
 
     const passwordValid = await argon2.verify(user.passwordHash, dto.password);
     if (!passwordValid) {
+      this.recordFailedAttempt(attemptKey);
       await this.identityRepo.recordAuthEvent({
         userId: user.id,
         eventType: 'LOGIN_FAILED',
@@ -226,6 +282,8 @@ export class IdentityService {
       });
       throw new UnauthorizedException('Invalid credentials');
     }
+
+    this.failedLoginAttempts.delete(attemptKey);
 
     if (user.accountStatus !== 'ACTIVE') {
       await this.identityRepo.recordAuthEvent({

@@ -8,7 +8,15 @@ import { AUTHORIZATION_REPOSITORY, IAuthorizationRepository } from '../authoriza
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import { PasswordRecoveryService } from '../identity/password-recovery/password-recovery.service';
 import { IUsersRepository, USERS_REPOSITORY } from '../users/interfaces/users.interfaces';
-import { ACCOUNT_ROLES, AccountRole, CreateAccountDto, UpdateAccountDto } from './account-admin.dto';
+import { ACCOUNT_ROLES, AccountRole, BulkAccountStatusDto, CreateAccountDto, UpdateAccountDto } from './account-admin.dto';
+import { MEMBER_ROLES } from '../authorization/account-access';
+import { SearchUsersQueryDto } from '../users/dto/users.dto';
+
+function csvCell(value: string | null | undefined): string {
+  const raw = value ?? '';
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 /**
  * Administration of other people's accounts, on the platform's own users, roles and reset tokens.
@@ -61,9 +69,25 @@ export class AccountAdminService {
     }
   }
 
+  async summary() {
+    const groups = await this.prisma.user.groupBy({
+      by: ['accountStatus'],
+      where: { deletedAt: null },
+      _count: { _all: true },
+    });
+    const countOf = (status: string) => groups.find((g) => g.accountStatus === status)?._count._all ?? 0;
+    const totalUsers = groups.reduce((sum, g) => sum + g._count._all, 0);
+    return {
+      totalUsers,
+      activeUsers: countOf('ACTIVE'),
+      pendingUsers: countOf('PENDING'),
+      suspendedUsers: countOf('SUSPENDED') + countOf('LOCKED'),
+    };
+  }
+
   async detail(id: string) {
     const user = await this.load(id);
-    const [lastLogin, activeSessions, link] = await Promise.all([
+    const [lastLogin, activeSessions, link, activeEnrolments, tutorProfile, linkedStudents] = await Promise.all([
       this.prisma.authenticationEvent.findFirst({
         where: { userId: id, eventType: 'LOGIN_SUCCEEDED' },
         orderBy: { createdAt: 'desc' },
@@ -75,6 +99,15 @@ export class AccountAdminService {
         orderBy: { createdAt: 'desc' },
         select: { expiresAt: true },
       }),
+      user.roles.includes('STUDENT')
+        ? this.prisma.studentCourseEnrolment.count({ where: { studentId: id, status: 'ACTIVE' } })
+        : Promise.resolve(0),
+      user.roles.includes('TUTOR')
+        ? this.prisma.tutorProfile.findUnique({ where: { userId: id }, select: { verificationStatus: true } })
+        : Promise.resolve(null),
+      user.roles.includes('PARENT')
+        ? this.prisma.studentGuardianRelationship.count({ where: { guardianUserId: id, accessStatus: 'ACTIVE' } })
+        : Promise.resolve(0),
     ]);
     // Listed field by field: the password hash must never reach a response.
     return {
@@ -85,11 +118,18 @@ export class AccountAdminService {
       lastName: user.profile?.lastName ?? null,
       roles: user.roles,
       accountStatus: user.accountStatus,
+      emailVerifiedAt: user.emailVerifiedAt,
+      mobileVerifiedAt: user.mobileVerifiedAt,
       createdAt: user.createdAt,
       lastLoginAt: lastLogin?.createdAt ?? null,
       activeSessions,
       invitationPending: !user.passwordHash,
       linkExpiresAt: link?.expiresAt ?? null,
+      relatedSummary: {
+        activeEnrolments,
+        tutorVerificationStatus: tutorProfile?.verificationStatus ?? null,
+        linkedStudents,
+      },
     };
   }
 
@@ -218,6 +258,9 @@ export class AccountAdminService {
     if (actor.userId === id) throw new ForbiddenException('You cannot change your own role.');
     const target = await this.load(id);
     assertMayManage(actor, [...target.roles, role]);
+    if (target.roles.includes('SUPER_ADMIN') && role !== 'SUPER_ADMIN') {
+      await this.assertNotLastActiveSuperAdmin([id]);
+    }
 
     const wanted = await this.prisma.role.findFirst({ where: { code: role, isActive: true } });
     if (!wanted) throw new BadRequestException('That role is not available.');
@@ -251,5 +294,117 @@ export class AccountAdminService {
       detail: row.newValue,
       createdAt: row.createdAt,
     }));
+  }
+
+  private async assertNotLastActiveSuperAdmin(excludedUserIds: string[]) {
+    const remaining = await this.prisma.user.count({
+      where: {
+        id: { notIn: excludedUserIds },
+        deletedAt: null,
+        accountStatus: 'ACTIVE',
+        userRoles: { some: { status: 'ACTIVE', role: { code: 'SUPER_ADMIN', isActive: true } } },
+      },
+    });
+    if (remaining === 0) {
+      throw new ForbiddenException('The last active Super Admin account cannot be deactivated or downgraded.');
+    }
+  }
+
+  async bulkUpdateStatus(actor: AuthenticatedUser, dto: BulkAccountStatusDto) {
+    if (dto.userIds.includes(actor.userId)) {
+      throw new ForbiddenException('You cannot change the status of your own account.');
+    }
+
+    const targets = await this.prisma.user.findMany({
+      where: { id: { in: dto.userIds }, deletedAt: null },
+      select: {
+        id: true,
+        passwordHash: true,
+        accountStatus: true,
+        userRoles: { include: { role: true } },
+      },
+    });
+
+    if (targets.length !== dto.userIds.length) {
+      throw new NotFoundException('One or more selected users were not found.');
+    }
+
+    for (const target of targets) {
+      const roles = target.userRoles.filter((row) => isLiveRole(row)).map((row) => row.role.code);
+      assertMayManage(actor, roles);
+      if (dto.status === 'ACTIVE' && !target.passwordHash) {
+        throw new BadRequestException('Cannot activate an account with a pending invitation.');
+      }
+    }
+    if (dto.status !== 'ACTIVE') {
+      const superAdmins = targets.filter((t) =>
+        t.userRoles.some((row) => isLiveRole(row) && row.role.code === 'SUPER_ADMIN'),
+      );
+      if (superAdmins.length > 0) {
+        await this.assertNotLastActiveSuperAdmin(superAdmins.map((s) => s.id));
+      }
+    }
+
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.updateMany({
+        where: { id: { in: dto.userIds }, deletedAt: null },
+        data: { accountStatus: dto.status },
+      });
+      if (dto.status === 'SUSPENDED') {
+        await tx.userSession.updateMany({
+          where: { userId: { in: dto.userIds }, revokedAt: null },
+          data: { revokedAt: now },
+        });
+      }
+    });
+
+    await this.authzRepo.recordAuditLog({
+      actorUserId: actor.userId,
+      targetUserId: null,
+      action: 'BULK_ACCOUNT_STATUS_UPDATED',
+      resourceType: 'USER',
+      resourceId: null,
+      oldValue: null,
+      newValue: {
+        count: dto.userIds.length,
+        userIds: dto.userIds,
+        accountStatus: dto.status,
+        reason: dto.reason ?? null,
+      },
+    });
+
+    return { updatedCount: dto.userIds.length, status: dto.status };
+  }
+
+  async exportUsersCsv(actor: AuthenticatedUser, query: SearchUsersQueryDto): Promise<string> {
+    const rows = await this.usersRepo.searchUsers({
+      ...query,
+      limit: Math.min(query.limit ?? 500, 1000),
+      offset: query.offset ?? 0,
+    });
+    const isSuperAdmin = actor.roles.includes('SUPER_ADMIN');
+    const filtered = isSuperAdmin
+      ? rows
+      : rows.filter((r) => r.roles.every((role) => MEMBER_ROLES.includes(role)));
+
+    const header = ['ID', 'Name', 'Email', 'Mobile', 'Roles', 'Status', 'Registered', 'Last Sign-in']
+      .map(csvCell)
+      .join(',');
+    const lines = filtered.map((u) =>
+      [
+        u.id,
+        [u.firstName, u.lastName].filter(Boolean).join(' ') || 'Unnamed',
+        u.email ?? '',
+        u.mobileNumber ?? '',
+        u.roles.join('; '),
+        u.accountStatus,
+        u.createdAt instanceof Date ? u.createdAt.toISOString() : String(u.createdAt),
+        u.lastLoginAt ? (u.lastLoginAt instanceof Date ? u.lastLoginAt.toISOString() : String(u.lastLoginAt)) : '',
+      ]
+        .map(csvCell)
+        .join(','),
+    );
+    return [header, ...lines].join('\r\n');
   }
 }

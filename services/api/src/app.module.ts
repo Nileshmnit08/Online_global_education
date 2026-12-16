@@ -32,6 +32,14 @@ import { LearningContentModule } from './modules/learning-content/learning-conte
 import { LearningDeliveryModule } from './modules/learning-delivery/learning-delivery.module';
 import { UsersModule } from './modules/users/users.module';
 import { AccountAdminModule } from './modules/account-admin/account-admin.module';
+import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.module';
+import { AdminParentsModule } from './modules/admin-parents/admin-parents.module';
+import { AdminStudentsModule } from './modules/admin-students/admin-students.module';
+import { AdminAssignmentsModule } from './modules/admin-assignments/admin-assignments.module';
+import { AdminExaminationsModule } from './modules/admin-examinations/admin-examinations.module';
+import { AdminAcademicReportsModule } from './modules/admin-academic-reports/admin-academic-reports.module';
+import { AdminCommunicationsModule } from './modules/admin-communications/admin-communications.module';
+import { AdminSettingsModule } from './modules/admin-settings/admin-settings.module';
 
 @Module({
   imports: [
@@ -50,6 +58,14 @@ import { AccountAdminModule } from './modules/account-admin/account-admin.module
     AuthorizationModule,
     UsersModule,
     AccountAdminModule,
+    AdminDashboardModule,
+    AdminParentsModule,
+    AdminStudentsModule,
+    AdminAssignmentsModule,
+    AdminExaminationsModule,
+    AdminAcademicReportsModule,
+    AdminCommunicationsModule,
+    AdminSettingsModule,
     AcademicModule,
     EnrolmentModule,
     StudentsModule,

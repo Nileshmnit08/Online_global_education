@@ -64,6 +64,21 @@ export default function AdminSection() {
   const { token } = useSession();
   const sections: Record<string, () => ReactNode> = {
     users: () => <Suspense><Users token={token} /></Suspense>,
+    'academic-management': () => (
+      <ComingSoon title="Academic management console is not implemented yet">
+        Unified academic structure, curriculum governance, and term management will be connected here. Existing course, enrolment, and performance tools remain available from the sidebar.
+      </ComingSoon>
+    ),
+    attendance: () => (
+      <ComingSoon title="Attendance management is not implemented yet">
+        Platform-wide class attendance tracking and reporting will be available here once the attendance module is built.
+      </ComingSoon>
+    ),
+    support: () => (
+      <ComingSoon title="Support desk is not implemented yet">
+        Administrative support tickets, escalations, and helpdesk workflows will be implemented in a future sprint.
+      </ComingSoon>
+    ),
     content: () => <AdminLearningContentConsole authToken={token} />,
     institutions: () => <Unavailable title="Institutions are not connected yet">The API has no endpoint that lists or manages institutions.</Unavailable>,
     reports: () => <Reports token={token} />,

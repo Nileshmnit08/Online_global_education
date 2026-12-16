@@ -1,12 +1,13 @@
 'use client';
 
-import { Bell, ChevronDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, X } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useT } from '@/i18n/client';
 import type { MessageKey } from '@/i18n/translate';
 import { canAccess, homeFor, portalsFor, type Portal } from '@/lib/access';
+import { hasAdminPermission, primaryAdminRoleLabel, requiredPermissionForPath } from '@/lib/admin-rbac';
 import { NAV } from '@/lib/nav';
 import { UNREAD_COUNT_PATH } from '@/hooks/account';
 import { useSession } from '@/lib/session';
@@ -43,15 +44,33 @@ function NotificationBell({ portal }: { portal: Portal }) {
   const t = useT();
   const unread = useApi<{ unreadCount: number }>(UNREAD_COUNT_PATH);
   const count = unread.data?.unreadCount ?? 0;
+  const href = portal === 'admin' ? '/admin/communication' : `/${portal}/notifications`;
   return (
     <Link
-      href={`/${portal}/notifications`}
+      href={href}
       aria-label={count ? t('portal.notificationsUnread', { count }) : t('portal.notifications')}
       className="relative flex size-11 items-center justify-center rounded-lg hover:bg-slate-100"
     >
       <Bell className="size-5" aria-hidden />
       {count > 0 && <span className="absolute end-1 top-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{count > 99 ? '99+' : count}</span>}
     </Link>
+  );
+}
+
+function AdminBreadcrumbs({ pathname, currentLabel }: { pathname: string; currentLabel: string }) {
+  const segments = pathname.split('/').filter(Boolean).slice(1);
+  return (
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500">
+      <Link href="/admin/dashboard" className="font-medium hover:text-slate-800 hover:underline">
+        Admin
+      </Link>
+      {segments.length > 0 && (
+        <>
+          <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+          <span className="truncate font-semibold text-slate-700">{currentLabel}</span>
+        </>
+      )}
+    </nav>
   );
 }
 
@@ -63,17 +82,39 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
   const [drawer, setDrawer] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [menu, setMenu] = useState(false);
+  const accessProfile = useApi<{ permissions: string[] }>(portal === 'admin' ? '/authorization/me' : null);
 
   useEffect(() => {
     setDrawer(false);
     setMenu(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!drawer && !menu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDrawer(false);
+        setMenu(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawer, menu]);
+
   // Lesson and submission pages live outside their sidebar entry's path but belong to it.
   const section = pathname.replace(/^\/student\/learning\//, '/student/courses/').replace(/^\/student\/submissions/, '/student/assignments').replace(/^\/tutor\/settings/, '/tutor/profile').replace(/^\/tutor\/(submissions|evaluations)/, '/tutor/assignments').replace(/^\/tutor\/availability/, '/tutor/classes').replace(/^\/tutor\/performance/, '/tutor/progress');
-  const current = NAV[portal].find((e) => section.startsWith(`/${portal}/${e.slug}`));
+  const visibleNav = portal === 'admin'
+    ? NAV.admin.filter((entry) => hasAdminPermission(user!.roles, entry.permission, accessProfile.data?.permissions))
+    : NAV[portal];
+  const current = visibleNav.find((e) => section.startsWith(`/${portal}/${e.slug}`)) ?? NAV[portal].find((e) => section.startsWith(`/${portal}/${e.slug}`));
   const others = portalsFor(user!.roles).filter((p) => p !== portal);
   const portalName = t(PORTAL_KEY[portal]);
+  const roleDisplay = portal === 'admin' ? primaryAdminRoleLabel(user!.roles) : portalName;
+  const routePermitted = portal !== 'admin' || hasAdminPermission(
+    user!.roles,
+    requiredPermissionForPath(pathname),
+    accessProfile.data?.permissions,
+  );
 
   // While an examination is running the page gets the whole screen: no menu, header or links away.
   const focused = /^\/student\/examinations\/[^/]+\/attempt$/.test(pathname);
@@ -84,7 +125,7 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
       <div className={cx('px-1 py-2', mini && 'flex justify-center [&_span]:hidden')}><Brand light href={portal === 'tutor' ? '/tutor/dashboard' : '/'} /></div>
       {!mini && <div className="rounded-lg bg-(--accent) px-3 py-2 text-sm font-bold text-white">{portalName} {t('portal.titleSuffix')}</div>}
       <nav aria-label={`${portalName} ${t('nav.main')}`} className="space-y-1">
-        {NAV[portal].map(({ slug, labelKey, icon: Icon, soon, preview }) => {
+        {visibleNav.map(({ slug, labelKey, icon: Icon, soon, preview }) => {
           const active = current?.slug === slug;
           const label = t(labelKey);
           if (soon) return (
@@ -133,13 +174,13 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
             {current && current.slug !== 'dashboard' ? t(current.labelKey) : t('portal.dashboardTitle', { portal: portalName })}
           </h1>
           <LanguageSelect className="w-36 sm:w-44" />
-          {(portal === 'student' || portal === 'tutor') && <NotificationBell portal={portal} />}
+          {(portal === 'student' || portal === 'tutor' || portal === 'admin') && <NotificationBell portal={portal} />}
           <div className="relative">
             <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label={t('portal.accountMenu')} className="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-slate-100">
               <span className="flex size-9 items-center justify-center rounded-full bg-(--accent) text-sm font-bold text-white">{(name[0] ?? '?').toUpperCase()}</span>
               <span className="hidden max-w-40 text-start sm:block">
                 <span className="block truncate text-sm font-semibold">{name}</span>
-                <span className="block text-xs text-slate-500">{portalName}</span>
+                <span className="block text-xs text-slate-500">{roleDisplay}</span>
               </span>
               <ChevronDown className="size-4" aria-hidden />
             </button>
@@ -152,7 +193,22 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
             )}
           </div>
         </header>
-        <main className="min-w-0 flex-1 space-y-4 p-3 sm:p-5">{children}</main>
+        <main className="min-w-0 flex-1 space-y-4 p-3 sm:p-5">
+          {portal === 'admin' && (
+            <AdminBreadcrumbs
+              pathname={pathname}
+              currentLabel={current ? t(current.labelKey) : 'Dashboard'}
+            />
+          )}
+          {routePermitted ? children : (
+            <div className="space-y-3">
+              <ErrorState message="Access denied. Your administrator role does not have permission to view this section." />
+              <Link href="/admin/dashboard" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold hover:bg-slate-50">
+                Return to Admin Dashboard
+              </Link>
+            </div>
+          )}
+        </main>
       </div>
     </div>
   );

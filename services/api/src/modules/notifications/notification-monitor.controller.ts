@@ -43,7 +43,7 @@ export class NotificationJobController {
 
 @ApiTags('Admin Notifications')
 @ApiBearerAuth()
-@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN')
+@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'OPERATIONS_ADMIN')
 @Controller('api/v1/admin/notifications')
 export class AdminNotificationsController {
   constructor(private readonly monitor: NotificationMonitorService) {}

@@ -74,6 +74,7 @@ export function MyClasses({ audience, initial, nav }: { audience: Audience; init
                 <Button key={v} variant={view === v ? 'accent' : 'outline'} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'list' ? 'List' : 'Calendar'}</Button>
               ))}
             </div>
+            {audience === 'admin' && <Link href="/admin/classes/new" className={buttonClass('accent')}>Schedule class</Link>}
           </div>
           {view === 'list' && (
             <div role="group" aria-label="Class lists" className="flex flex-wrap gap-2">

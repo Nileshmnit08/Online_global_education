@@ -14,7 +14,7 @@ import {
 
 @ApiTags('Admin Course Management')
 @ApiBearerAuth()
-@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN')
+@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'ACADEMIC_ADMIN')
 @Controller('api/v1/admin/courses')
 export class CourseAdminController {
   constructor(private readonly service: CourseAdminService) {}
@@ -63,6 +63,12 @@ export class CourseAdminController {
   @ApiOperation({ summary: 'Enrolment records for a course' })
   enrolments(@Param('courseId', ParseUUIDPipe) courseId: string, @Query() query: CourseEnrolmentsQueryDto) {
     return this.service.enrolments(courseId, query);
+  }
+
+  @Get(':courseId/activity')
+  @ApiOperation({ summary: 'Audit activity history for a course and its versions' })
+  activity(@Param('courseId', ParseUUIDPipe) courseId: string) {
+    return this.service.activity(courseId);
   }
 
   @Post()

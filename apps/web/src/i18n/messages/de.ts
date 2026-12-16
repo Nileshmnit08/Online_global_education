@@ -663,6 +663,10 @@ export const de: Translation = {
       communication: 'Kommunikation',
       institutions: 'Institutionen',
       adminReports: 'Berichte & Analyse',
+      parents: 'Eltern',
+      academicManagement: 'Akademische Verwaltung',
+      attendance: 'Anwesenheit',
+      support: 'Support',
       systemSettings: 'Systemeinstellungen',
     },
     studentDashboard: {

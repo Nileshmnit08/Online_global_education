@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { assignableRoles, deliveryMessage, fullName, mayManage, roleLabel } from '@/lib/accounts';
+import { assignableRoles, deliveryMessage, fullName, GROUPS, mayManage, roleLabel } from '@/lib/accounts';
 
 describe('admin account rules', () => {
   it('offers administrator roles to a super administrator only', () => {
-    expect(assignableRoles(['SUPER_ADMIN'])).toEqual(expect.arrayContaining(['SUPER_ADMIN', 'PLATFORM_ADMIN']));
+    expect(assignableRoles(['SUPER_ADMIN'])).toEqual(
+      expect.arrayContaining(['SUPER_ADMIN', 'OPERATIONS_ADMIN', 'ACADEMIC_ADMIN', 'PLATFORM_ADMIN']),
+    );
     expect(assignableRoles(['PLATFORM_ADMIN']).sort()).toEqual(['PARENT', 'STUDENT', 'TUTOR']);
+    expect(assignableRoles(['OPERATIONS_ADMIN']).sort()).toEqual(['PARENT', 'STUDENT', 'TUTOR']);
+  });
+
+  it('includes Parents group in user management filters', () => {
+    expect(GROUPS.some(([id]) => id === 'parents')).toBe(true);
   });
 
   it('lets other administrators manage only students, parents and tutors', () => {

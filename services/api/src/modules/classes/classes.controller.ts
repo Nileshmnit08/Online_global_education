@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
-import { CancelClassDto, ClassListQueryDto, CreateClassDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto, TimeZoneQueryDto } from './classes.dto';
+import { CancelClassDto, ClassListQueryDto, CreateClassDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto, TimeZoneQueryDto, UpdateClassDto } from './classes.dto';
 import { ClassesService } from './classes.service';
 
 const WRITES = { default: { limit: 30, ttl: 60000 } };
@@ -49,6 +49,18 @@ export class StudentClassesController {
   @ApiOperation({ summary: 'Book an available slot' })
   async book(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateClassDto) {
     return this.classes.create(await this.scope(user), dto);
+  }
+
+  @Post()
+  @Throttle(WRITES)
+  async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateClassDto) {
+    return this.classes.create(await this.scope(user), dto);
+  }
+
+  @Put(':id')
+  @Throttle(WRITES)
+  async update(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateClassDto) {
+    return this.classes.update(await this.scope(user), id, dto);
   }
 
   @Get(':id')
@@ -151,7 +163,7 @@ export class TutorClassesController {
 
 @ApiTags('Admin Classes')
 @ApiBearerAuth()
-@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN')
+@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'OPERATIONS_ADMIN', 'ACADEMIC_ADMIN')
 @Controller('api/v1/admin/classes')
 export class AdminClassesController {
   constructor(private readonly classes: ClassesService) {}
@@ -171,6 +183,18 @@ export class AdminClassesController {
   @Get('summary')
   async summary(@CurrentUser() user: AuthenticatedUser, @Query() query: TimeZoneQueryDto) {
     return this.classes.summary(await this.scope(user), query.timezone);
+  }
+
+  @Post()
+  @Throttle(WRITES)
+  async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateClassDto) {
+    return this.classes.create(await this.scope(user), dto);
+  }
+
+  @Put(':id')
+  @Throttle(WRITES)
+  async update(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateClassDto) {
+    return this.classes.update(await this.scope(user), id, dto);
   }
 
   @Get(':id')

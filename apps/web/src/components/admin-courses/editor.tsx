@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { useAdminCourse, useCourseChange, useCourseOptions } from '@/hooks/courseAdmin';
 import { formOf, lessonText, type AdminCourse, type CourseOptions } from '@/lib/courseAdmin';
 import { words } from '@/lib/discovery';
-import { Button, buttonClass, Card, EmptyState, ErrorState, LoadingState } from '../ui';
+import { Button, buttonClass, Card, cx, EmptyState, ErrorState, LoadingState, Table } from '../ui';
+import { Query, useApi } from '../query';
 import { CurriculumEditor } from './curriculum';
 import { EnrolmentRecords } from './enrolments';
 import { CourseFields } from './form';
@@ -90,24 +91,113 @@ function Publication({ course }: { course: AdminCourse }) {
   );
 }
 
+const COURSE_TABS = [
+  ['overview', 'Overview'],
+  ['curriculum', 'Curriculum'],
+  ['tutors', 'Assigned Tutors'],
+  ['students', 'Enrolled Students'],
+  ['settings', 'Enrollment Settings'],
+  ['activity', 'Activity History'],
+] as const;
+
+type CourseTab = (typeof COURSE_TABS)[number][0];
+
+function CourseActivity({ courseId }: { courseId: string }) {
+  const activity = useApi<{ items: Array<{ id: string; actionType: string; entityType: string; actorUserId: string; createdAt: string }> }>(
+    `/admin/courses/${courseId}/activity`,
+  );
+  return (
+    <Card title="Course Activity History">
+      <Query query={activity}>
+        {(data) =>
+          data.items.length ? (
+            <Table
+              head={['When', 'Action', 'Entity', 'Actor ID']}
+              rows={data.items.map((a) => [
+                new Date(a.createdAt).toLocaleString(),
+                words(a.actionType),
+                words(a.entityType),
+                a.actorUserId.slice(0, 8),
+              ])}
+            />
+          ) : (
+            <EmptyState title="No course activity recorded yet" />
+          )
+        }
+      </Query>
+    </Card>
+  );
+}
+
 function Editor({ course, options }: { course: AdminCourse; options: CourseOptions }) {
   const change = useCourseChange();
   const [saved, setSaved] = useState(false);
+  const [tab, setTab] = useState<CourseTab>('overview');
   const readOnly = course.status !== 'DRAFT';
 
   return (
     <>
       <Publication course={course} />
-      <Card title="Course details">
-        {readOnly && <p className="mb-3 text-sm text-slate-600">{words(course.status)} courses are read-only. {course.status === 'PUBLISHED' ? 'Unpublish' : 'Restore'} the course to edit these details.</p>}
-        {/* Remounted when the saved values change, so the form never shows stale text. */}
-        <CourseFields key={JSON.stringify(formOf(course))} initial={formOf(course)} options={options} courseId={course.id} currentTutor={course.tutors[0]} readOnly={readOnly}
-          submitLabel="Save draft" busy={change.isPending} error={change.error}
-          onSave={(body) => { setSaved(false); change.mutate({ path: `/admin/courses/${course.id}`, method: 'PUT', body }, { onSuccess: () => setSaved(true) }); }} />
-        {saved && <p role="status" className="mt-2 text-sm font-semibold text-green-700">Draft saved.</p>}
-      </Card>
-      <CurriculumEditor course={course} />
-      <EnrolmentRecords courseId={course.id} />
+      <div role="tablist" aria-label="Course sections" className="flex flex-wrap gap-2">
+        {COURSE_TABS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cx(
+              'min-h-10 rounded-lg px-3 text-xs font-semibold sm:text-sm',
+              tab === id ? 'bg-(--accent) text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'overview' && (
+        <Card title="Course details">
+          {readOnly && <p className="mb-3 text-sm text-slate-600">{words(course.status)} courses are read-only. {course.status === 'PUBLISHED' ? 'Unpublish' : 'Restore'} the course to edit these details.</p>}
+          {/* Remounted when the saved values change, so the form never shows stale text. */}
+          <CourseFields key={JSON.stringify(formOf(course))} initial={formOf(course)} options={options} courseId={course.id} currentTutor={course.tutors[0]} readOnly={readOnly}
+            submitLabel="Save draft" busy={change.isPending} error={change.error}
+            onSave={(body) => { setSaved(false); change.mutate({ path: `/admin/courses/${course.id}`, method: 'PUT', body }, { onSuccess: () => setSaved(true) }); }} />
+          {saved && <p role="status" className="mt-2 text-sm font-semibold text-green-700">Draft saved.</p>}
+        </Card>
+      )}
+
+      {tab === 'curriculum' && <CurriculumEditor course={course} />}
+
+      {tab === 'tutors' && (
+        <Card title="Assigned Tutors">
+          {course.tutors.length ? (
+            <Table
+              head={['Tutor', 'User ID']}
+              rows={course.tutors.map((t) => [t.name, t.id])}
+            />
+          ) : (
+            <EmptyState title="No tutors assigned directly to this course" />
+          )}
+        </Card>
+      )}
+
+      {tab === 'students' && <EnrolmentRecords courseId={course.id} />}
+
+      {tab === 'settings' && (
+        <Card title="Enrollment Settings">
+          <dl className="grid gap-3 text-sm sm:grid-cols-3">
+            <div><dt className="text-xs uppercase text-slate-500">Publication Status</dt><dd className="font-semibold">{words(course.status)}</dd></div>
+            <div><dt className="text-xs uppercase text-slate-500">Enrolled Learners</dt><dd className="font-semibold">{course.enrolled}</dd></div>
+            <div><dt className="text-xs uppercase text-slate-500">Curriculum Modules</dt><dd className="font-semibold">{course.modules.length}</dd></div>
+          </dl>
+          <p className="mt-3 text-xs text-slate-500">
+            Student enrollment eligibility requires the course to be Published. Archiving preserves all historical enrollments and progress.
+          </p>
+        </Card>
+      )}
+
+      {tab === 'activity' && <CourseActivity courseId={course.id} />}
     </>
   );
 }

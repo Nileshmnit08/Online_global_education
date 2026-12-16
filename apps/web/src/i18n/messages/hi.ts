@@ -663,6 +663,10 @@ export const hi: Translation = {
       communication: 'संचार',
       institutions: 'संस्थान',
       adminReports: 'रिपोर्ट और विश्लेषण',
+      parents: 'अभिभावक',
+      academicManagement: 'शैक्षणिक प्रबंधन',
+      attendance: 'उपस्थिति',
+      support: 'सहायता',
       systemSettings: 'सिस्टम सेटिंग्स',
     },
     studentDashboard: {

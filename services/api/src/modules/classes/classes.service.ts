@@ -8,7 +8,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { publishClassEvent } from './class-notices';
 import { classEligibility, ENROLLED } from './eligibility';
 import { TutorAvailabilityService } from '../tutors/availability/tutor-availability.service';
-import { CancelClassDto, ClassListQueryDto, CreateClassDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto } from './classes.dto';
+import { CancelClassDto, ClassListQueryDto, CreateClassDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto, UpdateClassDto } from './classes.dto';
 import { hasClassTables, tabWhere } from './tabs';
 import { addDays, DAY, DEFAULT_DURATIONS, freeStarts, localDate, MINUTE, SlotLimits, Span, startOfDay } from './slots';
 
@@ -112,9 +112,11 @@ export class ClassesService {
     const count = (extra: Prisma.LiveClassWhereInput) => this.prisma.liveClass.count({ where: { AND: [mine, extra] } });
     // Two counts and one grouping instead of seven counts: the tabs are made of the status groups, and a scheduled
     // class is either still ahead ("upcoming") or ended without being confirmed ("review"); end time is never null.
-    const [today, upcoming, byStatus, next, recent] = await Promise.all([
+    const [today, upcoming, live, totalParticipants, byStatus, next, recent] = await Promise.all([
       count(tabWhere('today', zone, now)),
       count(tabWhere('upcoming', zone, now)),
+      count({ status: 'SCHEDULED', startAt: { lte: now }, endAt: { gte: now } }),
+      this.prisma.liveClassParticipant.count({ where: { liveClass: mine } }),
       this.prisma.liveClass.groupBy({ by: ['status'], where: mine, _count: { _all: true } }),
       this.prisma.liveClass.findMany({ where: { AND: [mine, { status: 'SCHEDULED', endAt: { gt: now } }] }, include: withPeople, orderBy: { startAt: 'asc' }, take: 1 }),
       this.prisma.liveClass.findMany({ where: { AND: [mine, { status: 'COMPLETED' }] }, include: withPeople, orderBy: { startAt: 'desc' }, take: 3 }),
@@ -123,7 +125,7 @@ export class ClassesService {
     const scheduled = inStatus('SCHEDULED');
     const total = byStatus.reduce((sum, r) => sum + r._count._all, 0);
     return {
-      today, upcoming, completed: inStatus('COMPLETED'), cancelled: inStatus('CANCELLED'), review: scheduled - upcoming, scheduled, total,
+      today, upcoming, live, totalParticipants, completed: inStatus('COMPLETED'), cancelled: inStatus('CANCELLED'), review: scheduled - upcoming, scheduled, total,
       next: next.length ? (await this.present(scope, next))[0] : null,
       recentCompleted: await this.present(scope, recent),
     };
@@ -397,6 +399,31 @@ export class ClassesService {
 
     await publishClassEvent(this.prisma, this.notifications, eventId);
     return this.detail(scope, row.id);
+  }
+
+  async update(scope: Scope, id: string, dto: UpdateClassDto) {
+    const row = await this.find(scope, id);
+    if (row.status !== 'SCHEDULED') {
+      throw new ConflictException(`Cannot edit a ${row.status.toLowerCase()} class.`);
+    }
+    const meetingUrl = dto.meetingUrl !== undefined ? this.meetingUrl(dto.meetingUrl) : undefined;
+    await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.liveClass.updateMany({
+        where: { id, status: 'SCHEDULED' },
+        data: {
+          ...(dto.title !== undefined && dto.title.trim() ? { title: dto.title.trim() } : {}),
+          ...(dto.description !== undefined ? { description: dto.description.trim() || null } : {}),
+          ...(meetingUrl !== undefined ? { meetingUrl, providerCode: meetingUrl ? 'EXTERNAL_LINK' : 'NONE' } : {}),
+        },
+      });
+      if (updated.count === 0) {
+        throw new ConflictException('Class status changed concurrently.');
+      }
+      await tx.liveClassEvent.create({
+        data: { liveClassId: id, actorUserId: scope.userId, eventType: 'UPDATED' },
+      });
+    });
+    return this.detail(scope, id);
   }
 
   async reschedule(scope: Scope, id: string, dto: RescheduleClassDto) {

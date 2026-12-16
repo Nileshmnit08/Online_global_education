@@ -1,5 +1,10 @@
 import { randomUUID } from 'crypto';
 import {
+  ADMIN_PERMISSION_CATALOGUE,
+  ADMIN_ROLE_CODES,
+  ADMIN_ROLE_DEFAULT_PERMISSIONS,
+} from '../admin-roles';
+import {
   AuthorizationAuditRecord,
   IAuthorizationRepository,
   PermissionRecord,
@@ -18,6 +23,8 @@ export class InMemoryAuthorizationRepository implements IAuthorizationRepository
   constructor() {
     const seedRoles: Array<[string, string, RoleScopeType, boolean]> = [
       ['SUPER_ADMIN', 'Super Administrator', 'PLATFORM', true],
+      ['OPERATIONS_ADMIN', 'Operations Administrator', 'PLATFORM', true],
+      ['ACADEMIC_ADMIN', 'Academic Administrator', 'PLATFORM', true],
       ['PLATFORM_ADMIN', 'Platform Administrator', 'PLATFORM', true],
       ['STUDENT', 'Student', 'PLATFORM', true],
       ['PARENT', 'Parent', 'PLATFORM', true],
@@ -39,26 +46,23 @@ export class InMemoryAuthorizationRepository implements IAuthorizationRepository
       });
     }
 
-    const seedPerms: Array<[string, string, string, string]> = [
-      ['student.view', 'student', 'view', 'students'],
-      ['student.create', 'student', 'create', 'students'],
-      ['course.view', 'course', 'view', 'courses'],
-      ['course.create', 'course', 'create', 'courses'],
-      ['payment.view', 'payment', 'view', 'payments'],
-      ['user.manage', 'user', 'manage', 'users'],
-      ['role.manage', 'role', 'manage', 'authorization'],
-      ['audit.view', 'audit', 'view', 'authorization'],
-    ];
-    for (const [permissionKey, resource, action, module] of seedPerms) {
+    for (const perm of ADMIN_PERMISSION_CATALOGUE) {
       this.permissions.push({
         id: randomUUID(),
-        permissionKey,
-        resource,
-        action,
-        module,
-        description: permissionKey,
+        permissionKey: perm.code,
+        resource: perm.resource,
+        action: perm.action,
+        module: perm.module,
+        description: perm.description,
         createdAt: new Date(),
       });
+    }
+
+    for (const roleCode of ADMIN_ROLE_CODES) {
+      const role = this.roles.find((r) => r.roleKey === roleCode);
+      if (role) {
+        this.rolePermissions.set(role.id, [...ADMIN_ROLE_DEFAULT_PERMISSIONS[roleCode]]);
+      }
     }
   }
 

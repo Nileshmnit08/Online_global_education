@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Optional,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -21,6 +22,7 @@ import {
   CreateTutorExpertiseDto,
   CreateTutorQualificationDto,
   InitTutorOnboardingDto,
+  ReviewTutorDocumentDto,
   SubmitTutorApplicationDto,
   UpdateTutorExpertiseDto,
   UpdateTutorExperienceDto,
@@ -29,6 +31,7 @@ import {
   UpdateTutorQualificationDto,
   UploadTutorDocumentDto,
 } from './dto/tutors.dto';
+import { AdminTutorManagementService } from './admin-tutor-management.service';
 import { TutorsService } from './tutors.service';
 
 @ApiTags('Tutor Onboarding & Professional Profile')
@@ -218,10 +221,19 @@ export class TutorsController {
 
 @ApiTags('Admin Tutor Verification')
 @ApiBearerAuth()
-@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'ACADEMIC_MANAGER')
+@Roles('SUPER_ADMIN', 'PLATFORM_ADMIN', 'OPERATIONS_ADMIN', 'ACADEMIC_ADMIN', 'ACADEMIC_MANAGER')
 @Controller('api/v1/admin/tutors')
 export class AdminTutorsController {
-  constructor(private readonly tutorsService: TutorsService) {}
+  constructor(
+    private readonly tutorsService: TutorsService,
+    @Optional() private readonly adminTutors?: AdminTutorManagementService,
+  ) {}
+
+  @Get('summary')
+  @ApiOperation({ summary: 'Get tutor counts by verification and account status' })
+  getSummary() {
+    return this.adminTutors!.getSummary();
+  }
 
   @Get('applications')
   @ApiOperation({ summary: 'List tutor verification applications' })
@@ -279,5 +291,42 @@ export class AdminTutorsController {
   @ApiOperation({ summary: 'Get tutor verification audit history' })
   getVerificationHistory(@Param('id', ParseUUIDPipe) id: string) {
     return this.tutorsService.getVerificationHistory(id);
+  }
+
+  @Get(':id/performance')
+  @ApiOperation({ summary: 'Get verified tutor teaching performance metrics' })
+  getPerformance(@Param('id', ParseUUIDPipe) id: string) {
+    return this.adminTutors!.getPerformance(id);
+  }
+
+  @Post(':id/reopen')
+  @ApiOperation({ summary: 'Reopen a rejected or suspended tutor application for review' })
+  reopenTutor(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AdminTutorDecisionDto,
+  ) {
+    return this.adminTutors!.reopenApplication(user.userId, id, dto);
+  }
+
+  @Post(':id/documents/:docId/review')
+  @ApiOperation({ summary: 'Approve, reject, or request replacement for a tutor verification document' })
+  reviewDocument(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('docId', ParseUUIDPipe) docId: string,
+    @Body() dto: ReviewTutorDocumentDto,
+  ) {
+    return this.adminTutors!.reviewDocument(user.userId, id, docId, dto);
+  }
+
+  @Get(':id/documents/:docId/access')
+  @ApiOperation({ summary: 'Get private signed access descriptor for a tutor document' })
+  getDocumentAccess(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('docId', ParseUUIDPipe) docId: string,
+  ) {
+    return this.adminTutors!.getDocumentAccess(user.userId, id, docId);
   }
 }
