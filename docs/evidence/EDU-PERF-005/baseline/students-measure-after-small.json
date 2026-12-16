@@ -1,0 +1,1 @@
+{"label":"after-small","db":"perf005_small","build":"api/dist","runs":5,"error":null,"wallMsP50":85,"wallMsMax":263,"statements":2,"dbMsSum":259,"maxBindParams":11,"rowsMaterialised":70,"heapGrowthMB":0,"heapPeakGrowthMB":0,"responseBytes":16312,"students":30}

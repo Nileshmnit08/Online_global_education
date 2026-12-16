@@ -1,0 +1,52 @@
+{
+ "label": "analytics-large-3000",
+ "api": "http://localhost:3000/api/v1",
+ "note": "EDU-PERF-005 baseline large tier, port 3000",
+ "samplesWarm": 3,
+ "rows": [
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/students",
+   "status": 200,
+   "bytes": 536577,
+   "coldMs": 4444,
+   "warmP50": 3530,
+   "warmP95": 3564,
+   "warmMax": 3564,
+   "queries": 19
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/course-learners",
+   "status": 200,
+   "bytes": 393540,
+   "coldMs": 103,
+   "warmP50": 85,
+   "warmP95": 87,
+   "warmMax": 87,
+   "queries": 3
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/courses/51403992-d736-455b-a8e9-4bfdeb9e2e98",
+   "status": 200,
+   "bytes": 140051,
+   "coldMs": 387,
+   "warmP50": 179,
+   "warmP95": 311,
+   "warmMax": 311,
+   "queries": 18
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/students/346b4252-a060-4964-b185-0f049747ea0a",
+   "status": 200,
+   "bytes": 1037,
+   "coldMs": 104,
+   "warmP50": 92,
+   "warmP95": 105,
+   "warmMax": 105,
+   "queries": 18
+  }
+ ]
+}

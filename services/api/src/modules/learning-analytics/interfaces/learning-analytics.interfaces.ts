@@ -113,11 +113,47 @@ export interface StudentAnalyticsSourceData {
   }>;
 }
 
+/**
+ * Everything the overview of one student is figured from, already totalled. It is what `StudentAnalyticsSourceData`
+ * reduces to, so a list of students can be built from one aggregate query instead of every source row.
+ */
+export interface StudentOverviewInputs {
+  /** Course progress records (not enrolments). */
+  enrolledCoursesCount: number;
+  totalRequiredLessons: number;
+  completedRequiredLessons: number;
+  validatedLearningMinutes: number;
+  activeLearningDays: number;
+  /** Assignments that are not CANCELLED: handed in, graded, or set for the student and past due. */
+  eligibleAssignments: number;
+  submittedAssignments: number;
+  /** Assignments with a published mark, and the sum of those marks (percentages), added as floating-point numbers. */
+  scoredAssignments: number;
+  assignmentPercentageSum: number;
+  /** Published formal-exam results, and the sum of their percentages. */
+  examCount: number;
+  examPercentageSum: number;
+}
+
+export interface StudentOverviewAggregate extends StudentOverviewInputs {
+  studentId: string;
+}
+
 export interface LearningAnalyticsRepository {
   /** With `courseIds`, only records belonging to those courses: what a tutor of them may see. */
   getStudentSourceData(studentId: string, courseIds?: string[]): Promise<StudentAnalyticsSourceData>;
-  /** The same figures for many students at once; every requested student has an entry. */
+  /**
+   * The same figures for many students at once; every requested student has an entry. Loads every source row, so it
+   * does not scale: tutor lists use `getStudentOverviewAggregates`. Kept as the reference the aggregates are tested against.
+   */
   getStudentSourceDataMany(studentIds: string[], courseIds?: string[]): Promise<Map<string, StudentAnalyticsSourceData>>;
+  /**
+   * The overview inputs of every student enrolled (ACTIVE, IN_PROGRESS or COMPLETED) on one of `courseIds`, counting
+   * only records of those courses. Totalled in the database: one row per student, however many records there are.
+   * The caller decides which courses are visible; nothing outside them is read. Rows are ordered by student id, so the order
+   * is the same on every call (the per-student path returned database scan order).
+   */
+  getStudentOverviewAggregates(courseIds: string[]): Promise<StudentOverviewAggregate[]>;
   listCourseIdsForTutor(tutorUserId: string): Promise<string[]>;
   listStudentIdsForTutor(tutorUserId: string): Promise<string[]>;
   listStudentIdsForCourse(courseId: string): Promise<string[]>;

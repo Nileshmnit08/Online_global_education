@@ -1,0 +1,1263 @@
+{
+ "label": "large",
+ "runs": 3,
+ "db": "postgresql://***@127.0.0.1:54329/perf002?connection_limit=1",
+ "dataset": {
+  "tutorCourses": 40,
+  "tutorStudents": 1000,
+  "biggestCourseLearners": 262,
+  "studentMaxEnrolments": 10
+ },
+ "endpoints": [
+  {
+   "endpoint": "GET /analytics/tutors/me/students",
+   "wallMsP50": 6806,
+   "wallMsMax": 6996,
+   "statements": 18,
+   "sqlMsTotal": 1707,
+   "ops": [
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 1.4,
+     "rows": 40,
+     "bytes": 2121
+    },
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 1.2,
+     "rows": 40,
+     "bytes": 2121
+    },
+    {
+     "model": "StudentCourseEnrolment",
+     "action": "findMany",
+     "ms": 47.3,
+     "rows": 10000,
+     "bytes": 530001
+    },
+    {
+     "model": "CourseLesson",
+     "action": "findMany",
+     "ms": 7.1,
+     "rows": 1080,
+     "bytes": 49681
+    },
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 1809.3,
+     "rows": 197000,
+     "bytes": 18715001
+    },
+    {
+     "model": "StudentCourseProgress",
+     "action": "findMany",
+     "ms": 2001.9,
+     "rows": 10000,
+     "bytes": 4185961
+    },
+    {
+     "model": "AssignmentSubmission",
+     "action": "findMany",
+     "ms": 5140.9,
+     "rows": 23186,
+     "bytes": 30731008
+    },
+    {
+     "model": "ExaminationResult",
+     "action": "findMany",
+     "ms": 5771.4,
+     "rows": 6851,
+     "bytes": 8440341
+    },
+    {
+     "model": "StudentCourseEnrolment",
+     "action": "findMany",
+     "ms": 5806.2,
+     "rows": 10000,
+     "bytes": 1030001
+    },
+    {
+     "model": "AcademicGroupMembership",
+     "action": "findMany",
+     "ms": 5805.4,
+     "rows": 0,
+     "bytes": 2
+    },
+    {
+     "model": "StudentClassAssignment",
+     "action": "findMany",
+     "ms": 5804.8,
+     "rows": 0,
+     "bytes": 2
+    },
+    {
+     "model": "StudentLessonProgress",
+     "action": "findMany",
+     "ms": 6247.1,
+     "rows": 208136,
+     "bytes": 15417621
+    },
+    {
+     "model": "Assignment",
+     "action": "findMany",
+     "ms": 12,
+     "rows": 136,
+     "bytes": 37785
+    }
+   ],
+   "responseBytes": 536490,
+   "heapGrowthKB": 201451,
+   "rowsMaterialised": 466469,
+   "bytesMaterialised": 79141646,
+   "responseItems": 1000,
+   "plans": [
+    {
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_expertise e join mine m on m.profile_id = e.tutor_id where e.course_id is not null and ($2::uuid ",
+     "execMs": 0.232,
+     "planMs": 3.264,
+     "seqScans": [
+      "tutor_profiles (rows out 1, removed 2)",
+      "tutor_subject_expertise (rows out 40, removed 1)",
+      "group_instructors (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)",
+      "group_subjects (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)"
+     ],
+     "sharedHit": 2,
+     "sharedRead": 0,
+     "topRows": 40
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_course_enrolments\".\"course_id\" IN ($1,$2,$3,$4,$5,$6,",
+     "execMs": 4.297,
+     "planMs": 0.467,
+     "seqScans": [
+      "student_course_enrolments (rows out 10000, removed 0)"
+     ],
+     "sharedHit": 282,
+     "sharedRead": 0,
+     "topRows": 10000
+    },
+    {
+     "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"course_lessons\".\"module_id\") WHERE (\"j1\".\"course_id\" IN ($1,$2,$3,$4,$5,$6,$7,$",
+     "execMs": 0.622,
+     "planMs": 1.67,
+     "seqScans": [
+      "course_lessons (rows out 1080, removed 0)",
+      "course_modules (rows out 80, removed 0)"
+     ],
+     "sharedHit": 21,
+     "sharedRead": 0,
+     "topRows": 1080
+    },
+    {
+     "sql": " select student_id::text as student_id, occurred_at from ( select student_id, occurred_at, row_number() over (partition by student_id order by occurred_at desc) as rn from student_learning_events where student_id = any($",
+     "execMs": 487.391,
+     "planMs": 2.027,
+     "seqScans": [
+      "student_learning_events (rows out 197000, removed 0)"
+     ],
+     "sharedHit": 8189,
+     "sharedRead": 4570,
+     "topRows": 197000
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_progress\".\"id\", \"public\".\"student_course_progress\".\"student_id\", \"public\".\"student_course_progress\".\"course_id\", \"public\".\"student_course_progress\".\"course_version_id\", \"public\".\"student_c",
+     "execMs": 4.765,
+     "planMs": 4.978,
+     "seqScans": [
+      "student_course_progress (rows out 10000, removed 0)"
+     ],
+     "sharedHit": 513,
+     "sharedRead": 0,
+     "topRows": 10000
+    },
+    {
+     "sql": "SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\", \"public\".\"assignment_submissions\".\"student_id\", \"public\".\"assignment_submissions\".\"attempt_number\", \"public\".\"assignment_s",
+     "execMs": 26.256,
+     "planMs": 4.506,
+     "seqScans": [
+      "assignment_submissions (rows out 23186, removed 0)",
+      "assignments (rows out 136, removed 0)"
+     ],
+     "sharedHit": 1165,
+     "sharedRead": 88,
+     "topRows": 23186
+    },
+    {
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"course_id\", \"public\".\"assignments\".\"course_version_id\", \"public\".\"assignments\".\"module_id\", \"public\".\"assignments\".\"lesson_id\", \"public\".\"assignments\".\"title\", ",
+     "execMs": 0.133,
+     "planMs": 0.46,
+     "seqScans": [
+      "assignments (rows out 126, removed 10)"
+     ],
+     "sharedHit": 4,
+     "sharedRead": 0,
+     "topRows": 126
+    },
+    {
+     "sql": "SELECT \"public\".\"assignment_evaluations\".\"id\", \"public\".\"assignment_evaluations\".\"submission_id\", \"public\".\"assignment_evaluations\".\"evaluator_id\", \"public\".\"assignment_evaluations\".\"marks_obtained\", \"public\".\"assignment",
+     "execMs": 11.592,
+     "planMs": 16.8,
+     "seqScans": [
+      "assignment_evaluations (rows out 15679, removed 0)"
+     ],
+     "sharedHit": 866,
+     "sharedRead": 0,
+     "topRows": 15679
+    },
+    {
+     "sql": "SELECT \"public\".\"examination_results\".\"id\", \"public\".\"examination_results\".\"attempt_id\", \"public\".\"examination_results\".\"student_id\", \"public\".\"examination_results\".\"total_marks\", \"public\".\"examination_results\".\"marks_ob",
+     "execMs": 12.235,
+     "planMs": 4.678,
+     "seqScans": [
+      "examination_attempts (rows out 6851, removed 0)",
+      "examinations (rows out 40, removed 0)",
+      "examination_results (rows out 6851, removed 0)"
+     ],
+     "sharedHit": 803,
+     "sharedRead": 0,
+     "topRows": 6851
+    },
+    {
+     "sql": "SELECT \"public\".\"examination_attempts\".\"id\", \"public\".\"examination_attempts\".\"examination_id\", \"public\".\"examination_attempts\".\"student_id\", \"public\".\"examination_attempts\".\"attempt_number\", \"public\".\"examination_attempt",
+     "execMs": 4.098,
+     "planMs": 6.225,
+     "seqScans": [
+      "examination_attempts (rows out 6851, removed 0)"
+     ],
+     "sharedHit": 443,
+     "sharedRead": 0,
+     "topRows": 6851
+    },
+    {
+     "sql": "SELECT \"public\".\"examinations\".\"id\", \"public\".\"examinations\".\"title\", \"public\".\"examinations\".\"description\", \"public\".\"examinations\".\"course_id\", \"public\".\"examinations\".\"subject_id\", \"public\".\"examinations\".\"duration_mi",
+     "execMs": 0.069,
+     "planMs": 0.275,
+     "seqScans": [
+      "examinations (rows out 40, removed 0)"
+     ],
+     "sharedHit": 1,
+     "sharedRead": 0,
+     "topRows": 40
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\", \"public\".\"student_course_enrolments\".\"course_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_cou",
+     "execMs": 4.082,
+     "planMs": 4.293,
+     "seqScans": [
+      "student_course_enrolments (rows out 10000, removed 0)"
+     ],
+     "sharedHit": 282,
+     "sharedRead": 0,
+     "topRows": 10000
+    },
+    {
+     "sql": "SELECT \"public\".\"academic_group_memberships\".\"id\", \"public\".\"academic_group_memberships\".\"student_id\", \"public\".\"academic_group_memberships\".\"group_id\" FROM \"public\".\"academic_group_memberships\" WHERE (\"public\".\"academic",
+     "execMs": 0.022,
+     "planMs": 1.223,
+     "seqScans": [
+      "academic_group_memberships (rows out 0, removed 0)"
+     ],
+     "sharedHit": 0,
+     "sharedRead": 0,
+     "topRows": 0
+    },
+    {
+     "sql": "SELECT \"public\".\"student_class_assignments\".\"id\", \"public\".\"student_class_assignments\".\"class_id\", \"public\".\"student_class_assignments\".\"student_enrolment_id\" FROM \"public\".\"student_class_assignments\" LEFT JOIN \"public\".",
+     "execMs": 0.058,
+     "planMs": 1.863,
+     "seqScans": [
+      "student_class_assignments (rows out 0, removed 0)",
+      "student_enrolments (rows out 0, removed 0)"
+     ],
+     "sharedHit": 0,
+     "sharedRead": 0,
+     "topRows": 0
+    },
+    {
+     "sql": "SELECT \"public\".\"student_lesson_progress\".\"id\", \"public\".\"student_lesson_progress\".\"student_id\", \"public\".\"student_lesson_progress\".\"watched_seconds\" FROM \"public\".\"student_lesson_progress\" WHERE (\"public\".\"student_lesso",
+     "execMs": 106.665,
+     "planMs": 3.834,
+     "seqScans": [
+      "student_lesson_progress (rows out 208136, removed 0)"
+     ],
+     "sharedHit": 186,
+     "sharedRead": 11033,
+     "topRows": 208136
+    },
+    {
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"status\", \"public\".\"assignments\".\"due_at\", \"public\".\"assignments\".\"course_id\" FROM \"public\".\"assignments\" WHERE (\"public\".\"assignments\".\"status\" = $1 AND \"public",
+     "execMs": 0.278,
+     "planMs": 1.481,
+     "seqScans": [
+      "assignments (rows out 136, removed 0)",
+      "assignment_targets (rows out 192, removed 0)"
+     ],
+     "sharedHit": 7,
+     "sharedRead": 0,
+     "topRows": 136
+    },
+    {
+     "sql": "SELECT \"public\".\"assignment_targets\".\"id\", \"public\".\"assignment_targets\".\"target_type\", \"public\".\"assignment_targets\".\"target_id\", \"public\".\"assignment_targets\".\"assignment_id\" FROM \"public\".\"assignment_targets\" WHERE \"p",
+     "execMs": 0.131,
+     "planMs": 0.432,
+     "seqScans": [
+      "assignment_targets (rows out 192, removed 0)"
+     ],
+     "sharedHit": 3,
+     "sharedRead": 0,
+     "topRows": 192
+    }
+   ],
+   "sqlTimings": [
+    {
+     "ms": 0,
+     "nParams": 11,
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_experti"
+    },
+    {
+     "ms": 0,
+     "nParams": 11,
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_experti"
+    },
+    {
+     "ms": 12,
+     "nParams": 44,
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\" FROM \"public\".\"student_course_"
+    },
+    {
+     "ms": 1,
+     "nParams": 41,
+     "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = "
+    },
+    {
+     "ms": 592,
+     "nParams": 2,
+     "sql": " select student_id::text as student_id, occurred_at from ( select student_id, occurred_at, row_number() over (partition by student"
+    },
+    {
+     "ms": 53,
+     "nParams": 1041,
+     "sql": "SELECT \"public\".\"student_course_progress\".\"id\", \"public\".\"student_course_progress\".\"student_id\", \"public\".\"student_course_progress"
+    },
+    {
+     "ms": 127,
+     "nParams": 1041,
+     "sql": "SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\", \"public\".\"assignment_submissions"
+    },
+    {
+     "ms": 1,
+     "nParams": 127,
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"course_id\", \"public\".\"assignments\".\"course_version_id\", \"public\".\"assi"
+    },
+    {
+     "ms": 384,
+     "nParams": 23188,
+     "sql": "SELECT \"public\".\"assignment_evaluations\".\"id\", \"public\".\"assignment_evaluations\".\"submission_id\", \"public\".\"assignment_evaluations"
+    },
+    {
+     "ms": 45,
+     "nParams": 1041,
+     "sql": "SELECT \"public\".\"examination_results\".\"id\", \"public\".\"examination_results\".\"attempt_id\", \"public\".\"examination_results\".\"student_i"
+    },
+    {
+     "ms": 84,
+     "nParams": 6852,
+     "sql": "SELECT \"public\".\"examination_attempts\".\"id\", \"public\".\"examination_attempts\".\"examination_id\", \"public\".\"examination_attempts\".\"st"
+    },
+    {
+     "ms": 0,
+     "nParams": 41,
+     "sql": "SELECT \"public\".\"examinations\".\"id\", \"public\".\"examinations\".\"title\", \"public\".\"examinations\".\"description\", \"public\".\"examination"
+    },
+    {
+     "ms": 17,
+     "nParams": 1005,
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\", \"public\".\"student_course_enro"
+    },
+    {
+     "ms": 3,
+     "nParams": 1002,
+     "sql": "SELECT \"public\".\"academic_group_memberships\".\"id\", \"public\".\"academic_group_memberships\".\"student_id\", \"public\".\"academic_group_me"
+    },
+    {
+     "ms": 5,
+     "nParams": 1002,
+     "sql": "SELECT \"public\".\"student_class_assignments\".\"id\", \"public\".\"student_class_assignments\".\"class_id\", \"public\".\"student_class_assignm"
+    },
+    {
+     "ms": 381,
+     "nParams": 2081,
+     "sql": "SELECT \"public\".\"student_lesson_progress\".\"id\", \"public\".\"student_lesson_progress\".\"student_id\", \"public\".\"student_lesson_progress"
+    },
+    {
+     "ms": 1,
+     "nParams": 42,
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"status\", \"public\".\"assignments\".\"due_at\", \"public\".\"assignments\".\"cour"
+    },
+    {
+     "ms": 1,
+     "nParams": 137,
+     "sql": "SELECT \"public\".\"assignment_targets\".\"id\", \"public\".\"assignment_targets\".\"target_type\", \"public\".\"assignment_targets\".\"target_id\","
+    }
+   ]
+  },
+  {
+   "endpoint": "GET /analytics/tutors/me/course-learners",
+   "wallMsP50": 83,
+   "wallMsMax": 84,
+   "statements": 2,
+   "sqlMsTotal": 15,
+   "ops": [
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 1.3,
+     "rows": 40,
+     "bytes": 2121
+    },
+    {
+     "model": "StudentCourseEnrolment",
+     "action": "findMany",
+     "ms": 77.3,
+     "rows": 10000,
+     "bytes": 1030001
+    }
+   ],
+   "responseBytes": 393453,
+   "heapGrowthKB": 7777,
+   "rowsMaterialised": 10040,
+   "bytesMaterialised": 1032122,
+   "plans": [
+    {
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_expertise e join mine m on m.profile_id = e.tutor_id where e.course_id is not null and ($2::uuid ",
+     "execMs": 0.197,
+     "planMs": 0.586,
+     "seqScans": [
+      "tutor_profiles (rows out 1, removed 2)",
+      "tutor_subject_expertise (rows out 40, removed 1)",
+      "group_instructors (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)",
+      "group_subjects (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)"
+     ],
+     "sharedHit": 2,
+     "sharedRead": 0,
+     "topRows": 40
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"course_id\", \"public\".\"student_course_enrolments\".\"student_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_cou",
+     "execMs": 2.877,
+     "planMs": 0.16,
+     "seqScans": [
+      "student_course_enrolments (rows out 10000, removed 0)"
+     ],
+     "sharedHit": 282,
+     "sharedRead": 0,
+     "topRows": 10000
+    }
+   ],
+   "sqlTimings": [
+    {
+     "ms": 0,
+     "nParams": 11,
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_experti"
+    },
+    {
+     "ms": 15,
+     "nParams": 44,
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"course_id\", \"public\".\"student_course_enrol"
+    }
+   ]
+  },
+  {
+   "endpoint": "GET /analytics/tutors/me/courses/:id (262 learners)",
+   "wallMsP50": 370,
+   "wallMsMax": 384,
+   "statements": 17,
+   "sqlMsTotal": 186,
+   "ops": [
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 1.6,
+     "rows": 40,
+     "bytes": 2121
+    },
+    {
+     "model": "StudentCourseEnrolment",
+     "action": "findMany",
+     "ms": 4,
+     "rows": 262,
+     "bytes": 13887
+    },
+    {
+     "model": "CourseLesson",
+     "action": "findMany",
+     "ms": 1.7,
+     "rows": 27,
+     "bytes": 1243
+    },
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 164.3,
+     "rows": 5140,
+     "bytes": 488301
+    },
+    {
+     "model": "StudentLessonProgress",
+     "action": "findMany",
+     "ms": 191.4,
+     "rows": 5393,
+     "bytes": 399454
+    },
+    {
+     "model": "StudentCourseProgress",
+     "action": "findMany",
+     "ms": 198.8,
+     "rows": 262,
+     "bytes": 109674
+    },
+    {
+     "model": "AssignmentSubmission",
+     "action": "findMany",
+     "ms": 284.4,
+     "rows": 617,
+     "bytes": 819303
+    },
+    {
+     "model": "ExaminationResult",
+     "action": "findMany",
+     "ms": 294.8,
+     "rows": 192,
+     "bytes": 236545
+    },
+    {
+     "model": "StudentCourseEnrolment",
+     "action": "findMany",
+     "ms": 297.1,
+     "rows": 2620,
+     "bytes": 269861
+    },
+    {
+     "model": "AcademicGroupMembership",
+     "action": "findMany",
+     "ms": 296.9,
+     "rows": 0,
+     "bytes": 2
+    },
+    {
+     "model": "StudentClassAssignment",
+     "action": "findMany",
+     "ms": 296.7,
+     "rows": 0,
+     "bytes": 2
+    },
+    {
+     "model": "Assignment",
+     "action": "findMany",
+     "ms": 2.9,
+     "rows": 3,
+     "bytes": 745
+    }
+   ],
+   "responseBytes": 139964,
+   "heapGrowthKB": 24783,
+   "rowsMaterialised": 14556,
+   "bytesMaterialised": 2341138,
+   "responseItems": 262,
+   "plans": [
+    {
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_expertise e join mine m on m.profile_id = e.tutor_id where e.course_id is not null and ($2::uuid ",
+     "execMs": 0.157,
+     "planMs": 0.473,
+     "seqScans": [
+      "tutor_profiles (rows out 1, removed 2)",
+      "tutor_subject_expertise (rows out 40, removed 1)",
+      "group_instructors (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)",
+      "group_subjects (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)"
+     ],
+     "sharedHit": 2,
+     "sharedRead": 0,
+     "topRows": 40
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_course_enrolments\".\"course_id\" = $1 AND \"public\".\"stu",
+     "execMs": 1.781,
+     "planMs": 0.075,
+     "seqScans": [
+      "student_course_enrolments (rows out 262, removed 9738)"
+     ],
+     "sharedHit": 282,
+     "sharedRead": 0,
+     "topRows": 262
+    },
+    {
+     "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"course_lessons\".\"module_id\") WHERE (\"j1\".\"course_id\" IN ($1) AND (\"j1\".\"id\" IS ",
+     "execMs": 0.206,
+     "planMs": 0.207,
+     "seqScans": [
+      "course_lessons (rows out 1080, removed 0)",
+      "course_modules (rows out 2, removed 78)"
+     ],
+     "sharedHit": 21,
+     "sharedRead": 0,
+     "topRows": 27
+    },
+    {
+     "sql": " select student_id::text as student_id, occurred_at from ( select student_id, occurred_at, row_number() over (partition by student_id order by occurred_at desc) as rn from student_learning_events where student_id = any($",
+     "execMs": 222.814,
+     "planMs": 0.429,
+     "seqScans": [
+      "student_learning_events (rows out 1713, removed 63953)"
+     ],
+     "sharedHit": 4367,
+     "sharedRead": 8473,
+     "topRows": 5140
+    },
+    {
+     "sql": "SELECT \"public\".\"student_lesson_progress\".\"id\", \"public\".\"student_lesson_progress\".\"student_id\", \"public\".\"student_lesson_progress\".\"watched_seconds\" FROM \"public\".\"student_lesson_progress\" WHERE (\"public\".\"student_lesso",
+     "execMs": 20.406,
+     "planMs": 1.078,
+     "seqScans": [],
+     "sharedHit": 3661,
+     "sharedRead": 0,
+     "topRows": 5393
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_progress\".\"id\", \"public\".\"student_course_progress\".\"student_id\", \"public\".\"student_course_progress\".\"course_id\", \"public\".\"student_course_progress\".\"course_version_id\", \"public\".\"student_c",
+     "execMs": 1.8,
+     "planMs": 1.094,
+     "seqScans": [],
+     "sharedHit": 510,
+     "sharedRead": 0,
+     "topRows": 262
+    },
+    {
+     "sql": "SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\", \"public\".\"assignment_submissions\".\"student_id\", \"public\".\"assignment_submissions\".\"attempt_number\", \"public\".\"assignment_s",
+     "execMs": 5.631,
+     "planMs": 0.908,
+     "seqScans": [
+      "assignments (rows out 3, removed 133)"
+     ],
+     "sharedHit": 1301,
+     "sharedRead": 0,
+     "topRows": 617
+    },
+    {
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"course_id\", \"public\".\"assignments\".\"course_version_id\", \"public\".\"assignments\".\"module_id\", \"public\".\"assignments\".\"lesson_id\", \"public\".\"assignments\".\"title\", ",
+     "execMs": 0.062,
+     "planMs": 0.105,
+     "seqScans": [
+      "assignments (rows out 3, removed 133)"
+     ],
+     "sharedHit": 4,
+     "sharedRead": 0,
+     "topRows": 3
+    },
+    {
+     "sql": "SELECT \"public\".\"assignment_evaluations\".\"id\", \"public\".\"assignment_evaluations\".\"submission_id\", \"public\".\"assignment_evaluations\".\"evaluator_id\", \"public\".\"assignment_evaluations\".\"marks_obtained\", \"public\".\"assignment",
+     "execMs": 5.807,
+     "planMs": 0.576,
+     "seqScans": [
+      "assignment_evaluations (rows out 421, removed 15258)"
+     ],
+     "sharedHit": 866,
+     "sharedRead": 0,
+     "topRows": 421
+    },
+    {
+     "sql": "SELECT \"public\".\"examination_results\".\"id\", \"public\".\"examination_results\".\"attempt_id\", \"public\".\"examination_results\".\"student_id\", \"public\".\"examination_results\".\"total_marks\", \"public\".\"examination_results\".\"marks_ob",
+     "execMs": 0.761,
+     "planMs": 1.056,
+     "seqScans": [
+      "examinations (rows out 1, removed 39)"
+     ],
+     "sharedHit": 727,
+     "sharedRead": 0,
+     "topRows": 192
+    },
+    {
+     "sql": "SELECT \"public\".\"examination_attempts\".\"id\", \"public\".\"examination_attempts\".\"examination_id\", \"public\".\"examination_attempts\".\"student_id\", \"public\".\"examination_attempts\".\"attempt_number\", \"public\".\"examination_attempt",
+     "execMs": 0.692,
+     "planMs": 0.217,
+     "seqScans": [],
+     "sharedHit": 314,
+     "sharedRead": 0,
+     "topRows": 192
+    },
+    {
+     "sql": "SELECT \"public\".\"examinations\".\"id\", \"public\".\"examinations\".\"title\", \"public\".\"examinations\".\"description\", \"public\".\"examinations\".\"course_id\", \"public\".\"examinations\".\"subject_id\", \"public\".\"examinations\".\"duration_mi",
+     "execMs": 0.023,
+     "planMs": 0.055,
+     "seqScans": [
+      "examinations (rows out 1, removed 39)"
+     ],
+     "sharedHit": 1,
+     "sharedRead": 0,
+     "topRows": 1
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\", \"public\".\"student_course_enrolments\".\"course_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_cou",
+     "execMs": 0.809,
+     "planMs": 0.557,
+     "seqScans": [],
+     "sharedHit": 189,
+     "sharedRead": 0,
+     "topRows": 2620
+    },
+    {
+     "sql": "SELECT \"public\".\"academic_group_memberships\".\"id\", \"public\".\"academic_group_memberships\".\"student_id\", \"public\".\"academic_group_memberships\".\"group_id\" FROM \"public\".\"academic_group_memberships\" WHERE (\"public\".\"academic",
+     "execMs": 0.021,
+     "planMs": 0.209,
+     "seqScans": [
+      "academic_group_memberships (rows out 0, removed 0)"
+     ],
+     "sharedHit": 0,
+     "sharedRead": 0,
+     "topRows": 0
+    },
+    {
+     "sql": "SELECT \"public\".\"student_class_assignments\".\"id\", \"public\".\"student_class_assignments\".\"class_id\", \"public\".\"student_class_assignments\".\"student_enrolment_id\" FROM \"public\".\"student_class_assignments\" LEFT JOIN \"public\".",
+     "execMs": 0.027,
+     "planMs": 0.298,
+     "seqScans": [
+      "student_class_assignments (rows out 0, removed 0)",
+      "student_enrolments (rows out 0, removed 0)"
+     ],
+     "sharedHit": 0,
+     "sharedRead": 0,
+     "topRows": 0
+    },
+    {
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"status\", \"public\".\"assignments\".\"due_at\", \"public\".\"assignments\".\"course_id\" FROM \"public\".\"assignments\" WHERE (\"public\".\"assignments\".\"status\" = $1 AND \"public",
+     "execMs": 0.125,
+     "planMs": 0.293,
+     "seqScans": [
+      "assignments (rows out 3, removed 133)",
+      "assignment_targets (rows out 192, removed 0)"
+     ],
+     "sharedHit": 7,
+     "sharedRead": 0,
+     "topRows": 3
+    },
+    {
+     "sql": "SELECT \"public\".\"assignment_targets\".\"id\", \"public\".\"assignment_targets\".\"target_type\", \"public\".\"assignment_targets\".\"target_id\", \"public\".\"assignment_targets\".\"assignment_id\" FROM \"public\".\"assignment_targets\" WHERE \"p",
+     "execMs": 0.052,
+     "planMs": 0.076,
+     "seqScans": [
+      "assignment_targets (rows out 3, removed 189)"
+     ],
+     "sharedHit": 3,
+     "sharedRead": 0,
+     "topRows": 3
+    }
+   ],
+   "sqlTimings": [
+    {
+     "ms": 0,
+     "nParams": 11,
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_experti"
+    },
+    {
+     "ms": 2,
+     "nParams": 5,
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\" FROM \"public\".\"student_course_"
+    },
+    {
+     "ms": 0,
+     "nParams": 2,
+     "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = "
+    },
+    {
+     "ms": 128,
+     "nParams": 2,
+     "sql": " select student_id::text as student_id, occurred_at from ( select student_id, occurred_at, row_number() over (partition by student"
+    },
+    {
+     "ms": 24,
+     "nParams": 290,
+     "sql": "SELECT \"public\".\"student_lesson_progress\".\"id\", \"public\".\"student_lesson_progress\".\"student_id\", \"public\".\"student_lesson_progress"
+    },
+    {
+     "ms": 4,
+     "nParams": 264,
+     "sql": "SELECT \"public\".\"student_course_progress\".\"id\", \"public\".\"student_course_progress\".\"student_id\", \"public\".\"student_course_progress"
+    },
+    {
+     "ms": 8,
+     "nParams": 264,
+     "sql": "SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\", \"public\".\"assignment_submissions"
+    },
+    {
+     "ms": 0,
+     "nParams": 4,
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"course_id\", \"public\".\"assignments\".\"course_version_id\", \"public\".\"assi"
+    },
+    {
+     "ms": 8,
+     "nParams": 619,
+     "sql": "SELECT \"public\".\"assignment_evaluations\".\"id\", \"public\".\"assignment_evaluations\".\"submission_id\", \"public\".\"assignment_evaluations"
+    },
+    {
+     "ms": 3,
+     "nParams": 264,
+     "sql": "SELECT \"public\".\"examination_results\".\"id\", \"public\".\"examination_results\".\"attempt_id\", \"public\".\"examination_results\".\"student_i"
+    },
+    {
+     "ms": 2,
+     "nParams": 193,
+     "sql": "SELECT \"public\".\"examination_attempts\".\"id\", \"public\".\"examination_attempts\".\"examination_id\", \"public\".\"examination_attempts\".\"st"
+    },
+    {
+     "ms": 0,
+     "nParams": 2,
+     "sql": "SELECT \"public\".\"examinations\".\"id\", \"public\".\"examinations\".\"title\", \"public\".\"examinations\".\"description\", \"public\".\"examination"
+    },
+    {
+     "ms": 5,
+     "nParams": 267,
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\", \"public\".\"student_course_enro"
+    },
+    {
+     "ms": 1,
+     "nParams": 264,
+     "sql": "SELECT \"public\".\"academic_group_memberships\".\"id\", \"public\".\"academic_group_memberships\".\"student_id\", \"public\".\"academic_group_me"
+    },
+    {
+     "ms": 1,
+     "nParams": 264,
+     "sql": "SELECT \"public\".\"student_class_assignments\".\"id\", \"public\".\"student_class_assignments\".\"class_id\", \"public\".\"student_class_assignm"
+    },
+    {
+     "ms": 0,
+     "nParams": 3,
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"status\", \"public\".\"assignments\".\"due_at\", \"public\".\"assignments\".\"cour"
+    },
+    {
+     "ms": 0,
+     "nParams": 4,
+     "sql": "SELECT \"public\".\"assignment_targets\".\"id\", \"public\".\"assignment_targets\".\"target_type\", \"public\".\"assignment_targets\".\"target_id\","
+    }
+   ]
+  },
+  {
+   "endpoint": "GET /analytics/tutors/me/students/:id",
+   "wallMsP50": 104,
+   "wallMsMax": 115,
+   "statements": 17,
+   "sqlMsTotal": 21,
+   "ops": [
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 1.7,
+     "rows": 40,
+     "bytes": 2121
+    },
+    {
+     "model": "StudentCourseEnrolment",
+     "action": "findMany",
+     "ms": 57.4,
+     "rows": 10000,
+     "bytes": 530001
+    },
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 1.1,
+     "rows": 40,
+     "bytes": 2121
+    },
+    {
+     "model": "CourseLesson",
+     "action": "findMany",
+     "ms": 5,
+     "rows": 1080,
+     "bytes": 49681
+    },
+    {
+     "model": "AcademicGroupMembership",
+     "action": "findMany",
+     "ms": 3.6,
+     "rows": 0,
+     "bytes": 2
+    },
+    {
+     "model": "StudentCourseEnrolment",
+     "action": "findMany",
+     "ms": 4.9,
+     "rows": 10,
+     "bytes": 521
+    },
+    {
+     "model": "StudentClassAssignment",
+     "action": "findMany",
+     "ms": 5.9,
+     "rows": 0,
+     "bytes": 2
+    },
+    {
+     "model": "StudentCourseProgress",
+     "action": "findMany",
+     "ms": 7.6,
+     "rows": 10,
+     "bytes": 4188
+    },
+    {
+     "model": "StudentLearningEvent",
+     "action": "findMany",
+     "ms": 11.6,
+     "rows": 200,
+     "bytes": 73601
+    },
+    {
+     "model": "ExaminationResult",
+     "action": "findMany",
+     "ms": 13.9,
+     "rows": 3,
+     "bytes": 3697
+    },
+    {
+     "model": "AssignmentSubmission",
+     "action": "findMany",
+     "ms": 21,
+     "rows": 21,
+     "bytes": 26537
+    },
+    {
+     "model": "StudentLessonProgress",
+     "action": "findMany",
+     "ms": 34.7,
+     "rows": 198,
+     "bytes": 94073
+    },
+    {
+     "model": "Assignment",
+     "action": "findMany",
+     "ms": 29,
+     "rows": 30,
+     "bytes": 3061
+    }
+   ],
+   "responseBytes": 937,
+   "heapGrowthKB": 7651,
+   "rowsMaterialised": 11632,
+   "bytesMaterialised": 789606,
+   "plans": [
+    {
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_expertise e join mine m on m.profile_id = e.tutor_id where e.course_id is not null and ($2::uuid ",
+     "execMs": 0.138,
+     "planMs": 0.479,
+     "seqScans": [
+      "tutor_profiles (rows out 1, removed 2)",
+      "tutor_subject_expertise (rows out 40, removed 1)",
+      "group_instructors (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)",
+      "group_subjects (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)"
+     ],
+     "sharedHit": 2,
+     "sharedRead": 0,
+     "topRows": 40
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_course_enrolments\".\"course_id\" IN ($1,$2,$3,$4,$5,$6,",
+     "execMs": 3.386,
+     "planMs": 0.111,
+     "seqScans": [
+      "student_course_enrolments (rows out 10000, removed 0)"
+     ],
+     "sharedHit": 282,
+     "sharedRead": 0,
+     "topRows": 10000
+    },
+    {
+     "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"course_lessons\".\"module_id\") WHERE (\"j1\".\"course_id\" IN ($1,$2,$3,$4,$5,$6,$7,$",
+     "execMs": 0.351,
+     "planMs": 0.225,
+     "seqScans": [
+      "course_lessons (rows out 1080, removed 0)",
+      "course_modules (rows out 80, removed 0)"
+     ],
+     "sharedHit": 21,
+     "sharedRead": 0,
+     "topRows": 1080
+    },
+    {
+     "sql": "SELECT \"public\".\"academic_group_memberships\".\"id\", \"public\".\"academic_group_memberships\".\"group_id\" FROM \"public\".\"academic_group_memberships\" WHERE (\"public\".\"academic_group_memberships\".\"student_id\" = $1 AND \"public\".\"",
+     "execMs": 0.016,
+     "planMs": 0.075,
+     "seqScans": [
+      "academic_group_memberships (rows out 0, removed 0)"
+     ],
+     "sharedHit": 0,
+     "sharedRead": 0,
+     "topRows": 0
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"course_id\" FROM \"public\".\"student_course_enrolments\" WHERE (\"public\".\"student_course_enrolments\".\"student_id\" = $1 AND \"public\".\"stu",
+     "execMs": 0.038,
+     "planMs": 0.08,
+     "seqScans": [],
+     "sharedHit": 3,
+     "sharedRead": 0,
+     "topRows": 10
+    },
+    {
+     "sql": "SELECT \"public\".\"student_class_assignments\".\"id\", \"public\".\"student_class_assignments\".\"class_id\" FROM \"public\".\"student_class_assignments\" LEFT JOIN \"public\".\"student_enrolments\" AS \"j1\" ON (\"j1\".\"id\") = (\"public\".\"stud",
+     "execMs": 0.03,
+     "planMs": 0.169,
+     "seqScans": [
+      "student_class_assignments (rows out 0, removed 0)",
+      "student_enrolments (rows out 0, removed 0)"
+     ],
+     "sharedHit": 0,
+     "sharedRead": 0,
+     "topRows": 0
+    },
+    {
+     "sql": "SELECT \"public\".\"student_course_progress\".\"id\", \"public\".\"student_course_progress\".\"student_id\", \"public\".\"student_course_progress\".\"course_id\", \"public\".\"student_course_progress\".\"course_version_id\", \"public\".\"student_c",
+     "execMs": 0.075,
+     "planMs": 0.151,
+     "seqScans": [],
+     "sharedHit": 3,
+     "sharedRead": 0,
+     "topRows": 10
+    },
+    {
+     "sql": "SELECT \"public\".\"student_learning_events\".\"id\", \"public\".\"student_learning_events\".\"student_id\", \"public\".\"student_learning_events\".\"course_id\", \"public\".\"student_learning_events\".\"module_id\", \"public\".\"student_learning_",
+     "execMs": 0.141,
+     "planMs": 0.179,
+     "seqScans": [],
+     "sharedHit": 191,
+     "sharedRead": 0,
+     "topRows": 200
+    },
+    {
+     "sql": "SELECT \"public\".\"examination_results\".\"id\", \"public\".\"examination_results\".\"attempt_id\", \"public\".\"examination_results\".\"student_id\", \"public\".\"examination_results\".\"total_marks\", \"public\".\"examination_results\".\"marks_ob",
+     "execMs": 1.315,
+     "planMs": 0.349,
+     "seqScans": [
+      "examinations (rows out 40, removed 0)",
+      "examination_results (rows out 3, removed 6848)"
+     ],
+     "sharedHit": 369,
+     "sharedRead": 0,
+     "topRows": 3
+    },
+    {
+     "sql": "SELECT \"public\".\"examination_attempts\".\"id\", \"public\".\"examination_attempts\".\"examination_id\", \"public\".\"examination_attempts\".\"student_id\", \"public\".\"examination_attempts\".\"attempt_number\", \"public\".\"examination_attempt",
+     "execMs": 0.046,
+     "planMs": 0.076,
+     "seqScans": [],
+     "sharedHit": 9,
+     "sharedRead": 0,
+     "topRows": 3
+    },
+    {
+     "sql": "SELECT \"public\".\"examinations\".\"id\", \"public\".\"examinations\".\"title\", \"public\".\"examinations\".\"description\", \"public\".\"examinations\".\"course_id\", \"public\".\"examinations\".\"subject_id\", \"public\".\"examinations\".\"duration_mi",
+     "execMs": 0.024,
+     "planMs": 0.055,
+     "seqScans": [
+      "examinations (rows out 3, removed 37)"
+     ],
+     "sharedHit": 1,
+     "sharedRead": 0,
+     "topRows": 3
+    },
+    {
+     "sql": "SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\", \"public\".\"assignment_submissions\".\"student_id\", \"public\".\"assignment_submissions\".\"attempt_number\", \"public\".\"assignment_s",
+     "execMs": 0.157,
+     "planMs": 0.365,
+     "seqScans": [
+      "assignments (rows out 136, removed 0)"
+     ],
+     "sharedHit": 27,
+     "sharedRead": 0,
+     "topRows": 21
+    },
+    {
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"course_id\", \"public\".\"assignments\".\"course_version_id\", \"public\".\"assignments\".\"module_id\", \"public\".\"assignments\".\"lesson_id\", \"public\".\"assignments\".\"title\", ",
+     "execMs": 0.085,
+     "planMs": 0.108,
+     "seqScans": [
+      "assignments (rows out 21, removed 115)"
+     ],
+     "sharedHit": 4,
+     "sharedRead": 0,
+     "topRows": 21
+    },
+    {
+     "sql": "SELECT \"public\".\"assignment_evaluations\".\"id\", \"public\".\"assignment_evaluations\".\"submission_id\", \"public\".\"assignment_evaluations\".\"evaluator_id\", \"public\".\"assignment_evaluations\".\"marks_obtained\", \"public\".\"assignment",
+     "execMs": 0.12,
+     "planMs": 0.089,
+     "seqScans": [],
+     "sharedHit": 51,
+     "sharedRead": 0,
+     "topRows": 11
+    },
+    {
+     "sql": "SELECT \"public\".\"student_lesson_progress\".\"id\", \"public\".\"student_lesson_progress\".\"student_id\", \"public\".\"student_lesson_progress\".\"lesson_id\", \"public\".\"student_lesson_progress\".\"course_version_id\", \"public\".\"student_l",
+     "execMs": 0.125,
+     "planMs": 1.151,
+     "seqScans": [],
+     "sharedHit": 9,
+     "sharedRead": 0,
+     "topRows": 198
+    },
+    {
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"status\", \"public\".\"assignments\".\"due_at\" FROM \"public\".\"assignments\" WHERE (\"public\".\"assignments\".\"status\" = $1 AND \"public\".\"assignments\".\"course_id\" IN ($2,$",
+     "execMs": 0.133,
+     "planMs": 0.266,
+     "seqScans": [
+      "assignments (rows out 36, removed 100)",
+      "assignment_targets (rows out 30, removed 162)"
+     ],
+     "sharedHit": 7,
+     "sharedRead": 0,
+     "topRows": 30
+    }
+   ],
+   "sqlTimings": [
+    {
+     "ms": 0,
+     "nParams": 11,
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_experti"
+    },
+    {
+     "ms": 12,
+     "nParams": 44,
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\" FROM \"public\".\"student_course_"
+    },
+    {
+     "ms": 0,
+     "nParams": 11,
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_experti"
+    },
+    {
+     "ms": 1,
+     "nParams": 41,
+     "sql": "SELECT \"public\".\"course_lessons\".\"id\" FROM \"public\".\"course_lessons\" LEFT JOIN \"public\".\"course_modules\" AS \"j1\" ON (\"j1\".\"id\") = "
+    },
+    {
+     "ms": 0,
+     "nParams": 3,
+     "sql": "SELECT \"public\".\"academic_group_memberships\".\"id\", \"public\".\"academic_group_memberships\".\"group_id\" FROM \"public\".\"academic_group_"
+    },
+    {
+     "ms": 0,
+     "nParams": 6,
+     "sql": "SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"course_id\" FROM \"public\".\"student_course_e"
+    },
+    {
+     "ms": 0,
+     "nParams": 3,
+     "sql": "SELECT \"public\".\"student_class_assignments\".\"id\", \"public\".\"student_class_assignments\".\"class_id\" FROM \"public\".\"student_class_ass"
+    },
+    {
+     "ms": 0,
+     "nParams": 42,
+     "sql": "SELECT \"public\".\"student_course_progress\".\"id\", \"public\".\"student_course_progress\".\"student_id\", \"public\".\"student_course_progress"
+    },
+    {
+     "ms": 1,
+     "nParams": 43,
+     "sql": "SELECT \"public\".\"student_learning_events\".\"id\", \"public\".\"student_learning_events\".\"student_id\", \"public\".\"student_learning_events"
+    },
+    {
+     "ms": 1,
+     "nParams": 42,
+     "sql": "SELECT \"public\".\"examination_results\".\"id\", \"public\".\"examination_results\".\"attempt_id\", \"public\".\"examination_results\".\"student_i"
+    },
+    {
+     "ms": 0,
+     "nParams": 4,
+     "sql": "SELECT \"public\".\"examination_attempts\".\"id\", \"public\".\"examination_attempts\".\"examination_id\", \"public\".\"examination_attempts\".\"st"
+    },
+    {
+     "ms": 0,
+     "nParams": 4,
+     "sql": "SELECT \"public\".\"examinations\".\"id\", \"public\".\"examinations\".\"title\", \"public\".\"examinations\".\"description\", \"public\".\"examination"
+    },
+    {
+     "ms": 1,
+     "nParams": 42,
+     "sql": "SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\", \"public\".\"assignment_submissions"
+    },
+    {
+     "ms": 0,
+     "nParams": 22,
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"course_id\", \"public\".\"assignments\".\"course_version_id\", \"public\".\"assi"
+    },
+    {
+     "ms": 0,
+     "nParams": 23,
+     "sql": "SELECT \"public\".\"assignment_evaluations\".\"id\", \"public\".\"assignment_evaluations\".\"submission_id\", \"public\".\"assignment_evaluations"
+    },
+    {
+     "ms": 4,
+     "nParams": 1082,
+     "sql": "SELECT \"public\".\"student_lesson_progress\".\"id\", \"public\".\"student_lesson_progress\".\"student_id\", \"public\".\"student_lesson_progress"
+    },
+    {
+     "ms": 1,
+     "nParams": 25,
+     "sql": "SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"status\", \"public\".\"assignments\".\"due_at\" FROM \"public\".\"assignments\" W"
+    }
+   ]
+  },
+  {
+   "endpoint": "(authz) tutor B asks for tutor A student",
+   "wallMsP50": 1,
+   "wallMsMax": 2,
+   "statements": 1,
+   "sqlMsTotal": 0,
+   "ops": [
+    {
+     "model": "raw",
+     "action": "queryRaw",
+     "ms": 1.2,
+     "rows": 0,
+     "bytes": 2
+    }
+   ],
+   "responseBytes": 15,
+   "heapGrowthKB": 39,
+   "rowsMaterialised": 0,
+   "bytesMaterialised": 2,
+   "plans": [
+    {
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_expertise e join mine m on m.profile_id = e.tutor_id where e.course_id is not null and ($2::uuid ",
+     "execMs": 0.139,
+     "planMs": 0.501,
+     "seqScans": [
+      "tutor_profiles (rows out 1, removed 2)",
+      "tutor_subject_expertise (rows out 40, removed 1)",
+      "group_instructors (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)",
+      "group_subjects (rows out 0, removed 0)",
+      "academic_groups (rows out 0, removed 0)"
+     ],
+     "sharedHit": 2,
+     "sharedRead": 0,
+     "topRows": 0
+    }
+   ],
+   "sqlTimings": [
+    {
+     "ms": 0,
+     "nParams": 11,
+     "sql": " with mine as (select id as profile_id from tutor_profiles where user_id = $1::uuid) select e.course_id from tutor_subject_experti"
+    }
+   ]
+  }
+ ]
+}

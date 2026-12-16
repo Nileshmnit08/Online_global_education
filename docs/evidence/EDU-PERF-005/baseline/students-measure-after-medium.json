@@ -1,0 +1,1 @@
+{"label":"after-medium","db":"perf005_medium","build":"api/dist","runs":5,"error":null,"wallMsP50":274,"wallMsMax":307,"statements":2,"dbMsSum":233,"maxBindParams":11,"rowsMaterialised":370,"heapGrowthMB":1,"heapPeakGrowthMB":0,"responseBytes":177175,"students":330}

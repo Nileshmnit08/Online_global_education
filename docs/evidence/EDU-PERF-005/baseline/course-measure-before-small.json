@@ -1,0 +1,1 @@
+{"label":"course-before-small","db":"perf005_small","build":"scratchpad/dist-old","runs":5,"error":null,"wallMsP50":31,"wallMsMax":31,"statements":17,"dbMsSum":3,"maxBindParams":38,"rowsMaterialised":580,"heapGrowthMB":1,"heapPeakGrowthMB":1,"responseBytes":5355,"students":10}

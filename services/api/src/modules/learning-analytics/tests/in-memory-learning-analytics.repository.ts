@@ -4,7 +4,9 @@ import {
   AnalyticsRecommendationItem,
   LearningAnalyticsRepository,
   StudentAnalyticsSourceData,
+  StudentOverviewAggregate,
 } from '../interfaces/learning-analytics.interfaces';
+import { overviewInputsFromSource } from '../student-overview-inputs';
 
 export class InMemoryLearningAnalyticsRepository implements LearningAnalyticsRepository {
   public sourceData = new Map<string, StudentAnalyticsSourceData>();
@@ -49,6 +51,16 @@ export class InMemoryLearningAnalyticsRepository implements LearningAnalyticsRep
     const result = new Map<string, StudentAnalyticsSourceData>();
     for (const id of studentIds) result.set(id, await this.getStudentSourceData(id, courseIds));
     return result;
+  }
+
+  /** Students of the given courses (as seeded with `seedCourseStudents`), totalled from their source data. */
+  async getStudentOverviewAggregates(courseIds: string[]): Promise<StudentOverviewAggregate[]> {
+    const students = [...new Set(courseIds.flatMap((id) => this.courseStudents.get(id) ?? []))];
+    const rows: StudentOverviewAggregate[] = [];
+    for (const studentId of students) {
+      rows.push({ studentId, ...overviewInputsFromSource(await this.getStudentSourceData(studentId, courseIds)) });
+    }
+    return rows;
   }
 
   async getStudentSourceData(studentId: string, courseIds?: string[]): Promise<StudentAnalyticsSourceData> {

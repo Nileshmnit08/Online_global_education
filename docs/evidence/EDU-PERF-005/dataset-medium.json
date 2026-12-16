@@ -1,0 +1,22 @@
+{
+ "label": "medium",
+ "params": {
+  "extraStudents": "300",
+  "coursesPerStudent": "10",
+  "lessonsPerModule": "12",
+  "eventsPerEnrolment": "20"
+ },
+ "rowCounts": {
+  "student_course_enrolments": 3300,
+  "student_course_progress": 3300,
+  "student_lesson_progress": 62671,
+  "student_learning_events": 63000,
+  "assignments": 136,
+  "assignment_submissions": 7151,
+  "assignment_evaluations": 4467,
+  "examination_attempts": 2025,
+  "examination_results": 2025,
+  "course_lessons": 1080
+ },
+ "note": "Synthetic rows in a throwaway local PostgreSQL. Not production data."
+}

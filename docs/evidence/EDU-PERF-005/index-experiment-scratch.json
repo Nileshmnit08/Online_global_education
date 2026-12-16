@@ -1,0 +1,9 @@
+{
+ "note": "Scratch database p5idx only (1M enrolments, 500k exam results, synthetic). Indexes were created in the scratch database only; nothing was applied to any real database.",
+ "executionMs": {
+  "enrolmentsBefore": 316.164,
+  "examBefore": 149.27,
+  "enrolmentsAfter": 3.96,
+  "examAfter": 8.308
+ }
+}

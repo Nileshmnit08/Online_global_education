@@ -1,0 +1,52 @@
+{
+ "label": "analytics-large-3010",
+ "api": "http://localhost:3010/api/v1",
+ "note": "EDU-PERF-005 baseline large tier, port 3010",
+ "samplesWarm": 3,
+ "rows": [
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/students",
+   "status": 200,
+   "bytes": 536577,
+   "coldMs": 10127,
+   "warmP50": 7664,
+   "warmP95": 8561,
+   "warmMax": 8561,
+   "queries": 19
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/course-learners",
+   "status": 200,
+   "bytes": 393540,
+   "coldMs": 594,
+   "warmP50": 477,
+   "warmP95": 934,
+   "warmMax": 934,
+   "queries": 3
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/courses/51403992-d736-455b-a8e9-4bfdeb9e2e98",
+   "status": 200,
+   "bytes": 140051,
+   "coldMs": 4760,
+   "warmP50": 2963,
+   "warmP95": 2980,
+   "warmMax": 2980,
+   "queries": 18
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/analytics/tutors/me/students/346b4252-a060-4964-b185-0f049747ea0a",
+   "status": 200,
+   "bytes": 1037,
+   "coldMs": 4287,
+   "warmP50": 2568,
+   "warmP95": 2734,
+   "warmMax": 2734,
+   "queries": 18
+  }
+ ]
+}

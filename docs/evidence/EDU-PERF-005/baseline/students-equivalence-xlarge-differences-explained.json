@@ -1,0 +1,79 @@
+{
+ "db": "perf005_xlarge",
+ "differingStudents": 3,
+ "allExplainedByHalfCentTie": true,
+ "details": [
+  {
+   "studentId": "4379c941-7127-4052-8d71-eebc065e0efc",
+   "differingFields": [
+    "overallPerformanceScore",
+    "examinationAveragePercentage"
+   ],
+   "before": {
+    "overallPerformanceScore": 59.05,
+    "examinationAveragePercentage": 49.98
+   },
+   "after": {
+    "overallPerformanceScore": 59.06,
+    "examinationAveragePercentage": 49.99
+   },
+   "examMeanIsExactHalfCent": true,
+   "assignmentMeanIsExactHalfCent": false,
+   "exam": {
+    "n": 8,
+    "s": 39988
+   },
+   "assignment": {
+    "n": 25,
+    "s": 145276
+   }
+  },
+  {
+   "studentId": "73b35080-dcba-4337-8781-aac99653ab3e",
+   "differingFields": [
+    "overallPerformanceScore",
+    "examinationAveragePercentage"
+   ],
+   "before": {
+    "overallPerformanceScore": 56.89,
+    "examinationAveragePercentage": 49.98
+   },
+   "after": {
+    "overallPerformanceScore": 56.9,
+    "examinationAveragePercentage": 49.99
+   },
+   "examMeanIsExactHalfCent": true,
+   "assignmentMeanIsExactHalfCent": false,
+   "exam": {
+    "n": 8,
+    "s": 39988
+   },
+   "assignment": {
+    "n": 25,
+    "s": 156906
+   }
+  },
+  {
+   "studentId": "cfe4d219-b344-47fe-817e-19231c44a90f",
+   "differingFields": [
+    "examinationAveragePercentage"
+   ],
+   "before": {
+    "examinationAveragePercentage": 62.97
+   },
+   "after": {
+    "examinationAveragePercentage": 62.96
+   },
+   "examMeanIsExactHalfCent": true,
+   "assignmentMeanIsExactHalfCent": false,
+   "exam": {
+    "n": 10,
+    "s": 62965
+   },
+   "assignment": {
+    "n": 28,
+    "s": 151956
+   }
+  }
+ ]
+}

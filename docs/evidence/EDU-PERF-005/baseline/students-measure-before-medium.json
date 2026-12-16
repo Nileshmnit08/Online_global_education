@@ -1,0 +1,1 @@
+{"label":"before-medium","db":"perf005_medium","build":"scratchpad/dist-old","runs":5,"error":null,"wallMsP50":1901,"wallMsMax":5701,"statements":19,"dbMsSum":4099,"maxBindParams":9121,"rowsMaterialised":167334,"heapGrowthMB":127,"heapPeakGrowthMB":98,"responseBytes":177175,"students":330}

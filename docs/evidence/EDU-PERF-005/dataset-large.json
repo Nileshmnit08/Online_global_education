@@ -1,0 +1,19 @@
+{
+  "label": "large",
+  "params": {
+    "extraStudents": "3000 (two runs of 1500; the first run stopped after enrolments and course progress, so enrolments were added twice)",
+    "coursesPerStudent": "10",
+    "lessonsPerModule": "12",
+    "eventsPerEnrolment": "20",
+    "trimmedTo": "1,000 students / 10,000 enrolments (earliest by enrolment time) after the 3,330-student run failed"
+  },
+  "rowCounts": {
+    "student_course_enrolments": 10000,
+    "student_course_progress": 10000,
+    "student_lesson_progress": 208136,
+    "student_learning_events": 197000,
+    "assignment_submissions": 23186,
+    "assignment_evaluations": 15679
+  },
+  "note": "Synthetic rows in a throwaway local PostgreSQL. Not production data."
+}

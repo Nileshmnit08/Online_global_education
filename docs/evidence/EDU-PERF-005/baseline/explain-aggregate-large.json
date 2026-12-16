@@ -1,0 +1,89 @@
+{
+ "db": "perf005_large",
+ "execMs": 792.558,
+ "planMs": 13.674,
+ "sharedHit": 317164,
+ "sharedRead": 10646,
+ "tempWritten": 0,
+ "seqScans": [
+  "student_course_enrolments rows=10000 ms=3.2",
+  "student_course_enrolments rows=10000 ms=2.2",
+  "student_course_progress rows=10000 ms=1.4",
+  "student_lesson_progress rows=208136 ms=73.6",
+  "course_lessons rows=1080 ms=0.2",
+  "course_modules rows=80 ms=0",
+  "examination_attempts rows=6851 ms=2.7",
+  "examinations rows=40 ms=0",
+  "examination_results rows=6851 ms=2.2",
+  "assignment_submissions rows=23186 ms=8.2",
+  "assignments rows=136 ms=0",
+  "assignments rows=80 ms=0",
+  "assignment_targets rows=192 ms=0.1",
+  "academic_group_memberships rows=0 ms=0",
+  "student_enrolments rows=0 ms=0",
+  "student_class_assignments rows=0 ms=0"
+ ],
+ "indexScans": [
+  "student_learning_events via idx_student_learning_events_student_time loops=1000 rows=197",
+  "assignment_evaluations via assignment_evaluations_submission_id_key loops=23186 rows=1",
+  "assignment_submissions via uq_assignment_submission_attempt loops=20000 rows=1"
+ ],
+ "topNodesByMs": [
+  {
+   "depth": 0,
+   "type": "Merge Join",
+   "rows": 1000,
+   "loops": 1,
+   "ms": 790
+  },
+  {
+   "depth": 1,
+   "type": "Sort",
+   "rows": 1000,
+   "loops": 1,
+   "ms": 565.8
+  },
+  {
+   "depth": 2,
+   "type": "Hash Join",
+   "rows": 1000,
+   "loops": 1,
+   "ms": 564.8
+  },
+  {
+   "depth": 3,
+   "type": "Hash Join",
+   "rows": 1000,
+   "loops": 1,
+   "ms": 549.4
+  },
+  {
+   "depth": 4,
+   "type": "Hash Join",
+   "rows": 1000,
+   "loops": 1,
+   "ms": 327.9
+  },
+  {
+   "depth": 5,
+   "type": "Hash Join",
+   "rows": 1000,
+   "loops": 1,
+   "ms": 316.7
+  },
+  {
+   "depth": 6,
+   "type": "Nested Loop",
+   "rows": 1000,
+   "loops": 1,
+   "ms": 308.4
+  },
+  {
+   "depth": 7,
+   "type": "Aggregate",
+   "rows": 1,
+   "loops": 1000,
+   "ms": 307
+  }
+ ]
+}

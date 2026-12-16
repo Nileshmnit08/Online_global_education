@@ -7,6 +7,7 @@ import {
   AnalyticsRecommendationItem,
   LearningAnalyticsRepository,
   StudentAnalyticsSourceData,
+  StudentOverviewAggregate,
 } from './interfaces/learning-analytics.interfaces';
 
 /** What the figures of one student are built from. */
@@ -152,6 +153,147 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
       }));
     }
     return result;
+  }
+
+  /**
+   * One row per student enrolled (ACTIVE, IN_PROGRESS, COMPLETED) on any of `courseIds`, totalled in one statement.
+   * It counts exactly what `getStudentSourceDataMany(students, courseIds)` + `build` count, without bringing a row of
+   * progress, event, submission or result into the application:
+   *  - course progress, lesson watch time, exam results and assignments: only records of `courseIds`;
+   *  - active days: distinct UTC dates of the student's newest 500 events on those courses;
+   *  - per assignment (not CANCELLED): handed in when any attempt was; marked by the newest attempt that has a
+   *    published evaluation; plus assignments set for the student (published, targeted at them or at their course,
+   *    group or class), never opened and already past due, which count as not handed in.
+   * Rows are ordered by student id (deterministic; the per-student path returned database scan order).
+   * The course list is a single array parameter, so the statement has the same number of binds for any number of
+   * courses, students or records (the row-by-row queries failed above 32,767 binds).
+   */
+  async getStudentOverviewAggregates(courseIds: string[]): Promise<StudentOverviewAggregate[]> {
+    if (courseIds.length === 0) return [];
+    const now = new Date();
+    const rows = await this.prisma.$queryRaw<{
+      student_id: string; courses: number; required: string; completed: string; watched_seconds: string; active_days: number;
+      eligible: number; submitted: number; scored: number; score_sum: string; exams: number; exam_sum: string;
+    }[]>(Prisma.sql`
+      with scope as (select unnest(${courseIds}::uuid[]) as course_id),
+      students as (
+        select distinct e.student_id
+          from student_course_enrolments e
+         where e.course_id in (select course_id from scope) and e.status in ('ACTIVE', 'IN_PROGRESS', 'COMPLETED')
+      ),
+      progress as (
+        select p.student_id, count(*)::int as courses,
+               coalesce(sum(p.total_required_lessons), 0)::text as required, coalesce(sum(p.completed_lessons), 0)::text as completed
+          from student_course_progress p join students s on s.student_id = p.student_id
+         where p.course_id in (select course_id from scope)
+         group by p.student_id
+      ),
+      watched as (
+        select lp.student_id, coalesce(sum(lp.watched_seconds), 0)::text as seconds
+          from student_lesson_progress lp
+          join students s on s.student_id = lp.student_id
+          join course_lessons l on l.id = lp.lesson_id
+          join course_modules m on m.id = l.module_id and m.course_id in (select course_id from scope)
+         group by lp.student_id
+      ),
+      active as (
+        select s.student_id, count(distinct (ev.occurred_at at time zone 'UTC')::date)::int as days
+          from students s
+          cross join lateral (
+            select e.occurred_at from student_learning_events e
+             where e.student_id = s.student_id and e.course_id in (select course_id from scope)
+             order by e.occurred_at desc limit 500
+          ) ev
+         group by s.student_id
+      ),
+      handed as (
+        select sb.student_id, sb.assignment_id,
+               bool_or(sb.submitted_at is not null) as handed_in,
+               (array_agg(ev.percentage order by sb.attempt_number desc) filter (where ev.percentage is not null))[1] as percentage
+          from assignment_submissions sb
+          join students s on s.student_id = sb.student_id
+          join assignments a on a.id = sb.assignment_id and a.course_id in (select course_id from scope) and a.status <> 'CANCELLED'
+          left join lateral (
+            select x.percentage from assignment_evaluations x
+             where x.submission_id = sb.id and x.evaluation_status = 'PUBLISHED'
+             order by x.evaluated_at desc, x.id desc limit 1
+          ) ev on true
+         group by sb.student_id, sb.assignment_id
+      ),
+      enrolled as (
+        select distinct e.student_id, e.course_id
+          from student_course_enrolments e join students s on s.student_id = e.student_id
+         where e.course_id in (select course_id from scope) and e.status in ('ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED')
+      ),
+      grp as (
+        select m.student_id, m.group_id as group_id
+          from academic_group_memberships m join students s on s.student_id = m.student_id
+         where m.status = 'ACTIVE'
+        union
+        select se.student_id, ca.class_id
+          from student_class_assignments ca
+          join student_enrolments se on se.id = ca.student_enrolment_id
+          join students s on s.student_id = se.student_id
+         where ca.status = 'ACTIVE'
+      ),
+      unopened as (
+        select en.student_id, a.id as assignment_id
+          from enrolled en
+          join assignments a on a.course_id = en.course_id and a.status = 'PUBLISHED' and a.due_at <= ${now}::timestamptz
+         where exists (
+                 select 1 from assignment_targets t
+                  where t.assignment_id = a.id
+                    and ((t.target_type = 'STUDENT' and t.target_id = en.student_id)
+                      or (t.target_type = 'COURSE_ENROLMENT' and exists (select 1 from enrolled e2 where e2.student_id = en.student_id and e2.course_id = t.target_id))
+                      or (t.target_type in ('ACADEMIC_GROUP', 'CLASS') and exists (select 1 from grp g where g.student_id = en.student_id and g.group_id = t.target_id))))
+           and not exists (select 1 from assignment_submissions sb where sb.assignment_id = a.id and sb.student_id = en.student_id)
+      ),
+      assignment_totals as (
+        select student_id, count(*)::int as eligible, count(*) filter (where handed_in)::int as submitted,
+               count(percentage)::int as scored, coalesce(sum(percentage::float8 order by assignment_id), 0)::float8 as score_sum
+          from (
+            select student_id, assignment_id, handed_in, percentage from handed
+            union all
+            select student_id, assignment_id, false, null::numeric from unopened
+          ) all_assignments
+         group by student_id
+      ),
+      exam_totals as (
+        select r.student_id, count(*)::int as exams, coalesce(sum(r.percentage::float8 order by r.created_at, r.id), 0)::float8 as exam_sum
+          from examination_results r
+          join students s on s.student_id = r.student_id
+          join examination_attempts att on att.id = r.attempt_id
+          join examinations x on x.id = att.examination_id and x.course_id in (select course_id from scope)
+         where r.published_at is not null
+         group by r.student_id
+      )
+      select s.student_id::text as student_id,
+             coalesce(p.courses, 0) as courses, coalesce(p.required, '0') as required, coalesce(p.completed, '0') as completed,
+             coalesce(w.seconds, '0') as watched_seconds, coalesce(ac.days, 0) as active_days,
+             coalesce(tot.eligible, 0) as eligible, coalesce(tot.submitted, 0) as submitted,
+             coalesce(tot.scored, 0) as scored, coalesce(tot.score_sum, '0') as score_sum,
+             coalesce(et.exams, 0) as exams, coalesce(et.exam_sum, '0') as exam_sum
+        from students s
+        left join progress p on p.student_id = s.student_id
+        left join watched w on w.student_id = s.student_id
+        left join active ac on ac.student_id = s.student_id
+        left join assignment_totals tot on tot.student_id = s.student_id
+        left join exam_totals et on et.student_id = s.student_id
+       order by s.student_id`);
+    return rows.map((r) => ({
+      studentId: r.student_id,
+      enrolledCoursesCount: r.courses,
+      totalRequiredLessons: Number(r.required),
+      completedRequiredLessons: Number(r.completed),
+      validatedLearningMinutes: Math.round(Number(r.watched_seconds) / 60),
+      activeLearningDays: r.active_days,
+      eligibleAssignments: r.eligible,
+      submittedAssignments: r.submitted,
+      scoredAssignments: r.scored,
+      assignmentPercentageSum: Number(r.score_sum),
+      examCount: r.exams,
+      examPercentageSum: Number(r.exam_sum),
+    }));
   }
 
   private build(rows: SourceRows): StudentAnalyticsSourceData {

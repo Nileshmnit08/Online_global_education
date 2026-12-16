@@ -1,0 +1,1 @@
+{"label":"course-after-xlarge","db":"perf005_xlarge","build":"api/dist","runs":5,"error":null,"wallMsP50":217,"wallMsMax":222,"statements":2,"dbMsSum":208,"maxBindParams":11,"rowsMaterialised":882,"heapGrowthMB":1,"heapPeakGrowthMB":0,"responseBytes":450910,"students":842}

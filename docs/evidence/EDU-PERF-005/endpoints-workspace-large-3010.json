@@ -1,0 +1,85 @@
+{
+ "label": "workspace-large-3010",
+ "api": "http://localhost:3010/api/v1",
+ "note": "EDU-PERF-005 baseline large tier (tutor workspace aggregates), port 3010",
+ "samplesWarm": 3,
+ "rows": [
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/students",
+   "status": 200,
+   "bytes": 2707855,
+   "coldMs": 3655,
+   "warmP50": 2711,
+   "warmP95": 2794,
+   "warmMax": 2794,
+   "queries": 9
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/courses",
+   "status": 200,
+   "bytes": 19599,
+   "coldMs": 2412,
+   "warmP50": 1512,
+   "warmP95": 1640,
+   "warmMax": 1640,
+   "queries": 10
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/assignments/overview",
+   "status": 200,
+   "bytes": 63431,
+   "coldMs": 1819,
+   "warmP50": 1283,
+   "warmP95": 1283,
+   "warmMax": 1283,
+   "queries": 7
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/assignments",
+   "status": 200,
+   "bytes": 87000,
+   "coldMs": 559,
+   "warmP50": 435,
+   "warmP95": 439,
+   "warmMax": 439,
+   "queries": 3
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/assignments/submissions",
+   "status": 200,
+   "bytes": 16261566,
+   "coldMs": 3976,
+   "warmP50": 3203,
+   "warmP95": 3275,
+   "warmMax": 3275,
+   "queries": 7
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/classes/summary?timezone=Asia%2FCalcutta",
+   "status": 200,
+   "bytes": 207,
+   "coldMs": 2452,
+   "warmP50": 1103,
+   "warmP95": 1138,
+   "warmMax": 1138,
+   "queries": 8
+  },
+  {
+   "role": "tutor",
+   "endpoint": "/tutors/me/assignments/options",
+   "status": 200,
+   "bytes": 5622,
+   "coldMs": 1352,
+   "warmP50": 837,
+   "warmP95": 946,
+   "warmMax": 946,
+   "queries": 6
+  }
+ ]
+}

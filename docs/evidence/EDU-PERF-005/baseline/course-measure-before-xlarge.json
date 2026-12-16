@@ -1,0 +1,1 @@
+{"label":"course-before-xlarge","db":"perf005_xlarge","build":"scratchpad/dist-old","runs":5,"error":null,"wallMsP50":648,"wallMsMax":957,"statements":17,"dbMsSum":555,"maxBindParams":1923,"rowsMaterialised":47011,"heapGrowthMB":54,"heapPeakGrowthMB":43,"responseBytes":450910,"students":842}

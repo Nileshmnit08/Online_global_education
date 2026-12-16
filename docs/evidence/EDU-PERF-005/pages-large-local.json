@@ -1,0 +1,175 @@
+{
+ "label": "large",
+ "note": "Local web (next start) + local API + local PostgreSQL, Edge, hard loads. blockingMsOver50 = sum of (long task duration - 50 ms), a total-blocking-time style figure. Not production.",
+ "rows": [
+  {
+   "route": "/tutor/dashboard",
+   "usableMs": 7971,
+   "apiCalls": 12,
+   "apiKB": 19557,
+   "blockingMsOver50": 1484,
+   "jsHeapMB": 49,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/tutors/me/profile": 1,
+    "/tutors/me/classes/summary": 1,
+    "/assignments": 1,
+    "/tutors/me/classes": 1,
+    "/analytics/tutors/me/course-learners": 1,
+    "/tutors/me/courses": 1,
+    "/tutors/me/students": 1,
+    "/tutors/me/assignments/submissions": 1,
+    "/analytics/tutors/me/students": 1
+   },
+   "biggest": [
+    "/tutors/me/assignments/submissions 15880KB",
+    "/tutors/me/students 2644KB",
+    "/analytics/tutors/me/students 524KB"
+   ]
+  },
+  {
+   "route": "/tutor/students",
+   "usableMs": 11936,
+   "apiCalls": 9,
+   "apiKB": 19539,
+   "blockingMsOver50": 7043,
+   "jsHeapMB": 48,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/users/me/profile": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/assignments": 1,
+    "/analytics/tutors/me/course-learners": 1,
+    "/tutors/me/courses": 1,
+    "/tutors/me/students": 1,
+    "/tutors/me/assignments/submissions": 1,
+    "/analytics/tutors/me/students": 1
+   },
+   "biggest": [
+    "/tutors/me/assignments/submissions 15880KB",
+    "/tutors/me/students 2644KB",
+    "/analytics/tutors/me/students 524KB"
+   ]
+  },
+  {
+   "route": "/tutor/progress",
+   "usableMs": 5842,
+   "apiCalls": 4,
+   "apiKB": 525,
+   "blockingMsOver50": 29,
+   "jsHeapMB": 57,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/users/me/profile": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/analytics/tutors/me/students": 1
+   },
+   "biggest": [
+    "/analytics/tutors/me/students 524KB",
+    "/identity/refresh 1KB",
+    "/users/me/profile 0KB"
+   ]
+  },
+  {
+   "route": "/tutor/courses",
+   "usableMs": 608,
+   "apiCalls": 14,
+   "apiKB": 443,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 66,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/tutors/me/services": 1,
+    "/tutors/me/availability": 1,
+    "/tutors/me/profile": 1,
+    "/tutors/me/classes/summary": 1,
+    "/tutors/me/expertise": 1,
+    "/academic/subjects": 1,
+    "/academic/pathways": 1,
+    "/academic/levels": 1,
+    "/tutors/me/classes": 1,
+    "/tutors/me/courses": 1,
+    "/analytics/tutors/me/course-learners": 1
+   },
+   "biggest": [
+    "/analytics/tutors/me/course-learners 384KB",
+    "/tutors/me/courses 19KB",
+    "/tutors/me/profile 18KB"
+   ]
+  },
+  {
+   "route": "/tutor/assignments",
+   "usableMs": 4956,
+   "apiCalls": 48,
+   "apiKB": 16101,
+   "blockingMsOver50": 231,
+   "jsHeapMB": 109,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/assignments": 1,
+    "/tutors/me/assignments/options": 1,
+    "/courses/:id": 40,
+    "/courses/catalogue": 1,
+    "/tutors/me/assignments/overview": 1,
+    "/tutors/me/assignments/submissions": 1
+   },
+   "biggest": [
+    "/tutors/me/assignments/submissions 15880KB",
+    "/assignments 85KB",
+    "/tutors/me/assignments/overview 62KB"
+   ]
+  },
+  {
+   "route": "/tutor/courses/:course",
+   "usableMs": 512,
+   "apiCalls": 10,
+   "apiKB": 543,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 16,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/users/me/profile": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/courses/:id": 1,
+    "/analytics/tutors/me/course-learners": 1,
+    "/tutors/me/courses": 1,
+    "/courses/:id/versions": 1,
+    "/courses/:id/content": 2,
+    "/analytics/tutors/me/courses/:id": 1
+   },
+   "biggest": [
+    "/analytics/tutors/me/course-learners 384KB",
+    "/analytics/tutors/me/courses/51403992-d736-455b- 137KB",
+    "/tutors/me/courses 19KB"
+   ]
+  },
+  {
+   "route": "/tutor/students/:student",
+   "usableMs": 617,
+   "apiCalls": 7,
+   "apiKB": 491,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 24,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/assignments": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/analytics/tutors/me/course-learners": 1,
+    "/tutors/me/courses": 1,
+    "/analytics/tutors/me/students/:id": 1
+   },
+   "biggest": [
+    "/analytics/tutors/me/course-learners 384KB",
+    "/assignments 85KB",
+    "/tutors/me/courses 19KB"
+   ]
+  }
+ ]
+}

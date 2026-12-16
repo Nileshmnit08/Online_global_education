@@ -1,0 +1,22 @@
+{
+ "label": "small",
+ "params": {
+  "extraStudents": "0",
+  "coursesPerStudent": "10",
+  "lessonsPerModule": "0",
+  "eventsPerEnrolment": "10"
+ },
+ "rowCounts": {
+  "student_course_enrolments": 300,
+  "student_course_progress": 300,
+  "student_lesson_progress": 643,
+  "student_learning_events": 3000,
+  "assignments": 136,
+  "assignment_submissions": 635,
+  "assignment_evaluations": 408,
+  "examination_attempts": 177,
+  "examination_results": 177,
+  "course_lessons": 120
+ },
+ "note": "Synthetic rows in a throwaway local PostgreSQL. Not production data."
+}

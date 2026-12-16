@@ -1,0 +1,174 @@
+{
+ "label": "before-simremote",
+ "port": 3010,
+ "warmSamples": 3,
+ "timing": [
+  {
+   "endpoint": "students (tutor summary)",
+   "path": "/analytics/tutors/me/students",
+   "status": 200,
+   "bytes": 536577,
+   "coldMs": 11247,
+   "warmP50": 8651,
+   "warmMax": 8710
+  },
+  {
+   "endpoint": "courses/:id (course analytics)",
+   "path": "/analytics/tutors/me/courses/:courseId",
+   "status": 200,
+   "bytes": 140051,
+   "coldMs": 5084,
+   "warmP50": 2984,
+   "warmMax": 3120
+  },
+  {
+   "endpoint": "course-learners (unchanged control)",
+   "path": "/analytics/tutors/me/course-learners",
+   "status": 200,
+   "bytes": 393540,
+   "coldMs": 725,
+   "warmP50": 569,
+   "warmMax": 711
+  }
+ ],
+ "securityMatrix": [
+  {
+   "check": "anonymous GET /analytics/tutors/me/students",
+   "expected": 401,
+   "actual": 401,
+   "result": "PASS"
+  },
+  {
+   "check": "student GET /analytics/tutors/me/students",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "parent GET /analytics/tutors/me/students",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "anonymous GET /analytics/tutors/me/courses/:id",
+   "expected": 401,
+   "actual": 401,
+   "result": "PASS"
+  },
+  {
+   "check": "student GET /analytics/tutors/me/courses/:id",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor with no courses: 200 and an empty list",
+   "expected": [
+    200,
+    []
+   ],
+   "actual": [
+    200,
+    []
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "admin (no courses of their own): 200 and an empty list",
+   "expected": [
+    200,
+    []
+   ],
+   "actual": [
+    200,
+    []
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A: status 200",
+   "expected": 200,
+   "actual": 503,
+   "result": "FAIL"
+  },
+  {
+   "check": "tutor A: every listed student is enrolled on one of A’s courses, and every such student is listed",
+   "expected": [
+    true,
+    true,
+    true
+   ],
+   "actual": [
+    true,
+    false,
+    false
+   ],
+   "result": "FAIL"
+  },
+  {
+   "check": "tutor A: each entry has exactly the 14 overview fields",
+   "expected": [
+    "activeLearningDays",
+    "assignmentAveragePercentage",
+    "assignmentSubmissionRate",
+    "courseCompletionPercentage",
+    "dataFreshnessAt",
+    "examinationAveragePercentage",
+    "hasSufficientData",
+    "lessonsCompleted",
+    "overallCategory",
+    "overallPerformanceScore",
+    "studentId",
+    "totalCoursesEnrolled",
+    "totalLearningMinutes",
+    "weightsApplied"
+   ],
+   "actual": "mixed or empty",
+   "result": "FAIL"
+  },
+  {
+   "check": "tutor B: 200 and none of A’s students",
+   "expected": [
+    200,
+    0
+   ],
+   "actual": [
+    200,
+    0
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B GET tutor A’s course analytics",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B GET tutor A’s student detail",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A GET own course analytics: 200",
+   "expected": 200,
+   "actual": 200,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A GET course with a random id: 403",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "bad course id: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  }
+ ],
+ "securityFailures": 3
+}

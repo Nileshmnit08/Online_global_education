@@ -19,10 +19,12 @@ import {
   PerformanceCategory,
   StudentAnalyticsOverview,
   StudentAnalyticsSourceData,
+  StudentOverviewInputs,
   SubjectAnalyticsItem,
   TopicAnalyticsItem,
 } from './interfaces/learning-analytics.interfaces';
 import { RecommendationService } from './services/recommendation.service';
+import { overviewInputsFromSource } from './student-overview-inputs';
 
 export const LEARNING_ANALYTICS_REPOSITORY = 'LEARNING_ANALYTICS_REPOSITORY';
 
@@ -73,46 +75,35 @@ export class LearningAnalyticsService {
     preloaded?: StudentAnalyticsSourceData,
   ): Promise<StudentAnalyticsOverview> {
     const source = preloaded ?? (await this.repo.getStudentSourceData(studentId, courseIds));
+    return this.overviewFromInputs(studentId, overviewInputsFromSource(source, query?.assessmentType));
+  }
+
+  /**
+   * The overview of a student from already-totalled figures. This is the one place the overview is calculated, so a
+   * student read record by record and one read from database aggregates get the same numbers.
+   */
+  private overviewFromInputs(studentId: string, inputs: StudentOverviewInputs): StudentAnalyticsOverview {
     const courseCompletion =
-      source.totalRequiredLessons > 0
-        ? Number(((source.completedRequiredLessons / source.totalRequiredLessons) * 100).toFixed(2))
+      inputs.totalRequiredLessons > 0
+        ? Number(((inputs.completedRequiredLessons / inputs.totalRequiredLessons) * 100).toFixed(2))
         : null;
 
-    // Exclude CANCELLED assignments
-    const eligibleAssignments = source.assignments.filter((a) => a.status !== 'CANCELLED');
-    const submittedCount = eligibleAssignments.filter((a) => a.isSubmitted).length;
+    // CANCELLED assignments are already left out of the inputs.
     const assignmentSubmissionRate =
-      eligibleAssignments.length > 0
-        ? Number(((submittedCount / eligibleAssignments.length) * 100).toFixed(2))
+      inputs.eligibleAssignments > 0
+        ? Number(((inputs.submittedAssignments / inputs.eligibleAssignments) * 100).toFixed(2))
         : null;
 
     // Only published assignment evaluations count
-    const scoredAssignments = eligibleAssignments.filter((a) => a.publishedPercentage !== null);
     const assignmentAverage =
-      scoredAssignments.length > 0
-        ? Number(
-            (
-              scoredAssignments.reduce((s, a) => s + (a.publishedPercentage ?? 0), 0) /
-              scoredAssignments.length
-            ).toFixed(2),
-          )
+      inputs.scoredAssignments > 0
+        ? Number((inputs.assignmentPercentageSum / inputs.scoredAssignments).toFixed(2))
         : null;
 
-    // Keep practice quizzes separate when assessmentType filter is FORMAL_EXAM (default formal or all)
-    const eligibleExams = source.examinations.filter((e) => {
-      if (query?.assessmentType && query.assessmentType !== 'ALL') {
-        return e.assessmentType === query.assessmentType;
-      }
-      return e.assessmentType === 'FORMAL_EXAM';
-    });
     const examAverage =
-      eligibleExams.length > 0
-        ? Number(
-            (eligibleExams.reduce((s, e) => s + e.percentage, 0) / eligibleExams.length).toFixed(2),
-          )
-        : null;
+      inputs.examCount > 0 ? Number((inputs.examPercentageSum / inputs.examCount).toFixed(2)) : null;
 
-    const consistencyPct = Math.min(100, Number(((source.activeLearningDays / 7) * 100).toFixed(2)));
+    const consistencyPct = Math.min(100, Number(((inputs.activeLearningDays / 7) * 100).toFixed(2)));
 
     // Only compute overall score when at least course completion and one assessment metric exist
     const hasSufficientData =
@@ -149,13 +140,13 @@ export class LearningAnalyticsService {
       overallPerformanceScore,
       overallCategory: this.categorizeScore(overallPerformanceScore),
       courseCompletionPercentage: courseCompletion,
-      totalCoursesEnrolled: source.enrolledCoursesCount,
-      lessonsCompleted: source.completedRequiredLessons,
+      totalCoursesEnrolled: inputs.enrolledCoursesCount,
+      lessonsCompleted: inputs.completedRequiredLessons,
       assignmentSubmissionRate,
       assignmentAveragePercentage: assignmentAverage,
       examinationAveragePercentage: examAverage,
-      activeLearningDays: source.activeLearningDays,
-      totalLearningMinutes: source.validatedLearningMinutes,
+      activeLearningDays: inputs.activeLearningDays,
+      totalLearningMinutes: inputs.validatedLearningMinutes,
       weightsApplied: this.weights,
     };
   }
@@ -358,10 +349,12 @@ export class LearningAnalyticsService {
 
   // Tutor endpoints. A tutor sees what happened on their own courses, not the student's whole record.
   async getTutorStudentsSummary(actor: AuthenticatedUser) {
+    // The tutor's own courses are the only scope: students are those enrolled on them, and only records of those
+    // courses are counted. The figures are totalled in the database, one row per student.
     const courseIds = await this.repo.listCourseIdsForTutor(actor.userId);
-    const studentIds = await this.repo.listStudentIdsForTutor(actor.userId);
-    const sources = await this.repo.getStudentSourceDataMany(studentIds, courseIds);
-    return Promise.all(studentIds.map((sid) => this.getStudentOverview(sid, undefined, courseIds, sources.get(sid))));
+    if (courseIds.length === 0) return [];
+    const rows = await this.repo.getStudentOverviewAggregates(courseIds);
+    return rows.map((row) => this.overviewFromInputs(row.studentId, row));
   }
 
   /**
@@ -383,9 +376,8 @@ export class LearningAnalyticsService {
     if (!this.isAdmin(actor) && !(await this.repo.listCourseIdsForTutor(actor.userId)).includes(courseId)) {
       throw new ForbiddenException('You are not assigned to this course.');
     }
-    const students = await this.repo.listStudentIdsForCourse(courseId);
-    const sources = await this.repo.getStudentSourceDataMany(students, [courseId]);
-    const overviews = await Promise.all(students.map((sid) => this.getStudentOverview(sid, undefined, [courseId], sources.get(sid))));
+    const rows = await this.repo.getStudentOverviewAggregates([courseId]);
+    const overviews = rows.map((row) => this.overviewFromInputs(row.studentId, row));
     return {
       courseId,
       learnerCount: overviews.length,
