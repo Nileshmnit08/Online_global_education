@@ -358,6 +358,25 @@ export class LearningAnalyticsService {
   }
 
   /**
+   * One page of the tutor's students with the three figures the progress page shows (EDU-PERF-007). The figures are the
+   * overview's own (`overviewFromInputs`), worked out in the database for the page's students only; a student's row is the
+   * same here as in `getTutorStudentsSummary`. Same scope rule: only the tutor's own courses, nothing from the request.
+   */
+  async getTutorProgressPage(actor: AuthenticatedUser, query: { page?: number; pageSize?: number }) {
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 25;
+    const courseIds = await this.repo.listCourseIdsForTutor(actor.userId);
+    const { total, rows } = await this.repo.getStudentOverviewAggregatesPage(courseIds, { limit: pageSize, offset: (page - 1) * pageSize });
+    return {
+      items: rows.map((row) => {
+        const o = this.overviewFromInputs(row.studentId, row);
+        return { studentId: o.studentId, overallCategory: o.overallCategory, overallPerformanceScore: o.overallPerformanceScore, courseCompletionPercentage: o.courseCompletionPercentage };
+      }),
+      page, pageSize, total,
+    };
+  }
+
+  /**
    * Learner count and student ids for every course the tutor is assigned to, in two queries. The tutor pages
    * need only these, and asking course by course made one request (and several queries) per course.
    */

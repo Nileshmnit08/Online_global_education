@@ -1,0 +1,131 @@
+{
+ "label": "xlarge",
+ "who": "tutorNone",
+ "net": "none",
+ "cpu": 1,
+ "note": "Local web (next start) + local API + local PostgreSQL (127.0.0.1, no network latency unless net/cpu throttled via CDP), Edge, hard loads, HTTP cache disabled. shell = \"My students\" visible; data = first table row or empty state, both from a MutationObserver. Not production.",
+ "rows": [
+  {
+   "rep": 0,
+   "route": "/tutor/progress",
+   "who": "tutorNone",
+   "net": "none",
+   "cpu": 1,
+   "usableMs": 342,
+   "ttfb": 24,
+   "dcl": 85,
+   "load": 154,
+   "fcp": 256,
+   "lcp": 256,
+   "cls": 0,
+   "lt": 0,
+   "muts": 7,
+   "shell": 223,
+   "data": 301,
+   "heapMB": 13,
+   "dom": 243,
+   "trs": 0,
+   "emptyShown": true,
+   "heading": true,
+   "apiCalls": 4,
+   "apiKB": 2,
+   "largestKB": 1,
+   "slowest": "/users/me/profile 74ms",
+   "waterfall": [
+    {
+     "path": "/identity/refresh",
+     "status": 200,
+     "bytes": 990,
+     "ms": 52,
+     "startMs": 196
+    },
+    {
+     "path": "/users/me/profile",
+     "status": 200,
+     "bytes": 345,
+     "ms": 74,
+     "startMs": 260
+    },
+    {
+     "path": "/students/me/notifications/unread-count",
+     "status": 200,
+     "bytes": 104,
+     "ms": 73,
+     "startMs": 261
+    },
+    {
+     "path": "/analytics/tutors/me/progress?page=1&pageSize=25",
+     "status": 200,
+     "bytes": 132,
+     "ms": 73,
+     "startMs": 261
+    }
+   ],
+   "statuses": [
+    200
+   ],
+   "navStatus": 200
+  },
+  {
+   "rep": 1,
+   "route": "/tutor/progress",
+   "who": "tutorNone",
+   "net": "none",
+   "cpu": 1,
+   "usableMs": 275,
+   "ttfb": 28,
+   "dcl": 73,
+   "load": 130,
+   "fcp": 192,
+   "lcp": 192,
+   "cls": 0,
+   "lt": 0,
+   "muts": 7,
+   "shell": 173,
+   "data": 218,
+   "heapMB": 17,
+   "dom": 243,
+   "trs": 0,
+   "emptyShown": true,
+   "heading": true,
+   "apiCalls": 4,
+   "apiKB": 2,
+   "largestKB": 1,
+   "slowest": "/students/me/notifications/unread-count 48ms",
+   "waterfall": [
+    {
+     "path": "/identity/refresh",
+     "status": 200,
+     "bytes": 990,
+     "ms": 37,
+     "startMs": 163
+    },
+    {
+     "path": "/users/me/profile",
+     "status": 200,
+     "bytes": 345,
+     "ms": 32,
+     "startMs": 212
+    },
+    {
+     "path": "/students/me/notifications/unread-count",
+     "status": 200,
+     "bytes": 104,
+     "ms": 48,
+     "startMs": 212
+    },
+    {
+     "path": "/analytics/tutors/me/progress?page=1&pageSize=25",
+     "status": 200,
+     "bytes": 132,
+     "ms": 47,
+     "startMs": 213
+    }
+   ],
+   "statuses": [
+    200
+   ],
+   "navStatus": 200
+  }
+ ]
+}

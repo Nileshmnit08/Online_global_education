@@ -1,0 +1,32 @@
+{
+ "note": "Local web + local API + local PostgreSQL, Edge. Not production latency.",
+ "tutorA": {
+  "shellMs": 239,
+  "usableMs": 378,
+  "apiCalls": 9,
+  "apiKB": 14,
+  "progressBytes": 3911,
+  "rowsRendered": 25,
+  "domNodes": 378,
+  "paged": true,
+  "paths": {
+   "/identity/refresh": 1,
+   "/students/me/notifications/unread-count": 1,
+   "/users/me/profile": 1,
+   "/analytics/tutors/me/progress": 1
+  }
+ },
+ "isolation": {
+  "tutorAVisible": 25,
+  "tutorBVisible": 0,
+  "tutorBEmptyState": true,
+  "tutorWithNoCoursesVisible": 0,
+  "tutorWithNoCoursesEmptyState": true,
+  "overlap": 0
+ },
+ "access": {
+  "anonymousEndsAt": "/login",
+  "studentEndsAt": "/student/dashboard",
+  "studentProgressCallStatuses": []
+ }
+}

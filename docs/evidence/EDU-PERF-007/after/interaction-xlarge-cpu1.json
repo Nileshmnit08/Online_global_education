@@ -1,0 +1,14 @@
+{
+ "label": "xlarge-cpu1",
+ "cpuThrottle": 1,
+ "interactions": 12,
+ "clickEventsObserved": 12,
+ "inpMs": 40,
+ "medianClickMs": 24,
+ "feedbackMs": {
+  "median": 3.2000000178813934,
+  "max": 10,
+  "samples": 12
+ },
+ "note": "Local Edge on xlarge (3,330 students), 12 clicks (Next x6, Previous x6, page waits between). INP here = the worst click interaction (Chrome reports the worst for fewer than 50 interactions); feedbackMs = time from the click to the first DOM change (page counter + dimmed table). Event Timing durations are rounded to 8 ms by the browser. Not production."
+}

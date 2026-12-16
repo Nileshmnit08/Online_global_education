@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import {
   IsDateString,
   IsEnum,
+  IsInt,
   IsNumber,
   IsOptional,
   IsString,
@@ -36,6 +37,28 @@ export class AnalyticsFilterQueryDto {
   @IsOptional()
   @IsEnum(['FORMAL_EXAM', 'PRACTICE_QUIZ', 'ALL'])
   assessmentType?: 'FORMAL_EXAM' | 'PRACTICE_QUIZ' | 'ALL';
+}
+
+export const PROGRESS_MAX_PAGE_SIZE = 100;
+export const PROGRESS_DEFAULT_PAGE_SIZE = 25;
+
+/** One page of the signed-in tutor's students on the progress page. Paging only narrows what the tutor may already see. */
+export class TutorProgressQueryDto {
+  @ApiPropertyOptional({ minimum: 1, default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100000)
+  page?: number;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: PROGRESS_MAX_PAGE_SIZE, default: PROGRESS_DEFAULT_PAGE_SIZE })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(PROGRESS_MAX_PAGE_SIZE)
+  pageSize?: number;
 }
 
 export class RecalculateAnalyticsDto {

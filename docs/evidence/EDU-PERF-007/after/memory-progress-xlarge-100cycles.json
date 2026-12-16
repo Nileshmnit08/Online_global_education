@@ -1,0 +1,204 @@
+{
+ "label": "xlarge-100cycles",
+ "cycles": 100,
+ "each": "dashboard -> students -> progress -> pages 2,3,4 and back -> dashboard (client-side navigation, no reload)",
+ "totalSeconds": 176,
+ "slowestCycleMs": 3319,
+ "apiRequests": 507,
+ "requestsByPath": {
+  "/identity/login": 1,
+  "/users/me/profile": 2,
+  "/students/me/notifications/unread-count": 7,
+  "/tutors/me/profile": 8,
+  "/tutors/me/classes/summary": 102,
+  "/tutors/me/courses": 87,
+  "/tutors/me/dashboard/summary": 87,
+  "/tutors/me/classes": 102,
+  "/identity/refresh": 1,
+  "/tutors/me/students/roster?page=1&pageSize=25": 84,
+  "/analytics/tutors/me/progress": 26
+ },
+ "requestsPerCycle": 5.1,
+ "samples": [
+  {
+   "tag": "start",
+   "usedHeapMB": 5.54,
+   "nodes": 724,
+   "listeners": 371,
+   "documents": 2,
+   "apiRequestsSoFar": 16
+  },
+  {
+   "tag": "after 5 round trips",
+   "usedHeapMB": 7.45,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 31
+  },
+  {
+   "tag": "after 10 round trips",
+   "usedHeapMB": 7.73,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 41
+  },
+  {
+   "tag": "after 15 round trips",
+   "usedHeapMB": 7.83,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 53
+  },
+  {
+   "tag": "after 20 round trips",
+   "usedHeapMB": 7.97,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 80
+  },
+  {
+   "tag": "after 25 round trips",
+   "usedHeapMB": 8.05,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 105
+  },
+  {
+   "tag": "after 30 round trips",
+   "usedHeapMB": 8.12,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 130
+  },
+  {
+   "tag": "after 35 round trips",
+   "usedHeapMB": 8.19,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 157
+  },
+  {
+   "tag": "after 40 round trips",
+   "usedHeapMB": 8.24,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 187
+  },
+  {
+   "tag": "after 45 round trips",
+   "usedHeapMB": 8.28,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 212
+  },
+  {
+   "tag": "after 50 round trips",
+   "usedHeapMB": 8.32,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 237
+  },
+  {
+   "tag": "after 55 round trips",
+   "usedHeapMB": 8.36,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 269
+  },
+  {
+   "tag": "after 60 round trips",
+   "usedHeapMB": 8.41,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 294
+  },
+  {
+   "tag": "after 65 round trips",
+   "usedHeapMB": 8.43,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 319
+  },
+  {
+   "tag": "after 70 round trips",
+   "usedHeapMB": 8.45,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 345
+  },
+  {
+   "tag": "after 75 round trips",
+   "usedHeapMB": 8.48,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 376
+  },
+  {
+   "tag": "after 80 round trips",
+   "usedHeapMB": 8.48,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 401
+  },
+  {
+   "tag": "after 85 round trips",
+   "usedHeapMB": 8.52,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 426
+  },
+  {
+   "tag": "after 90 round trips",
+   "usedHeapMB": 8.57,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 453
+  },
+  {
+   "tag": "after 95 round trips",
+   "usedHeapMB": 8.58,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 482
+  },
+  {
+   "tag": "after 100 round trips",
+   "usedHeapMB": 8.61,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 507
+  },
+  {
+   "tag": "idle after 100",
+   "usedHeapMB": 8.59,
+   "nodes": 736,
+   "listeners": 390,
+   "documents": 2,
+   "apiRequestsSoFar": 507
+  }
+ ],
+ "heapGrowthMB_fromFirstCheckpoint": 1.14,
+ "nodeGrowth": 0,
+ "listenerGrowth": 0,
+ "note": "Heap sampled after two forced garbage collections via CDP. Local Edge. A flat trend after GC means no retained growth; ordinary fluctuation is not a leak."
+}

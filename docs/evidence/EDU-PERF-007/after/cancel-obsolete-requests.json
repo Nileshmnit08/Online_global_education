@@ -1,0 +1,19 @@
+{
+ "note": "Four quick clicks on Next, 120 ms apart, while the API answers after about 600 ms (xlarge, local).",
+ "requestsStarted": [
+  "?page=2&pageSize=25",
+  "?page=3&pageSize=25",
+  "?page=4&pageSize=25",
+  "?page=5&pageSize=25"
+ ],
+ "requestsFinished": [
+  "?page=5&pageSize=25"
+ ],
+ "requestsAborted": [
+  "?page=2&pageSize=25 net::ERR_ABORTED",
+  "?page=3&pageSize=25 net::ERR_ABORTED",
+  "?page=4&pageSize=25 net::ERR_ABORTED"
+ ],
+ "endsOn": "Page 5 of 134 · 3330 students",
+ "rowsShown": 25
+}

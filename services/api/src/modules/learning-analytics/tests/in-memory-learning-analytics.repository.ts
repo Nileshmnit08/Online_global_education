@@ -63,6 +63,11 @@ export class InMemoryLearningAnalyticsRepository implements LearningAnalyticsRep
     return rows;
   }
 
+  async getStudentOverviewAggregatesPage(courseIds: string[], page: { limit: number; offset: number }): Promise<{ total: number; rows: StudentOverviewAggregate[] }> {
+    const all = (await this.getStudentOverviewAggregates(courseIds)).sort((a, b) => a.studentId.localeCompare(b.studentId));
+    return { total: all.length, rows: all.slice(page.offset, page.offset + page.limit) };
+  }
+
   async getStudentSourceData(studentId: string, courseIds?: string[]): Promise<StudentAnalyticsSourceData> {
     this.sourceReads.push({ studentId, courseIds });
     return (

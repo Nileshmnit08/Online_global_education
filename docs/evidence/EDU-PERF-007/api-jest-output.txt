@@ -1,0 +1,176 @@
+PASS src/modules/learning-analytics/tests/tutor-students-summary.db.spec.ts (15.269 s)
+PASS src/modules/account-admin/tests/account-admin.db.spec.ts (16.189 s)
+PASS src/modules/tutor-workspace/tests/tutor-overview.db.spec.ts
+PASS src/modules/notifications/tests/class-notifications.db.spec.ts (8.734 s)
+PASS src/modules/assignments/tests/academic-integrity.db.spec.ts (6.516 s)
+[Nest] 23204  - 12/16/2026, 3:27:14 PM   ERROR [GlobalExceptionFilter] Unhandled exception on PUT /api/v1/tutors/me/languages
+PrismaClientKnownRequestError: 
+Invalid `this.prisma.tutorLanguage.createMany()` invocation in
+D:\Online_Global_Tution\services\api\src\modules\tutors\tutors.repository.ts:214:33
+
+  211 ): Promise<TutorLanguageRecord[]> {
+  212   const [, , saved] = await this.prisma.$transaction([
+  213     this.prisma.tutorLanguage.deleteMany({ where: { tutorId } }),
+ΓåÆ 214     this.prisma.tutorLanguage.createMany(
+Unique constraint failed on the fields: (`tutor_id`,`language_code`)
+    at $n.handleRequestError (D:\Online_Global_Tution\services\api\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (D:\Online_Global_Tution\services\api\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (D:\Online_Global_Tution\services\api\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at l (D:\Online_Global_Tution\services\api\node_modules\@prisma\client\runtime\library.js:130:9633)
+PASS src/modules/tutors/tests/tutor-account.db.spec.ts (7.156 s)
+PASS src/cli/tests/admin-access.db.spec.ts (9.033 s)
+PASS src/modules/learning-content/tests/course-content.db.spec.ts (7.644 s)
+PASS src/modules/course-admin/tests/course-lifecycle.db.spec.ts (5.974 s)
+PASS src/modules/parents/tests/parent-assignments.db.spec.ts (6.159 s)
+PASS src/modules/assignments/tests/tutor-assignments.db.spec.ts (5.835 s)
+PASS src/modules/course-admin/tests/course-management.db.spec.ts
+PASS src/modules/classes/tests/classes-access.db.spec.ts (5.074 s)
+PASS src/modules/parents/tests/parent-classes.db.spec.ts (5.026 s)
+PASS src/modules/certificates/tests/certificates.db.spec.ts (5.457 s)
+PASS src/modules/learning-content/tests/course-discovery.db.spec.ts (5.35 s)
+PASS src/modules/tutors/tests/tutor-expertise.db.spec.ts
+PASS src/modules/course-ai/tests/course-ai.db.spec.ts
+PASS src/modules/classes/tests/classes.db.spec.ts
+PASS src/database/student-foreign-keys.db.spec.ts
+PASS src/modules/course-admin/tests/course-visibility.db.spec.ts
+PASS src/modules/academic-oversight/tests/academic-oversight.db.spec.ts
+PASS src/modules/learning-content/tests/catalogue-listing.db.spec.ts
+PASS src/tests/edu012-identity-e2e.spec.ts
+PASS src/modules/identity/tests/identity.service.spec.ts
+[Nest] 23204  - 12/16/2026, 3:28:44 PM     LOG [MockEmailAdapter] MockEmailAdapter queued email with subject "Reset Your Global Online Education Password"
+[Nest] 23204  - 12/16/2026, 3:28:44 PM     LOG [MockEmailAdapter] MockEmailAdapter queued email with subject "Your password was changed ΓÇö Global Education Platform"
+PASS src/modules/identity/password-recovery/tests/password-recovery.service.spec.ts
+[Nest] 23204  - 12/16/2026, 3:28:44 PM     LOG [MockSmsAdapter] MockSmsAdapter dispatched verification SMS
+PASS src/modules/identity/tests/identity.integration.spec.ts
+PASS src/modules/communications/tests/communications.db.spec.ts
+PASS src/cli/tests/seed-catalog.db.spec.ts
+PASS src/modules/learning-analytics/tests/learning-analytics.integration.spec.ts
+PASS src/modules/identity/password-recovery/tests/password-recovery.integration.spec.ts
+PASS src/cli/tests/bootstrap-admin.spec.ts
+PASS src/modules/tutors/services/tests/tutor-services.db.spec.ts
+PASS src/database/tests/database.module.spec.ts
+PASS src/tests/edu036-phase6-e2e.spec.ts
+PASS src/modules/tutor-workspace/tests/tutor-workspace.db.spec.ts
+PASS src/tests/edu024-phase4-e2e.spec.ts
+PASS src/modules/identity/verification/tests/verification.integration.spec.ts
+PASS src/tests/edu018-academic-e2e.spec.ts
+PASS src/modules/learning-content/tests/learning-content.integration.spec.ts
+PASS src/modules/tutors/services/tests/tutor-services.integration.spec.ts
+PASS src/modules/assignments/tests/assignments.integration.spec.ts
+PASS src/modules/assessments/tests/assessments.integration.spec.ts
+PASS src/modules/students/tests/students.integration.spec.ts
+PASS src/modules/tutors/communication/tests/tutor-communication.integration.spec.ts
+PASS src/modules/learning-content/tests/tutor-access.db.spec.ts
+PASS src/modules/academic/courses/tests/course-content.integration.spec.ts
+PASS src/modules/parents/tests/parents.integration.spec.ts
+PASS src/modules/parents/tests/parent-monitoring.integration.spec.ts
+PASS src/modules/learning-delivery/tests/learning-delivery.integration.spec.ts
+PASS src/modules/tutors/discovery/tests/tutor-discovery.integration.spec.ts
+PASS src/modules/students/planner/tests/study-planner.integration.spec.ts
+PASS src/modules/tutors/tests/tutors.integration.spec.ts
+PASS src/modules/academic/calendar/tests/calendar.integration.spec.ts
+PASS src/modules/enrolments/tests/enrolment.integration.spec.ts
+PASS src/modules/notifications/tests/notifications.integration.spec.ts
+PASS src/modules/tutors/availability/tests/tutor-availability.integration.spec.ts
+PASS src/modules/users/tests/users.integration.spec.ts
+PASS src/modules/tutors/reviews/tests/tutor-reviews.integration.spec.ts
+PASS src/modules/academic/groups/tests/groups.integration.spec.ts
+PASS src/modules/authorization/tests/authorization.integration.spec.ts
+PASS src/modules/course-ai/tests/course-ai.spec.ts
+[Nest] 23204  - 12/16/2026, 3:29:06 PM    WARN [CourseAiService] course-ai outcomes failed: NOT_CONFIGURED after 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM     LOG [CourseAiService] course-ai outcomes failed in 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM    WARN [CourseAiService] course-ai outcomes failed: TIMEOUT after 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM     LOG [CourseAiService] course-ai outcomes failed in 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM    WARN [CourseAiService] course-ai outcomes failed: RATE_LIMITED after 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM     LOG [CourseAiService] course-ai outcomes failed in 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM    WARN [CourseAiService] course-ai outcomes failed: UNAVAILABLE after 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM     LOG [CourseAiService] course-ai outcomes failed in 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM    WARN [CourseAiService] course-ai outcomes failed: BAD_RESPONSE after 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM     LOG [CourseAiService] course-ai outcomes failed in 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM    WARN [CourseAiService] course-ai outcomes failed: BAD_RESPONSE after 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM     LOG [CourseAiService] course-ai outcomes failed in 0ms (provider stub)
+[Nest] 23204  - 12/16/2026, 3:29:06 PM     LOG [CourseAiService] course-ai description ok in 0ms (provider simulated)
+PASS src/modules/academic/tests/academic.integration.spec.ts
+PASS src/modules/learning-content/tests/course-catalogue-item.db.spec.ts
+PASS src/modules/academic/groups/tests/groups.service.spec.ts
+PASS src/modules/tutors/communication/tests/tutor-communication.service.spec.ts
+PASS src/modules/students/tests/students.service.spec.ts
+PASS src/modules/identity/tests/auth-context.db.spec.ts
+PASS src/modules/authorization/tests/authorization.service.spec.ts
+PASS src/modules/students/tests/students-dashboard.db.spec.ts
+PASS src/modules/course-admin/tests/course-admin.spec.ts
+PASS src/modules/enrolments/tests/course-registration.spec.ts
+PASS src/modules/parents/tests/parents.service.spec.ts
+PASS src/modules/assignments/tests/tutor-assignments.spec.ts
+PASS src/modules/academic/courses/tests/course-content.service.spec.ts
+PASS src/modules/assessments/tests/assessments.service.spec.ts
+PASS src/modules/notifications/tests/notifications.service.spec.ts
+[Nest] 23204  - 12/16/2026, 3:29:09 PM     LOG [MockEmailNotificationAdapter] MockEmailNotificationAdapter queued email: Algebra Homework Due
+PASS src/modules/learning-content/tests/resource-status.spec.ts
+PASS src/modules/tutors/reviews/tests/tutor-reviews.service.spec.ts
+[Nest] 23204  - 12/16/2026, 3:29:09 PM   ERROR [SmtpEmailAdapter] SMTP delivery failed [RECIPIENT_REJECTED] for "Reset Your Global Online Education Password": SMTP error 550: 550 5.1.1 User unknown
+PASS src/integrations/email/tests/smtp-email.adapter.spec.ts
+[Nest] 23204  - 12/16/2026, 3:29:09 PM     LOG [SmtpEmailAdapter] SMTP accepted message "Reset Your Global Online Education Password" (250 2.0.0 OK queued)
+[Nest] 23204  - 12/16/2026, 3:29:09 PM    WARN [UnconfiguredEmailAdapter] Email delivery skipped: no email provider is configured
+[Nest] 23204  - 12/16/2026, 3:29:09 PM    WARN [PasswordRecoveryPolicy] PASSWORD_RESET_BASE_URL origin is not in approved origins; falling back to default.
+PASS src/modules/learning-delivery/tests/learning-delivery.service.spec.ts
+PASS src/modules/identity/verification/tests/verification.service.spec.ts
+[Nest] 23204  - 12/16/2026, 3:29:10 PM     LOG [MockEmailAdapter] MockEmailAdapter queued email with subject "Verify your email address ΓÇö Global Education Platform"
+[Nest] 23204  - 12/16/2026, 3:29:10 PM     LOG [MockEmailAdapter] MockEmailAdapter queued email with subject "Verify your email address ΓÇö Global Education Platform"
+[Nest] 23204  - 12/16/2026, 3:29:10 PM     LOG [MockSmsAdapter] MockSmsAdapter dispatched verification SMS
+[Nest] 23204  - 12/16/2026, 3:29:10 PM     LOG [MockSmsAdapter] MockSmsAdapter dispatched verification SMS
+[Nest] 23204  - 12/16/2026, 3:29:10 PM    WARN [MockSmsAdapter] MockSmsAdapter simulated delivery failure
+[Nest] 23204  - 12/16/2026, 3:29:10 PM     LOG [MockSmsAdapter] MockSmsAdapter dispatched verification SMS
+PASS src/modules/users/tests/users.service.spec.ts
+PASS src/modules/learning-content/tests/learning-content.service.spec.ts
+PASS src/modules/learning-content/tests/file-sharing.spec.ts
+PASS src/modules/learning-analytics/tests/learning-analytics.service.spec.ts
+PASS src/modules/academic/calendar/tests/calendar.service.spec.ts
+PASS src/modules/assignments/tests/file-security.spec.ts
+PASS src/modules/tutors/tests/tutors.service.spec.ts
+PASS src/modules/enrolments/tests/enrolment.service.spec.ts
+PASS src/modules/assignments/tests/assignments.service.spec.ts
+PASS src/modules/parents/tests/parent-monitoring.service.spec.ts
+PASS src/modules/students/planner/tests/study-planner.service.spec.ts
+PASS src/modules/course-admin/tests/tutor-courses.spec.ts
+PASS src/modules/tutors/discovery/tests/tutor-discovery.service.spec.ts
+PASS src/modules/notifications/tests/notification-sync.freshness.spec.ts
+PASS src/modules/learning-delivery/tests/course-version-progress.spec.ts
+PASS src/modules/tutors/availability/tests/tutor-availability.service.spec.ts
+PASS src/modules/academic/tests/academic.service.spec.ts
+PASS src/modules/assessments/tests/student-exposure.spec.ts
+PASS src/modules/tutors/services/tests/tutor-services.service.spec.ts
+PASS src/modules/certificates/tests/certificate-rules.spec.ts
+PASS src/modules/learning-content/tests/file-access.spec.ts
+PASS src/modules/assessments/tests/tutor-scope.spec.ts
+[Nest] 23204  - 12/16/2026, 3:29:13 PM   ERROR [GlobalExceptionFilter] Database unavailable (P1001) on GET /api/v1/tutors/me/profile
+[Nest] 23204  - 12/16/2026, 3:29:13 PM   ERROR [GlobalExceptionFilter] Database unavailable (P1017) on GET /api/v1/tutors/me/profile
+[Nest] 23204  - 12/16/2026, 3:29:13 PM   ERROR [GlobalExceptionFilter] Database unavailable (P2024) on GET /api/v1/tutors/me/profile
+[Nest] 23204  - 12/16/2026, 3:29:13 PM   ERROR [GlobalExceptionFilter] Unhandled exception on GET /api/v1/tutors/me/profile
+PrismaClientKnownRequestError: Timed out fetching a new connection
+    at known (D:\Online_Global_Tution\services\api\src\common\filters\global-exception.filter.spec.ts:13:33)
+    at Object.<anonymous> (D:\Online_Global_Tution\services\api\src\common\filters\global-exception.filter.spec.ts:21:19)
+    at Promise.then.completed (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\utils.js:231:10)
+    at _callCircusTest (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\run.js:316:40)
+    at _runTest (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\run.js:252:3)
+    at _runTestsForDescribeBlock (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\run.js:126:9)
+    at _runTestsForDescribeBlock (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\run.js:121:9)
+    at run (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\run.js:71:3)
+    at runAndTransformResultsToJestFormat (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapterInit.js:122:21)
+    at jestAdapter (D:\Online_Global_Tution\services\api\node_modules\jest-circus\build\legacy-code-todo-rewrite\jestAdapter.js:79:19)
+    at runTestInternal (D:\Online_Global_Tution\services\api\node_modules\jest-runner\build\runTest.js:367:16)
+    at runTest (D:\Online_Global_Tution\services\api\node_modules\jest-runner\build\runTest.js:444:34)
+PASS src/common/filters/global-exception.filter.spec.ts
+PASS src/modules/assignments/tests/tutor-submissions.spec.ts
+PASS src/database/tests/database-diagnostics.spec.ts
+PASS src/modules/classes/tests/slots.spec.ts
+PASS src/modules/academic-oversight/tests/academic-oversight.rules.spec.ts
+
+Test Suites: 109 passed, 109 total
+Tests:       663 passed, 663 total
+Snapshots:   0 total
+Time:        170.349 s
+Ran all test suites.
+jest exit 0

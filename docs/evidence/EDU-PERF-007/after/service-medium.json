@@ -1,0 +1,39 @@
+{
+ "label": "medium",
+ "db": "perf005_medium",
+ "runs": 8,
+ "connectionLimit": 1,
+ "note": "In-process service calls against local PostgreSQL (no network). statements = Prisma query events; dbMsSum = sum of their durations; heapPeakGrowthMB = peak heapUsed above the pre-call level (sampled every 5 ms, gc before). Not production.",
+ "results": [
+  {
+   "endpoint": "NEW progress page 1 (25)",
+   "error": null,
+   "wallMsP50": 87,
+   "wallMsMax": 96,
+   "statements": 2,
+   "dbMsSum": 67,
+   "responseKB": 4,
+   "heapPeakGrowthMB": 0
+  },
+  {
+   "endpoint": "NEW progress page 67 (25)",
+   "error": null,
+   "wallMsP50": 4,
+   "wallMsMax": 6,
+   "statements": 2,
+   "dbMsSum": 1,
+   "responseKB": 0,
+   "heapPeakGrowthMB": 0
+  },
+  {
+   "endpoint": "NEW progress page 1 (100)",
+   "error": null,
+   "wallMsP50": 168,
+   "wallMsMax": 256,
+   "statements": 2,
+   "dbMsSum": 140,
+   "responseKB": 14,
+   "heapPeakGrowthMB": 0
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+--- M1 offset ignored
+Tests:       6 failed, 19 passed, 25 total
+--- M2 reversed order
+Tests:       2 failed, 23 passed, 25 total
+--- M3 total dropped
+Tests:       4 failed, 21 passed, 25 total
+--- M4 page not cut (limit removed)
+Tests:       3 failed, 22 passed, 25 total
+restored identical: True

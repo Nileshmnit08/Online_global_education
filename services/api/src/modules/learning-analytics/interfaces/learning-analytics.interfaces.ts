@@ -154,6 +154,12 @@ export interface LearningAnalyticsRepository {
    * is the same on every call (the per-student path returned database scan order).
    */
   getStudentOverviewAggregates(courseIds: string[]): Promise<StudentOverviewAggregate[]>;
+  /**
+   * One page of the same rows (ordered by student id) and the number of students in all pages. The totals are worked out
+   * for the students on the page only, so the cost follows the page, not the number of students (EDU-PERF-007). Each row
+   * is identical to the one `getStudentOverviewAggregates` gives for that student. A page past the end has no rows.
+   */
+  getStudentOverviewAggregatesPage(courseIds: string[], page: { limit: number; offset: number }): Promise<{ total: number; rows: StudentOverviewAggregate[] }>;
   listCourseIdsForTutor(tutorUserId: string): Promise<string[]>;
   listStudentIdsForTutor(tutorUserId: string): Promise<string[]>;
   listStudentIdsForCourse(courseId: string): Promise<string[]>;

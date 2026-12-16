@@ -268,6 +268,95 @@ type Overview = StudentAnalyticsOverview;
     });
   });
 
+  /**
+   * EDU-PERF-007: GET /analytics/tutors/me/progress is one page of the same overviews, totalled by the database for the page's
+   * students only. Every student's row must equal the row of the full list; only the cost and the payload change.
+   */
+  describe('progress page (EDU-PERF-007)', () => {
+    const shown = (o: Overview) => ({ studentId: o.studentId, overallCategory: o.overallCategory, overallPerformanceScore: o.overallPerformanceScore, courseCompletionPercentage: o.courseCompletionPercentage });
+    const allPages = async (who: string, pageSize: number, role = 'TUTOR') => {
+      // Bounded, so a query that ignores the page fails the test instead of looping on full pages for ever.
+      const items: ReturnType<typeof shown>[] = []; const totals: number[] = []; let page = 1;
+      for (; page <= 50; page++) {
+        const r = await service.getTutorProgressPage(actor(who, role), { page, pageSize });
+        totals.push(r.total); items.push(...r.items);
+        if (r.items.length < pageSize) break;
+      }
+      return { items, totals, pages: page };
+    };
+
+    it('gives, page by page, exactly the full list’s figures for each student, in the same order, with the same total on every page', async () => {
+      const full = (await service.getTutorStudentsSummary(actor(tutorA))).map(shown);
+      expect(full).toHaveLength(8);
+      for (const pageSize of [1, 3, 5, 8, 100]) {
+        const got = await allPages(tutorA, pageSize);
+        expect(got.items).toEqual(full);
+        expect(new Set(got.totals)).toEqual(new Set([8]));
+      }
+    });
+
+    it('returns the page size’s worth of students, then the remainder', async () => {
+      const sizes = [];
+      for (const page of [1, 2, 3]) sizes.push((await service.getTutorProgressPage(actor(tutorA), { page, pageSize: 3 })).items.length);
+      expect(sizes).toEqual([3, 3, 2]);
+    });
+
+    it('reports the total for a page past the end, which has no students', async () => {
+      expect(await service.getTutorProgressPage(actor(tutorA), { page: 4, pageSize: 3 })).toEqual({ items: [], page: 4, pageSize: 3, total: 8 });
+      expect(await service.getTutorProgressPage(actor(tutorA), { page: 99999, pageSize: 100 })).toMatchObject({ items: [], total: 8 });
+    });
+
+    it('defaults to page 1 of 25', async () => {
+      expect(await service.getTutorProgressPage(actor(tutorA), {})).toMatchObject({ page: 1, pageSize: 25, total: 8 });
+    });
+
+    it('names only the four fields the page shows', async () => {
+      const r = await service.getTutorProgressPage(actor(tutorA), { page: 1, pageSize: 100 });
+      for (const item of r.items) expect(Object.keys(item).sort()).toEqual(['courseCompletionPercentage', 'overallCategory', 'overallPerformanceScore', 'studentId']);
+    });
+
+    it('keeps the pinned figures of a student who exercises every rule, wherever the student falls', async () => {
+      const row = (await allPages(tutorA, 2)).items.find((i) => i.studentId === students.s1);
+      expect(row).toEqual({ studentId: students.s1, overallCategory: 'GOOD', overallPerformanceScore: 69.86, courseCompletionPercentage: 75 });
+    });
+
+    it('leaves a student with nothing recorded with no figures rather than zeros', async () => {
+      const row = (await allPages(tutorA, 3)).items.find((i) => i.studentId === students.s6);
+      expect(row).toEqual({ studentId: students.s6, overallCategory: 'INSUFFICIENT_DATA', overallPerformanceScore: null, courseCompletionPercentage: null });
+    });
+
+    it('shows each tutor only their own students and their own courses’ figures', async () => {
+      const b = await allPages(tutorB, 2);
+      expect(b.items.map((i) => i.studentId).sort()).toEqual([students.s1, students.s3, students.s4].sort());
+      expect(new Set(b.totals)).toEqual(new Set([3]));
+      expect(b.items).toEqual((await service.getTutorStudentsSummary(actor(tutorB))).map(shown));
+      const a = await allPages(tutorA, 100);
+      expect(a.items.map((i) => i.studentId)).not.toContain(students.s4); // only on tutor B's course
+      expect(b.items.find((i) => i.studentId === students.s1)).not.toEqual(a.items.find((i) => i.studentId === students.s1));
+    });
+
+    it('gives a user with no tutor profile, a tutor with no enrolments and an admin without courses nothing', async () => {
+      for (const [who, role] of [[noProfile, 'TUTOR'], [tutorC, 'TUTOR'], [admin, 'PLATFORM_ADMIN']] as const) {
+        expect(await service.getTutorProgressPage(actor(who, role), { page: 1, pageSize: 25 })).toEqual({ items: [], page: 1, pageSize: 25, total: 0 });
+      }
+    });
+
+    it('is two statements (the tutor’s courses, then one aggregate for the page); with no courses only the lookup runs', async () => {
+      actions.length = 0;
+      await service.getTutorProgressPage(actor(tutorA), { page: 2, pageSize: 3 });
+      expect(actions).toEqual(['raw.queryRaw', 'raw.queryRaw']);
+      actions.length = 0;
+      await service.getTutorProgressPage(actor(noProfile), { page: 1, pageSize: 25 });
+      expect(actions).toHaveLength(1);
+    });
+
+    it('keeps the full list endpoint’s result unchanged (the same statement, a different students set)', async () => {
+      const [a, b] = [await service.getTutorStudentsSummary(actor(tutorA)), await repo.getStudentOverviewAggregates(await repo.listCourseIdsForTutor(tutorA))];
+      expect(a.map((r) => r.studentId)).toEqual(b.map((r) => r.studentId));
+      expect(a).toHaveLength(8);
+    });
+  });
+
   describe('cost does not grow with the data', () => {
     it('uses two statements in total (the tutor’s courses, then one aggregate) and loads no rows into the application', async () => {
       actions.length = 0;

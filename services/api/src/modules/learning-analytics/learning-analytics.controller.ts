@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   ParseUUIDPipe,
   Post,
@@ -15,6 +16,7 @@ import {
   AnalyticsFilterQueryDto,
   ConfigureWeightsDto,
   RecalculateAnalyticsDto,
+  TutorProgressQueryDto,
 } from './dto/learning-analytics.dto';
 import { LearningAnalyticsService } from './learning-analytics.service';
 
@@ -122,6 +124,14 @@ export class LearningAnalyticsController {
   @ApiOperation({ summary: 'List performance overviews for students assigned to tutor' })
   getTutorStudents(@CurrentUser() user: AuthenticatedUser) {
     return this.analyticsService.getTutorStudentsSummary(user);
+  }
+
+  @Get('tutors/me/progress')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'One page of the tutor’s students with category, performance score and completion' })
+  getTutorProgress(@Query() query: TutorProgressQueryDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.analyticsService.getTutorProgressPage(user, query);
   }
 
   @Get('tutors/me/course-learners')

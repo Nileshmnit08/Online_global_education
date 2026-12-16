@@ -1,0 +1,54 @@
+{
+ "requests": 1500,
+ "note": "Sequential GET /analytics/tutors/me/progress, rotating over all 134 pages; working set of the API process (Windows). Local.",
+ "mem": [
+  {
+   "after": 0,
+   "rssMB": 161
+  },
+  {
+   "after": 150,
+   "rssMB": 161
+  },
+  {
+   "after": 300,
+   "rssMB": 161
+  },
+  {
+   "after": 450,
+   "rssMB": 161
+  },
+  {
+   "after": 600,
+   "rssMB": 164
+  },
+  {
+   "after": 750,
+   "rssMB": 164
+  },
+  {
+   "after": 900,
+   "rssMB": 164
+  },
+  {
+   "after": 1050,
+   "rssMB": 164
+  },
+  {
+   "after": 1200,
+   "rssMB": 164
+  },
+  {
+   "after": 1350,
+   "rssMB": 175
+  },
+  {
+   "after": 1500,
+   "rssMB": 180
+  },
+  {
+   "after": "1500 (idle 3 s)",
+   "rssMB": 180
+  }
+ ]
+}

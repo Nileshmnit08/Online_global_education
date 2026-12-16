@@ -65,6 +65,20 @@ export interface RosterPage {
   courses: { courseId: string; title: string }[];
 }
 
+// EDU-PERF-007: the progress page (/tutor/progress) is one page of the API's progress list, not every student's overview.
+export const TUTOR_PROGRESS = '/analytics/tutors/me/progress';
+/** Students shown per page. The browser never holds or renders more than this many rows. */
+export const PROGRESS_PAGE_SIZE = 25;
+export interface ProgressItem { studentId: string; overallCategory: string | null; overallPerformanceScore: number | null; courseCompletionPercentage: number | null }
+export interface ProgressPage { items: ProgressItem[]; page: number; pageSize: number; total: number }
+/** The request for one page; the same page always has the same path, so it has the same cache entry. */
+export const progressPath = (page: number, pageSize = PROGRESS_PAGE_SIZE) => `${TUTOR_PROGRESS}?page=${page}&pageSize=${pageSize}`;
+/** One table row, worded as the page has always worded it (a student is named by the first 8 characters of the ID by design). */
+export const progressRow = (s: ProgressItem): [string, string, string | number, string] => [
+  s.studentId.slice(0, 8), s.overallCategory ?? 'Not enough data', s.overallPerformanceScore ?? '—',
+  s.courseCompletionPercentage === null ? '—' : `${s.courseCompletionPercentage}%`,
+];
+
 export const VERIFICATION: Record<string, string> = {
   DRAFT: 'Not submitted for verification', SUBMITTED: 'Awaiting review', UNDER_REVIEW: 'Under review', INFORMATION_REQUESTED: 'More information requested',
   VERIFIED: 'Verified', APPROVED: 'Verified', REJECTED: 'Not approved', SUSPENDED: 'Suspended',

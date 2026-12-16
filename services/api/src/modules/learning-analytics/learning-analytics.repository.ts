@@ -170,17 +170,39 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
    */
   async getStudentOverviewAggregates(courseIds: string[]): Promise<StudentOverviewAggregate[]> {
     if (courseIds.length === 0) return [];
+    return (await this.overviewRows(courseIds)).rows;
+  }
+
+  /**
+   * One page of `getStudentOverviewAggregates` (EDU-PERF-007): the same statement with its `students` set cut to the page
+   * (ordered by student id, `limit`/`offset`), so every total below is worked out for the page's students only. The count of
+   * all students comes back in the same statement, even for a page past the end.
+   */
+  async getStudentOverviewAggregatesPage(courseIds: string[], page: { limit: number; offset: number }): Promise<{ total: number; rows: StudentOverviewAggregate[] }> {
+    if (courseIds.length === 0) return { total: 0, rows: [] };
+    return this.overviewRows(courseIds, page);
+  }
+
+  private async overviewRows(courseIds: string[], page?: { limit: number; offset: number }): Promise<{ total: number; rows: StudentOverviewAggregate[] }> {
     const now = new Date();
+    // Every CTE below joins `students`, so cutting that one set to a page cuts all of them to it.
+    const enrolledStudents = Prisma.sql`select distinct e.student_id
+          from student_course_enrolments e
+         where e.course_id in (select course_id from scope) and e.status in ('ACTIVE', 'IN_PROGRESS', 'COMPLETED')`;
+    const studentsCte = page
+      ? Prisma.sql`students_all as (${enrolledStudents}),
+      students as (select student_id from students_all order by student_id limit ${page.limit} offset ${page.offset})`
+      : Prisma.sql`students as (${enrolledStudents})`;
+    const totalColumn = page ? Prisma.sql`t.total as total` : Prisma.sql`0 as total`;
+    const fromStudents = page
+      ? Prisma.sql`from (select count(*)::int as total from students_all) t left join students s on true`
+      : Prisma.sql`from students s`;
     const rows = await this.prisma.$queryRaw<{
-      student_id: string; courses: number; required: string; completed: string; watched_seconds: string; active_days: number;
+      student_id: string | null; total: number; courses: number; required: string; completed: string; watched_seconds: string; active_days: number;
       eligible: number; submitted: number; scored: number; score_sum: string; exams: number; exam_sum: string;
     }[]>(Prisma.sql`
       with scope as (select unnest(${courseIds}::uuid[]) as course_id),
-      students as (
-        select distinct e.student_id
-          from student_course_enrolments e
-         where e.course_id in (select course_id from scope) and e.status in ('ACTIVE', 'IN_PROGRESS', 'COMPLETED')
-      ),
+      ${studentsCte},
       progress as (
         select p.student_id, count(*)::int as courses,
                coalesce(sum(p.total_required_lessons), 0)::text as required, coalesce(sum(p.completed_lessons), 0)::text as completed
@@ -267,33 +289,37 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
          where r.published_at is not null
          group by r.student_id
       )
-      select s.student_id::text as student_id,
+      select s.student_id::text as student_id, ${totalColumn},
              coalesce(p.courses, 0) as courses, coalesce(p.required, '0') as required, coalesce(p.completed, '0') as completed,
              coalesce(w.seconds, '0') as watched_seconds, coalesce(ac.days, 0) as active_days,
              coalesce(tot.eligible, 0) as eligible, coalesce(tot.submitted, 0) as submitted,
              coalesce(tot.scored, 0) as scored, coalesce(tot.score_sum, '0') as score_sum,
              coalesce(et.exams, 0) as exams, coalesce(et.exam_sum, '0') as exam_sum
-        from students s
+        ${fromStudents}
         left join progress p on p.student_id = s.student_id
         left join watched w on w.student_id = s.student_id
         left join active ac on ac.student_id = s.student_id
         left join assignment_totals tot on tot.student_id = s.student_id
         left join exam_totals et on et.student_id = s.student_id
        order by s.student_id`);
-    return rows.map((r) => ({
-      studentId: r.student_id,
-      enrolledCoursesCount: r.courses,
-      totalRequiredLessons: Number(r.required),
-      completedRequiredLessons: Number(r.completed),
-      validatedLearningMinutes: Math.round(Number(r.watched_seconds) / 60),
-      activeLearningDays: r.active_days,
-      eligibleAssignments: r.eligible,
-      submittedAssignments: r.submitted,
-      scoredAssignments: r.scored,
-      assignmentPercentageSum: Number(r.score_sum),
-      examCount: r.exams,
-      examPercentageSum: Number(r.exam_sum),
-    }));
+    // A page past the end still returns the count, as one row with no student.
+    return {
+      total: page ? Number(rows[0]?.total ?? 0) : rows.length,
+      rows: rows.filter((r) => r.student_id !== null).map((r) => ({
+        studentId: r.student_id as string,
+        enrolledCoursesCount: r.courses,
+        totalRequiredLessons: Number(r.required),
+        completedRequiredLessons: Number(r.completed),
+        validatedLearningMinutes: Math.round(Number(r.watched_seconds) / 60),
+        activeLearningDays: r.active_days,
+        eligibleAssignments: r.eligible,
+        submittedAssignments: r.submitted,
+        scoredAssignments: r.scored,
+        assignmentPercentageSum: Number(r.score_sum),
+        examCount: r.exams,
+        examPercentageSum: Number(r.exam_sum),
+      })),
+    };
   }
 
   private build(rows: SourceRows): StudentAnalyticsSourceData {

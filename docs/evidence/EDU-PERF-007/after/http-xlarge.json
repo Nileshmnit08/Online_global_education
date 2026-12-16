@@ -1,0 +1,394 @@
+{
+ "label": "xlarge",
+ "port": 3000,
+ "studentsOfTutorA": 3330,
+ "pagesAt25": 134,
+ "warmSamples": 40,
+ "latency": [
+  {
+   "endpoint": "page 1 (25)",
+   "path": "/analytics/tutors/me/progress?page=1&pageSize=25",
+   "status": 200,
+   "bytes": 3911,
+   "runs": 40,
+   "p50": 50,
+   "p95": 77,
+   "max": 84
+  },
+  {
+   "endpoint": "middle page (25)",
+   "path": "/analytics/tutors/me/progress?page=67&pageSize=25",
+   "status": 200,
+   "bytes": 3881,
+   "runs": 40,
+   "p50": 48,
+   "p95": 75,
+   "max": 89
+  },
+  {
+   "endpoint": "last page (25)",
+   "path": "/analytics/tutors/me/progress?page=134&pageSize=25",
+   "status": 200,
+   "bytes": 885,
+   "runs": 40,
+   "p50": 39,
+   "p95": 56,
+   "max": 74
+  },
+  {
+   "endpoint": "page 1 (100)",
+   "path": "/analytics/tutors/me/progress?page=1&pageSize=100",
+   "status": 200,
+   "bytes": 15231,
+   "runs": 40,
+   "p50": 176,
+   "p95": 192,
+   "max": 198
+  },
+  {
+   "endpoint": "old: full list (for comparison)",
+   "path": "/analytics/tutors/me/students",
+   "status": 200,
+   "bytes": 1798279,
+   "runs": 8,
+   "p50": 1808,
+   "p95": 2229,
+   "max": 2229
+  }
+ ],
+ "concurrency": [
+  {
+   "endpoint": "page 1 x5 concurrent",
+   "requests": 40,
+   "p50": 79,
+   "p95": 107,
+   "max": 109
+  }
+ ],
+ "apiMemoryTrend": [
+  {
+   "after": 0,
+   "rssMB": 154
+  },
+  {
+   "after": 50,
+   "rssMB": 151
+  },
+  {
+   "after": 100,
+   "rssMB": 155
+  },
+  {
+   "after": 150,
+   "rssMB": 155
+  },
+  {
+   "after": 200,
+   "rssMB": 160
+  },
+  {
+   "after": 250,
+   "rssMB": 161
+  },
+  {
+   "after": 300,
+   "rssMB": 161
+  },
+  {
+   "after": "300 (idle 1.5 s)",
+   "rssMB": 161
+  }
+ ],
+ "securityMatrix": [
+  {
+   "check": "tutor A: all pages (25) concatenated equal the old list for every student (id, category, score, completion, order)",
+   "expected": [
+    3330,
+    true
+   ],
+   "actual": [
+    3330,
+    true
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A: all pages (100) concatenated equal the old list",
+   "expected": true,
+   "actual": true,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A: the same total on every page, equal to the old list length",
+   "expected": [
+    3330
+   ],
+   "actual": [
+    3330
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A: no student twice across pages",
+   "expected": 3330,
+   "actual": 3330,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B: all pages equal the old list for B",
+   "expected": [
+    0,
+    true
+   ],
+   "actual": [
+    0,
+    true
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B: none of tutor A’s students on any page",
+   "expected": 0,
+   "actual": 0,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B: total is B’s own, not A’s",
+   "expected": [
+    [
+     0
+    ],
+    true
+   ],
+   "actual": [
+    [
+     0
+    ],
+    true
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "anonymous → 401",
+   "expected": 401,
+   "actual": 401,
+   "result": "PASS"
+  },
+  {
+   "check": "invalid token → 401",
+   "expected": 401,
+   "actual": 401,
+   "result": "PASS"
+  },
+  {
+   "check": "student → 403",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "parent → 403",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "admin (no courses of their own) → 200 with no students and total 0",
+   "expected": [
+    200,
+    0,
+    0
+   ],
+   "actual": [
+    200,
+    0,
+    0
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor with no courses → 200, empty, total 0",
+   "expected": [
+    200,
+    [],
+    0
+   ],
+   "actual": [
+    200,
+    [],
+    0
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "Cache-Control: private, no-store",
+   "expected": "private, no-store",
+   "actual": "private, no-store",
+   "result": "PASS"
+  },
+  {
+   "check": "each item has exactly the four fields the page shows",
+   "expected": [
+    "courseCompletionPercentage,overallCategory,overallPerformanceScore,studentId"
+   ],
+   "actual": [
+    "courseCompletionPercentage,overallCategory,overallPerformanceScore,studentId"
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "rejects pageSize=101: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects pageSize=100000: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects pageSize=0: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects pageSize=-5: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects pageSize=1.5: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects pageSize=abc: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects page=0: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects page=-1: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects page=100001: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects page=abc: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects studentId=<A’s student> (unknown param): 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects courseId=<any> (unknown param): 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects tutorId=<other tutor> (unknown param): 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects SQL text in page: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "rejects SQL text in unknown param: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "pageSize=100 allowed and returns at most 100",
+   "expected": [
+    200,
+    true
+   ],
+   "actual": [
+    200,
+    true
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "page past the end: 200, no students, real total",
+   "expected": [
+    200,
+    0,
+    3330
+   ],
+   "actual": [
+    200,
+    0,
+    3330
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "no request returns more than 100 students",
+   "expected": true,
+   "actual": true,
+   "result": "PASS"
+  },
+  {
+   "check": "old endpoints still answer tutor A",
+   "expected": [
+    200,
+    200
+   ],
+   "actual": [
+    200,
+    200
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "old endpoint still refuses a student and tutor B’s access to A’s student detail",
+   "expected": [
+    403,
+    403
+   ],
+   "actual": [
+    403,
+    403
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B cannot read A’s student through the new route by any parameter",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  }
+ ],
+ "securityFailures": 0,
+ "note": "Local API + local PostgreSQL on loopback; no network latency. Not production latency."
+}

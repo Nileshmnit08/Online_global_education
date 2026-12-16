@@ -1,0 +1,131 @@
+{
+ "label": "xlarge",
+ "who": "tutorNone",
+ "net": "none",
+ "cpu": 1,
+ "note": "Local web (next start) + local API + local PostgreSQL (127.0.0.1, no network latency unless net/cpu throttled via CDP), Edge, hard loads, HTTP cache disabled. shell = \"My students\" visible; data = first table row or empty state, both from a MutationObserver. Not production.",
+ "rows": [
+  {
+   "rep": 0,
+   "route": "/tutor/progress",
+   "who": "tutorNone",
+   "net": "none",
+   "cpu": 1,
+   "usableMs": 225,
+   "ttfb": 17,
+   "dcl": 45,
+   "load": 98,
+   "fcp": 184,
+   "lcp": 184,
+   "cls": 0,
+   "lt": 0,
+   "muts": 7,
+   "shell": 136,
+   "data": 182,
+   "heapMB": 13,
+   "dom": 243,
+   "trs": 0,
+   "emptyShown": true,
+   "heading": true,
+   "apiCalls": 4,
+   "apiKB": 1,
+   "largestKB": 1,
+   "slowest": "/users/me/profile 52ms",
+   "waterfall": [
+    {
+     "path": "/identity/refresh",
+     "status": 200,
+     "bytes": 990,
+     "ms": 34,
+     "startMs": 128
+    },
+    {
+     "path": "/users/me/profile",
+     "status": 200,
+     "bytes": 345,
+     "ms": 52,
+     "startMs": 166
+    },
+    {
+     "path": "/students/me/notifications/unread-count",
+     "status": 200,
+     "bytes": 104,
+     "ms": 51,
+     "startMs": 167
+    },
+    {
+     "path": "/analytics/tutors/me/students",
+     "status": 200,
+     "bytes": 89,
+     "ms": 50,
+     "startMs": 168
+    }
+   ],
+   "statuses": [
+    200
+   ],
+   "navStatus": 200
+  },
+  {
+   "rep": 1,
+   "route": "/tutor/progress",
+   "who": "tutorNone",
+   "net": "none",
+   "cpu": 1,
+   "usableMs": 227,
+   "ttfb": 20,
+   "dcl": 52,
+   "load": 100,
+   "fcp": 156,
+   "lcp": 156,
+   "cls": 0,
+   "lt": 0,
+   "muts": 7,
+   "shell": 130,
+   "data": 154,
+   "heapMB": 17,
+   "dom": 243,
+   "trs": 0,
+   "emptyShown": true,
+   "heading": true,
+   "apiCalls": 4,
+   "apiKB": 1,
+   "largestKB": 1,
+   "slowest": "/users/me/profile 25ms",
+   "waterfall": [
+    {
+     "path": "/identity/refresh",
+     "status": 200,
+     "bytes": 990,
+     "ms": 24,
+     "startMs": 138
+    },
+    {
+     "path": "/users/me/profile",
+     "status": 200,
+     "bytes": 345,
+     "ms": 25,
+     "startMs": 166
+    },
+    {
+     "path": "/analytics/tutors/me/students",
+     "status": 200,
+     "bytes": 89,
+     "ms": 19,
+     "startMs": 167
+    },
+    {
+     "path": "/students/me/notifications/unread-count",
+     "status": 200,
+     "bytes": 104,
+     "ms": 19,
+     "startMs": 167
+    }
+   ],
+   "statuses": [
+    200
+   ],
+   "navStatus": 200
+  }
+ ]
+}

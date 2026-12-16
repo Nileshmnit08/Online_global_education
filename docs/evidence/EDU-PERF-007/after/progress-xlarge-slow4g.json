@@ -1,0 +1,192 @@
+{
+ "label": "xlarge",
+ "who": "tutor",
+ "net": "slow4g",
+ "cpu": 1,
+ "note": "Local web (next start) + local API + local PostgreSQL (127.0.0.1, no network latency unless net/cpu throttled via CDP), Edge, hard loads, HTTP cache disabled. shell = \"My students\" visible; data = first table row or empty state, both from a MutationObserver. Not production.",
+ "rows": [
+  {
+   "rep": 0,
+   "route": "/tutor/progress",
+   "who": "tutor",
+   "net": "slow4g",
+   "cpu": 1,
+   "usableMs": 2176,
+   "ttfb": 154,
+   "dcl": 714,
+   "load": 1547,
+   "fcp": 1848,
+   "lcp": 1848,
+   "cls": 0,
+   "lt": 0,
+   "muts": 7,
+   "shell": 1803,
+   "data": 2025,
+   "heapMB": 14,
+   "dom": 378,
+   "trs": 25,
+   "emptyShown": false,
+   "heading": true,
+   "apiCalls": 4,
+   "apiKB": 5,
+   "largestKB": 4,
+   "slowest": "/identity/refresh 251ms",
+   "waterfall": [
+    {
+     "path": "/identity/refresh",
+     "status": 200,
+     "bytes": 985,
+     "ms": 251,
+     "startMs": 1570
+    },
+    {
+     "path": "/users/me/profile",
+     "status": 200,
+     "bytes": 340,
+     "ms": 183,
+     "startMs": 1829
+    },
+    {
+     "path": "/students/me/notifications/unread-count",
+     "status": 200,
+     "bytes": 104,
+     "ms": 182,
+     "startMs": 1830
+    },
+    {
+     "path": "/analytics/tutors/me/progress?page=1&pageSize=25",
+     "status": 200,
+     "bytes": 3911,
+     "ms": 211,
+     "startMs": 1833
+    }
+   ],
+   "statuses": [
+    200
+   ],
+   "navStatus": 200
+  },
+  {
+   "rep": 1,
+   "route": "/tutor/progress",
+   "who": "tutor",
+   "net": "slow4g",
+   "cpu": 1,
+   "usableMs": 2119,
+   "ttfb": 155,
+   "dcl": 713,
+   "load": 1529,
+   "fcp": 1772,
+   "lcp": 1772,
+   "cls": 0,
+   "lt": 0,
+   "muts": 7,
+   "shell": 1751,
+   "data": 1974,
+   "heapMB": 18,
+   "dom": 378,
+   "trs": 25,
+   "emptyShown": false,
+   "heading": true,
+   "apiCalls": 4,
+   "apiKB": 5,
+   "largestKB": 4,
+   "slowest": "/identity/refresh 211ms",
+   "waterfall": [
+    {
+     "path": "/identity/refresh",
+     "status": 200,
+     "bytes": 985,
+     "ms": 211,
+     "startMs": 1558
+    },
+    {
+     "path": "/users/me/profile",
+     "status": 200,
+     "bytes": 340,
+     "ms": 193,
+     "startMs": 1776
+    },
+    {
+     "path": "/students/me/notifications/unread-count",
+     "status": 200,
+     "bytes": 104,
+     "ms": 191,
+     "startMs": 1782
+    },
+    {
+     "path": "/analytics/tutors/me/progress?page=1&pageSize=25",
+     "status": 200,
+     "bytes": 3911,
+     "ms": 206,
+     "startMs": 1782
+    }
+   ],
+   "statuses": [
+    200
+   ],
+   "navStatus": 200
+  },
+  {
+   "rep": 2,
+   "route": "/tutor/progress",
+   "who": "tutor",
+   "net": "slow4g",
+   "cpu": 1,
+   "usableMs": 2193,
+   "ttfb": 159,
+   "dcl": 713,
+   "load": 1518,
+   "fcp": 1788,
+   "lcp": 1788,
+   "cls": 0,
+   "lt": 0,
+   "muts": 7,
+   "shell": 1745,
+   "data": 1962,
+   "heapMB": 20,
+   "dom": 378,
+   "trs": 25,
+   "emptyShown": false,
+   "heading": true,
+   "apiCalls": 4,
+   "apiKB": 5,
+   "largestKB": 4,
+   "slowest": "/identity/refresh 223ms",
+   "waterfall": [
+    {
+     "path": "/identity/refresh",
+     "status": 200,
+     "bytes": 985,
+     "ms": 223,
+     "startMs": 1575
+    },
+    {
+     "path": "/users/me/profile",
+     "status": 200,
+     "bytes": 340,
+     "ms": 175,
+     "startMs": 1809
+    },
+    {
+     "path": "/students/me/notifications/unread-count",
+     "status": 200,
+     "bytes": 104,
+     "ms": 171,
+     "startMs": 1813
+    },
+    {
+     "path": "/analytics/tutors/me/progress?page=1&pageSize=25",
+     "status": 200,
+     "bytes": 3911,
+     "ms": 195,
+     "startMs": 1813
+    }
+   ],
+   "statuses": [
+    200
+   ],
+   "navStatus": 200
+  }
+ ]
+}
