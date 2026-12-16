@@ -45,6 +45,25 @@ export function rosterRows(learners: Learner[], byCourse: Map<string, string[]>,
 
 export type StudentSort = 'id' | 'progress' | 'attention';
 export interface RosterFilter { q: string; courseId: string; band: '' | ProgressBand; attention: '' | 'FLAGGED' | 'CLEAR'; sort: StudentSort }
+
+// EDU-PERF-006: the student list is one page of the API's roster (search, filters and order are the API's).
+export const TUTOR_ROSTER = '/tutors/me/students/roster';
+/** Students shown per page. The browser never holds or renders more than this many rows. */
+export const ROSTER_PAGE_SIZE = 25;
+/**
+ * The request for one page. Parameters appear in a fixed order and empty ones are left out, so the same view always
+ * has the same path (and so the same cache entry), and typing then deleting a letter does not make a new request.
+ */
+export function rosterPath(f: RosterFilter, page: number, pageSize = ROSTER_PAGE_SIZE) {
+  const p = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  const q = f.q.trim();
+  if (q) p.set('q', q);
+  if (f.courseId) p.set('courseId', f.courseId);
+  if (f.band) p.set('band', f.band);
+  if (f.attention) p.set('attention', f.attention);
+  if (f.sort !== 'id') p.set('sort', f.sort);
+  return `${TUTOR_ROSTER}?${p.toString()}`;
+}
 export function filterRoster(rows: RosterRow[], f: RosterFilter, courseName: (id: string) => string): RosterRow[] {
   const q = f.q.trim().toLowerCase();
   const list = rows.filter((r) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  attentionFor, evaluationStatus, filterRoster, progressBand, publishedEvaluation, rosterRows, timeline, workOf, type RosterFilter,
+  attentionFor, evaluationStatus, filterRoster, progressBand, publishedEvaluation, ROSTER_PAGE_SIZE, rosterPath, rosterRows, timeline, TUTOR_ROSTER, workOf, type RosterFilter,
 } from '@/lib/students';
 import type { Learner, SubmissionRow, TutorAssignment, TutorSubmission } from '@/lib/tutor';
 
@@ -108,5 +108,24 @@ describe('activity timeline', () => {
     expect(t.map((e) => e.kind)).toEqual(['EVALUATED', 'REVISION', 'SUBMITTED']);
     expect(t[2].text).toBe('Submitted late: Essay (attempt 2)');
     expect(t[1].text).toContain('(resubmitted)');
+  });
+});
+
+describe('roster request (EDU-PERF-006)', () => {
+  it('asks for one bounded page, with nothing in the path that was not chosen', () => {
+    expect(ROSTER_PAGE_SIZE).toBeLessThanOrEqual(100);
+    expect(rosterPath(noFilter, 1)).toBe(`${TUTOR_ROSTER}?page=1&pageSize=${ROSTER_PAGE_SIZE}`);
+    expect(rosterPath({ q: '  Ann  ', courseId: 'c1', band: 'COMPLETE', attention: 'FLAGGED', sort: 'progress' }, 3))
+      .toBe(`${TUTOR_ROSTER}?page=3&pageSize=${ROSTER_PAGE_SIZE}&q=Ann&courseId=c1&band=COMPLETE&attention=FLAGGED&sort=progress`);
+  });
+  it('is the same path for the same view, so it is one cache entry and one request', () => {
+    expect(rosterPath({ ...noFilter, q: 'ann ' }, 2)).toBe(rosterPath({ ...noFilter, q: ' ann' }, 2));
+    expect(rosterPath({ ...noFilter, q: '   ' }, 1)).toBe(rosterPath(noFilter, 1));
+    expect(rosterPath(noFilter, 1)).not.toBe(rosterPath(noFilter, 2));
+  });
+  it('encodes what a person types, so it cannot add parameters of its own', () => {
+    const path = rosterPath({ ...noFilter, q: 'a&courseId=other#x%' }, 1);
+    expect(new URL(`http://x${path}`).searchParams.get('q')).toBe('a&courseId=other#x%');
+    expect(new URL(`http://x${path}`).searchParams.get('courseId')).toBeNull();
   });
 });

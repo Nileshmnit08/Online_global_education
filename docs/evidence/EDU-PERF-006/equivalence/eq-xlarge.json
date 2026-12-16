@@ -1,0 +1,229 @@
+{
+ "db": "perf005_xlarge",
+ "tutor": "tutor",
+ "counts": {
+  "students": 3330,
+  "records": 33300,
+  "submissions": 76803,
+  "assignments": 136
+ },
+ "checks": [
+  {
+   "name": "dashboard: students.total = analytics learners",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: assignments.total = visible assignments",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: submissions.total",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: pendingEvaluation = pendingRows().length",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: byStatus equals the status tally",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: 5 oldest pending (submittedAt sequence)",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: pending fields",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: recent activity (timestamps)",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: recent enrolments (timestamps)",
+   "result": "PASS"
+  },
+  {
+   "name": "dashboard: recent enrolments (names and courses)",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"id\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"id\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"id\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"progress\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"progress\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"progress\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"attention\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"attention\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"sort\":\"attention\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"NOT_STARTED\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"NOT_STARTED\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"NOT_STARTED\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"IN_PROGRESS\",\"sort\":\"progress\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"IN_PROGRESS\",\"sort\":\"progress\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"IN_PROGRESS\",\"sort\":\"progress\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"COMPLETE\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"COMPLETE\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"band\":\"COMPLETE\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"attention\":\"FLAGGED\",\"sort\":\"attention\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"attention\":\"FLAGGED\",\"sort\":\"attention\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"attention\":\"FLAGGED\",\"sort\":\"attention\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"attention\":\"CLEAR\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"attention\":\"CLEAR\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"attention\":\"CLEAR\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"courseId\":\"b04a6ce9-bd22-4a85-b0dc-3a1dda96c234\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"courseId\":\"b04a6ce9-bd22-4a85-b0dc-3a1dda96c234\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"courseId\":\"b04a6ce9-bd22-4a85-b0dc-3a1dda96c234\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"courseId\":\"51403992-d736-455b-a8e9-4bfdeb9e2e98\",\"sort\":\"progress\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"courseId\":\"51403992-d736-455b-a8e9-4bfdeb9e2e98\",\"sort\":\"progress\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"courseId\":\"51403992-d736-455b-a8e9-4bfdeb9e2e98\",\"sort\":\"progress\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"0004e\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"0004e\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"0004e\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"perfmx\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"perfmx\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"perfmx\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"student\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"student\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"student\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"zzzz-no-match\"}: total + same students",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"zzzz-no-match\"}: order",
+   "result": "PASS"
+  },
+  {
+   "name": "roster {\"q\":\"zzzz-no-match\"}: totals",
+   "result": "PASS"
+  },
+  {
+   "name": "roster: every student matches the old payloads field by field (name, completion, lessons, band, attention, per-course records)",
+   "result": "PASS"
+  }
+ ],
+ "mismatches": [],
+ "pendingTieAtCutoff": true,
+ "rosterStudentsCompared": 3330,
+ "passed": 53,
+ "failed": 0
+}

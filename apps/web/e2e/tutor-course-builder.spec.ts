@@ -91,6 +91,9 @@ async function setupTutorAuth(page: Page, options?: { hasExpertise?: boolean }) 
     if (path === '/tutors/me/profile') {
       return route.fulfill({ json: { data: { profile: { headline: 'Mathematics Tutor', verificationStatus: 'VERIFIED' }, categories: [] }, meta: {}, error: null } });
     }
+    if (path === '/tutors/me/dashboard/summary') {
+      return route.fulfill({ json: { data: { students: { total: 0 }, assignments: { total: 0 }, submissions: { total: 0, pendingEvaluation: 0, byStatus: {} }, pendingEvaluations: [], recentActivity: [], recentEnrolments: [] }, meta: {}, error: null } });
+    }
     if (path === '/analytics/tutors/me/students' || path === '/assignments' || path === '/tutors/me/assignments/submissions' || path === '/tutors/me/students') {
       return route.fulfill({ json: { data: [], meta: {}, error: null } });
     }

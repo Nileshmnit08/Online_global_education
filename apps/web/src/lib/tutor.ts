@@ -43,6 +43,28 @@ export interface TutorSubmission {
   writtenAnswer?: string | null; submissionComments?: string | null; files?: SubmissionFile[]; revisionRequests?: RevisionRequest[];
 }
 
+/** What the dashboard needs from the tutor's assignments and students, totalled by the API (EDU-PERF-006). */
+export interface DashboardSummary {
+  students: { total: number };
+  assignments: { total: number };
+  submissions: { total: number; pendingEvaluation: number; byStatus: Record<string, number> };
+  pendingEvaluations: { submissionId: string; assignmentId: string; assignmentTitle: string; studentId: string; submittedAt: string | null; isLate: boolean; submissionStatus: string }[];
+  recentActivity: ActivityEvent[];
+  recentEnrolments: { studentId: string; name: string | null; courseId: string; courseTitle: string; enrolledAt: string }[];
+}
+export type RosterBandCode = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETE' | 'UNKNOWN';
+export type AttentionCode = 'OVERDUE' | 'LATE' | 'REVISION';
+export interface RosterItem {
+  studentId: string; name: string | null; completion: number | null; lessonsCompleted: number; band: RosterBandCode; attention: AttentionCode[];
+  courses: { courseId: string; courseTitle: string; enrolledAt: string; completedLessons: number; totalLessons: number; completionStatus: TutorStudentRecord['completionStatus'] }[];
+}
+/** One page of the tutor's students; `totals` are the whole roster, `total` is what matches the filters. */
+export interface RosterPage {
+  items: RosterItem[]; page: number; pageSize: number; total: number;
+  totals: { students: number; needingAttention: number; pendingEvaluations: number };
+  courses: { courseId: string; title: string }[];
+}
+
 export const VERIFICATION: Record<string, string> = {
   DRAFT: 'Not submitted for verification', SUBMITTED: 'Awaiting review', UNDER_REVIEW: 'Under review', INFORMATION_REQUESTED: 'More information requested',
   VERIFIED: 'Verified', APPROVED: 'Verified', REJECTED: 'Not approved', SUSPENDED: 'Suspended',

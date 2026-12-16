@@ -1,0 +1,78 @@
+{
+ "label": "xlarge",
+ "cycles": 30,
+ "each": "dashboard -> students -> page 2,3,4 -> back to 3 pages -> dashboard (client-side navigation, no reload)",
+ "totalSeconds": 34,
+ "slowestCycleMs": 1768,
+ "apiRequests": 227,
+ "samples": [
+  {
+   "tag": "start",
+   "usedHeapMB": 5.45,
+   "nodes": 724,
+   "listeners": 371,
+   "documents": 2,
+   "apiRequestsSoFar": 10
+  },
+  {
+   "tag": "after 5 round trips",
+   "usedHeapMB": 7.36,
+   "nodes": 731,
+   "listeners": 387,
+   "documents": 2,
+   "apiRequestsSoFar": 46
+  },
+  {
+   "tag": "after 10 round trips",
+   "usedHeapMB": 7.63,
+   "nodes": 731,
+   "listeners": 387,
+   "documents": 2,
+   "apiRequestsSoFar": 81
+  },
+  {
+   "tag": "after 15 round trips",
+   "usedHeapMB": 7.7,
+   "nodes": 731,
+   "listeners": 387,
+   "documents": 2,
+   "apiRequestsSoFar": 116
+  },
+  {
+   "tag": "after 20 round trips",
+   "usedHeapMB": 7.82,
+   "nodes": 731,
+   "listeners": 387,
+   "documents": 2,
+   "apiRequestsSoFar": 151
+  },
+  {
+   "tag": "after 25 round trips",
+   "usedHeapMB": 7.9,
+   "nodes": 731,
+   "listeners": 387,
+   "documents": 2,
+   "apiRequestsSoFar": 186
+  },
+  {
+   "tag": "after 30 round trips",
+   "usedHeapMB": 7.97,
+   "nodes": 731,
+   "listeners": 387,
+   "documents": 2,
+   "apiRequestsSoFar": 227
+  },
+  {
+   "tag": "idle after 30",
+   "usedHeapMB": 7.96,
+   "nodes": 731,
+   "listeners": 387,
+   "documents": 2,
+   "apiRequestsSoFar": 227
+  }
+ ],
+ "heapGrowthMB_fromFirstCheckpoint": 0.6,
+ "nodeGrowth": 0,
+ "listenerGrowth": 0,
+ "note": "Heap sampled after two forced garbage collections via CDP. Local Edge. A flat trend after GC means no retained growth; ordinary fluctuation is not a leak."
+}

@@ -1,9 +1,10 @@
 'use client';
 
 import { useApi } from '@/components/query';
-import { failed, useTutorCourses, useTutorLearners, useTutorStudentRecords, useTutorSubmissions, waiting } from '@/hooks/tutor';
+import { failed, useTutorCourses, useTutorSubmissions, waiting } from '@/hooks/tutor';
 import { ApiError } from '@/lib/api';
-import { workOf, type StudentDetail } from '@/lib/students';
+import { rosterPath, workOf, type RosterFilter, type StudentDetail } from '@/lib/students';
+import type { RosterPage } from '@/lib/tutor';
 
 /** One student's figures. The API refuses a student outside the tutor's courses (403), so this is also the access check. */
 export function useStudentDetail(studentId: string) {
@@ -15,22 +16,17 @@ export function useStudentDetail(studentId: string) {
   };
 }
 
-/** The tutor's students, the courses they share, and the submissions needed to judge attention indicators. */
-export function useRoster() {
-  const learners = useTutorLearners();
-  const courses = useTutorCourses();
-  const work = useTutorSubmissions();
-  const records = useTutorStudentRecords();
-  const courseName = (id: string) => courses.rows.find((r) => r.courseId === id)?.detail?.courseName ?? records.data?.find((r) => r.courseId === id)?.courseTitle ?? 'Course';
+/**
+ * One page of the tutor's students, searched, filtered and ordered by the API. The previous page stays on screen
+ * while the next one loads, so paging or filtering never blanks the table; it is released once the new one arrives.
+ */
+export function useRosterPage(f: RosterFilter, page: number) {
+  // Pages nobody is looking at are dropped after half a minute rather than kept for the default five minutes.
+  const q = useApi<RosterPage>(rosterPath(f, page), { keepPrevious: true, gcTime: 30_000 });
   return {
-    learners: learners.data, courses, work, records: records.data,
-    recordsFailed: failed(records),
-    // Without every submission an indicator could be wrong, so none is judged until all have loaded
-    workRows: work.loading || work.failed ? null : work.rows,
-    loading: waiting(learners) || courses.loading || waiting(records),
-    error: failed(learners) ? (learners.error as Error | null) : null,
-    courseName,
-    retry: () => { void learners.refetch(); void records.refetch(); courses.retry(); work.retry(); },
+    data: q.data, refreshing: q.isPlaceholderData, loading: waiting(q),
+    error: failed(q) ? (q.error as Error | null) : null,
+    retry: () => void q.refetch(),
   };
 }
 

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { tutorCourseIds } from '../learning-content/tutor-course-access';
+import type { TutorRosterQueryDto } from './dto/tutor-roster.dto';
+import { dashboardSummary, rosterPage } from './tutor-overview.queries';
 
 const ENROLLED_STATUSES = ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'];
 
@@ -8,6 +10,20 @@ const ENROLLED_STATUSES = ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'];
 @Injectable()
 export class TutorWorkspaceService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * What the tutor dashboard shows about assignments and students, totalled in the database: counts, the five oldest
+   * submissions awaiting evaluation, the latest teaching activity and the newest enrolments. Two statements (the
+   * course scope, then one aggregate) however many submissions there are.
+   */
+  async dashboardSummary(tutorUserId: string) {
+    return dashboardSummary(this.prisma, tutorUserId, await tutorCourseIds(this.prisma, tutorUserId));
+  }
+
+  /** One page of the tutor's students, searched, filtered and ordered in the database (two statements). */
+  async roster(tutorUserId: string, query: TutorRosterQueryDto) {
+    return rosterPage(this.prisma, tutorUserId, await tutorCourseIds(this.prisma, tutorUserId), query);
+  }
 
   async courses(tutorUserId: string) {
     const ids = await tutorCourseIds(this.prisma, tutorUserId);

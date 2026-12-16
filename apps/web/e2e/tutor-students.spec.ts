@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 // EDU-WEB-012. The API is mocked with a small in-memory server, so these tests cover the web app's behaviour:
 // what is shown, what is withheld, and that no write is ever sent. The platform has no attendance API, no
 // per-course progress, no per-exam results and no activity feed, so those pages are checked for honesty.
-type Hit = { method: string; path: string };
-type Opts = { students?: unknown[]; failSubmissions?: boolean; failStudents?: boolean };
+type Hit = { method: string; path: string; search: string };
+type Opts = { students?: unknown[]; failSubmissions?: boolean; failStudents?: boolean; many?: number };
 
 const ME = 'u1';
 const S = { one: 's1000000-aaaa', two: 's2000000-bbbb', three: 's3000000-cccc', four: 's4000000-dddd' };
@@ -34,6 +34,34 @@ const DETAIL: Record<string, unknown> = {
   [S.three]: { overview: LEARNERS[2] }, [S.four]: { overview: LEARNERS[3] },
 };
 
+// EDU-PERF-006: the list is one page of the API's roster. This stands in for the API (search, filters, order, paging
+// and the figures above the table) so the page's own behaviour, what it asks for and shows, is what is tested.
+const COURSE_TITLE: Record<string, string> = { c1: 'Algebra Basics', c2: 'Cell Biology' };
+const ON_COURSE: Record<string, string[]> = { c1: [S.one, S.two, S.three], c2: [S.one, S.four] };
+const FLAGS: Record<string, string[]> = { [S.one]: ['OVERDUE', 'REVISION'] };
+const bandOf = (c: number | null) => (c === null ? 'UNKNOWN' : c <= 0 ? 'NOT_STARTED' : c >= 100 ? 'COMPLETE' : 'IN_PROGRESS');
+function rosterReply(url: URL, learners: ReturnType<typeof learner>[], many: number) {
+  const q = (url.searchParams.get('q') ?? '').toLowerCase();
+  const all = [...learners, ...Array.from({ length: many }, (_, i) => learner(`m${String(i).padStart(3, '0')}0000-xxxx`, i % 101))];
+  const courseIdsOf = (id: string) => (id.startsWith('m') ? ['c1'] : Object.keys(ON_COURSE).filter((c) => ON_COURSE[c].includes(id)));
+  const items = all.map((l) => ({
+    studentId: l.studentId, name: null, completion: l.courseCompletionPercentage as number | null, lessonsCompleted: 3, band: bandOf(l.courseCompletionPercentage as number | null), attention: FLAGS[l.studentId] ?? [],
+    courses: courseIdsOf(l.studentId).map((courseId) => ({ courseId, courseTitle: COURSE_TITLE[courseId], enrolledAt: '2026-05-01T10:00:00Z', completedLessons: 1, totalLessons: 4, completionStatus: 'IN_PROGRESS' })),
+  }));
+  const wantCourse = url.searchParams.get('courseId'); const band = url.searchParams.get('band'); const attention = url.searchParams.get('attention'); const sort = url.searchParams.get('sort') ?? 'id';
+  const label = (i: { studentId: string }) => `Student ${i.studentId.slice(0, 8)}`;
+  const shown = items.filter((i) => (!q || label(i).toLowerCase().includes(q) || i.studentId.startsWith(q) || i.courses.some((c) => c.courseTitle.toLowerCase().includes(q)))
+    && (!wantCourse || i.courses.some((c) => c.courseId === wantCourse)) && (!band || i.band === band)
+    && (attention !== 'FLAGGED' || i.attention.length > 0) && (attention !== 'CLEAR' || i.attention.length === 0));
+  shown.sort((a, b) => (sort === 'progress' ? ((b.completion ?? -1) - (a.completion ?? -1)) : sort === 'attention' ? b.attention.length - a.attention.length : 0) || a.studentId.localeCompare(b.studentId));
+  const pageSize = Number(url.searchParams.get('pageSize') ?? 25); const page = Number(url.searchParams.get('page') ?? 1);
+  return {
+    items: shown.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total: shown.length,
+    totals: { students: items.length, needingAttention: items.filter((i) => i.attention.length).length, pendingEvaluations: 1 },
+    courses: [{ courseId: 'c1', title: 'Algebra Basics' }, { courseId: 'c2', title: 'Cell Biology' }],
+  };
+}
+
 async function start(page: Page, opts: Opts = {}) {
   const hits: Hit[] = [];
   await page.clock.setFixedTime(new Date('2026-06-10T12:00:00Z'));
@@ -41,13 +69,14 @@ async function start(page: Page, opts: Opts = {}) {
   await page.route('**/api/v1/**', async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname.replace('/api/v1', '');
-    hits.push({ method: req.method(), path });
+    hits.push({ method: req.method(), path, search: new URL(req.url()).search });
     const send = (status: number, data?: unknown, message?: string) => route.fulfill({ status, json: status < 400 ? { data, meta: {}, error: null } : { data: null, error: { code: 'X', message: message ?? 'Failed' } } });
     let m: RegExpMatchArray | null;
     if (path === '/identity/refresh') return send(200, { accessToken: 't', expiresInSeconds: 900, user: { id: ME, email: 'x@example.test', mobileNumber: null, accountStatus: 'ACTIVE', roles: ['TUTOR'] } });
     if (path === '/students/me/notifications') return send(200, { unreadCount: 0, notifications: [] });
     if (path === '/tutors/me/courses') return send(200, ['c1', 'c2'].map((courseId) => ({ courseId, title: courseId === 'c1' ? 'Algebra Basics' : 'Cell Biology', status: 'PUBLISHED', updatedAt: '2026-06-02T10:00:00Z', enrolledCount: 1 })));
     if (path === '/tutors/me/students') return send(200, []);
+    if (path === '/tutors/me/students/roster') return opts.failStudents ? send(500, undefined, 'boom') : send(200, rosterReply(new URL(req.url()), (opts.students ?? LEARNERS) as ReturnType<typeof learner>[], opts.many ?? 0));
     if (path === '/tutors/me/profile') return send(200, { profile: { id: 'tp', professionalDisplayName: 'T', headline: null, professionalBio: null, experienceYears: 1, verificationStatus: 'VERIFIED', profileStatus: 'PUBLISHED', currentDesignation: null, organisationName: null, city: null, timezone: null, profilePhotoReference: null, profileCompletionPercentage: 80 }, categories: [], qualifications: [], experiences: [], languages: [], documents: [], completion: { percentage: 80, missingItems: [] }, expertise: [{ id: 'x1', subjectId: 's', courseId: 'c1', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }, { id: 'x2', subjectId: 's', courseId: 'c2', educationLevelId: null, expertiseDescription: null, experienceYears: 1 }] });
     if ((m = path.match(/^\/courses\/(c\d)$/))) return send(200, course(m[1], m[1] === 'c1' ? 'Algebra Basics' : 'Cell Biology'));
     if (path === '/analytics/tutors/me/students') return opts.failStudents ? send(500, undefined, 'boom') : send(200, opts.students ?? LEARNERS);
@@ -131,7 +160,7 @@ test.describe('students dashboard', () => {
     await expect(main(page)).toContainText('Showing 4 of 4 students.');
   });
 
-  test('states: no students, API failure, and submissions that fail leave indicators unjudged', async ({ page }) => {
+  test('states: no students, and an API failure shows an error with a retry, never an empty or made-up list', async ({ page }) => {
     await start(page, { students: [] });
     await settle(page, '/tutor/students');
     await expect(main(page)).toContainText('No students are enrolled in your courses yet');
@@ -140,13 +169,75 @@ test.describe('students dashboard', () => {
     await second.goto('/tutor/students');
     await expect(second.getByRole('main').getByRole('alert')).toBeVisible();
     await expect(second.getByRole('main').getByRole('button', { name: 'Try again' })).toBeVisible();
-    const third = await page.context().newPage();
-    await start(third, { failSubmissions: true });
-    await settle(third, '/tutor/students');
-    await expect(card(third, 'Students Needing Attention')).toContainText('—');
-    await expect(card(third, 'Pending Academic Activities')).toContainText('—');
-    await expect(third.getByRole('main')).toContainText('Attention indicators are not judged until everything loads');
-    await expect(third.getByRole('main').getByText('Not judged yet').first()).toBeVisible();
+    await expect(second.getByRole('main').getByRole('row').filter({ has: second.getByRole('cell') })).toHaveCount(0);
+    await expect(card(second, 'Total Students')).toHaveCount(0);
+  });
+
+  test('the page asks for one bounded page of the roster and never for the full records', async ({ page }) => {
+    const { hits } = await start(page, { many: 120 });
+    await settle(page, '/tutor/students');
+    await expect(dataRows(page)).toHaveCount(25);
+    await page.waitForTimeout(800); // anything the page was going to request on load has been requested by now
+    const paths = hits.map((h) => h.path);
+    for (const heavy of ['/tutors/me/assignments/submissions', '/tutors/me/students', '/analytics/tutors/me/students', '/assignments', '/analytics/tutors/me/course-learners', '/tutors/me/courses']) expect(paths).not.toContain(heavy);
+    const roster = hits.filter((h) => h.path === '/tutors/me/students/roster');
+    expect(roster).toHaveLength(1); // not one per component or per render
+    expect(roster[0].search).toBe('?page=1&pageSize=25');
+    await expect(dataRows(page)).toHaveCount(25); // 124 students, 25 rows in the page: the DOM is bounded
+    await expect(card(page, 'Total Students')).toContainText('124');
+    await expect(main(page)).toContainText('Page 1 of 5');
+  });
+
+  test('paging moves through the list one page at a time and a filter returns to page 1', async ({ page }) => {
+    const { hits } = await start(page, { many: 120 });
+    await settle(page, '/tutor/students');
+    const next = main(page).getByRole('button', { name: 'Next' });
+    const prev = main(page).getByRole('button', { name: 'Previous' });
+    await expect(prev).toBeDisabled();
+    await next.click();
+    await expect(main(page)).toContainText('Page 2 of 5');
+    await expect(dataRows(page)).toHaveCount(25);
+    await next.click(); await next.click(); await next.click();
+    await expect(main(page)).toContainText('Page 5 of 5');
+    await expect(dataRows(page)).toHaveCount(124 - 100);
+    await expect(next).toBeDisabled();
+    await prev.click();
+    await expect(main(page)).toContainText('Page 4 of 5');
+    await main(page).locator('#student-band').selectOption('COMPLETE');
+    await expect(main(page)).toContainText('Showing 2 of 124 students.'); // 100% students: s2 and one generated
+    await expect(main(page).getByRole('navigation', { name: 'Student pages' })).toHaveCount(0); // a single page needs no pager
+    expect(hits.filter((h) => h.path === '/tutors/me/students/roster').at(-1)!.search).toContain('page=1');
+    expect(hits.filter((h) => h.path === '/tutors/me/students/roster' && h.search.includes('page=5'))).toHaveLength(1);
+  });
+
+  test('typing in the search box sends one request after a pause, not one per key, and sorting asks the API to sort', async ({ page }) => {
+    const { hits } = await start(page);
+    await settle(page, '/tutor/students');
+    await expect(dataRows(page)).toHaveCount(4); // the first page has arrived (loading can read as "done" just before it starts)
+    const before = hits.filter((h) => h.path === '/tutors/me/students/roster').length;
+    await main(page).getByLabel('Search by name, ID or course').pressSequentially('s2000', { delay: 40 });
+    await expect(dataRows(page)).toHaveCount(1);
+    await page.waitForTimeout(600); // a request per key, or a late repeat, would have arrived by now
+    const after = hits.filter((h) => h.path === '/tutors/me/students/roster');
+    expect(after.length - before).toBe(1);
+    expect(after.at(-1)!.search).toContain('q=s2000');
+    await main(page).getByLabel('Search by name, ID or course').fill('');
+    await main(page).getByLabel('Sort by').selectOption('progress');
+    await expect(dataRows(page).first()).toContainText('Student s2000000');
+    expect(hits.filter((h) => h.path === '/tutors/me/students/roster').at(-1)!.search).toContain('sort=progress');
+  });
+
+  test('a repeated view of the same page is one cached read, and the table never goes blank while the next page loads', async ({ page }) => {
+    const { hits } = await start(page, { many: 60 });
+    await settle(page, '/tutor/students');
+    await expect(dataRows(page)).toHaveCount(25);
+    await main(page).getByRole('button', { name: 'Next' }).click();
+    await expect(main(page)).toContainText('Page 2 of 3');
+    await main(page).getByRole('button', { name: 'Previous' }).click();
+    await expect(main(page)).toContainText('Page 1 of 3');
+    await expect(dataRows(page)).toHaveCount(25);
+    const page1 = hits.filter((h) => h.path === '/tutors/me/students/roster' && h.search === '?page=1&pageSize=25');
+    expect(page1.length).toBeLessThanOrEqual(2); // the cached page may be refreshed once, never refetched per render
   });
 
   test('the indicator rules and what cannot be assessed are stated', async ({ page }) => {

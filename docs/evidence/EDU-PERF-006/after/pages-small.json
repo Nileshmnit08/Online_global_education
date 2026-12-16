@@ -1,0 +1,192 @@
+{
+ "label": "small",
+ "note": "Local web (next start) + local API + local PostgreSQL (127.0.0.1, no network latency), Edge, hard loads, empty cache. blockingMsOver50 = sum of (long task - 50 ms). Not production.",
+ "rows": [
+  {
+   "rep": 0,
+   "route": "/tutor/dashboard",
+   "usableMs": 269,
+   "lcpMs": 176,
+   "cls": 0.0198,
+   "apiCalls": 8,
+   "apiKB": 43,
+   "largestKB": 19,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 14,
+   "domNodes": 492,
+   "tableRows": 0,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/users/me/profile": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/tutors/me/profile": 1,
+    "/tutors/me/classes/summary?timezone=Asia%2FCalcutta": 1,
+    "/tutors/me/courses": 1,
+    "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta": 1,
+    "/tutors/me/dashboard/summary": 1
+   },
+   "biggest": [
+    "/tutors/me/courses 19KB",
+    "/tutors/me/profile 18KB",
+    "/tutors/me/dashboard/summary 4KB",
+    "/identity/refresh 1KB"
+   ],
+   "statuses": [
+    200
+   ]
+  },
+  {
+   "rep": 0,
+   "route": "/tutor/students",
+   "usableMs": 613,
+   "lcpMs": 636,
+   "cls": 0,
+   "apiCalls": 4,
+   "apiKB": 60,
+   "largestKB": 58,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 21,
+   "domNodes": 1604,
+   "tableRows": 25,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/tutors/me/students/roster?page=1&pageSize=25": 1
+   },
+   "biggest": [
+    "/tutors/me/students/roster?page=1&pageSize=25 58KB",
+    "/identity/refresh 1KB",
+    "/users/me/profile 0KB",
+    "/students/me/notifications/unread-count 0KB"
+   ],
+   "statuses": [
+    200
+   ]
+  },
+  {
+   "rep": 1,
+   "route": "/tutor/dashboard",
+   "usableMs": 330,
+   "lcpMs": 228,
+   "cls": 0.0198,
+   "apiCalls": 8,
+   "apiKB": 43,
+   "largestKB": 19,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 24,
+   "domNodes": 492,
+   "tableRows": 0,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/tutors/me/profile": 1,
+    "/tutors/me/classes/summary?timezone=Asia%2FCalcutta": 1,
+    "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta": 1,
+    "/tutors/me/dashboard/summary": 1,
+    "/tutors/me/courses": 1
+   },
+   "biggest": [
+    "/tutors/me/courses 19KB",
+    "/tutors/me/profile 18KB",
+    "/tutors/me/dashboard/summary 4KB",
+    "/identity/refresh 1KB"
+   ],
+   "statuses": [
+    200
+   ]
+  },
+  {
+   "rep": 1,
+   "route": "/tutor/students",
+   "usableMs": 379,
+   "lcpMs": 376,
+   "cls": 0,
+   "apiCalls": 4,
+   "apiKB": 60,
+   "largestKB": 58,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 12,
+   "domNodes": 1604,
+   "tableRows": 25,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/users/me/profile": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/tutors/me/students/roster?page=1&pageSize=25": 1
+   },
+   "biggest": [
+    "/tutors/me/students/roster?page=1&pageSize=25 58KB",
+    "/identity/refresh 1KB",
+    "/users/me/profile 0KB",
+    "/students/me/notifications/unread-count 0KB"
+   ],
+   "statuses": [
+    200
+   ]
+  },
+  {
+   "rep": 2,
+   "route": "/tutor/dashboard",
+   "usableMs": 349,
+   "lcpMs": 240,
+   "cls": 0.016,
+   "apiCalls": 8,
+   "apiKB": 43,
+   "largestKB": 19,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 20,
+   "domNodes": 492,
+   "tableRows": 0,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/tutors/me/profile": 1,
+    "/tutors/me/classes/summary?timezone=Asia%2FCalcutta": 1,
+    "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta": 1,
+    "/tutors/me/courses": 1,
+    "/tutors/me/dashboard/summary": 1
+   },
+   "biggest": [
+    "/tutors/me/courses 19KB",
+    "/tutors/me/profile 18KB",
+    "/tutors/me/dashboard/summary 4KB",
+    "/identity/refresh 1KB"
+   ],
+   "statuses": [
+    200
+   ]
+  },
+  {
+   "rep": 2,
+   "route": "/tutor/students",
+   "usableMs": 370,
+   "lcpMs": 384,
+   "cls": 0,
+   "apiCalls": 4,
+   "apiKB": 60,
+   "largestKB": 58,
+   "blockingMsOver50": 0,
+   "jsHeapMB": 14,
+   "domNodes": 1604,
+   "tableRows": 25,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/tutors/me/students/roster?page=1&pageSize=25": 1
+   },
+   "biggest": [
+    "/tutors/me/students/roster?page=1&pageSize=25 58KB",
+    "/identity/refresh 1KB",
+    "/users/me/profile 0KB",
+    "/students/me/notifications/unread-count 0KB"
+   ],
+   "statuses": [
+    200
+   ]
+  }
+ ]
+}

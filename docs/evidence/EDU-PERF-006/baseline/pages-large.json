@@ -1,0 +1,77 @@
+{
+ "label": "large",
+ "note": "Local web (next start) + local API + local PostgreSQL (127.0.0.1, no network latency), Edge, hard loads, empty cache. blockingMsOver50 = sum of (long task - 50 ms). Not production.",
+ "rows": [
+  {
+   "rep": 0,
+   "route": "/tutor/dashboard",
+   "usableMs": 9197,
+   "lcpMs": 2068,
+   "cls": 0.016,
+   "apiCalls": 12,
+   "apiKB": 19557,
+   "largestKB": 15880,
+   "blockingMsOver50": 1102,
+   "jsHeapMB": 53,
+   "domNodes": 492,
+   "tableRows": 0,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/users/me/profile": 1,
+    "/tutors/me/profile": 1,
+    "/tutors/me/classes/summary?timezone=Asia%2FCalcutta": 1,
+    "/assignments": 1,
+    "/analytics/tutors/me/course-learners": 1,
+    "/tutors/me/courses": 1,
+    "/tutors/me/classes?tab=today&limit=5&timezone=Asia%2FCalcutta": 1,
+    "/analytics/tutors/me/students": 1,
+    "/tutors/me/assignments/submissions": 1,
+    "/tutors/me/students": 1
+   },
+   "biggest": [
+    "/tutors/me/assignments/submissions 15880KB",
+    "/tutors/me/students 2644KB",
+    "/analytics/tutors/me/students 524KB",
+    "/analytics/tutors/me/course-learners 384KB"
+   ],
+   "statuses": [
+    200
+   ]
+  },
+  {
+   "rep": 0,
+   "route": "/tutor/students",
+   "usableMs": 9638,
+   "lcpMs": 10508,
+   "cls": 0,
+   "apiCalls": 9,
+   "apiKB": 19539,
+   "largestKB": 15880,
+   "blockingMsOver50": 6840,
+   "jsHeapMB": 68,
+   "domNodes": 48399,
+   "tableRows": 1000,
+   "callsByPath": {
+    "/identity/refresh": 1,
+    "/users/me/profile": 1,
+    "/students/me/notifications/unread-count": 1,
+    "/assignments": 1,
+    "/analytics/tutors/me/course-learners": 1,
+    "/tutors/me/courses": 1,
+    "/analytics/tutors/me/students": 1,
+    "/tutors/me/assignments/submissions": 1,
+    "/tutors/me/students": 1
+   },
+   "biggest": [
+    "/tutors/me/assignments/submissions 15880KB",
+    "/tutors/me/students 2644KB",
+    "/analytics/tutors/me/students 524KB",
+    "/analytics/tutors/me/course-learners 384KB"
+   ],
+   "statuses": [
+    200
+   ]
+  }
+ ]
+}

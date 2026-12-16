@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
@@ -12,13 +12,16 @@ import { ErrorState, LoadingState } from './ui';
  */
 export const CATALOGUE_STALE_MS = 10 * 60_000;
 
-export function useApi<T>(path: string | null, options?: { refetchOnMount?: 'always'; refetchInterval?: number; staleTime?: number }) {
+/** `keepPrevious`: for a paged or filtered list, show the last answer until the next one arrives (one page, then replaced). */
+export function useApi<T>(path: string | null, options?: { refetchOnMount?: 'always'; refetchInterval?: number; staleTime?: number; gcTime?: number; keepPrevious?: boolean }) {
   const { status, user } = useSession();
+  const { keepPrevious, ...rest } = options ?? {};
   return useQuery({
     queryKey: [user?.id, path],
     queryFn: ({ signal }) => api<T>(path!, { signal }),
     enabled: status === 'authenticated' && !!path,
-    ...options,
+    ...(keepPrevious ? { placeholderData: keepPreviousData } : {}),
+    ...rest,
   });
 }
 

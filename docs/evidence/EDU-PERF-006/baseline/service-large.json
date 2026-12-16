@@ -1,0 +1,53 @@
+{
+ "label": "baseline-large",
+ "db": "perf005_large",
+ "runs": 4,
+ "connectionLimit": 1,
+ "note": "In-process service calls against local PostgreSQL (no network). statements = Prisma query events; dbMsSum = sum of their durations; heapPeakGrowthMB = peak heapUsed above the pre-call level (sampled every 5 ms, gc before). Not production.",
+ "results": [
+  {
+   "endpoint": "GET /tutors/me/assignments/submissions",
+   "error": null,
+   "wallMsP50": 1373,
+   "wallMsMax": 1428,
+   "statements": 6,
+   "dbMsSum": 153,
+   "responseKB": 15880,
+   "heapPeakGrowthMB": 7,
+   "items": 23186
+  },
+  {
+   "endpoint": "GET /tutors/me/students (records)",
+   "error": null,
+   "wallMsP50": 1356,
+   "wallMsMax": 1366,
+   "statements": 8,
+   "dbMsSum": 254,
+   "responseKB": 2644,
+   "heapPeakGrowthMB": 11,
+   "items": 10000
+  },
+  {
+   "endpoint": "GET /analytics/tutors/me/students (overviews)",
+   "error": null,
+   "wallMsP50": 828,
+   "wallMsMax": 928,
+   "statements": 2,
+   "dbMsSum": 916,
+   "responseKB": 524,
+   "heapPeakGrowthMB": 0,
+   "items": 1000
+  },
+  {
+   "endpoint": "GET /assignments (tutor list)",
+   "error": null,
+   "wallMsP50": 8,
+   "wallMsMax": 10,
+   "statements": 2,
+   "dbMsSum": 1,
+   "responseKB": 85,
+   "heapPeakGrowthMB": 1,
+   "items": 136
+  }
+ ]
+}

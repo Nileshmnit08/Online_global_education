@@ -1653,7 +1653,31 @@ test.describe('tutor portal', () => {
   const asg = (id: string, courseId: string, title: string, status = 'PUBLISHED') => ({ id, courseId, title, status, dueAt: null, maximumMarks: 10 });
   const MINE = (courseId: string, title: string, status: string) => ({ courseId, title, status, updatedAt: '2026-06-02T10:00:00Z', enrolledCount: 2 });
   const record = (studentId: string, name: string | null, courseId: string, courseTitle: string, enrolledAt: string) => ({ studentId, name, courseId, courseTitle, enrolledAt, completedLessons: 1, totalLessons: 4, completionStatus: 'IN_PROGRESS' });
+  // EDU-PERF-006: the dashboard reads one summary, and the student list reads one page of the roster, instead of every record.
+  const SUMMARY = {
+    students: { total: 2 }, assignments: { total: 2 },
+    submissions: { total: 4, pendingEvaluation: 2, byStatus: { SUBMITTED: 1, IN_PROGRESS: 1, EVALUATED: 1, LATE_SUBMITTED: 1 } },
+    pendingEvaluations: [
+      { submissionId: 'p1', assignmentId: 'a1', assignmentTitle: 'Linear equations', studentId: 'p10000000-aaaa', submittedAt: '2026-06-01T10:00:00Z', isLate: false, submissionStatus: 'SUBMITTED' },
+      { submissionId: 'p4', assignmentId: 'a2', assignmentTitle: 'Quadratics', studentId: 'p40000000-aaaa', submittedAt: '2026-06-01T10:00:00Z', isLate: true, submissionStatus: 'LATE_SUBMITTED' },
+    ],
+    recentActivity: [{ key: 'p3-e', kind: 'EVALUATED', at: '2026-06-05T10:00:00Z', title: 'Linear equations', studentId: 'p30000000-aaaa' }, { key: 'p1-s', kind: 'SUBMITTED', at: '2026-06-01T10:00:00Z', title: 'Linear equations', studentId: 'p10000000-aaaa' }],
+    recentEnrolments: [
+      { studentId: 's1000000-aaaa', name: 'Ravi Kumar', courseId: 'c2', courseTitle: 'Cell Biology', enrolledAt: '2026-05-09T10:00:00Z' },
+      { studentId: 's2000000-aaaa', name: null, courseId: 'c1', courseTitle: 'Algebra Basics', enrolledAt: '2026-05-03T10:00:00Z' },
+      { studentId: 's1000000-aaaa', name: 'Ravi Kumar', courseId: 'c1', courseTitle: 'Algebra Basics', enrolledAt: '2026-05-01T10:00:00Z' },
+    ],
+  };
+  const EMPTY_SUMMARY = { students: { total: 0 }, assignments: { total: 0 }, submissions: { total: 0, pendingEvaluation: 0, byStatus: {} }, pendingEvaluations: [], recentActivity: [], recentEnrolments: [] };
+  const rec = (courseId: string, courseTitle: string, enrolledAt: string) => ({ courseId, courseTitle, enrolledAt, completedLessons: 1, totalLessons: 4, completionStatus: 'IN_PROGRESS' });
+  const ROSTER_ITEMS = [
+    { studentId: 's1000000-aaaa', name: 'Ravi Kumar', completion: 40, lessonsCompleted: 2, band: 'IN_PROGRESS', attention: [], courses: [rec('c1', 'Algebra Basics', '2026-05-01T10:00:00Z'), rec('c2', 'Cell Biology', '2026-05-09T10:00:00Z')] },
+    { studentId: 's2000000-aaaa', name: null, completion: 40, lessonsCompleted: 1, band: 'IN_PROGRESS', attention: [], courses: [rec('c1', 'Algebra Basics', '2026-05-03T10:00:00Z')] },
+  ];
+  const rosterPage = (items = ROSTER_ITEMS, total = items.length) => ({ items, page: 1, pageSize: 25, total, totals: { students: 2, needingAttention: 0, pendingEvaluations: 2 }, courses: [{ courseId: 'c1', title: 'Algebra Basics' }, { courseId: 'c2', title: 'Cell Biology' }] });
   const FULL: Record<string, Reply> = {
+    '/tutors/me/dashboard/summary': { data: SUMMARY },
+    '/tutors/me/students/roster': { data: rosterPage() },
     '/tutors/me/profile': { data: PROFILE(['c1', 'c2']) },
     '/tutors/me/courses': { data: [MINE('c1', 'Algebra Basics', 'PUBLISHED'), MINE('c2', 'Cell Biology', 'DRAFT')] },
     '/tutors/me/students': { data: [record('s1000000-aaaa', 'Ravi Kumar', 'c1', 'Algebra Basics', '2026-05-01T10:00:00Z'), record('s1000000-aaaa', 'Ravi Kumar', 'c2', 'Cell Biology', '2026-05-09T10:00:00Z'), record('s2000000-aaaa', null, 'c1', 'Algebra Basics', '2026-05-03T10:00:00Z')] },
@@ -1702,15 +1726,16 @@ test.describe('tutor portal', () => {
   });
 
   test('a new tutor sees explained empty states, not zeros dressed as data', async ({ page }) => {
-    await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/students': { data: [] }, '/analytics/tutors/me/students': { data: [] }, '/assignments': { data: [] }, '/tutors/me/assignments/submissions': { data: [] } });
-    await expect(main(page)).toContainText('No courses are linked to you yet');
+    await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/dashboard/summary': { data: EMPTY_SUMMARY } });
+    await expect(main(page)).toContainText('Start sharing your expertise with students.'); // was 'No courses are linked to you yet' before the course card changed
     await expect(main(page)).toContainText('No students are enrolled in your courses yet');
     await expect(main(page)).toContainText('No submissions are waiting for evaluation');
+    await expect(main(page)).toContainText('No enrolments on your courses yet');
     await expect(main(page)).toContainText('No teaching activity yet');
   });
 
   test('an API failure shows a dash and an error, and never a zero', async ({ page }) => {
-    await open(page, '/tutor/dashboard', { '/analytics/tutors/me/students': { status: 403, message: 'Students unavailable.' }, '/assignments': { status: 403, message: 'Assignments unavailable.' }, '/tutors/me/assignments/submissions': { status: 403, message: 'Assignments unavailable.' } });
+    await open(page, '/tutor/dashboard', { '/tutors/me/dashboard/summary': { status: 403, message: 'Assignments unavailable.' } });
     await expect(card(page, 'Total Students')).toContainText('—');
     await expect(card(page, 'Total Students')).not.toContainText(/\b0\b/);
     await expect(card(page, 'Pending Evaluations')).toContainText('—');
@@ -1734,7 +1759,15 @@ test.describe('tutor portal', () => {
   });
 
   test('students: named where known, filtered by course, detail opens, and the limits are stated', async ({ page }) => {
-    await open(page, '/tutor/students');
+    await mockApi(page, 'TUTOR', FULL);
+    // The API filters; this stands in for it so the page's own behaviour (what it asks for and shows) is what is tested.
+    await page.route('**/api/v1/tutors/me/students/roster*', (route) => {
+      const courseId = new URL(route.request().url()).searchParams.get('courseId');
+      const items = courseId === 'c2' ? ROSTER_ITEMS.slice(0, 1).map((i) => ({ ...i, courses: i.courses.filter((c) => c.courseId === 'c2') })) : ROSTER_ITEMS;
+      return route.fulfill({ status: 200, json: { data: rosterPage(items), meta: {}, error: null } });
+    });
+    await page.goto('/tutor/students');
+    await expect(page.getByRole('status').filter({ hasText: /^Loading/ })).toHaveCount(0, { timeout: 20000 });
     await expect(main(page).getByRole('row')).toHaveCount(3);
     await expect(main(page).getByRole('row').nth(2)).not.toContainText('Not enough data'); // no overall score is shown any more
     await main(page).getByLabel('Course', { exact: true }).selectOption('c2');

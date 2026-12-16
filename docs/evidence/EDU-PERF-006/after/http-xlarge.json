@@ -1,0 +1,426 @@
+{
+ "label": "xlarge",
+ "port": 3000,
+ "warmSamples": 40,
+ "latency": [
+  {
+   "endpoint": "dashboard summary",
+   "path": "/tutors/me/dashboard/summary",
+   "status": 200,
+   "bytes": 4108,
+   "runs": 40,
+   "p50": 226,
+   "p95": 257,
+   "max": 282,
+   "min": 210
+  },
+  {
+   "endpoint": "roster page 1 (25)",
+   "path": "/tutors/me/students/roster?page=1&pageSize=25",
+   "status": 200,
+   "bytes": 59770,
+   "runs": 40,
+   "p50": 234,
+   "p95": 257,
+   "max": 265,
+   "min": 221
+  },
+  {
+   "endpoint": "roster page 1 (100)",
+   "path": "/tutors/me/students/roster?page=1&pageSize=100",
+   "status": 200,
+   "bytes": 227616,
+   "runs": 40,
+   "p50": 491,
+   "p95": 519,
+   "max": 530,
+   "min": 473
+  },
+  {
+   "endpoint": "roster search",
+   "path": "/tutors/me/students/roster?q=0004e",
+   "status": 200,
+   "bytes": 6050,
+   "runs": 40,
+   "p50": 150,
+   "p95": 176,
+   "max": 179,
+   "min": 139
+  },
+  {
+   "endpoint": "roster sort=progress",
+   "path": "/tutors/me/students/roster?sort=progress",
+   "status": 200,
+   "bytes": 59738,
+   "runs": 40,
+   "p50": 231,
+   "p95": 259,
+   "max": 261,
+   "min": 219
+  },
+  {
+   "endpoint": "roster band+attention",
+   "path": "/tutors/me/students/roster?band=IN_PROGRESS&attention=FLAGGED",
+   "status": 200,
+   "bytes": 59777,
+   "runs": 40,
+   "p50": 232,
+   "p95": 256,
+   "max": 265,
+   "min": 219
+  },
+  {
+   "endpoint": "roster course filter",
+   "path": "/tutors/me/students/roster?courseId=b04a6ce9-bd22-4a85-b0dc-3a1dda96c234",
+   "status": 200,
+   "bytes": 59734,
+   "runs": 40,
+   "p50": 276,
+   "p95": 297,
+   "max": 300,
+   "min": 222
+  }
+ ],
+ "concurrency": [
+  {
+   "endpoint": "dashboard summary x5 concurrent",
+   "requests": 40,
+   "p50": 373,
+   "p95": 457,
+   "max": 473
+  },
+  {
+   "endpoint": "roster page x5 concurrent",
+   "requests": 40,
+   "p50": 380,
+   "p95": 419,
+   "max": 429
+  }
+ ],
+ "apiMemoryTrend": [
+  {
+   "after": 0,
+   "rssMB": 671
+  },
+  {
+   "after": 50,
+   "rssMB": 670
+  },
+  {
+   "after": 100,
+   "rssMB": 670
+  },
+  {
+   "after": 150,
+   "rssMB": 670
+  },
+  {
+   "after": 200,
+   "rssMB": 666
+  },
+  {
+   "after": 250,
+   "rssMB": 668
+  },
+  {
+   "after": 300,
+   "rssMB": 668
+  },
+  {
+   "after": "300 (idle 1.5 s)",
+   "rssMB": 668
+  }
+ ],
+ "securityMatrix": [
+  {
+   "check": "anonymous GET summary",
+   "expected": 401,
+   "actual": 401,
+   "result": "PASS"
+  },
+  {
+   "check": "student GET summary",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "parent GET summary",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "invalid token GET summary",
+   "expected": 401,
+   "actual": 401,
+   "result": "PASS"
+  },
+  {
+   "check": "anonymous GET roster",
+   "expected": 401,
+   "actual": 401,
+   "result": "PASS"
+  },
+  {
+   "check": "student GET roster",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "parent GET roster",
+   "expected": 403,
+   "actual": 403,
+   "result": "PASS"
+  },
+  {
+   "check": "invalid token GET roster",
+   "expected": 401,
+   "actual": 401,
+   "result": "PASS"
+  },
+  {
+   "check": "summary: Cache-Control is private, no-store",
+   "expected": "private, no-store",
+   "actual": "private, no-store",
+   "result": "PASS"
+  },
+  {
+   "check": "roster: Cache-Control is private, no-store",
+   "expected": "private, no-store",
+   "actual": "private, no-store",
+   "result": "PASS"
+  },
+  {
+   "check": "tutor with no courses: summary all zero",
+   "expected": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "actual": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor with no courses: roster empty",
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "actual": [
+    0,
+    0,
+    0
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B roster: 200 and shares none of A’s students",
+   "expected": [
+    200,
+    0
+   ],
+   "actual": [
+    200,
+    0
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B summary differs from A’s totals (own data only)",
+   "expected": [
+    false
+   ],
+   "actual": [
+    false
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B summary: no pending evaluation that belongs to A",
+   "expected": 0,
+   "actual": 0,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B filters by A’s courseId: 200 and empty (not A’s data)",
+   "expected": [
+    200,
+    0
+   ],
+   "actual": [
+    200,
+    0
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B searches A’s student name: none of A’s students returned",
+   "expected": 0,
+   "actual": 0,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B searches A’s student id prefix: none of A’s students returned",
+   "expected": 0,
+   "actual": 0,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor B with every filter set: none of A’s students",
+   "expected": 0,
+   "actual": 0,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A roster total equals the number of distinct students paged through",
+   "expected": [
+    3330,
+    3330
+   ],
+   "actual": [
+    3330,
+    3330
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A roster totals.students equals total",
+   "expected": 3330,
+   "actual": 3330,
+   "result": "PASS"
+  },
+  {
+   "check": "tutor A summary students.total equals roster total",
+   "expected": 3330,
+   "actual": 3330,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects pageSize=101: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects pageSize=0: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects page=0: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects page=abc: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects courseId=not-a-uuid: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects sort=name;drop: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects band=BAD: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects attention=BAD: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects q of 101 chars: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster rejects unknown param: 400",
+   "expected": 400,
+   "actual": 400,
+   "result": "PASS"
+  },
+  {
+   "check": "roster accepts pageSize=100: 200",
+   "expected": 200,
+   "actual": 200,
+   "result": "PASS"
+  },
+  {
+   "check": "roster page past the end: 200 with no items",
+   "expected": [
+    200,
+    0
+   ],
+   "actual": [
+    200,
+    0
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "SQL-looking search is a literal: 200, no rows, tables intact",
+   "expected": [
+    200,
+    0,
+    200
+   ],
+   "actual": [
+    200,
+    0,
+    200
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "the old endpoints still answer for tutor A",
+   "expected": [
+    200,
+    200
+   ],
+   "actual": [
+    200,
+    200
+   ],
+   "result": "PASS"
+  },
+  {
+   "check": "the old endpoints still refuse a student",
+   "expected": [
+    403,
+    403
+   ],
+   "actual": [
+    403,
+    403
+   ],
+   "result": "PASS"
+  }
+ ],
+ "securityFailures": 0,
+ "note": "Local API + local PostgreSQL on loopback; no network latency. Not production latency."
+}
