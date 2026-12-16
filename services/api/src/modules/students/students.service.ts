@@ -161,7 +161,15 @@ export class StudentsService {
       this.usersRepo.getProfileByUserId(userId),
       this.repo.getOrCreateStudentProfile(userId),
     ]);
+    return this.completionOf(user, common, student);
+  }
 
+  /** The completion figure from records the caller already read, so the dashboard does not read them twice. */
+  private completionOf(
+    user: { roles?: string[]; emailVerifiedAt?: Date | null; mobileVerifiedAt?: Date | null } | null,
+    common: { firstName?: string | null; lastName?: string | null; profilePhotoId?: string | null; countryCode?: string | null; city?: string | null; preferredLanguage?: string | null; timezone?: string | null } | null,
+    student: { studentCode?: string | null; preferredLanguage?: string | null; timezone?: string | null },
+  ) {
     return this.completionService.calculate(
       {
         roles: user?.roles ?? ['STUDENT'],
@@ -184,12 +192,20 @@ export class StudentsService {
     const enrolments = await this.enrolmentRepo.listEnrolmentsByStudent(userId);
     const activeEnrolments = enrolments.filter((e) => e.status === 'ACTIVE');
 
+    // Each pathway and level is read once, however many enrolments share it, and all of them at the same time.
+    const pathwayIds = [...new Set(activeEnrolments.map((e) => e.pathwayId))];
+    const levelIds = [...new Set(activeEnrolments.map((e) => e.educationLevelId))];
+    const [pathways, levels] = await Promise.all([
+      Promise.all(pathwayIds.map((id) => this.academicRepo.findPathwayById(id))),
+      Promise.all(levelIds.map((id) => this.academicRepo.findLevelById(id))),
+    ]);
+    const pathwayById = new Map(pathwayIds.map((id, i) => [id, pathways[i]]));
+    const levelById = new Map(levelIds.map((id, i) => [id, levels[i]]));
+
     const contexts: AcademicContextItem[] = [];
     for (const enr of activeEnrolments) {
-      const [pathway, level] = await Promise.all([
-        this.academicRepo.findPathwayById(enr.pathwayId),
-        this.academicRepo.findLevelById(enr.educationLevelId),
-      ]);
+      const pathway = pathwayById.get(enr.pathwayId);
+      const level = levelById.get(enr.educationLevelId);
       contexts.push({
         enrolmentId: enr.id,
         enrolmentNumber: enr.enrolmentNumber,
@@ -238,26 +254,19 @@ export class StudentsService {
     return this.repo.updateLearningPreferences(userId, dto);
   }
 
-  async getDashboard(userId: string) {
-    const [
-      user,
-      common,
-      studentProfile,
-      completion,
-      availableContexts,
-      allCourses,
-      groups,
-      eventsResult,
-    ] = await Promise.all([
-      this.identityRepo.findUserById(userId),
-      this.usersRepo.getProfileByUserId(userId),
-      this.repo.getOrCreateStudentProfile(userId),
-      this.getProfileCompletion(userId),
+  async getDashboard(userId: string, roles?: string[]) {
+    // One query for the account, the common profile and the student profile when the repository offers it (it was five).
+    const basics = await this.repo.getDashboardBasics?.(userId);
+    const [user, common, studentProfile, availableContexts, allCourses, groups, eventsResult] = await Promise.all([
+      basics ? { email: basics.email, roles: roles ?? ['STUDENT'], emailVerifiedAt: basics.emailVerifiedAt, mobileVerifiedAt: basics.mobileVerifiedAt } : this.identityRepo.findUserById(userId),
+      basics ? basics.common : this.usersRepo.getProfileByUserId(userId),
+      basics?.student ?? this.repo.getOrCreateStudentProfile(userId),
       this.getAcademicContexts(userId),
       this.enrolmentRepo.listCourseEnrolmentsByStudent(userId),
       this.groupsRepo.listGroupsForStudent(userId),
-      this.calendarRepo.listEvents({ page: 1, limit: 10, includePrivate: false }),
+      this.calendarRepo.listEvents({ page: 1, limit: 10, includePrivate: false, withoutTotal: true }),
     ]);
+    const completion = this.completionOf(user, common, studentProfile);
 
     const activeContext =
       availableContexts.find((c) => c.enrolmentId === studentProfile.activeEnrolmentId) ??

@@ -29,9 +29,9 @@ export class InMemoryNotificationsRepository implements INotificationsRepository
 
   async listNotificationsForUser(
     userId: string,
-    filter?: { category?: NotificationCategory; unreadOnly?: boolean; includeArchived?: boolean },
+    filter?: { category?: NotificationCategory; unreadOnly?: boolean; includeArchived?: boolean; skip?: number; take?: number },
   ): Promise<NotificationRecord[]> {
-    return Array.from(this.notifications.values())
+    const all = Array.from(this.notifications.values())
       .filter((n) => {
         if (n.recipientUserId !== userId) return false;
         if (filter?.category && n.category !== filter.category) return false;
@@ -40,6 +40,8 @@ export class InMemoryNotificationsRepository implements INotificationsRepository
         return true;
       })
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const skip = filter?.skip ?? 0;
+    return filter?.take === undefined ? all.slice(skip) : all.slice(skip, skip + filter.take);
   }
 
   async countNotifications(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<number> {
@@ -50,6 +52,10 @@ export class InMemoryNotificationsRepository implements INotificationsRepository
     for (const [id, n] of this.notifications) {
       if (n.sourceModule === sourceModule && n.sourceRecordId === sourceRecordId) this.notifications.set(id, { ...n, ...data });
     }
+  }
+
+  async inboxSummary(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<{ total: number; unreadCount: number }> {
+    return { total: await this.countNotifications(userId, filter), unreadCount: await this.countUnread(userId) };
   }
 
   async countUnread(userId: string): Promise<number> {

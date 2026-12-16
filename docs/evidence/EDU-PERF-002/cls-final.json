@@ -1,0 +1,102 @@
+{
+ "label": "final",
+ "base": "http://localhost:3001",
+ "note": "Real Edge browser, production build, local DB, fresh context per run, login then hard load. CLS excludes shifts within 500ms of input.",
+ "pages": [
+  {
+   "page": "/student/dashboard",
+   "viewport": "desktop",
+   "runs": [
+    0.0037,
+    0.0037,
+    0.0037,
+    0.0037,
+    0.0037,
+    0.0037,
+    0.0037,
+    0.0154,
+    0.0154,
+    0.0154
+   ],
+   "median": 0.0037,
+   "max": 0.0154,
+   "worstRunShifts": [
+    {
+     "v": 0.0154,
+     "t": 186,
+     "src": [
+      "DIV.grid.items-start.gap-4 h215->199 y685->701",
+      "NAV.mt-4.flex.flex-wrap h44->44 y608->624",
+      "A.inline-flex.min-h-11.items-center h44->44 y101->101",
+      "A.inline-flex.min-h-11.items-center h44->44 y101->101"
+     ]
+    }
+   ]
+  },
+  {
+   "page": "/student/dashboard",
+   "viewport": "mobile",
+   "runs": [
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001,
+    0.0001
+   ],
+   "median": 0.0001,
+   "max": 0.0001,
+   "worstRunShifts": [
+    {
+     "v": 0.0001,
+     "t": 157,
+     "src": [
+      "svg.[object.SVGAnimatedString] h16->16 y267->267"
+     ]
+    }
+   ]
+  },
+  {
+   "page": "/tutor/profile/edit",
+   "viewport": "desktop",
+   "runs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "median": 0,
+   "max": 0,
+   "worstRunShifts": []
+  },
+  {
+   "page": "/tutor/profile/edit",
+   "viewport": "mobile",
+   "runs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "median": 0,
+   "max": 0,
+   "worstRunShifts": []
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "db": "perf002_val",
+ "steps": [
+  {
+   "step": "rows in student_course_enrolments",
+   "n": 0
+  },
+  {
+   "step": "apply 1",
+   "ms": 155
+  },
+  {
+   "step": "apply 2 (idempotent)",
+   "ms": 11
+  },
+  {
+   "step": "invalid indexes",
+   "count": 0,
+   "names": []
+  },
+  {
+   "step": "created",
+   "count": 11,
+   "collisionWithExisting": []
+  },
+  {
+   "step": "redundant with another index (same leading columns)",
+   "count": 0,
+   "pairs": []
+  },
+  {
+   "step": "rollback",
+   "ms": 101
+  },
+  {
+   "step": "indexes left after rollback",
+   "count": 0
+  },
+  {
+   "step": "invalid after rollback",
+   "n": 0
+  },
+  {
+   "step": "re-apply after rollback",
+   "ok": true
+  }
+ ],
+ "created": [
+  {
+   "table": "group_subjects",
+   "index": "idx_group_subjects_course",
+   "def": "CREATE INDEX idx_group_subjects_course ON public.group_subjects USING btree (course_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "group_subjects",
+   "index": "idx_group_subjects_group",
+   "def": "CREATE INDEX idx_group_subjects_group ON public.group_subjects USING btree (group_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "group_subjects",
+   "index": "idx_group_subjects_instructor",
+   "def": "CREATE INDEX idx_group_subjects_instructor ON public.group_subjects USING btree (instructor_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "group_instructors",
+   "index": "idx_group_instructors_group",
+   "def": "CREATE INDEX idx_group_instructors_group ON public.group_instructors USING btree (group_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "student_course_enrolments",
+   "index": "idx_student_course_enrolments_course",
+   "def": "CREATE INDEX idx_student_course_enrolments_course ON public.student_course_enrolments USING btree (course_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "tutor_subject_expertise",
+   "index": "idx_tutor_subject_expertise_course",
+   "def": "CREATE INDEX idx_tutor_subject_expertise_course ON public.tutor_subject_expertise USING btree (course_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "live_classes",
+   "index": "idx_live_classes_course",
+   "def": "CREATE INDEX idx_live_classes_course ON public.live_classes USING btree (course_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "student_course_progress",
+   "index": "idx_student_course_progress_course",
+   "def": "CREATE INDEX idx_student_course_progress_course ON public.student_course_progress USING btree (course_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "student_module_progress",
+   "index": "idx_student_module_progress_module",
+   "def": "CREATE INDEX idx_student_module_progress_module ON public.student_module_progress USING btree (module_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "examination_attempts",
+   "index": "idx_examination_attempts_student",
+   "def": "CREATE INDEX idx_examination_attempts_student ON public.examination_attempts USING btree (student_id)",
+   "bytes": 8192
+  },
+  {
+   "table": "certificates",
+   "index": "idx_certificates_course",
+   "def": "CREATE INDEX idx_certificates_course ON public.certificates USING btree (course_id)",
+   "bytes": 8192
+  }
+ ]
+}

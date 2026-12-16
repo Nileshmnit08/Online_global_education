@@ -1948,7 +1948,7 @@
             "in": "query",
             "schema": {
               "maximum": 100,
-              "default": 100,
+              "default": 30,
               "type": "number"
             }
           }

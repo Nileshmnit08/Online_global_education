@@ -142,6 +142,8 @@ export interface INotificationsRepository {
   ): Promise<NotificationRecord[]>;
   countNotifications(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<number>;
   countUnread(userId: string): Promise<number>;
+  /** The filtered total and the unread count in one query: the inbox asks for both on every look. */
+  inboxSummary(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<{ total: number; unreadCount: number }>;
   updateNotificationsBySource(sourceModule: string, sourceRecordId: string, data: { title?: string; message?: string; archivedAt?: Date; expiresAt?: Date }): Promise<void>;
   createNotification(
     data: Omit<NotificationRecord, 'id' | 'readAt' | 'archivedAt' | 'createdAt'>,

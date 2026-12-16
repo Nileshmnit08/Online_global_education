@@ -1,0 +1,118 @@
+{
+ "label": "final-sim",
+ "api": "http://localhost:3010/api/v1",
+ "note": "final build, simulated remote DB (~80 ms RTT, connection_limit=1), synthetic data",
+ "samplesWarm": 10,
+ "rows": [
+  {
+   "role": "admin",
+   "endpoint": "/admin/oversight/tutors",
+   "status": 200,
+   "bytes": 809,
+   "coldMs": 1181,
+   "warmP50": 604,
+   "warmP95": 706,
+   "warmMax": 706,
+   "queries": 6
+  },
+  {
+   "role": "admin",
+   "endpoint": "/admin/oversight/summary",
+   "status": 200,
+   "bytes": 4638,
+   "coldMs": 2740,
+   "warmP50": 1585,
+   "warmP95": 1715,
+   "warmMax": 1715,
+   "queries": 16
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/notifications",
+   "status": 200,
+   "bytes": 18278,
+   "coldMs": 734,
+   "warmP50": 298,
+   "warmP95": 2436,
+   "warmMax": 2436,
+   "queries": 17
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/notifications/unread-count",
+   "status": 200,
+   "bytes": 105,
+   "coldMs": 300,
+   "warmP50": 217,
+   "warmP95": 221,
+   "warmMax": 221,
+   "queries": 2
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/dashboard",
+   "status": 200,
+   "bytes": 4720,
+   "coldMs": 821,
+   "warmP50": 605,
+   "warmP95": 722,
+   "warmMax": 722,
+   "queries": 7
+  },
+  {
+   "role": "student",
+   "endpoint": "/learning/courses",
+   "status": 200,
+   "bytes": 5370,
+   "coldMs": 2334,
+   "warmP50": 1219,
+   "warmP95": 1331,
+   "warmMax": 1331,
+   "queries": 12
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/classes/summary",
+   "status": 200,
+   "bytes": 207,
+   "coldMs": 1933,
+   "warmP50": 1132,
+   "warmP95": 1215,
+   "warmMax": 1215,
+   "queries": 11
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/assignments",
+   "status": 200,
+   "bytes": 8140,
+   "coldMs": 2121,
+   "warmP50": 1889,
+   "warmP95": 1953,
+   "warmMax": 1953,
+   "queries": 19
+  },
+  {
+   "role": "heavy",
+   "endpoint": "/students/me/notifications",
+   "status": 200,
+   "bytes": 20118,
+   "coldMs": 330,
+   "warmP50": 310,
+   "warmP95": 1302,
+   "warmMax": 1302,
+   "queries": 15
+  },
+  {
+   "role": "heavy",
+   "endpoint": "/students/me/notifications/unread-count",
+   "status": 200,
+   "bytes": 107,
+   "coldMs": 195,
+   "warmP50": 216,
+   "warmP95": 325,
+   "warmMax": 325,
+   "queries": 2
+  }
+ ]
+}

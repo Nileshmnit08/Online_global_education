@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { PENDING_IN_DATABASE } from '../learning-content/review-decision';
-import { tutorCourseIds } from '../learning-content/tutor-course-access';
+import { tutorCourseIds, tutorTeachingStats } from '../learning-content/tutor-course-access';
 import { EnrolmentListQueryDto, PageQueryDto, StudentListQueryDto, TutorListQueryDto } from './academic-oversight.dto';
 import {
   AWAITING_REVIEW,
@@ -287,26 +287,18 @@ export class AcademicOversightService {
       this.prisma.user.findMany({ where, select, orderBy: { createdAt: 'desc' }, skip, take }),
       this.prisma.user.count({ where }),
     ]);
-    const items = await Promise.all(
-      rows.map(async (u) => {
-        const courseIds = await tutorCourseIds(this.prisma, u.id);
-        const students = await this.prisma.studentCourseEnrolment.findMany({
-          where: { courseId: { in: courseIds }, status: { in: ENROLLED_STATUSES } },
-          select: { studentId: true },
-          distinct: ['studentId'],
-        });
-        return {
-          id: u.id,
-          name: u.tutorProfile?.professionalDisplayName ?? personName(u.profile),
-          email: u.email,
-          accountStatus: u.accountStatus,
-          verificationStatus: u.tutorProfile?.verificationStatus ?? null,
-          courses: courseIds.length,
-          students: students.length,
-          registeredAt: u.createdAt,
-        };
-      }),
-    );
+    // Courses and distinct students for every tutor on the page in one query (it was five queries per tutor, in turn).
+    const teaching = await tutorTeachingStats(this.prisma, rows.map((u) => u.id), ENROLLED_STATUSES);
+    const items = rows.map((u) => ({
+      id: u.id,
+      name: u.tutorProfile?.professionalDisplayName ?? personName(u.profile),
+      email: u.email,
+      accountStatus: u.accountStatus,
+      verificationStatus: u.tutorProfile?.verificationStatus ?? null,
+      courses: teaching.get(u.id)?.courses ?? 0,
+      students: teaching.get(u.id)?.students ?? 0,
+      registeredAt: u.createdAt,
+    }));
     return { items, total, page, limit };
   }
 

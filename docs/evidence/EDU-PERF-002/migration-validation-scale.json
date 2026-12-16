@@ -1,0 +1,327 @@
+{
+ "db": "perf002_scale",
+ "steps": [
+  {
+   "step": "rows in student_course_enrolments",
+   "n": 150000
+  },
+  {
+   "step": "apply 1",
+   "ms": 1947
+  },
+  {
+   "step": "apply 2 (idempotent)",
+   "ms": 4
+  },
+  {
+   "step": "invalid indexes",
+   "count": 0,
+   "names": []
+  },
+  {
+   "step": "created",
+   "count": 11,
+   "collisionWithExisting": []
+  },
+  {
+   "step": "redundant with another index (same leading columns)",
+   "count": 0,
+   "pairs": []
+  },
+  {
+   "step": "rollback",
+   "ms": 82
+  },
+  {
+   "step": "indexes left after rollback",
+   "count": 0
+  },
+  {
+   "step": "invalid after rollback",
+   "n": 0
+  },
+  {
+   "step": "re-apply after rollback",
+   "ok": true
+  }
+ ],
+ "created": [
+  {
+   "table": "group_instructors",
+   "index": "idx_group_instructors_group",
+   "def": "CREATE INDEX idx_group_instructors_group ON public.group_instructors USING btree (group_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "student_module_progress",
+   "index": "idx_student_module_progress_module",
+   "def": "CREATE INDEX idx_student_module_progress_module ON public.student_module_progress USING btree (module_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "student_course_enrolments",
+   "index": "idx_student_course_enrolments_course",
+   "def": "CREATE INDEX idx_student_course_enrolments_course ON public.student_course_enrolments USING btree (course_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "tutor_subject_expertise",
+   "index": "idx_tutor_subject_expertise_course",
+   "def": "CREATE INDEX idx_tutor_subject_expertise_course ON public.tutor_subject_expertise USING btree (course_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "group_subjects",
+   "index": "idx_group_subjects_course",
+   "def": "CREATE INDEX idx_group_subjects_course ON public.group_subjects USING btree (course_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "group_subjects",
+   "index": "idx_group_subjects_group",
+   "def": "CREATE INDEX idx_group_subjects_group ON public.group_subjects USING btree (group_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "live_classes",
+   "index": "idx_live_classes_course",
+   "def": "CREATE INDEX idx_live_classes_course ON public.live_classes USING btree (course_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "group_subjects",
+   "index": "idx_group_subjects_instructor",
+   "def": "CREATE INDEX idx_group_subjects_instructor ON public.group_subjects USING btree (instructor_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "examination_attempts",
+   "index": "idx_examination_attempts_student",
+   "def": "CREATE INDEX idx_examination_attempts_student ON public.examination_attempts USING btree (student_id)",
+   "bytes": 1114112
+  },
+  {
+   "table": "student_course_progress",
+   "index": "idx_student_course_progress_course",
+   "def": "CREATE INDEX idx_student_course_progress_course ON public.student_course_progress USING btree (course_id)",
+   "bytes": 1040384
+  },
+  {
+   "table": "certificates",
+   "index": "idx_certificates_course",
+   "def": "CREATE INDEX idx_certificates_course ON public.certificates USING btree (course_id)",
+   "bytes": 139264
+  }
+ ],
+ "plans": [
+  {
+   "fk": "group_subjects.course_id",
+   "before": {
+    "ms": 9.342,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 2308
+   },
+   "after": {
+    "ms": 0.367,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_group_subjects_course)"
+    ],
+    "buffers": 302
+   },
+   "speedup": 25.5
+  },
+  {
+   "fk": "group_subjects.group_id",
+   "before": {
+    "ms": 9.139,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 2308
+   },
+   "after": {
+    "ms": 0.215,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_group_subjects_group)"
+    ],
+    "buffers": 302
+   },
+   "speedup": 42.5
+  },
+  {
+   "fk": "group_subjects.instructor_id",
+   "before": {
+    "ms": 10.293,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 2308
+   },
+   "after": {
+    "ms": 0.213,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_group_subjects_instructor)"
+    ],
+    "buffers": 302
+   },
+   "speedup": 48.3
+  },
+  {
+   "fk": "group_instructors.group_id",
+   "before": {
+    "ms": 9.308,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 2460
+   },
+   "after": {
+    "ms": 0.224,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_group_instructors_group)"
+    ],
+    "buffers": 303
+   },
+   "speedup": 41.6
+  },
+  {
+   "fk": "student_course_enrolments.course_id",
+   "before": {
+    "ms": 11.302,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 2885
+   },
+   "after": {
+    "ms": 0.233,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_student_course_enrolments_course)"
+    ],
+    "buffers": 302
+   },
+   "speedup": 48.5
+  },
+  {
+   "fk": "tutor_subject_expertise.course_id",
+   "before": {
+    "ms": 11.516,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 2895
+   },
+   "after": {
+    "ms": 0.241,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_tutor_subject_expertise_course)"
+    ],
+    "buffers": 302
+   },
+   "speedup": 47.8
+  },
+  {
+   "fk": "live_classes.course_id",
+   "before": {
+    "ms": 11.084,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 3062
+   },
+   "after": {
+    "ms": 0.314,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_live_classes_course)"
+    ],
+    "buffers": 303
+   },
+   "speedup": 35.3
+  },
+  {
+   "fk": "student_course_progress.course_id",
+   "before": {
+    "ms": 10.577,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 2737
+   },
+   "after": {
+    "ms": 0.243,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_student_course_progress_course)"
+    ],
+    "buffers": 303
+   },
+   "speedup": 43.5
+  },
+  {
+   "fk": "student_module_progress.module_id",
+   "before": {
+    "ms": 10.191,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 2150
+   },
+   "after": {
+    "ms": 0.243,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_student_module_progress_module)"
+    ],
+    "buffers": 302
+   },
+   "speedup": 41.9
+  },
+  {
+   "fk": "examination_attempts.student_id",
+   "before": {
+    "ms": 11.893,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 3203
+   },
+   "after": {
+    "ms": 0.148,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_examination_attempts_student)"
+    ],
+    "buffers": 13
+   },
+   "speedup": 80.4
+  },
+  {
+   "fk": "certificates.course_id",
+   "before": {
+    "ms": 1.45,
+    "nodes": [
+     "Seq Scan"
+    ],
+    "buffers": 510
+   },
+   "after": {
+    "ms": 0.045,
+    "nodes": [
+     "Bitmap Heap Scan",
+     "Bitmap Index Scan(idx_certificates_course)"
+    ],
+    "buffers": 32
+   },
+   "speedup": 32.2
+  }
+ ]
+}

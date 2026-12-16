@@ -87,7 +87,8 @@ export function CardLink({ href, children = 'View all' }: { href: string; childr
   );
 }
 
-export function StatCard({ label, value, icon: Icon, href, note }: { label: string; value: ReactNode; icon: LucideIcon; href?: string; note?: string }) {
+/** eserveNote keeps room for a note line that arrives with the data, so the card does not grow when it does. */
+export function StatCard({ label, value, icon: Icon, href, note, reserveNote }: { label: string; value: ReactNode; icon: LucideIcon; href?: string; note?: string; reserveNote?: boolean }) {
   const body = (
     <div className="flex h-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <span className="rounded-xl bg-(--accent-soft) p-3 text-(--accent)">
@@ -96,7 +97,7 @@ export function StatCard({ label, value, icon: Icon, href, note }: { label: stri
       <div className="min-w-0">
         <div className="text-2xl font-bold">{value}</div>
         <div className="text-xs text-slate-600">{label}</div>
-        {note && <div className="text-[11px] text-slate-500">{note}</div>}
+        {(note || reserveNote) && <div className="min-h-[17px] text-[11px] text-slate-500">{note}</div>}
       </div>
     </div>
   );

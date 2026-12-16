@@ -8,6 +8,8 @@ export interface CalendarQueryFilter {
   to?: Date;
   eventType?: string;
   includePrivate?: boolean;
+  /** For a caller that shows only the items: skips the count query, and 	otal then equals the items returned. */
+  withoutTotal?: boolean;
 }
 
 export interface AcademicCalendarRecord {

@@ -1,0 +1,1277 @@
+
+Running 650 tests using 2 workers
+
+(node:27996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   2 e2e\admin-accounts.spec.ts:43:1 › lists accounts and asks the server to filter and group them (3.2s)
+  ok   1 e2e\about.spec.ts:39:3 › about page › replaces the placeholder with the brand story: title, description, one H1 and every section (5.2s)
+  ok   4 e2e\about.spec.ts:59:3 › about page › makes no unverified organisational claims (1.0s)
+  ok   3 e2e\admin-accounts.spec.ts:55:1 › an empty list and a failed list look different (3.0s)
+  ok   6 e2e\admin-accounts.spec.ts:65:1 › creating a user sends no password and does not claim an unsent email (1.4s)
+  ok   5 e2e\about.spec.ts:69:3 › about page › every call to action goes to a page that exists (2.9s)
+  ok   7 e2e\admin-accounts.spec.ts:78:1 › a refusal from the server is shown and the form is kept (1.5s)
+  ok   9 e2e\admin-accounts.spec.ts:89:1 › deactivating needs a reason and a confirmation (1.4s)
+  ok   8 e2e\about.spec.ts:84:3 › about page › the illustrations render and are described, with no broken images (2.1s)
+  ok  10 e2e\admin-accounts.spec.ts:101:1 › a platform admin is offered no administrator roles and nothing on a super admin (1.3s)
+  ok  12 e2e\admin-accounts.spec.ts:111:1 › the other tabs of the page are still there (1.1s)
+  ok  13 e2e\admin-accounts.spec.ts:118:1 › fits a phone (867ms)
+  ok  11 e2e\about.spec.ts:96:3 › about page › the learning journey can be explored with the mouse and the keyboard (3.8s)
+  ok  14 e2e\admin-cms.spec.ts:36:3 › public catalogue › shows a skeleton, then courses that link to their page (2.5s)
+  ok  16 e2e\admin-cms.spec.ts:44:3 › public catalogue › an empty catalogue says so (718ms)
+  ok  15 e2e\about.spec.ts:119:3 › about page › on a phone, the chosen stage explains itself right under the card (2.0s)
+  ok  17 e2e\admin-cms.spec.ts:54:5 › public catalogue › a server error ends in an error with a working retry (2.4s)
+  ok  18 e2e\about.spec.ts:130:3 › about page › sections fade in on scroll, and appear at once for visitors who prefer reduced motion (4.3s)
+  ok  19 e2e\admin-cms.spec.ts:54:5 › public catalogue › an unexpected response ends in an error with a working retry (2.2s)
+  ok  20 e2e\about.spec.ts:149:3 › about page › a keyboard user can reach every link and button, with a visible focus outline (1.5s)
+  ok  22 e2e\about.spec.ts:170:5 › about page › reads well at 360px (mobile) without sideways scrolling, and the header and footer still work (2.5s)
+  ok  23 e2e\about.spec.ts:170:5 › about page › reads well at 768px (tablet) without sideways scrolling, and the header and footer still work (2.5s)
+  ok  24 e2e\about.spec.ts:170:5 › about page › reads well at 1280px (desktop) without sideways scrolling, and the header and footer still work (1.6s)
+  ok  25 e2e\certificates.spec.ts:29:1 › a refused claim says why (866ms)
+  ok  26 e2e\certificates.spec.ts:39:1 › a failed download says so and saves nothing (793ms)
+  ok  27 e2e\certificates.spec.ts:52:1 › a list that cannot load shows an error, not an empty collection (2.0s)
+  ok  28 e2e\certificates.spec.ts:59:1 › an unknown number is reported as not ours, on a phone without sideways scrolling (627ms)
+  ok  29 e2e\certificates.spec.ts:69:1 › a verification that cannot be checked is not presented as valid or invalid (695ms)
+  ok  30 e2e\contact.spec.ts:48:3 › contact page › replaces the placeholder with the contact page, with one H1, the agreed title and every section (1.1s)
+  ok  31 e2e\contact.spec.ts:66:3 › contact page › every WhatsApp button goes to the official number, in a new tab, with a fitting message (1.1s)
+  ok  21 e2e\admin-cms.spec.ts:66:3 › public catalogue › a server that never answers does not leave the page loading (16.2s)
+  ok  32 e2e\contact.spec.ts:85:3 › contact page › clicking a WhatsApp button opens wa.me in a new tab, on a desktop and on a phone (2.1s)
+  ok  33 e2e\admin-cms.spec.ts:74:3 › public catalogue › search is sent to the server and kept in the address (1.7s)
+  ok  34 e2e\contact.spec.ts:101:3 › contact page › refuses an incomplete enquiry, explains each problem and keeps what was typed (1.0s)
+  ok  35 e2e\admin-cms.spec.ts:82:3 › public catalogue › an unavailable course says so (895ms)
+  ok  36 e2e\contact.spec.ts:121:3 › contact page › a valid enquiry opens WhatsApp with every detail filled in, and says it is not sent until Send is pressed (1.4s)
+  ok  37 e2e\admin-cms.spec.ts:96:3 › administrator sign-in › signed-out visitors to admin pages land on it (983ms)
+  ok  38 e2e\contact.spec.ts:151:3 › contact page › leaving the optional details empty works, and they are left out of the message (1.2s)
+  ok  39 e2e\admin-cms.spec.ts:104:3 › administrator sign-in › a wrong password is reported (1.1s)
+  ok  41 e2e\admin-cms.spec.ts:112:3 › administrator sign-in › a non-administrator is refused and signed out again (1.6s)
+  -   42 e2e\course-ai-real.spec.ts:27:1 › tutor drafts, reviews, edits and saves a course with AI assistance (simulated provider)
+  -   43 e2e\course-ai-real.spec.ts:89:1 › mobile: the AI assistant works on a phone-width screen without horizontal scrolling
+  ok  40 e2e\contact.spec.ts:160:3 › contact page › copies the whole message to the clipboard as a fallback (1.9s)
+  ok  44 e2e\course-ai-states.spec.ts:57:1 › AI unavailable: clear notice, AI buttons disabled, the builder still works by hand (1.9s)
+  ok  45 e2e\contact.spec.ts:173:3 › contact page › when copying is blocked, the message is shown selected to copy by hand (1.9s)
+  ok  47 e2e\contact.spec.ts:184:3 › contact page › the FAQ opens and closes with the mouse and the keyboard (1.6s)
+  ok  46 e2e\course-ai-states.spec.ts:69:1 › provider error shows a message, leaves the course alone and retry recovers (1.7s)
+  ok  48 e2e\contact.spec.ts:205:3 › contact page › the floating WhatsApp button stays in view and opens a chat (1.1s)
+  ok  49 e2e\course-ai-states.spec.ts:85:5 › error messages › AI_RATE_LIMITED (1.3s)
+  ok  51 e2e\course-ai-states.spec.ts:85:5 › error messages › AI_TIMEOUT (1.4s)
+  ok  50 e2e\contact.spec.ts:214:3 › contact page › every link on the page leads somewhere that exists (1.7s)
+  ok  52 e2e\course-ai-states.spec.ts:85:5 › error messages › AI_UNAVAILABLE (1.6s)
+  ok  53 e2e\contact.spec.ts:222:5 › contact page › fits 360px without sideways scrolling, and the menu still works (1.6s)
+  ok  55 e2e\contact.spec.ts:222:5 › contact page › fits 768px without sideways scrolling, and the menu still works (1.5s)
+  ok  56 e2e\contact.spec.ts:222:5 › contact page › fits 1280px without sideways scrolling, and the menu still works (709ms)
+  -   57 e2e\course-content-real.spec.ts:38:1 › tutor dashboard shows subject, modules, lessons, content completion and the action buttons
+  -   58 e2e\course-content-real.spec.ts:51:1 › tutor edits a draft copy: adds a module, lessons, content, a link material, and reorders
+  -   59 e2e\course-content-real.spec.ts:119:1 › students keep seeing version 1 until an administrator approves and publishes version 2
+  -   60 e2e\course-content-real.spec.ts:133:1 › student sees the new structure, opens a lesson, moves with previous/next and completes it
+  -   61 e2e\course-content-real.spec.ts:155:1 › access is denied: not-enrolled student, another tutor, and a student on the tutor pages
+  -   62 e2e\course-content-real.spec.ts:176:1 › mobile layouts of the tutor curriculum and the student lesson
+  -   63 e2e\course-create-real.spec.ts:32:1 › My Courses loads from one list request, with no per-course detail requests
+  -   64 e2e\course-create-real.spec.ts:49:1 › Create New Course opens the builder, loads expertise, and saves a DRAFT that appears in My Courses
+  -   65 e2e\course-create-real.spec.ts:82:1 › a failed request shows an error with a working Try again
+  -   66 e2e\course-create-real.spec.ts:94:1 › a tutor with no approved expertise is told what to do
+  -   67 e2e\course-create-real.spec.ts:103:1 › security: anonymous users are sent to log in; tutor B cannot use tutor A subject or courses
+  -   68 e2e\course-lifecycle-real.spec.ts:33:1 › tutor builds a course, saves a draft and submits it for approval
+  -   69 e2e\course-lifecycle-real.spec.ts:58:1 › admin sees the submission, approves it, and approval does not publish
+  -   70 e2e\course-lifecycle-real.spec.ts:80:1 › an approved but unpublished course is invisible to students
+  -   71 e2e\course-lifecycle-real.spec.ts:91:1 › admin publishes the approved course; students can then find and open it
+  -   72 e2e\course-lifecycle-real.spec.ts:118:1 › mobile layouts of the review and discovery screens
+  ok  73 e2e\dashboard.spec.ts:53:1 › summarises assignments and assessments with recent results and shortcuts (926ms)
+  ok  54 e2e\course-ai-states.spec.ts:94:1 › cancel while loading discards the late answer (3.8s)
+  ok  74 e2e\dashboard.spec.ts:83:1 › /dashboard greets the student with today’s date and live totals (1.1s)
+  ok  76 e2e\dashboard.spec.ts:96:1 › course cards carry description, tutor, date, status and progress, and open the course (1.3s)
+  ok  75 e2e\course-ai-states.spec.ts:106:1 › preview is editable; cancel changes nothing; accept keeps the tutor text; replace needs an explicit choice (2.4s)
+  ok  77 e2e\dashboard.spec.ts:106:1 › continue learning shows recent courses, the last lesson, and resumes it (1.6s)
+  ok  78 e2e\course-ai-states.spec.ts:144:1 › curriculum accept keeps tutor modules and replaces only the untouched starter module (1.8s)
+  ok  79 e2e\dashboard.spec.ts:118:1 › a new student gets useful empty states (1.2s)
+  ok  80 e2e\course-ai-states.spec.ts:164:1 › lesson content that would exceed the storage limit cannot be accepted (1.5s)
+  ok  82 e2e\course-ai-states.spec.ts:178:1 › mobile layout: assistant usable at 390px without horizontal scrolling (936ms)
+  ok  83 e2e\discovery.spec.ts:59:3 › explore courses › shows a skeleton, then cards with the fields the API provides (2.0s)
+  ok  81 e2e\dashboard.spec.ts:127:1 › a failure shows no invented figures and can be retried (4.2s)
+  ok  84 e2e\discovery.spec.ts:73:3 › explore courses › empty catalogue (951ms)
+  ok  86 e2e\discovery.spec.ts:79:3 › explore courses › search waits for a pause, can be cleared, and reports no results (1.9s)
+  ok  87 e2e\discovery.spec.ts:98:3 › explore courses › filters are applied by the server, alone and combined (1.8s)
+  ok  88 e2e\discovery.spec.ts:115:3 › explore courses › pages through results and returns to page one when a filter changes (862ms)
+  ok  89 e2e\discovery.spec.ts:127:3 › explore courses › a page past the end offers the first page (720ms)
+  ok  90 e2e\discovery.spec.ts:134:3 › explore courses › API failure can be retried (2.0s)
+  ok  91 e2e\discovery.spec.ts:143:3 › explore courses › a card opens the details and the back link keeps the search (1.0s)
+  ok  92 e2e\discovery.spec.ts:156:5 › explore courses › an unavailable course id (400) is explained, without a retry (651ms)
+  ok  93 e2e\discovery.spec.ts:156:5 › explore courses › an unavailable course id (403) is explained, without a retry (653ms)
+  ok  94 e2e\discovery.spec.ts:156:5 › explore courses › an unavailable course id (404) is explained, without a retry (604ms)
+  ok  95 e2e\discovery.spec.ts:164:3 › explore courses › a failed course request can be retried (2.1s)
+  ok  96 e2e\discovery.spec.ts:173:3 › explore courses › enrolment asks first, sends the course id and then links to the course (1.3s)
+  ok  97 e2e\discovery.spec.ts:187:3 › explore courses › a refused enrolment says why and links the prerequisite (1.6s)
+  ok  98 e2e\discovery.spec.ts:196:3 › explore courses › a course without a published version offers no enrolment or curriculum (2.0s)
+  ok  99 e2e\discovery.spec.ts:205:3 › explore courses › no enrolment button while the enrolment status is unknown (2.8s)
+  ok 100 e2e\discovery.spec.ts:212:3 › explore courses › signed-out visitors and other roles cannot open the pages (2.0s)
+  ok 101 e2e\discovery.spec.ts:224:5 › explore courses › fits a 360px screen (1.6s)
+  ok 102 e2e\discovery.spec.ts:224:5 › explore courses › fits a 768px screen (2.0s)
+  ok 103 e2e\discovery.spec.ts:224:5 › explore courses › fits a 1440px screen (1.7s)
+  ok 104 e2e\discovery.spec.ts:250:3 › public discovery › level, language, tutor and sort are sent, kept in the address, and cleared (1.8s)
+  x   85 e2e\dashboard.spec.ts:138:1 › quick links lead to existing pages and figures refresh on return (30.4s)
+  ok 105 e2e\discovery.spec.ts:264:3 › public discovery › a course page shows prerequisites, the free preview and a link to the tutor (1.7s)
+(node:8524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 106 e2e\discovery.spec.ts:291:3 › public discovery › a signed-in student enrols on the course page itself (1.4s)
+  ok 108 e2e\discovery.spec.ts:303:3 › public discovery › a tutor profile shows its public facts and courses, and a hidden one says so (2.6s)
+  ok 107 e2e\dashboard.spec.ts:154:1 › signed-out visitors and other roles cannot open it (2.6s)
+  ok 109 e2e\discovery.spec.ts:317:3 › public discovery › the course and tutor pages fit a phone (2.1s)
+  ok 110 e2e\dashboard.spec.ts:161:3 › fits 360px with very long names (1.8s)
+  ok 111 e2e\enrolment.spec.ts:49:1 › the dashboard address shows the course with tutor, date, status and progress (1.5s)
+  ok 112 e2e\dashboard.spec.ts:161:3 › fits 768px with very long names (1.7s)
+  ok 113 e2e\enrolment.spec.ts:57:1 › a signed-out visitor is sent to log in and back (1.4s)
+  ok 114 e2e\dashboard.spec.ts:161:3 › fits 1440px with very long names (1.7s)
+  ok 115 e2e\enrolment.spec.ts:63:1 › history lists every record and offers cancellation only where the API allows it (1.9s)
+  ok 117 e2e\enrolment.spec.ts:82:1 › cancelling asks first and then shows the new status (1.6s)
+  ok 118 e2e\enrolment.spec.ts:97:1 › a refused cancellation says why (1.2s)
+  ok 119 e2e\enrolment.spec.ts:105:1 › a failed history can be retried, and an empty one says so (2.6s)
+  ok 120 e2e\enrolment.spec.ts:115:3 › neither view scrolls sideways at 390px (1.2s)
+  x  116 e2e\home.spec.ts:29:3 › homepage › has the agreed title and description, one H1 and every section (7.0s)
+  ok 121 e2e\enrolment.spec.ts:115:3 › neither view scrolls sideways at 768px (1.2s)
+(node:5132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 122 e2e\i18n.spec.ts:36:3 › language selection › offers every language by its own name, labelled for screen readers (2.5s)
+  ok 123 e2e\home.spec.ts:58:3 › homepage › every call to action goes to a real page (3.6s)
+  ok 125 e2e\home.spec.ts:76:3 › homepage › the helpline and WhatsApp use the official number only, and WhatsApp is not said to send by itself (2.1s)
+  ok 126 e2e\home.spec.ts:105:3 › homepage › no social media account is shown until a verified address is configured (2.2s)
+  ok 124 e2e\i18n.spec.ts:45:3 › language selection › switching to Hindi changes the page, <html lang>, and is remembered after a refresh and on other pages (8.0s)
+  ok 127 e2e\home.spec.ts:112:3 › homepage › the footer has quick links, the learning ecosystem, support, language and legal links (2.9s)
+  ok 128 e2e\i18n.spec.ts:88:3 › language selection › Hindi is drawn with real Devanagari glyphs, not boxes (4.1s)
+  ok 129 e2e\home.spec.ts:135:3 › homepage › every internal link on the homepage leads to a page that exists (3.0s)
+  ok 131 e2e\home.spec.ts:144:5 › homepage › fits 375px (mobile) without sideways scrolling, with a working header (4.9s)
+  ok 132 e2e\home.spec.ts:144:5 › homepage › fits 768px (tablet) without sideways scrolling, with a working header (3.6s)
+  ok 130 e2e\i18n.spec.ts:100:3 › language selection › Spanish, French and German each translate the page (9.8s)
+  ok 133 e2e\home.spec.ts:144:5 › homepage › fits 1024px (laptop) without sideways scrolling, with a working header (4.4s)
+  ok 135 e2e\home.spec.ts:144:5 › homepage › fits 1440px (desktop) without sideways scrolling, with a working header (2.9s)
+  ok 134 e2e\i18n.spec.ts:115:3 › language selection › the language can be chosen with the keyboard alone (7.8s)
+  ok 136 e2e\home.spec.ts:185:3 › homepage › respects reduced motion: nothing floats (1.7s)
+  ok 138 e2e\lesson-player.spec.ts:48:1 › the course address opens the lesson to resume, with header, content and progress (2.7s)
+  ok 139 e2e\lesson-player.spec.ts:64:1 › a signed-out visitor is sent to log in and back to the course (1.6s)
+  ok 137 e2e\i18n.spec.ts:135:3 › language selection › the footer picker and the mobile header picker both work (4.8s)
+  ok 140 e2e\lesson-player.spec.ts:70:1 › marking complete cannot be sent twice (4.5s)
+  ok 141 e2e\i18n.spec.ts:155:5 › first visit: the browser’s language › Hindi browser › is shown Hindi, and a manual choice of English then wins (4.5s)
+  ok 142 e2e\lesson-player.spec.ts:83:1 › a course without lessons says so (1.5s)
+  ok 143 e2e\i18n.spec.ts:171:5 › first visit: the browser’s language › German (Austria) browser › is matched to German (1.5s)
+  ok 145 e2e\i18n.spec.ts:180:5 › first visit: the browser’s language › Japanese browser › uses Japanese interface where translated and falls back to English (1.9s)
+  ok 144 e2e\lesson-player.spec.ts:89:1 › errors are explained and can be retried (2.8s)
+  ok 146 e2e\i18n.spec.ts:188:3 › first visit: the browser’s language › an unknown language in the cookie falls back to English (1.2s)
+  ok 147 e2e\lesson-player.spec.ts:98:1 › a course the student is not enrolled in is refused (1.3s)
+  ok 148 e2e\i18n.spec.ts:199:3 › forms in the visitor’s language › login shows its labels and validation messages in Hindi (1.4s)
+  ok 149 e2e\lesson-player.spec.ts:104:1 › a video that fails offers a retry (1.7s)
+  ok 150 e2e\i18n.spec.ts:210:3 › forms in the visitor’s language › registration shows its validation messages in Hindi (1.6s)
+  ok 151 e2e\lesson-player.spec.ts:117:3 › the lesson page fits 360px with very long names (1.4s)
+  ok 152 e2e\i18n.spec.ts:223:3 › forms in the visitor’s language › the contact form validates in Hindi and writes the WhatsApp message in Hindi (1.8s)
+  ok 153 e2e\lesson-player.spec.ts:117:3 › the lesson page fits 768px with very long names (1.4s)
+  ok 154 e2e\i18n.spec.ts:251:3 › forms in the visitor’s language › the forgot-password page is in Hindi (1.3s)
+  ok 155 e2e\lesson-player.spec.ts:117:3 › the lesson page fits 1440px with very long names (1.5s)
+  ok 156 e2e\i18n.spec.ts:257:3 › forms in the visitor’s language › legal pages stay in English as the authoritative text, and say so (1.2s)
+  ok 157 e2e\live-classes.spec.ts:167:1 › admin live-classes remains a coming soon preview (1.2s)
+  ok 159 e2e\live-classes.spec.ts:175:1 › tutor live-classes replaces Coming Soon with real dashboard, filters, classroom link, and end-class flow (3.3s)
+  ok 158 e2e\i18n.spec.ts:267:5 › long German text › fits 375px on every Phase 1 page (7.1s)
+  ok 160 e2e\live-classes.spec.ts:209:1 › tutor live-classes shows empty and error states cleanly (3.4s)
+  ok 162 e2e\live-classes.spec.ts:220:1 › student live-classes shows joinable live session, waiting state, and mobile responsive layout (2.0s)
+  ok 163 e2e\live-classes.spec.ts:239:1 › unauthenticated user is redirected to login from tutor live-classes (1.4s)
+  ok 164 e2e\mocked.spec.ts:90:5 › route protection › signed-out visitor cannot open /student/dashboard (1.4s)
+  ok 161 e2e\i18n.spec.ts:267:5 › long German text › fits 768px on every Phase 1 page (6.1s)
+  ok 165 e2e\mocked.spec.ts:90:5 › route protection › signed-out visitor cannot open /tutor/dashboard (1.2s)
+  ok 167 e2e\mocked.spec.ts:90:5 › route protection › signed-out visitor cannot open /parent/dashboard (1.6s)
+  ok 168 e2e\mocked.spec.ts:90:5 › route protection › signed-out visitor cannot open /admin/dashboard (1.8s)
+  ok 169 e2e\mocked.spec.ts:90:5 › route protection › signed-out visitor cannot open /admin/users (1.7s)
+  ok 166 e2e\i18n.spec.ts:267:5 › long German text › fits 1024px on every Phase 1 page (8.8s)
+  ok 170 e2e\mocked.spec.ts:99:5 › route protection › student is sent home from other portals (3.8s)
+  ok 172 e2e\mocked.spec.ts:99:5 › route protection › tutor is sent home from other portals (5.3s)
+  ok 173 e2e\mocked.spec.ts:99:5 › route protection › parent is sent home from other portals (3.0s)
+  ok 171 e2e\i18n.spec.ts:267:5 › long German text › fits 1440px on every Phase 1 page (9.7s)
+  ok 174 e2e\mocked.spec.ts:99:5 › route protection › admin is sent home from other portals (2.9s)
+  ok 175 e2e\i18n.spec.ts:296:3 › RTL and fallback switching (EDU-I18N-002) › switches to Arabic with RTL layout and restores LTR on English (3.1s)
+  ok 176 e2e\mocked.spec.ts:108:3 › route protection › an expired session returns to login (2.6s)
+  ok 177 e2e\i18n.spec.ts:311:3 › RTL and fallback switching (EDU-I18N-002) › falls back cleanly to English for catalogue-listed languages without a UI dictionary (2.2s)
+  ok 179 e2e\i18n.spec.ts:328:5 › portal-wide live language switching (EDU-I18N-002) › student portal switches immediately across English, Hindi, Arabic RTL, and back (4.3s)
+  ok 180 e2e\i18n.spec.ts:328:5 › portal-wide live language switching (EDU-I18N-002) › tutor portal switches immediately across English, Hindi, Arabic RTL, and back (6.3s)
+  ok 181 e2e\i18n.spec.ts:328:5 › portal-wide live language switching (EDU-I18N-002) › parent portal switches immediately across English, Hindi, Arabic RTL, and back (3.1s)
+  ok 182 e2e\i18n.spec.ts:328:5 › portal-wide live language switching (EDU-I18N-002) › admin portal switches immediately across English, Hindi, Arabic RTL, and back (2.3s)
+  ok 183 e2e\public-courses.spec.ts:27:3 › public courses page › shows a loading state, then the courses (2.0s)
+  ok 184 e2e\public-courses.spec.ts:37:3 › public courses page › says no courses are available only when the API answers with none (706ms)
+  ok 185 e2e\public-courses.spec.ts:42:3 › public courses page › an unreachable API is an error, never an empty catalogue, and Try again asks again (791ms)
+  ok 186 e2e\public-courses.spec.ts:58:3 › public courses page › sends the search and filters to the API together, and clearing restores the catalogue (867ms)
+  -  187 e2e\real-api.spec.ts:28:1 › public pages and screenshots
+  -  188 e2e\real-api.spec.ts:37:1 › registration through the UI creates a session and survives a reload
+  -  189 e2e\real-api.spec.ts:62:1 › a wrong password is rejected
+  -  190 e2e\real-api.spec.ts:72:3 › student: dashboard and every section against the real API
+  -  191 e2e\real-api.spec.ts:72:3 › tutor: dashboard and every section against the real API
+  -  192 e2e\real-api.spec.ts:72:3 › parent: dashboard and every section against the real API
+  -  193 e2e\real-api.spec.ts:72:3 › admin: dashboard and every section against the real API
+  ok 194 e2e\register.spec.ts:35:5 › registration failures › shows a useful message: database unavailable (914ms)
+  ok 195 e2e\register.spec.ts:35:5 › registration failures › shows a useful message: proxy cannot reach the API (plain 404) (955ms)
+  ok 196 e2e\register.spec.ts:35:5 › registration failures › shows a useful message: gateway error (plain 502) (1.0s)
+  ok 197 e2e\register.spec.ts:35:5 › registration failures › shows a useful message: duplicate email (931ms)
+  ok 198 e2e\register.spec.ts:35:5 › registration failures › shows a useful message: invalid data from the API (960ms)
+  ok 199 e2e\register.spec.ts:35:5 › registration failures › shows a useful message: unexpected server error (999ms)
+  ok 200 e2e\register.spec.ts:35:5 › registration failures › shows a useful message: network failure (1.1s)
+  ok 201 e2e\register.spec.ts:44:3 › registration failures › sends the chosen role, email and password to the API (1.0s)
+  -  202 e2e\register.spec.ts:61:5 › registration against a disposable backend › registers a Student and lands on the right dashboard
+  -  203 e2e\register.spec.ts:61:5 › registration against a disposable backend › registers a Tutor and lands on the right dashboard
+  -  204 e2e\register.spec.ts:61:5 › registration against a disposable backend › registers a Parent and lands on the right dashboard
+  -  205 e2e\register.spec.ts:67:3 › registration against a disposable backend › rejects a second registration with the same email
+  ok 206 e2e\tutor-account.spec.ts:90:3 › profile page › shows real profile data, a completion figure from the platform, and its missing items (1.0s)
+  x  178 e2e\mocked.spec.ts:119:5 › role navigation › every student sidebar entry opens (30.4s)
+  ok 207 e2e\tutor-account.spec.ts:107:3 › profile page › the six pages are linked from the section tabs (1.6s)
+(node:10276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 208 e2e\tutor-account.spec.ts:117:3 › profile page › a failed profile load shows an error with retry, not an empty profile (2.7s)
+  ok 210 e2e\tutor-account.spec.ts:125:3 › edit profile › only changed professional fields are sent; success shows after the API answers and survives a reload (3.2s)
+  ok 211 e2e\tutor-account.spec.ts:141:3 › edit profile › nothing is sent while nothing changed (1.2s)
+  ok 212 e2e\tutor-account.spec.ts:149:3 › edit profile › validation errors are shown and nothing is sent (1.3s)
+  ok 213 e2e\tutor-account.spec.ts:163:3 › edit profile › a rejected save is reported and never shown as saved (1.2s)
+  ok 214 e2e\tutor-account.spec.ts:172:3 › edit profile › personal information saves through the account profile and email stays read-only (1.8s)
+  ok 215 e2e\tutor-account.spec.ts:189:3 › edit profile › country falls back to a code field when the catalogue is unavailable (1.1s)
+  ok 216 e2e\tutor-account.spec.ts:196:3 › edit profile › languages: one primary is required, then they save (1.7s)
+  ok 217 e2e\tutor-account.spec.ts:214:3 › edit profile › qualifications: approved ones are read-only; pending ones can be edited, added and removed after confirmation (2.0s)
+  ok 218 e2e\tutor-account.spec.ts:251:3 › edit profile › admin-controlled items are listed as such and offered no field (1.0s)
+  ok 219 e2e\tutor-account.spec.ts:263:3 › account settings and security › preferences save through the API and persist after a reload (1.5s)
+  ok 220 e2e\tutor-account.spec.ts:276:3 › account settings and security › privacy is stated as unavailable, with no invented controls (842ms)
+  ok 221 e2e\tutor-account.spec.ts:283:3 › account settings and security › security: the password is changed only when the API accepts the current one (1.4s)
+  ok 222 e2e\tutor-account.spec.ts:308:3 › account settings and security › security: account details, no per-device list, and sign-out-everywhere is confirmed first (1.3s)
+  ok 223 e2e\tutor-account.spec.ts:321:3 › notification center › lists real notifications with an unread count in the header, and filters them (1.5s)
+  ok 224 e2e\tutor-account.spec.ts:341:3 › notification center › marking read changes the count only after the API confirms (1.4s)
+  ok 225 e2e\tutor-account.spec.ts:353:3 › notification center › a failed mark-as-read leaves the notification unread and says so (1.2s)
+  ok 226 e2e\tutor-account.spec.ts:361:3 › notification center › mark all as read updates every notification after confirmation (1.2s)
+  ok 227 e2e\tutor-account.spec.ts:371:3 › notification center › a link is offered only for an in-portal tutor path (867ms)
+  ok 228 e2e\tutor-account.spec.ts:380:3 › notification center › empty and failed states are explained; nothing is invented (766ms)
+  ok 229 e2e\tutor-account.spec.ts:388:1 › notification failure shows a retry (2.0s)
+  ok 230 e2e\tutor-account.spec.ts:395:3 › notification preferences › lists tutor categories and states which channels exist; security cannot be switched (754ms)
+  ok 231 e2e\tutor-account.spec.ts:409:3 › notification preferences › only the changed email choices are sent, and they persist (1.3s)
+  x  209 e2e\mocked.spec.ts:119:5 › role navigation › every tutor sidebar entry opens (30.4s)
+  ok 232 e2e\tutor-account.spec.ts:425:5 › responsive › no horizontal overflow on mobile: /tutor/profile (757ms)
+(node:21812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 233 e2e\tutor-account.spec.ts:425:5 › responsive › no horizontal overflow on mobile: /tutor/profile/edit (777ms)
+  ok 234 e2e\tutor-account.spec.ts:425:5 › responsive › no horizontal overflow on mobile: /tutor/settings (1.1s)
+  ok 236 e2e\tutor-account.spec.ts:425:5 › responsive › no horizontal overflow on mobile: /tutor/settings/security (1.4s)
+  ok 237 e2e\tutor-account.spec.ts:425:5 › responsive › no horizontal overflow on mobile: /tutor/notifications (689ms)
+  ok 238 e2e\tutor-account.spec.ts:425:5 › responsive › no horizontal overflow on mobile: /tutor/settings/notifications (670ms)
+  x  239 e2e\tutor-account.spec.ts:451:3 › saving when something goes wrong › a lost connection keeps the input and says so (1.1s)
+(node:15804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  240 e2e\tutor-account.spec.ts:457:3 › saving when something goes wrong › an unavailable database is named, not reported as success (2.1s)
+(node:1376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  241 e2e\tutor-account.spec.ts:463:3 › saving when something goes wrong › a server that never answers ends in a time-out message, not an endless spinner (17.0s)
+(node:18284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 242 e2e\tutor-account.spec.ts:473:3 › saving when something goes wrong › clicking again while saving sends nothing more (1.6s)
+  x  235 e2e\mocked.spec.ts:119:5 › role navigation › every parent sidebar entry opens (30.2s)
+  ok 243 e2e\tutor-account.spec.ts:487:3 › saving when something goes wrong › an expired session goes to sign-in (1.3s)
+(node:4364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 244 e2e\tutor-assignments.spec.ts:47:1 › dashboard shows real figures, expertise filters and create navigation (1.3s)
+  ok 246 e2e\tutor-assignments.spec.ts:62:1 › empty state (1.5s)
+  ok 247 e2e\tutor-assignments.spec.ts:68:1 › wizard blocks tutors without expertise (1.0s)
+  ok 248 e2e\tutor-assignments.spec.ts:75:1 › wizard creates and publishes an assignment for two students (1.8s)
+  ok 249 e2e\tutor-assignments.spec.ts:108:1 › mobile layout (1.0s)
+  ok 250 e2e\tutor-course-builder.spec.ts:103:1 › tutor dashboard shows Create New Course CTA and empty state, and opens builder (1.2s)
+  ok 251 e2e\tutor-course-builder.spec.ts:122:1 › tutor with missing expertise sees profile completion prompt (719ms)
+  ok 252 e2e\tutor-course-builder.spec.ts:132:1 › tutor creates draft course under expertise, builds curriculum, saves draft, and submits for approval (1.5s)
+  ok 253 e2e\tutor-course-builder.spec.ts:167:1 › unauthenticated user cannot access /tutor/courses/new (557ms)
+  ok 254 e2e\tutor-evaluation.spec.ts:99:3 › tutor evaluation: assignments and queue › the dashboard counts come from real submission states, and overdue is not invented (769ms)
+  ok 255 e2e\tutor-evaluation.spec.ts:112:3 › tutor evaluation: assignments and queue › filters use the backend states and search narrows by title (1.2s)
+  ok 256 e2e\tutor-evaluation.spec.ts:131:3 › tutor evaluation: assignments and queue › an empty tutor gets an explained empty state, not zeros dressed as a list (709ms)
+  ok 257 e2e\tutor-evaluation.spec.ts:138:3 › tutor evaluation: assignments and queue › the queue lists waiting submissions oldest first with links that carry the assignment (817ms)
+  ok 258 e2e\tutor-evaluation.spec.ts:151:3 › tutor evaluation: assignments and queue › an empty queue says so (671ms)
+  ok 259 e2e\tutor-evaluation.spec.ts:158:3 › tutor evaluation: assignments and queue › an assignment page lists every attempt with its state and published marks (683ms)
+  ok 260 e2e\tutor-evaluation.spec.ts:167:3 › tutor evaluation: assignments and queue › another tutor’s assignment is refused with the API’s reason (607ms)
+  ok 261 e2e\tutor-evaluation.spec.ts:174:3 › tutor evaluation: assignments and queue › a failed list shows the error and a retry, not an empty page (690ms)
+  ok 262 e2e\tutor-evaluation.spec.ts:183:3 › tutor evaluation: reviewing a submission › shows the student, assignment, attempt, answer, comment and attachments (817ms)
+  ok 263 e2e\tutor-evaluation.spec.ts:194:3 › tutor evaluation: reviewing a submission › written text is shown as text, never as markup (730ms)
+  ok 264 e2e\tutor-evaluation.spec.ts:203:3 › tutor evaluation: reviewing a submission › a deep link without the assignment id finds the submission among the tutor’s own (694ms)
+  ok 265 e2e\tutor-evaluation.spec.ts:209:3 › tutor evaluation: reviewing a submission › a submission that is not the tutor’s is unavailable and nothing about it is shown (935ms)
+  ok 266 e2e\tutor-evaluation.spec.ts:218:3 › tutor evaluation: reviewing a submission › previous attempts and the evaluation and revision history are visible (1.2s)
+  ok 267 e2e\tutor-evaluation.spec.ts:235:3 › tutor evaluation: reviewing a submission › an evaluated submission offers no evaluation (713ms)
+  ok 268 e2e\tutor-evaluation.spec.ts:244:3 › tutor evaluation: attachments › supported types offer Open and Download, others explain themselves (789ms)
+  ok 269 e2e\tutor-evaluation.spec.ts:256:3 › tutor evaluation: attachments › a link is requested only on a click, opens in a new tab, and is never put on the page (944ms)
+  ok 270 e2e\tutor-evaluation.spec.ts:271:3 › tutor evaluation: attachments › download starts from the same secure link (866ms)
+  ok 271 e2e\tutor-evaluation.spec.ts:280:3 › tutor evaluation: attachments › a file still being scanned, a missing file and a forbidden file each say why (1.1s)
+  ok 272 e2e\tutor-evaluation.spec.ts:295:3 › tutor evaluation: attachments › a file with no stored copy fails clearly instead of opening nothing (759ms)
+  ok 273 e2e\tutor-evaluation.spec.ts:310:3 › tutor evaluation: grading › the form shows the assignment’s maximum, and marks are checked before anything is sent (1.4s)
+  ok 274 e2e\tutor-evaluation.spec.ts:324:3 › tutor evaluation: grading › feedback and notes over the limit are refused locally (862ms)
+  ok 275 e2e\tutor-evaluation.spec.ts:335:3 › tutor evaluation: grading › headings help structure feedback, and live percentage follows the marks (752ms)
+  ok 276 e2e\tutor-evaluation.spec.ts:344:3 › tutor evaluation: grading › no draft is offered, and the reason is given (688ms)
+  ok 277 e2e\tutor-evaluation.spec.ts:351:3 › tutor evaluation: grading › publishing needs a confirmation, can be cancelled, and sends exactly the marks and feedback (1.2s)
+  x  245 e2e\mocked.spec.ts:119:5 › role navigation › every admin sidebar entry opens (30.3s)
+(node:24592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 278 e2e\tutor-evaluation.spec.ts:373:3 › tutor evaluation: grading › success is shown only after the API answers (3.0s)
+  ok 279 e2e\mocked.spec.ts:134:3 › authentication forms › login validates, shows API errors and signs in (2.2s)
+  ok 280 e2e\tutor-evaluation.spec.ts:384:3 › tutor evaluation: grading › a server refusal is shown in place, nothing is claimed, and the work is kept (1.8s)
+  ok 281 e2e\mocked.spec.ts:155:3 › authentication forms › registration offers no admin role and validates the fields (1.3s)
+  ok 282 e2e\tutor-evaluation.spec.ts:399:3 › tutor evaluation: grading › a service failure shows a generic message and no success (1.3s)
+  ok 284 e2e\tutor-evaluation.spec.ts:410:3 › tutor evaluation: grading › a double click sends one request (2.1s)
+  ok 283 e2e\mocked.spec.ts:171:3 › loading, empty and error states › student dashboard shows loading then empty states (3.1s)
+  ok 285 e2e\tutor-evaluation.spec.ts:421:3 › tutor evaluation: grading › an evaluated submission cannot be evaluated again: no form is shown (740ms)
+  ok 287 e2e\tutor-evaluation.spec.ts:428:3 › tutor evaluation: grading › in-progress, returned and draft-blocked submissions explain why they cannot be evaluated (2.0s)
+  ok 286 e2e\mocked.spec.ts:187:5 › loading, empty and error states › a failing /enrolments/me/courses shows no invented number (2.3s)
+  ok 288 e2e\tutor-evaluation.spec.ts:444:3 › tutor evaluation: revision › instructions are required, confirmed, and sent as written; the success follows the API (1.5s)
+  ok 290 e2e\tutor-evaluation.spec.ts:463:3 › tutor evaluation: revision › an assignment that does not allow resubmission blocks the request (790ms)
+  ok 289 e2e\mocked.spec.ts:187:5 › loading, empty and error states › a failing /learning/courses shows no invented number (2.4s)
+  ok 291 e2e\tutor-evaluation.spec.ts:471:3 › tutor evaluation: revision › a student with no attempts left cannot be sent another (979ms)
+  ok 293 e2e\tutor-evaluation.spec.ts:478:3 › tutor evaluation: revision › a refused request is shown and nothing is claimed (1.2s)
+  ok 292 e2e\mocked.spec.ts:187:5 › loading, empty and error states › a failing /students/me/assignments shows no invented number (2.4s)
+  ok 294 e2e\tutor-evaluation.spec.ts:490:3 › tutor evaluation: history › lists only this tutor’s evaluations and never another evaluator’s (906ms)
+  ok 296 e2e\tutor-evaluation.spec.ts:499:3 › tutor evaluation: history › search, course, status and date filters narrow the list; no match is explained (1.5s)
+  ok 295 e2e\mocked.spec.ts:187:5 › loading, empty and error states › a failing /students/me/examinations shows no invented number (2.4s)
+  ok 297 e2e\tutor-evaluation.spec.ts:521:3 › tutor evaluation: history › the detail shows marks, feedback and private notes; another tutor’s evaluation is unavailable (1.4s)
+  ok 299 e2e\tutor-evaluation.spec.ts:534:3 › tutor evaluation: history › nothing evaluated yet is an explained empty state (895ms)
+  ok 298 e2e\mocked.spec.ts:196:5 › loading, empty and error states › a failing /students/me/dashboard leaves the dashboard usable (2.5s)
+  ok 301 e2e\mocked.spec.ts:196:5 › loading, empty and error states › a failing /learning/history leaves the dashboard usable (2.6s)
+  ok 302 e2e\mocked.spec.ts:196:5 › loading, empty and error states › a failing /students/me/learning-activity leaves the dashboard usable (3.8s)
+  ok 300 e2e\tutor-evaluation.spec.ts:543:3 › tutor evaluation: access and layout › students, parents and administrators cannot reach the tutor pages (9.5s)
+  ok 304 e2e\tutor-evaluation.spec.ts:556:3 › tutor evaluation: access and layout › an expired session sends the tutor to sign in and keeps the destination (2.0s)
+  x  305 e2e\tutor-evaluation.spec.ts:562:3 › tutor evaluation: access and layout › the sidebar keeps Assignments highlighted on the review and history pages (6.0s)
+(node:24312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 306 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 360px on /tutor/assignments (1.3s)
+  ok 307 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 768px on /tutor/assignments (1.0s)
+  ok 308 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 1280px on /tutor/assignments (765ms)
+  ok 309 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 360px on /tutor/assignments/pending (675ms)
+  ok 310 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 768px on /tutor/assignments/pending (739ms)
+  ok 311 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 1280px on /tutor/assignments/pending (706ms)
+  ok 312 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 360px on /tutor/assignments/a1 (718ms)
+  ok 313 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 768px on /tutor/assignments/a1 (672ms)
+  ok 314 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 1280px on /tutor/assignments/a1 (714ms)
+  ok 315 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 360px on /tutor/submissions/p1?assignmentId=a1 (674ms)
+  ok 316 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 768px on /tutor/submissions/p1?assignmentId=a1 (821ms)
+  ok 317 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 1280px on /tutor/submissions/p1?assignmentId=a1 (798ms)
+  ok 318 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 360px on /tutor/submissions/p1/evaluate?assignmentId=a1 (843ms)
+  ok 319 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 768px on /tutor/submissions/p1/evaluate?assignmentId=a1 (762ms)
+  ok 320 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 1280px on /tutor/submissions/p1/evaluate?assignmentId=a1 (769ms)
+  ok 321 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 360px on /tutor/submissions/p1/evaluate?assignmentId=a1&tab=revision (699ms)
+  ok 322 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 768px on /tutor/submissions/p1/evaluate?assignmentId=a1&tab=revision (845ms)
+  ok 323 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 1280px on /tutor/submissions/p1/evaluate?assignmentId=a1&tab=revision (1.0s)
+  ok 324 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 360px on /tutor/evaluations (885ms)
+  ok 325 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 768px on /tutor/evaluations (1.0s)
+  ok 326 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 1280px on /tutor/evaluations (853ms)
+  ok 327 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 360px on /tutor/evaluations/e1 (892ms)
+  x  303 e2e\mocked.spec.ts:204:3 › loading, empty and error states › a session that expires while on the dashboard returns to login (30.4s)
+  ok 328 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 768px on /tutor/evaluations/e1 (981ms)
+(node:1952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 329 e2e\tutor-evaluation.spec.ts:572:7 › tutor evaluation: access and layout › no horizontal overflow at 1280px on /tutor/evaluations/e1 (961ms)
+  -  330 e2e\tutor-expertise-real.spec.ts:33:1 › empty state, then the subject dialog with search, multiple subjects and specialisations
+  -  331 e2e\tutor-expertise-real.spec.ts:83:1 › the selection persists after a refresh and shows a pending state; approval changes it
+  -  332 e2e\tutor-expertise-real.spec.ts:108:1 › Create New Course offers the added subject once, and a tutor with no subjects is sent to the profile
+  -  333 e2e\tutor-expertise-real.spec.ts:127:1 › edit details, a duplicate is refused, and an entry can be removed
+  -  334 e2e\tutor-expertise-real.spec.ts:153:1 › mobile layout of the section and the dialog
+  ok 335 e2e\tutor-reviews.spec.ts:87:3 › performance overview › cards come from published reviews and class records; attendance is a dash, never zero (1.5s)
+  ok 337 e2e\tutor-reviews.spec.ts:102:3 › performance overview › a failed class summary shows a dash for completed classes, not zero (1.9s)
+  ok 338 e2e\tutor-reviews.spec.ts:109:3 › performance overview › the distribution has a chart label, a table alternative, and counts that add up (1.7s)
+  ok 336 e2e\mocked.spec.ts:219:5 › responsive layout › public pages fit 360px (4.8s)
+  ok 339 e2e\tutor-reviews.spec.ts:120:3 › performance overview › evaluation quality uses the tutor’s own submissions and states its basis (1.5s)
+  ok 341 e2e\tutor-reviews.spec.ts:131:3 › performance overview › insights are rule based, show their basis and evidence, and make no judgement of the tutor (1.3s)
+  ok 342 e2e\tutor-reviews.spec.ts:143:3 › performance overview › with no reviews, ratings are absent rather than zero (1.5s)
+  ok 340 e2e\mocked.spec.ts:230:7 › responsive layout › every student page fits 360px (5.5s)
+  ok 343 e2e\tutor-reviews.spec.ts:152:3 › performance overview › a failed reputation summary falls back to the list and says so (2.3s)
+  ok 345 e2e\tutor-reviews.spec.ts:161:3 › reviews list › shows published reviews with no student identity, 10 at a time (1.8s)
+  ok 346 e2e\tutor-reviews.spec.ts:175:3 › reviews list › filters by rating, response and date range, and sorts (1.9s)
+  ok 344 e2e\mocked.spec.ts:230:7 › responsive layout › every tutor page fits 360px (5.3s)
+  ok 347 e2e\tutor-reviews.spec.ts:195:3 › reviews list › says why there is no course or status filter (1.9s)
+  ok 349 e2e\tutor-reviews.spec.ts:202:3 › reviews list › empty state (1.2s)
+  ok 348 e2e\mocked.spec.ts:230:7 › responsive layout › every parent page fits 360px (3.7s)
+  ok 350 e2e\tutor-reviews.spec.ts:209:1 › API failure shows a retry; no profile and forbidden are explained (5.1s)
+  ok 352 e2e\tutor-reviews.spec.ts:221:3 › review details and response › shows one published review without student identity or invented course (1.9s)
+  ok 351 e2e\mocked.spec.ts:230:7 › responsive layout › every admin page fits 360px (5.9s)
+  ok 353 e2e\tutor-reviews.spec.ts:233:3 › review details and response › an unknown or unpublished review is just "not found" (1.5s)
+  ok 355 e2e\tutor-reviews.spec.ts:240:3 › review details and response › a blank response is refused before anything is sent; a long one is refused too (2.1s)
+  ok 356 e2e\tutor-reviews.spec.ts:251:3 › review details and response › a new response is POSTed and shown as saved only after the API confirms; editing then PUTs (2.6s)
+  ok 354 e2e\mocked.spec.ts:219:5 › responsive layout › public pages fit 768px (6.5s)
+  ok 357 e2e\tutor-reviews.spec.ts:269:5 › review details and response › a 400 from the API is shown and is never reported as saved (2.1s)
+  ok 359 e2e\tutor-reviews.spec.ts:269:5 › review details and response › a 403 from the API is shown and is never reported as saved (2.2s)
+  ok 360 e2e\tutor-reviews.spec.ts:269:5 › review details and response › a 500 from the API is shown and is never reported as saved (1.8s)
+  ok 358 e2e\mocked.spec.ts:230:7 › responsive layout › every student page fits 768px (6.0s)
+  ok 361 e2e\tutor-reviews.spec.ts:279:3 › review details and response › a hidden response cannot be edited here (1.6s)
+  ok 362 e2e\mocked.spec.ts:230:7 › responsive layout › every tutor page fits 768px (4.3s)
+  ok 364 e2e\mocked.spec.ts:230:7 › responsive layout › every parent page fits 768px (2.8s)
+  x  363 e2e\tutor-reviews.spec.ts:288:3 › courses and trends › course performance lists only own courses; unavailable cells are dashes (7.1s)
+(node:11912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 365 e2e\mocked.spec.ts:230:7 › responsive layout › every admin page fits 768px (5.2s)
+  ok 366 e2e\tutor-reviews.spec.ts:307:3 › courses and trends › trends chart months with a gap for the empty month, and gives a table alternative (3.4s)
+  ok 368 e2e\tutor-reviews.spec.ts:319:3 › courses and trends › a single month of reviews is not drawn as a trend (3.5s)
+  ok 369 e2e\tutor-reviews.spec.ts:326:3 › courses and trends › the date range narrows the trend and rejects an inverted range (2.7s)
+  ok 367 e2e\mocked.spec.ts:219:5 › responsive layout › public pages fit 1280px (8.6s)
+  ok 370 e2e\tutor-reviews.spec.ts:338:5 › responsive and navigation › no horizontal overflow on mobile: /tutor/reviews (2.0s)
+  ok 372 e2e\tutor-reviews.spec.ts:338:5 › responsive and navigation › no horizontal overflow on mobile: /tutor/reviews/rv03 (2.1s)
+  ok 371 e2e\mocked.spec.ts:230:7 › responsive layout › every student page fits 1280px (6.6s)
+  ok 373 e2e\tutor-reviews.spec.ts:338:5 › responsive and navigation › no horizontal overflow on mobile: /tutor/performance (3.0s)
+  ok 375 e2e\tutor-reviews.spec.ts:338:5 › responsive and navigation › no horizontal overflow on mobile: /tutor/performance/courses (2.0s)
+  ok 376 e2e\tutor-reviews.spec.ts:338:5 › responsive and navigation › no horizontal overflow on mobile: /tutor/performance/trends (1.9s)
+  ok 374 e2e\mocked.spec.ts:230:7 › responsive layout › every tutor page fits 1280px (6.3s)
+  ok 377 e2e\tutor-reviews.spec.ts:345:3 › responsive and navigation › section tabs link the five routes and mark the current one (2.1s)
+  ok 379 e2e\tutor-schedule.spec.ts:118:3 › class history states › offers the four history tabs and says when there is none (2.1s)
+  ok 378 e2e\mocked.spec.ts:230:7 › responsive layout › every parent page fits 1280px (3.7s)
+  ok 380 e2e\tutor-schedule.spec.ts:127:5 › class history states › a 500 is reported, never shown as an empty history (3.1s)
+  ok 382 e2e\tutor-schedule.spec.ts:127:5 › class history states › a 503 is reported, never shown as an empty history (2.8s)
+  ok 381 e2e\mocked.spec.ts:230:7 › responsive layout › every admin page fits 1280px (6.0s)
+  ok 383 e2e\tutor-schedule.spec.ts:138:3 › class history states › says it is loading, then shows each card with its length (1.9s)
+  ok 385 e2e\tutor-schedule.spec.ts:151:3 › class pages show the class records › the overview shows the figures and the classes the API returned (2.2s)
+  ok 384 e2e\mocked.spec.ts:284:3 › courses and learning › lists, searches, filters and sorts courses (2.9s)
+  ok 387 e2e\mocked.spec.ts:308:3 › courses and learning › a student with no enrolments gets an empty state (2.1s)
+  ok 386 e2e\tutor-schedule.spec.ts:163:3 › class pages show the class records › a failed summary shows a dash and never zero (2.7s)
+  ok 389 e2e\tutor-schedule.spec.ts:173:5 › class pages show the class records › /tutor/classes/upcoming opens its own list and changes nothing (2.2s)
+  ok 388 e2e\mocked.spec.ts:313:3 › courses and learning › course details show the hierarchy and actions (2.8s)
+  ok 391 e2e\mocked.spec.ts:325:7 › courses and learning › course page / explains a 403 (2.1s)
+  ok 390 e2e\tutor-schedule.spec.ts:173:5 › class pages show the class records › /tutor/classes/history opens its own list and changes nothing (2.2s)
+  ok 392 e2e\mocked.spec.ts:325:7 › courses and learning › course page /curriculum explains a 403 (1.7s)
+  ok 393 e2e\tutor-schedule.spec.ts:183:5 › class pages show the class records › /tutor/classes/abc-123 for an unknown class offers no data and no actions (1.8s)
+  ok 394 e2e\mocked.spec.ts:325:7 › courses and learning › course page /materials explains a 403 (1.5s)
+  ok 395 e2e\tutor-schedule.spec.ts:183:5 › class pages show the class records › /tutor/classes/abc-123/manage for an unknown class offers no data and no actions (1.5s)
+  ok 396 e2e\mocked.spec.ts:325:7 › courses and learning › course page / explains a 404 (1.5s)
+  ok 397 e2e\tutor-schedule.spec.ts:193:3 › class pages show the class records › a cancelled class can be neither joined nor changed (1.5s)
+  ok 398 e2e\mocked.spec.ts:325:7 › courses and learning › course page /curriculum explains a 404 (1.3s)
+  ok 399 e2e\tutor-schedule.spec.ts:201:3 › class pages show the class records › cancelling needs a reason and a confirmation before anything is sent (2.0s)
+  ok 400 e2e\mocked.spec.ts:325:7 › courses and learning › course page /materials explains a 404 (1.4s)
+  ok 401 e2e\tutor-schedule.spec.ts:213:3 › class pages show the class records › the section tabs reach every page (3.0s)
+  ok 402 e2e\mocked.spec.ts:334:3 › courses and learning › a server fault offers a retry (2.8s)
+  ok 403 e2e\tutor-schedule.spec.ts:226:3 › availability › lists saved schedules, special periods, leave and preferences (1.9s)
+  ok 404 e2e\mocked.spec.ts:339:3 › courses and learning › curriculum collapses, expands and marks resources (1.7s)
+  ok 405 e2e\tutor-schedule.spec.ts:242:3 › availability › a tutor who is not approved sees why, and no way to change anything (2.1s)
+  ok 406 e2e\mocked.spec.ts:349:3 › courses and learning › empty curriculum and materials are explained (2.5s)
+  ok 407 e2e\tutor-schedule.spec.ts:252:3 › availability › no schedule yet is an empty state, and preferences are labelled as defaults (1.7s)
+  ok 408 e2e\mocked.spec.ts:356:3 › courses and learning › a material opens through a freshly requested link (2.8s)
+  ok 409 e2e\tutor-schedule.spec.ts:260:3 › availability › an account without a teaching profile is told so (1.7s)
+  ok 410 e2e\mocked.spec.ts:374:3 › courses and learning › a material that was withdrawn shows an error (2.8s)
+  ok 411 e2e\tutor-schedule.spec.ts:266:3 › availability › a failed load shows the error and can be retried (3.6s)
+  ok 412 e2e\mocked.spec.ts:380:3 › courses and learning › previous and next follow the curriculum, and opening never completes (3.0s)
+  ok 414 e2e\mocked.spec.ts:402:3 › courses and learning › a refused completion shows the reason (2.8s)
+  ok 413 e2e\tutor-schedule.spec.ts:273:3 › availability › creating a schedule: ranges are checked first and success shows only after the API confirms (4.9s)
+  ok 415 e2e\mocked.spec.ts:408:3 › courses and learning › a video reports only the seconds actually watched (2.0s)
+  ok 417 e2e\mocked.spec.ts:432:3 › courses and learning › a refused lesson explains itself (1.5s)
+  ok 416 e2e\tutor-schedule.spec.ts:296:3 › availability › overlapping windows, the daily limit and another schedule’s time are all stopped before any call (3.5s)
+  ok 419 e2e\tutor-schedule.spec.ts:324:3 › availability › a rejection from the API is shown and no success appears (2.2s)
+  ok 420 e2e\tutor-schedule.spec.ts:337:3 › availability › editing keeps the first day out of the request; deactivating asks first and keeps the record (2.4s)
+  ok 421 e2e\tutor-schedule.spec.ts:362:3 › availability › a blocked period is sent as exact UTC instants with its time zone (2.1s)
+  ok 418 e2e\mocked.spec.ts:438:5 › courses and learning › course pages fit 360px (7.5s)
+  ok 422 e2e\tutor-schedule.spec.ts:376:3 › availability › an end before the start is refused; overlap with an existing period is a warning; a skipped clock time is explained (2.7s)
+  ok 424 e2e\tutor-schedule.spec.ts:399:3 › availability › editing keeps the saved time zone; deleting asks first (2.1s)
+  ok 425 e2e\tutor-schedule.spec.ts:420:3 › availability › leave: dates and reason are required, a request is pending, and only a pending one can be cancelled (2.3s)
+  ok 426 e2e\tutor-schedule.spec.ts:443:3 › availability › preferences: out-of-range values are refused and only changed values are sent (1.9s)
+  ok 423 e2e\mocked.spec.ts:438:5 › courses and learning › course pages fit 768px (8.7s)
+  ok 427 e2e\tutor-schedule.spec.ts:463:3 › calendar › month view shows real availability, blocked time and leave, and points to the class calendar (1.9s)
+  ok 429 e2e\tutor-schedule.spec.ts:477:3 › calendar › navigation, week and day views, and the display time zone (2.3s)
+  ok 430 e2e\tutor-schedule.spec.ts:501:3 › calendar › a tutor with no schedule sees an empty calendar, not invented time (1.1s)
+  ok 431 e2e\tutor-schedule.spec.ts:507:3 › calendar › an unapproved tutor gets no slot request and an explanation (1.8s)
+  ok 432 e2e\tutor-schedule.spec.ts:517:5 › mobile › /tutor/classes fits a 390px screen (1.3s)
+  ok 428 e2e\mocked.spec.ts:438:5 › courses and learning › course pages fit 1280px (8.7s)
+  ok 433 e2e\tutor-schedule.spec.ts:517:5 › mobile › /tutor/classes/calendar fits a 390px screen (1.5s)
+  ok 435 e2e\tutor-schedule.spec.ts:517:5 › mobile › /tutor/classes/upcoming fits a 390px screen (1.2s)
+  ok 434 e2e\mocked.spec.ts:497:3 › assignments and submissions › lists assignments with status and released marks, and filters, searches and sorts them (2.3s)
+  ok 436 e2e\tutor-schedule.spec.ts:517:5 › mobile › /tutor/classes/history fits a 390px screen (1.3s)
+  ok 438 e2e\tutor-schedule.spec.ts:517:5 › mobile › /tutor/classes/c1 fits a 390px screen (1.2s)
+  ok 437 e2e\mocked.spec.ts:529:3 › assignments and submissions › an empty list and a failing list are explained (3.1s)
+  ok 439 e2e\tutor-schedule.spec.ts:517:5 › mobile › /tutor/classes/c1/manage fits a 390px screen (920ms)
+  ok 441 e2e\tutor-schedule.spec.ts:517:5 › mobile › /tutor/availability fits a 390px screen (1.5s)
+  ok 440 e2e\mocked.spec.ts:537:3 › assignments and submissions › summarises the work, shows descriptions and offers Under Review only when something is (2.3s)
+  ok 442 e2e\tutor-schedule.spec.ts:525:3 › mobile › the forms fit a 390px screen (2.1s)
+  ok 443 e2e\mocked.spec.ts:552:3 › assignments and submissions › details show instructions, the deadline in the profile time zone and attachments (1.8s)
+  ok 444 e2e\tutor-schedule.spec.ts:538:1 › a class that can no longer be joined says so and offers no link to open or change (1.5s)
+  ok 445 e2e\mocked.spec.ts:565:3 › assignments and submissions › a closed assignment offers no submission (1.5s)
+  ok 447 e2e\mocked.spec.ts:571:3 › assignments and submissions › a late submission is offered with a warning when allowed (1.6s)
+  ok 446 e2e\tutor-services.spec.ts:58:1 › configured: services, courses and figures come from the records (2.2s)
+  ok 448 e2e\mocked.spec.ts:578:5 › assignments and submissions › a 403 on an assignment or submission is explained (2.3s)
+  ok 450 e2e\mocked.spec.ts:578:5 › assignments and submissions › a 404 on an assignment or submission is explained (2.1s)
+  ok 449 e2e\tutor-services.spec.ts:77:1 › loading is not shown as "none configured" (4.6s)
+  ok 451 e2e\mocked.spec.ts:589:3 › assignments and submissions › refuses files of the wrong type before any upload (1.4s)
+  ok 452 e2e\tutor-services.spec.ts:84:1 › a tutor with courses but no services gets an actionable empty state (1.6s)
+  ok 453 e2e\mocked.spec.ts:605:3 › assignments and submissions › upload shows progress, can be cancelled, retried and removed (1.8s)
+  ok 454 e2e\tutor-services.spec.ts:92:1 › services without courses are still shown (1.4s)
+  ok 456 e2e\tutor-services.spec.ts:103:3 › an API error shows an error with Retry, never "none configured" (1.5s)
+  ok 457 e2e\tutor-services.spec.ts:103:3 › a response of the wrong shape shows an error with Retry, never "none configured" (1.3s)
+  ok 455 e2e\mocked.spec.ts:628:3 › assignments and submissions › confirms before submitting and reports success only after the API does (3.7s)
+  ok 458 e2e\tutor-services.spec.ts:103:3 › a missing tutor profile shows an error with Retry, never "none configured" (1.2s)
+  ok 460 e2e\tutor-services.spec.ts:112:1 › an incomplete profile says what is missing and offers no add button (2.1s)
+  ok 459 e2e\mocked.spec.ts:659:3 › assignments and submissions › a failed submission says so and keeps the work (2.5s)
+  ok 461 e2e\tutor-services.spec.ts:120:1 › adding a service sends the subject and pathway of the chosen expertise (2.3s)
+  ok 462 e2e\mocked.spec.ts:672:3 › assignments and submissions › history lists submitted attempts and shows marks only once released (2.8s)
+  ok 464 e2e\mocked.spec.ts:694:3 › assignments and submissions › a revision request is shown and allows another attempt (1.3s)
+  ok 463 e2e\tutor-services.spec.ts:134:1 › a draft needs a price before it can be submitted, and a refusal is shown (2.0s)
+  ok 466 e2e\tutor-services.spec.ts:146:1 › courses switch between grid and list (1.4s)
+  ok 467 e2e\tutor-services.spec.ts:155:1 › the page fits a 390px screen (1.1s)
+  ok 468 e2e\tutor-students.spec.ts:78:3 › students dashboard › cards come from records; what the platform does not hold is a dash, never zero (1.7s)
+  ok 469 e2e\tutor-students.spec.ts:90:3 › students dashboard › the table shows ids, courses and progress, with no invented names, photos or attendance (1.6s)
+  ok 465 e2e\mocked.spec.ts:703:5 › assignments and submissions › assignment pages fit 360px (6.8s)
+  ok 470 e2e\tutor-students.spec.ts:104:3 › students dashboard › search, course, progress and attention filters, and sorting, all work on the real rows (2.2s)
+  ok 471 e2e\mocked.spec.ts:703:5 › assignments and submissions › assignment pages fit 768px (7.4s)
+  ok 472 e2e\tutor-students.spec.ts:133:3 › students dashboard › states: no students, API failure, and submissions that fail leave indicators unjudged (6.1s)
+  ok 474 e2e\tutor-students.spec.ts:151:3 › students dashboard › the indicator rules and what cannot be assessed are stated (1.8s)
+  ok 475 e2e\tutor-students.spec.ts:162:3 › student profile and pages › the profile shows only permitted facts, with the evidence behind each indicator (1.3s)
+  ok 476 e2e\tutor-students.spec.ts:179:3 › student profile and pages › a clean student has no indicator, and says so (1.2s)
+  ok 473 e2e\mocked.spec.ts:703:5 › assignments and submissions › assignment pages fit 1280px (8.4s)
+  ok 477 e2e\tutor-students.spec.ts:185:3 › student profile and pages › another tutor’s student is refused with the API’s message, and an unknown one is not found (4.9s)
+  ok 478 e2e\mocked.spec.ts:820:3 › examinations › lists examinations with availability, schedule, marks and filters (2.1s)
+  ok 479 e2e\tutor-students.spec.ts:201:3 › student profile and pages › progress explains every figure, shows no overall score, and does not split what the platform does not split (2.5s)
+  ok 480 e2e\mocked.spec.ts:840:3 › examinations › shows where the student stands on each examination (3.1s)
+  ok 481 e2e\tutor-students.spec.ts:217:3 › student profile and pages › assignments: only this student’s rows, released marks and feedback only, never drafts or private notes (2.8s)
+  ok 482 e2e\mocked.spec.ts:867:3 › examinations › a released score without released answers shows no marking or key (1.6s)
+  ok 483 e2e\tutor-students.spec.ts:236:3 › student profile and pages › a student with no started work gets an empty state (1.8s)
+  ok 484 e2e\mocked.spec.ts:878:3 › examinations › the question list can show only unanswered or marked questions (1.5s)
+  ok 485 e2e\tutor-students.spec.ts:242:3 › student profile and pages › examinations: released summary only, none released is stated, no per-exam rows or content (1.9s)
+  ok 487 e2e\tutor-students.spec.ts:255:3 › student profile and pages › attendance is unavailable: nothing to record, no form, no attendance call (1.3s)
+  ok 486 e2e\mocked.spec.ts:893:3 › examinations › an empty list and a failing list are explained (3.2s)
+  ok 489 e2e\mocked.spec.ts:903:3 › examinations › details show the schedule, marks, questions, negative marking and attempts (1.6s)
+  ok 488 e2e\tutor-students.spec.ts:266:3 › student profile and pages › activity lists real events newest first and says what is not available (2.2s)
+  ok 490 e2e\mocked.spec.ts:912:3 › examinations › an examination that has not opened or has closed offers no start (1.9s)
+  ok 492 e2e\mocked.spec.ts:925:5 › examinations › a 403 on an examination is explained (1.8s)
+  ok 491 e2e\tutor-students.spec.ts:279:3 › student profile and pages › every student page only reads (4.5s)
+  ok 493 e2e\mocked.spec.ts:925:5 › examinations › a 404 on an examination is explained (2.3s)
+  ok 494 e2e\tutor-students.spec.ts:286:3 › student profile and pages › the section tabs reach every page (2.8s)
+  ok 495 e2e\mocked.spec.ts:935:3 › examinations › instructions must be acknowledged, and only Start creates an attempt (1.8s)
+  ok 496 e2e\tutor-students.spec.ts:300:5 › mobile › /tutor/students/… fits a 390px screen (1.3s)
+  ok 497 e2e\mocked.spec.ts:949:3 › examinations › a refused start says why and stays on the instructions (2.4s)
+  ok 498 e2e\tutor-students.spec.ts:300:5 › mobile › /tutor/students/…/progress fits a 390px screen (2.1s)
+  ok 500 e2e\tutor-students.spec.ts:300:5 › mobile › /tutor/students/…/assignments fits a 390px screen (1.6s)
+  ok 499 e2e\mocked.spec.ts:959:3 › examinations › the player is distraction free and shows every supported question type (2.7s)
+  ok 501 e2e\tutor-students.spec.ts:300:5 › mobile › /tutor/students/…/examinations fits a 390px screen (1.9s)
+  ok 503 e2e\tutor-students.spec.ts:300:5 › mobile › /tutor/students/…/attendance fits a 390px screen (1.8s)
+  ok 502 e2e\mocked.spec.ts:986:3 › examinations › answers are saved as given, in the form the API reads, and emptied ones are sent as empty (3.9s)
+  ok 504 e2e\tutor-students.spec.ts:300:5 › mobile › /tutor/students/…/activity fits a 390px screen (1.3s)
+  ok 506 e2e\tutor-students.spec.ts:307:3 › mobile › the student list fits a 390px screen (1.3s)
+  ok 505 e2e\mocked.spec.ts:1022:3 › examinations › a number that is not a number is not saved (2.2s)
+  ok 507 e2e\mocked.spec.ts:1031:3 › examinations › marking for review is saved and shown (849ms)
+  ok 508 e2e\mocked.spec.ts:1039:3 › examinations › a reload restores the answers and carries on with the same time left (1.6s)
+  ok 509 e2e\mocked.spec.ts:1056:3 › examinations › the countdown uses the server clock, not the device clock (1.1s)
+  ok 510 e2e\mocked.spec.ts:1064:3 › examinations › the device clock being wrong does not submit anything; at zero the server decides (3.9s)
+  ok 511 e2e\mocked.spec.ts:1073:3 › examinations › losing the connection keeps the answers, says so, and saves them when it returns (8.8s)
+  ok 512 e2e\mocked.spec.ts:1084:3 › examinations › a server error is retried and shown (9.0s)
+  ok 513 e2e\mocked.spec.ts:1093:3 › examinations › submitting shows the summary, warns, refuses unsaved work and prevents duplicates (2.2s)
+  ok 514 e2e\mocked.spec.ts:1128:3 › examinations › an attempt that is already submitted opens as submitted, and cannot be changed (748ms)
+  ok 515 e2e\mocked.spec.ts:1136:3 › examinations › a refused submission shows the reason and the attempt stays open (942ms)
+  ok 516 e2e\mocked.spec.ts:1147:3 › examinations › without an attempt in the address the player sends you to the instructions (883ms)
+  ok 517 e2e\mocked.spec.ts:1154:3 › examinations › another student’s attempt is refused (719ms)
+  ok 518 e2e\mocked.spec.ts:1161:3 › examinations › a session that ends mid-examination returns to login (959ms)
+  ok 519 e2e\mocked.spec.ts:1173:3 › examinations › results appear only when released, and show the platform’s own figures (1.3s)
+  ok 520 e2e\mocked.spec.ts:1194:3 › examinations › a result that belongs to someone else is refused (924ms)
+  ok 521 e2e\mocked.spec.ts:1200:3 › examinations › performance figures come from the platform, and nothing is made up without them (1.3s)
+  ok 522 e2e\mocked.spec.ts:1214:5 › examinations › examination pages fit 360px (6.1s)
+  ok 523 e2e\mocked.spec.ts:1214:5 › examinations › examination pages fit 768px (6.5s)
+  ok 524 e2e\mocked.spec.ts:1214:5 › examinations › examination pages fit 1280px (6.7s)
+  ok 525 e2e\mocked.spec.ts:1269:3 › student analytics › the overview shows figures calculated from the records (1.1s)
+  ok 526 e2e\mocked.spec.ts:1282:3 › student analytics › missing data is shown as unavailable, never as zero (1.4s)
+  ok 527 e2e\mocked.spec.ts:1297:3 › student analytics › assignment analytics ignore drafts, unreleased marks and missing marks (990ms)
+  ok 528 e2e\mocked.spec.ts:1308:3 › student analytics › charts carry a table alternative (812ms)
+  ok 529 e2e\mocked.spec.ts:1317:3 › student analytics › filters update every section and carry across pages (975ms)
+  ok 530 e2e\mocked.spec.ts:1329:3 › student analytics › a custom date range filters assignments by due date, and a bad range is explained (853ms)
+  ok 531 e2e\mocked.spec.ts:1341:3 › student analytics › subject performance keeps lessons and marks separate (817ms)
+  ok 532 e2e\mocked.spec.ts:1350:3 › student analytics › insights state the figures they rest on (846ms)
+  ok 533 e2e\mocked.spec.ts:1357:3 › student analytics › a course opens its own page (866ms)
+  ok 534 e2e\mocked.spec.ts:1363:3 › student analytics › attendance is reported as not recorded, without numbers (875ms)
+  ok 535 e2e\mocked.spec.ts:1369:3 › student analytics › learning activity does not invent study time (763ms)
+  ok 536 e2e\mocked.spec.ts:1376:3 › student analytics › the report holds the student’s own figures and can be printed (837ms)
+  ok 537 e2e\mocked.spec.ts:1390:3 › student analytics › a failed source is named and the rest still show (2.2s)
+  ok 538 e2e\mocked.spec.ts:1397:3 › student analytics › a session that has ended returns to login (779ms)
+  ok 539 e2e\mocked.spec.ts:1403:3 › student analytics › only “me” endpoints are requested, with no student id from the browser (956ms)
+  ok 540 e2e\mocked.spec.ts:1414:5 › student analytics › analytics pages fit 360px (5.5s)
+  ok 541 e2e\mocked.spec.ts:1414:5 › student analytics › analytics pages fit 768px (6.3s)
+  ok 542 e2e\mocked.spec.ts:1414:5 › student analytics › analytics pages fit 1280px (6.8s)
+  ok 543 e2e\mocked.spec.ts:1470:3 › student account › profile page shows the student’s own details and only real fields (898ms)
+  ok 544 e2e\mocked.spec.ts:1481:3 › student account › profile load failure and forbidden access show an error, not data (802ms)
+  ok 545 e2e\mocked.spec.ts:1488:3 › student account › editing sends only changed permitted fields and confirms only after the API answers (1.3s)
+  ok 546 e2e\mocked.spec.ts:1502:3 › student account › validation messages appear per field and nothing is sent (1.3s)
+  ok 547 e2e\mocked.spec.ts:1516:3 › student account › a rejected save shows the server message and no success (1.0s)
+  ok 548 e2e\mocked.spec.ts:1525:3 › student account › unsaved changes are guarded when leaving (1.0s)
+  ok 549 e2e\mocked.spec.ts:1536:3 › student account › photo: bad type, mismatched extension, oversize and unreadable files are refused with nothing uploaded (2.3s)
+  ok 550 e2e\mocked.spec.ts:1551:3 › student account › notifications: list, mark read, mark all, filters, load more (1.5s)
+  ok 551 e2e\mocked.spec.ts:1574:3 › student account › a failed mark-as-read leaves the notification unread and says so (939ms)
+  ok 552 e2e\mocked.spec.ts:1582:3 › student account › an empty notification list and a failed list are explained (822ms)
+  ok 553 e2e\mocked.spec.ts:1588:3 › student account › notification preferences: only changed rows are sent, security and push are not offered (1.0s)
+  ok 554 e2e\mocked.spec.ts:1601:3 › student account › preferences save through the verified endpoints (1.4s)
+  ok 555 e2e\mocked.spec.ts:1611:3 › student account › security: no invented password or session controls; sign out of all devices needs confirmation (1.2s)
+  ok 556 e2e\mocked.spec.ts:1624:3 › student account › an expired session sends the student to sign in (816ms)
+  ok 557 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 360px on /student/profile (760ms)
+  ok 558 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 768px on /student/profile (782ms)
+  ok 559 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 1280px on /student/profile (826ms)
+  ok 560 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 360px on /student/profile/edit (720ms)
+  ok 561 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 768px on /student/profile/edit (750ms)
+  ok 562 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 1280px on /student/profile/edit (799ms)
+  ok 563 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 360px on /student/settings (794ms)
+  ok 564 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 768px on /student/settings (757ms)
+  ok 565 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 1280px on /student/settings (733ms)
+  ok 566 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 360px on /student/settings/preferences (1.2s)
+  ok 567 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 768px on /student/settings/preferences (1.3s)
+  ok 568 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 1280px on /student/settings/preferences (973ms)
+  ok 569 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 360px on /student/settings/notifications (746ms)
+  ok 570 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 768px on /student/settings/notifications (722ms)
+  ok 571 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 1280px on /student/settings/notifications (774ms)
+  ok 572 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 360px on /student/settings/security (861ms)
+  ok 573 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 768px on /student/settings/security (805ms)
+  ok 574 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 1280px on /student/settings/security (730ms)
+  ok 575 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 360px on /student/notifications (779ms)
+  ok 576 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 768px on /student/notifications (829ms)
+  ok 577 e2e\mocked.spec.ts:1633:7 › student account › no horizontal overflow at 1280px on /student/notifications (823ms)
+  ok 578 e2e\mocked.spec.ts:1683:3 › tutor portal › dashboard statistics are computed from the records, not made up (1.2s)
+  x  579 e2e\mocked.spec.ts:1702:3 › tutor portal › a new tutor sees explained empty states, not zeros dressed as data (5.8s)
+  ok 580 e2e\mocked.spec.ts:1710:3 › tutor portal › an API failure shows a dash and an error, and never a zero (1.2s)
+  x  581 e2e\mocked.spec.ts:1718:3 › tutor portal › courses: search, subject, status and sort (30.3s)
+(node:28740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 582 e2e\mocked.spec.ts:1734:3 › tutor portal › students: named where known, filtered by course, detail opens, and the limits are stated (1.9s)
+  ok 583 e2e\mocked.spec.ts:1750:3 › tutor portal › a student outside the tutor’s scope is refused with the API’s message (904ms)
+  ok 584 e2e\mocked.spec.ts:1755:3 › tutor portal › class figures come from the class records (881ms)
+  ok 585 e2e\mocked.spec.ts:1762:3 › tutor portal › class figures that cannot be loaded show a dash and the error, never a zero (947ms)
+  ok 586 e2e\mocked.spec.ts:1771:3 › tutor portal › assignments: the evaluation dashboard counts submissions and links to the queue (1.1s)
+  x  587 e2e\mocked.spec.ts:1783:3 › tutor portal › profile shows real fields and offers no verification or role controls (6.0s)
+(node:7572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 588 e2e\mocked.spec.ts:1794:3 › tutor portal › profile fails visibly when the API does (1.2s)
+  x  589 e2e\mocked.spec.ts:1800:3 › tutor portal › sidebar: Earnings is disabled, notifications bell shows the unread count (6.2s)
+(node:13936) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 590 e2e\mocked.spec.ts:1808:3 › tutor portal › role protection and session expiry (4.3s)
+  ok 591 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 360px on /tutor/dashboard (741ms)
+  ok 592 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 768px on /tutor/dashboard (782ms)
+  ok 593 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 1280px on /tutor/dashboard (1.1s)
+  ok 594 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 360px on /tutor/profile (737ms)
+  ok 595 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 768px on /tutor/profile (703ms)
+  ok 596 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 1280px on /tutor/profile (819ms)
+  ok 597 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 360px on /tutor/courses (784ms)
+  ok 598 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 768px on /tutor/courses (822ms)
+  ok 599 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 1280px on /tutor/courses (857ms)
+  ok 600 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 360px on /tutor/students (699ms)
+  ok 601 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 768px on /tutor/students (833ms)
+  ok 602 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 1280px on /tutor/students (988ms)
+  ok 603 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 360px on /tutor/students/s1000000-aaaa (711ms)
+  ok 604 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 768px on /tutor/students/s1000000-aaaa (728ms)
+  ok 605 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 1280px on /tutor/students/s1000000-aaaa (767ms)
+  ok 606 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 360px on /tutor/classes (689ms)
+  ok 607 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 768px on /tutor/classes (824ms)
+  ok 608 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 1280px on /tutor/classes (843ms)
+  ok 609 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 360px on /tutor/assignments (886ms)
+  ok 610 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 768px on /tutor/assignments (961ms)
+  ok 611 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 1280px on /tutor/assignments (739ms)
+  ok 612 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 360px on /tutor/notifications (707ms)
+  ok 613 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 768px on /tutor/notifications (738ms)
+  ok 614 e2e\mocked.spec.ts:1824:7 › tutor portal › no horizontal overflow at 1280px on /tutor/notifications (900ms)
+  ok 615 e2e\mocked.spec.ts:1899:3 › tutor courses › a course that is not linked to the tutor is refused and no content call is made (2.8s)
+  ok 616 e2e\mocked.spec.ts:1909:3 › tutor courses › course details: counts from the API, and a failed source shows a dash not zero (1.0s)
+  ok 617 e2e\mocked.spec.ts:1921:3 › tutor courses › curriculum: a published-only course is read-only and offers a draft copy that clones it (1.0s)
+  ok 618 e2e\mocked.spec.ts:1930:3 › tutor courses › curriculum: an empty course and an in-review version (1.7s)
+  ok 619 e2e\mocked.spec.ts:1942:3 › tutor courses › curriculum: validation blocks the request; success appears only after the API confirms; a conflict shows its message (1.6s)
+  x  620 e2e\mocked.spec.ts:1960:3 › tutor courses › curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off (6.4s)
+(node:15496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 621 e2e\mocked.spec.ts:1975:3 › tutor courses › curriculum: deleting asks first; cancel sends nothing; a refused delete is reported and the item stays (2.5s)
+  ok 622 e2e\mocked.spec.ts:1989:3 › tutor courses › materials: metadata, access level, upload explained, edit sends only changes, attach and detach (1.4s)
+  ok 623 e2e\mocked.spec.ts:2008:3 › tutor courses › materials: read-only without a draft, and an empty library is explained (1.8s)
+  ok 624 e2e\mocked.spec.ts:2019:3 › tutor courses › students tab: authorised list, search, empty state and failure (2.3s)
+  ok 625 e2e\mocked.spec.ts:2035:3 › tutor courses › preview shows the published version only, hides restricted and unscanned materials, and writes nothing (1.7s)
+  ok 626 e2e\mocked.spec.ts:2050:3 › tutor courses › other roles and anonymous visitors are turned away from course pages (3.5s)
+  ok 627 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 360px on course details (692ms)
+  ok 628 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 768px on course details (604ms)
+  ok 629 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 1280px on course details (608ms)
+  ok 630 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 360px on course/curriculum (589ms)
+  ok 631 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 768px on course/curriculum (610ms)
+  ok 632 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 1280px on course/curriculum (658ms)
+  ok 633 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 360px on course/materials (579ms)
+  ok 634 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 768px on course/materials (607ms)
+  ok 635 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 1280px on course/materials (661ms)
+  ok 636 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 360px on course/students (596ms)
+  ok 637 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 768px on course/students (637ms)
+  ok 638 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 1280px on course/students (653ms)
+  ok 639 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 360px on course/preview (612ms)
+  ok 640 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 768px on course/preview (602ms)
+  ok 641 e2e\mocked.spec.ts:2066:7 › tutor courses › no horizontal overflow at 1280px on course/preview (601ms)
+  ok 642 e2e\mocked.spec.ts:2079:3 › parent assignments › says when no child is linked (601ms)
+  ok 643 e2e\mocked.spec.ts:2085:3 › parent assignments › shows a failure and offers to try again, never zeros (1.9s)
+  ok 644 e2e\mocked.spec.ts:2093:3 › parent assignments › shows loading while the answer is on its way (2.4s)
+  ok 645 e2e\mocked.spec.ts:2108:3 › parent live classes › explains when no child is linked, and is no longer marked as coming soon (612ms)
+  ok 646 e2e\mocked.spec.ts:2116:3 › parent live classes › says there are no classes only after the platform has said so (2.6s)
+  ok 647 e2e\mocked.spec.ts:2125:3 › parent live classes › says the service is unavailable, with no zeros and no empty schedule (1.9s)
+  ok 648 e2e\mocked.spec.ts:2134:3 › parent live classes › shows a failure and offers to try again (2.0s)
+  ok 649 e2e\mocked.spec.ts:2142:3 › parent live classes › keeps a failed list apart from an empty one (2.0s)
+  ok 650 e2e\mocked.spec.ts:2149:3 › parent live classes › does not show figures for a child whose classes are not shared (554ms)
+
+
+  1) e2e\dashboard.spec.ts:138:1 › quick links lead to existing pages and figures refresh on return 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Dashboard' })
+
+
+      146 |   const before = mock.calls.filter((c) => c === '/learning/courses').length;
+      147 |   mock.replies['/learning/courses'] = { data: [learning('c1', 'Mechanics', 4, '2026-12-12T10:00:00Z')] };
+    > 148 |   await page.getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Dashboard' }).click();
+          |                                                                                                               ^
+      149 |   await expect(stat(page, 'Completed Courses')).toContainText('1');
+      150 |   await expect(stat(page, 'Courses In Progress')).toContainText('0');
+      151 |   expect(mock.calls.filter((c) => c === '/learning/courses').length).toBeGreaterThan(before);
+        at D:\Online_Global_Tution\apps\web\e2e\dashboard.spec.ts:148:111
+
+    Error Context: test-results\dashboard-quick-links-lead-6e4aa-d-figures-refresh-on-return\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-quick-links-lead-6e4aa-d-figures-refresh-on-return\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-quick-links-lead-6e4aa-d-figures-refresh-on-return\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\home.spec.ts:29:3 › homepage › has the agreed title and description, one H1 and every section 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('html')
+    Expected: "en"
+    Received: "en-US"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('html') with timeout 5000ms
+      - waiting for locator('html')
+        13 × locator resolved to <html dir="ltr" lang="en-US">…</html>
+           - unexpected value "en-US"
+
+
+      34 |       'Discover Global Online Education, an international learning platform connecting students, tutors, parents and institutions through modern online education.');
+      35 |     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Global Online Education | Learn, Teach and Grow Without Borders');
+    > 36 |     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+         |                                        ^
+      37 |     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      38 |     await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Global Online Education Platform');
+      39 |     for (const name of ['Learning for Everyone', 'Featured courses', 'Why Global Online Education', 'Need Help? Talk to Our Team', 'Your Learning Journey Starts Here.']) {
+        at D:\Online_Global_Tution\apps\web\e2e\home.spec.ts:36:40
+
+    Error Context: test-results\home-homepage-has-the-agre-6be69-on-one-H1-and-every-section\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\home-homepage-has-the-agre-6be69-on-one-H1-and-every-section\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\home-homepage-has-the-agre-6be69-on-one-H1-and-every-section\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\mocked.spec.ts:119:5 › role navigation › every student sidebar entry opens ────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-student-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-role-navigation-every-student-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-student-sidebar-entry-opens\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) e2e\mocked.spec.ts:119:5 › role navigation › every tutor sidebar entry opens ──────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) e2e\mocked.spec.ts:119:5 › role navigation › every parent sidebar entry opens ─────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Parent navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) e2e\mocked.spec.ts:119:5 › role navigation › every admin sidebar entry opens ──────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Admin navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) e2e\mocked.spec.ts:204:3 › loading, empty and error states › a session that expires while on the dashboard returns to login 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Examinations' })
+
+
+      208 |     await page.unroute('**/api/v1/**');
+      209 |     await mockApi(page, null, { '/students/me/examinations': { status: 401 } });
+    > 210 |     await page.getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Examinations' }).click();
+          |                                                                                                                    ^
+      211 |     await expect(page).toHaveURL(/\/login\?next=/);
+      212 |   });
+      213 | });
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:210:116
+
+    Error Context: test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) e2e\mocked.spec.ts:1702:3 › tutor portal › a new tutor sees explained empty states, not zeros dressed as data 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main')
+    Expected substring: "No courses are linked to you yet"
+    Received string:    "MNWelcome, Meera Nair!School tutorVerifiedCreate New Course2 unread0Assigned CoursesCourses you are assigned to teach0Published Courses0Draft Courses0Total StudentsIncludes students who finished a course0Pending Evaluations0Today’s Classes3Upcoming Classes4Completed Classes1Cancelled ClassesManage my coursesReview assignmentsView studentsSet availabilityMy profileMy classesAll classes →TodayNo classes todayNothing is scheduled.Pending evaluationsView all →No submissions are waiting for evaluationMy coursesView all →Start sharing your expertise with students.Create your first course, organize your curriculum and submit it for approval.Create Your First CourseStudentsView all →No students are enrolled in your courses yetRecent student enrolmentsView all →No enrolments on your courses yetRecent teaching activityNo teaching activity yetTaken from submissions and evaluations on your assignments. Classes are listed under Class Schedule."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('main') with timeout 5000ms
+      - waiting for getByRole('main')
+        - locator resolved to <main class="min-w-0 flex-1 space-y-4 p-3 sm:p-5">…</main>
+        - unexpected value "PWelcome, person@example.test!Your specialisation is not set yetChecking verification…Create New CourseNotifications…Assigned CoursesCourses you are assigned to teach…Published Courses…Draft Courses…Total StudentsIncludes students who finished a course…Pending Evaluations…Today’s Classes…Upcoming Classes…Completed Classes…Cancelled ClassesManage my coursesReview assignmentsView studentsSet availabilityMy profileMy classesAll classes →Loading…Pending evaluationsView all →Loading…My coursesView all →Loading…StudentsView all →Loading…Recent student enrolmentsView all →Loading…Recent teaching activityLoading…Taken from submissions and evaluations on your assignments. Classes are listed under Class Schedule."
+        - locator resolved to <main class="min-w-0 flex-1 space-y-4 p-3 sm:p-5">…</main>
+        - unexpected value "MNWelcome, Meera Nair!Your specialisation is not set yetChecking verification…Create New Course2 unread…Assigned CoursesCourses you are assigned to teach…Published Courses…Draft Courses…Total StudentsIncludes students who finished a course…Pending Evaluations…Today’s Classes…Upcoming Classes…Completed Classes…Cancelled ClassesManage my coursesReview assignmentsView studentsSet availabilityMy profileMy classesAll classes →Loading…Pending evaluationsView all →Loading…My coursesView all →Loading…StudentsView all →Loading…Recent student enrolmentsView all →Loading…Recent teaching activityLoading…Taken from submissions and evaluations on your assignments. Classes are listed under Class Schedule."
+        11 × locator resolved to <main class="min-w-0 flex-1 space-y-4 p-3 sm:p-5">…</main>
+           - unexpected value "MNWelcome, Meera Nair!School tutorVerifiedCreate New Course2 unread0Assigned CoursesCourses you are assigned to teach0Published Courses0Draft Courses0Total StudentsIncludes students who finished a course0Pending Evaluations0Today’s Classes3Upcoming Classes4Completed Classes1Cancelled ClassesManage my coursesReview assignmentsView studentsSet availabilityMy profileMy classesAll classes →TodayNo classes todayNothing is scheduled.Pending evaluationsView all →No submissions are waiting for evaluationMy coursesView all →Start sharing your expertise with students.Create your first course, organize your curriculum and submit it for approval.Create Your First CourseStudentsView all →No students are enrolled in your courses yetRecent student enrolmentsView all →No enrolments on your courses yetRecent teaching activityNo teaching activity yetTaken from submissions and evaluations on your assignments. Classes are listed under Class Schedule."
+
+
+      1702 |   test('a new tutor sees explained empty states, not zeros dressed as data', async ({ page }) => {
+      1703 |     await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/students': { data: [] }, '/analytics/tutors/me/students': { data: [] }, '/assignments': { data: [] } });
+    > 1704 |     await expect(main(page)).toContainText('No courses are linked to you yet');
+           |                              ^
+      1705 |     await expect(main(page)).toContainText('No students are enrolled in your courses yet');
+      1706 |     await expect(main(page)).toContainText('No submissions are waiting for evaluation');
+      1707 |     await expect(main(page)).toContainText('No teaching activity yet');
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1704:30
+
+    Error Context: test-results\mocked-tutor-portal-a-new--a4cd6-s-not-zeros-dressed-as-data\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-portal-a-new--a4cd6-s-not-zeros-dressed-as-data\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-a-new--a4cd6-s-not-zeros-dressed-as-data\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) e2e\mocked.spec.ts:1718:3 › tutor portal › courses: search, subject, status and sort ──────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Browser logs:
+
+    <launching> C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,SuppressFullscreenFromUnfocusedView,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --optimization-guide-performance-class=8 --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\Users\dell\AppData\Local\Temp\playwright_chromiumdev_profile-md6Sr5 --remote-debugging-pipe --no-startup-window
+    <launched> pid=6180
+    [pid=6180][err] [6180:3176:1216/075841.701:ERROR:components\named_mojo_ipc_server\named_mojo_server_endpoint_connector_win.cc:200] Failed to claim pipe name plugin_browser_pipe_Default_; another process may already own it: Access is denied. (0x5)
+    [pid=6180][err] [6180:28992:1216/075958.480:ERROR:components\segmentation_platform\internal\execution\processing\feature_processor_state.cc:48] Processing error occured: model EdgeClientSignals failed with UmaValidationError, message: 
+    [pid=6180][err] [6180:28992:1216/080343.453:ERROR:components\segmentation_platform\internal\execution\processing\feature_processor_state.cc:48] Processing error occured: model EdgeGamingRewardsHvaPitch failed with UmaValidationError, message: 
+    [pid=6180] <gracefully close start>
+    Call log:
+      - waiting for getByRole('main').getByLabel('Subject')
+        - locator resolved to <select id="course-subject" class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm">…</select>
+      - attempting select option action
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+        - waiting 20ms
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+          - waiting 100ms
+        56 × waiting for element to be visible and enabled
+           - did not find some options
+         - retrying select option action
+           - waiting 500ms
+        - waiting for element to be visible and enabled
+
+
+      1722 |     await main(page).getByLabel('Sort by').selectOption('students');
+      1723 |     await expect(items.first()).toContainText('Cell Biology'); // 5 students > 2
+    > 1724 |     await main(page).getByLabel('Subject').selectOption('Mathematics');
+           |                                            ^
+      1725 |     await expect(items).toHaveCount(1);
+      1726 |     await main(page).getByLabel('Subject').selectOption('');
+      1727 |     await main(page).getByLabel('Status').selectOption('DRAFT');
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1724:44
+
+    Error Context: test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) e2e\mocked.spec.ts:1783:3 › tutor portal › profile shows real fields and offers no verification or role controls 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main')
+    Expected substring: "Mathematics, Biology"
+    Received string:    "Tutor profileProfileEdit profileAccount settingsSecurityNotificationsNotification preferencesMNDr Meera NairMaths tutorVerified80%Edit profileMy coursesProfile status80%Every item the platform checks is filled in.Verification statusVerifiedProfile last updatedNot providedThe percentage is worked out by the platform from the profile items it checks; it is not a fixed figure.Personal and contactEmailmeera@example.test VerifiedMobile number+910000000001NameMeera NairPreferred languageNot providedLocationPune · Asia/KolkataVerificationVerifiedTeaching profileTutor categorySchool tutorCurrent roleNot providedTeaching experience10 yearsLanguagesEN (primary)Teaching subjectsNot providedBiographyTen years teaching.QualificationsNo qualifications added yet.Verification status, roles and permissions are set by the platform and cannot be changed here. Update your details under Edit profile."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('main') with timeout 5000ms
+      - waiting for getByRole('main')
+        13 × locator resolved to <main class="min-w-0 flex-1 space-y-4 p-3 sm:p-5">…</main>
+           - unexpected value "Tutor profileProfileEdit profileAccount settingsSecurityNotificationsNotification preferencesMNDr Meera NairMaths tutorVerified80%Edit profileMy coursesProfile status80%Every item the platform checks is filled in.Verification statusVerifiedProfile last updatedNot providedThe percentage is worked out by the platform from the profile items it checks; it is not a fixed figure.Personal and contactEmailmeera@example.test VerifiedMobile number+910000000001NameMeera NairPreferred languageNot providedLocationPune · Asia/KolkataVerificationVerifiedTeaching profileTutor categorySchool tutorCurrent roleNot providedTeaching experience10 yearsLanguagesEN (primary)Teaching subjectsNot providedBiographyTen years teaching.QualificationsNo qualifications added yet.Verification status, roles and permissions are set by the platform and cannot be changed here. Update your details under Edit profile."
+
+
+      1787 |     await expect(main(page)).toContainText('10 years');
+      1788 |     await expect(main(page)).toContainText('Ten years teaching.');
+    > 1789 |     await expect(main(page)).toContainText('Mathematics, Biology');
+           |                              ^
+      1790 |     await expect(main(page).getByRole('textbox')).toHaveCount(0);
+      1791 |     await expect(main(page).getByRole('combobox')).toHaveCount(0);
+      1792 |   });
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1789:30
+
+    Error Context: test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) e2e\mocked.spec.ts:1800:3 › tutor portal › sidebar: Earnings is disabled, notifications bell shows the unread count 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]')
+    Expected substring: "Earnings"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]') with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]')
+
+
+      1802 |     const nav = page.getByRole('navigation', { name: 'Tutor navigation' });
+      1803 |     await expect(nav.getByRole('link', { name: /Earnings/ })).toHaveCount(0);
+    > 1804 |     await expect(nav.locator('[aria-disabled="true"]')).toContainText('Earnings');
+           |                                                         ^
+      1805 |     await expect(page.getByRole('link', { name: 'Notifications, 2 unread' })).toHaveAttribute('href', '/tutor/notifications');
+      1806 |   });
+      1807 |
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1804:57
+
+    Error Context: test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) e2e\mocked.spec.ts:1960:3 › tutor courses › curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off 
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator: getByRole('main').getByRole('button', { name: /Lesson order for Variables/ })
+    Expected: disabled
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeDisabled" getByRole('main').getByRole('button', { name: /Lesson order for Variables/ }) with timeout 5000ms
+      - waiting for getByRole('main').getByRole('button', { name: /Lesson order for Variables/ })
+
+
+      1970 |     expect(hits.find((h) => h.path === '/modules/m2/reorder')!.body).toEqual({ sequenceNumber: 1 });
+      1971 |     await expect(main(page).getByRole('button', { name: 'Move module Algebra up' })).toBeDisabled(); // first item
+    > 1972 |     await expect(main(page).getByRole('button', { name: /Lesson order for Variables/ })).toBeDisabled();
+           |                                                                                          ^
+      1973 |   });
+      1974 |
+      1975 |   test('curriculum: deleting asks first; cancel sends nothing; a refused delete is reported and the item stays', async ({ page }) => {
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1972:90
+
+    Error Context: test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) e2e\tutor-account.spec.ts:451:3 › saving when something goes wrong › a lost connection keeps the input and says so 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "Cannot reach the server"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">Cannot reach the server. Check your connection.</p> aka getByText('Cannot reach the server.')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">…</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('main').getByRole('alert')
+
+
+      443 |   }
+      444 |   const stillThere = async (page: Page, message: string) => {
+    > 445 |     await expect(main(page).getByRole('alert')).toContainText(message);
+          |                                                 ^
+      446 |     await expect(main(page).getByLabel(HEADLINE)).toHaveValue('Kept after a failure');
+      447 |     await expect(main(page)).not.toContainText('was saved');
+      448 |     await expect(save(page)).toBeEnabled();
+        at stillThere (D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:445:49)
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:454:11
+
+    Error Context: test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) e2e\tutor-account.spec.ts:457:3 › saving when something goes wrong › an unavailable database is named, not reported as success 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "database is temporarily unavailable"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">Our database is temporarily unavailable. Please t…</p> aka getByText('Our database is temporarily')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">…</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('main').getByRole('alert')
+
+
+      443 |   }
+      444 |   const stillThere = async (page: Page, message: string) => {
+    > 445 |     await expect(main(page).getByRole('alert')).toContainText(message);
+          |                                                 ^
+      446 |     await expect(main(page).getByLabel(HEADLINE)).toHaveValue('Kept after a failure');
+      447 |     await expect(main(page)).not.toContainText('was saved');
+      448 |     await expect(save(page)).toBeEnabled();
+        at stillThere (D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:445:49)
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:460:11
+
+    Error Context: test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  15) e2e\tutor-account.spec.ts:463:3 › saving when something goes wrong › a server that never answers ends in a time-out message, not an endless spinner 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "took too long"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">The server took too long to respond.</p> aka getByText('The server took too long to')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">…</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 25000ms
+      - waiting for getByRole('main').getByRole('alert')
+        33 × locator resolved to <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">…</div>
+           - unexpected value "Could not load thisNot mockedTry again"
+
+
+      466 |     await edit(page, () => { sent++; });
+      467 |     await save(page).click();
+    > 468 |     await expect(main(page).getByRole('alert')).toContainText('took too long', { timeout: 25_000 });
+          |                                                 ^
+      469 |     await stillThere(page, 'took too long');
+      470 |     expect(sent).toBe(1); // never sent again on its own
+      471 |   });
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:468:49
+
+    Error Context: test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16) e2e\tutor-evaluation.spec.ts:562:3 › tutor evaluation: access and layout › the sidebar keeps Assignments highlighted on the review and history pages 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: /Assignments/ })
+    Expected: "page"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: /Assignments/ }) with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: /Assignments/ })
+
+
+      564 |     for (const path of ['/tutor/submissions/p1?assignmentId=a1', '/tutor/evaluations']) {
+      565 |       await settle(page, path);
+    > 566 |       await expect(page.getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: /Assignments/ })).toHaveAttribute('aria-current', 'page');
+          |                                                                                                                           ^
+      567 |     }
+      568 |   });
+      569 |
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-evaluation.spec.ts:566:123
+
+    Error Context: test-results\tutor-evaluation-tutor-eva-f5c66-he-review-and-history-pages\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-evaluation-tutor-eva-f5c66-he-review-and-history-pages\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-evaluation-tutor-eva-f5c66-he-review-and-history-pages\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17) e2e\tutor-reviews.spec.ts:288:3 › courses and trends › course performance lists only own courses; unavailable cells are dashes 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('main').getByRole('row').filter({ has: getByRole('cell') }).filter({ hasText: 'Algebra Basics' }).getByRole('cell').nth(1)
+    Expected: "3"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('main').getByRole('row').filter({ has: getByRole('cell') }).filter({ hasText: 'Algebra Basics' }).getByRole('cell').nth(1) with timeout 5000ms
+      - waiting for getByRole('main').getByRole('row').filter({ has: getByRole('cell') }).filter({ hasText: 'Algebra Basics' }).getByRole('cell').nth(1)
+
+
+      293 |     const algebra = rows.filter({ hasText: 'Algebra Basics' });
+      294 |     const cells = algebra.getByRole('cell');
+    > 295 |     await expect(cells.nth(1)).toHaveText('3'); // students
+          |                                ^
+      296 |     await expect(cells.nth(2)).toHaveText('—'); // rating: reviews are not linked to courses
+      297 |     await expect(cells.nth(4)).toHaveText('—'); // classes
+      298 |     await expect(cells.nth(6)).toHaveText('1'); // assignments
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-reviews.spec.ts:295:32
+
+    Error Context: test-results\tutor-reviews-courses-and--1e4f9-navailable-cells-are-dashes\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-reviews-courses-and--1e4f9-navailable-cells-are-dashes\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-reviews-courses-and--1e4f9-navailable-cells-are-dashes\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17 failed
+    e2e\dashboard.spec.ts:138:1 › quick links lead to existing pages and figures refresh on return ─
+    e2e\home.spec.ts:29:3 › homepage › has the agreed title and description, one H1 and every section 
+    e2e\mocked.spec.ts:119:5 › role navigation › every student sidebar entry opens ─────────────────
+    e2e\mocked.spec.ts:119:5 › role navigation › every tutor sidebar entry opens ───────────────────
+    e2e\mocked.spec.ts:119:5 › role navigation › every parent sidebar entry opens ──────────────────
+    e2e\mocked.spec.ts:119:5 › role navigation › every admin sidebar entry opens ───────────────────
+    e2e\mocked.spec.ts:204:3 › loading, empty and error states › a session that expires while on the dashboard returns to login 
+    e2e\mocked.spec.ts:1702:3 › tutor portal › a new tutor sees explained empty states, not zeros dressed as data 
+    e2e\mocked.spec.ts:1718:3 › tutor portal › courses: search, subject, status and sort ───────────
+    e2e\mocked.spec.ts:1783:3 › tutor portal › profile shows real fields and offers no verification or role controls 
+    e2e\mocked.spec.ts:1800:3 › tutor portal › sidebar: Earnings is disabled, notifications bell shows the unread count 
+    e2e\mocked.spec.ts:1960:3 › tutor courses › curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off 
+    e2e\tutor-account.spec.ts:451:3 › saving when something goes wrong › a lost connection keeps the input and says so 
+    e2e\tutor-account.spec.ts:457:3 › saving when something goes wrong › an unavailable database is named, not reported as success 
+    e2e\tutor-account.spec.ts:463:3 › saving when something goes wrong › a server that never answers ends in a time-out message, not an endless spinner 
+    e2e\tutor-evaluation.spec.ts:562:3 › tutor evaluation: access and layout › the sidebar keeps Assignments highlighted on the review and history pages 
+    e2e\tutor-reviews.spec.ts:288:3 › courses and trends › course performance lists only own courses; unavailable cells are dashes 
+  34 skipped
+  599 passed (14.9m)

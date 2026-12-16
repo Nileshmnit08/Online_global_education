@@ -4,6 +4,7 @@
  */
 import { PrismaService } from '../../../database/prisma.service';
 import { AcademicOversightService } from '../academic-oversight.service';
+import { tutorCourseIds } from '../../learning-content/tutor-course-access';
 
 const url = process.env.TEST_DATABASE_URL;
 if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
@@ -154,6 +155,20 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
       former,
     );
     expect((await service.courseTutors(courseId)).tutors).toEqual([expect.objectContaining({ userId: tutor, assignedThrough: 'DIRECT' })]);
+  });
+
+  it('lists tutors with course and distinct-student counts that match the course-access rule', async () => {
+    const found = await service.tutors({ search: run });
+    const row = found.items.find((i) => i.id === tutor)!;
+    expect(row).toBeDefined();
+    // One course by expertise; the student has a dropped and an active enrolment but is counted once.
+    expect(row.courses).toBe((await tutorCourseIds(prisma, tutor)).length);
+    expect(row.courses).toBe(1);
+    expect(row.students).toBe(1);
+    // A person who is only a student never appears among tutors.
+    expect(found.items.some((i) => i.id === student)).toBe(false);
+    // Paging is applied on the server.
+    expect((await service.tutors({ search: run, limit: 1, page: 1 })).items.length).toBeLessThanOrEqual(1);
   });
 
   it('lists enrolments with progress, searchable by student or course, with their history', async () => {

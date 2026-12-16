@@ -41,7 +41,8 @@ export class StudentNotificationsController {
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: NotificationInboxQueryDto,
   ) {
-    await this.sync.sync(user);
+    // Looks again unless it looked a moment ago (this person's own records only; nothing is shared between people).
+    await this.sync.syncForInbox(user);
     return this.notificationsService.listInbox(user.userId, query);
   }
 

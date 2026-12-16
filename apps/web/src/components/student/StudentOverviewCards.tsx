@@ -28,6 +28,7 @@ export function StudentOverviewCards() {
         icon={BarChart3}
         label={t('portal.studentDashboard.overallProgress')}
         href="/student/progress"
+        reserveNote
         value={figure(courses, () => (progress ? `${formatNumber(progress.percentage, t.locale)}%` : '—'))}
         note={courses.data ? (progress ? t('portal.studentDashboard.lessonsProgress', { completed: progress.completed, total: progress.total }) : t('portal.studentDashboard.noLessonsYet')) : undefined}
       />
@@ -37,6 +38,7 @@ export function StudentOverviewCards() {
         icon={Video}
         label={t('portal.studentDashboard.upcomingClasses')}
         href="/student/classes?tab=upcoming"
+        reserveNote
         value={figure(classes, (s) => s.upcoming)}
         note={classes.data ? t('portal.studentDashboard.todayCount', { count: classes.data.today }) : undefined}
       />

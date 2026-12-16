@@ -47,7 +47,7 @@ export class NotificationInboxQueryDto {
   @Min(1)
   page?: number;
 
-  @ApiPropertyOptional({ default: 100, maximum: 100 })
+  @ApiPropertyOptional({ default: 30, maximum: 100 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()

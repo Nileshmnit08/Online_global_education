@@ -1,0 +1,52 @@
+{
+ "label": "final-sim-spaced",
+ "api": "http://localhost:3010/api/v1",
+ "note": "final build, simulated remote DB, requests spaced ~3.4 s apart so several 15 s stale-sync windows are crossed",
+ "samplesWarm": 20,
+ "rows": [
+  {
+   "role": "student",
+   "endpoint": "/students/me/notifications",
+   "status": 200,
+   "bytes": 18278,
+   "coldMs": 609,
+   "warmP50": 321,
+   "warmP95": 439,
+   "warmMax": 673,
+   "queries": 7
+  },
+  {
+   "role": "heavy",
+   "endpoint": "/students/me/notifications",
+   "status": 200,
+   "bytes": 20118,
+   "coldMs": 326,
+   "warmP50": 319,
+   "warmP95": 408,
+   "warmMax": 412,
+   "queries": 3
+  },
+  {
+   "role": "student",
+   "endpoint": "/students/me/dashboard",
+   "status": 200,
+   "bytes": 4720,
+   "coldMs": 825,
+   "warmP50": 603,
+   "warmP95": 691,
+   "warmMax": 709,
+   "queries": 7
+  },
+  {
+   "role": "admin",
+   "endpoint": "/admin/oversight/tutors",
+   "status": 200,
+   "bytes": 809,
+   "coldMs": 1098,
+   "warmP50": 606,
+   "warmP95": 790,
+   "warmMax": 1395,
+   "queries": 7
+  }
+ ]
+}

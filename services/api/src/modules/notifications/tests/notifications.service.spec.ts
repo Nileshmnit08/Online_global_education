@@ -167,4 +167,42 @@ describe('EDU-023: NotificationsService Unit & Delivery Tests', () => {
     expect(feed.announcements).toHaveLength(1);
     expect(feed.announcements[0].id).toBe(activeAnn.id);
   });
+
+  it('pages the inbox at 30 by default with one total and one unread count, for the caller only', async () => {
+    const send = (recipientUserId: string, n: number) =>
+      service.dispatchNotification({
+        recipientUserId,
+        idempotencyKey: `perf-${recipientUserId}-${n}`,
+        notificationType: 'ASSIGNMENT_DUE',
+        category: n % 2 ? 'ASSIGNMENT' : 'ACADEMIC',
+        title: `Notice ${n}`,
+        message: 'x',
+        sourceModule: 'ASSIGNMENTS',
+      });
+    for (let n = 0; n < 45; n++) await send(studentAId, n);
+    for (let n = 0; n < 3; n++) await send(studentBId, n);
+
+    const first = await service.listInbox(studentAId, {});
+    expect(first.limit).toBe(30);
+    expect(first.notifications).toHaveLength(30);
+    expect(first.total).toBe(45);
+    expect(first.unreadCount).toBe(45);
+    expect(first.notifications.every((n) => n.recipientUserId === studentAId)).toBe(true);
+
+    const second = await service.listInbox(studentAId, { page: 2 });
+    expect(second.notifications).toHaveLength(15);
+    expect(new Set([...first.notifications, ...second.notifications].map((n) => n.id)).size).toBe(45);
+
+    await service.markAsRead(studentAId, first.notifications[0].id);
+    const odd = await service.listInbox(studentAId, { category: 'ASSIGNMENT' });
+    expect(odd.total).toBe(22);
+    // The unread count stays the whole inbox's unread count, not the filtered page's.
+    expect(odd.unreadCount).toBe(44);
+    expect((await service.listInbox(studentAId, { unreadOnly: true })).total).toBe(44);
+
+    // Another student sees only their own.
+    const other = await service.listInbox(studentBId, {});
+    expect(other.total).toBe(3);
+    expect(other.notifications.every((n) => n.recipientUserId === studentBId)).toBe(true);
+  });
 });

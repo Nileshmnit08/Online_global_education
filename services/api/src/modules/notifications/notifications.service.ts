@@ -26,6 +26,9 @@ import {
   PushNotificationProviderInterface,
 } from './interfaces/notifications.interfaces';
 
+/** A page of the inbox when the caller names no limit (the client asks for further pages with `page`). */
+const INBOX_PAGE_SIZE = 30;
+
 @Injectable()
 export class NotificationsService {
   constructor(
@@ -39,12 +42,12 @@ export class NotificationsService {
 
   async listInbox(userId: string, query: NotificationInboxQueryDto) {
     const page = query.page ?? 1;
-    const limit = query.limit ?? 100;
+    const limit = query.limit ?? INBOX_PAGE_SIZE;
     const filter = { category: query.category, unreadOnly: query.unreadOnly };
-    const [items, total, unreadCount] = await Promise.all([
+    // Two queries, not three: the page, and one scan for both the total and the unread count.
+    const [items, { total, unreadCount }] = await Promise.all([
       this.repo.listNotificationsForUser(userId, { ...filter, skip: (page - 1) * limit, take: limit }),
-      this.repo.countNotifications(userId, filter),
-      this.repo.countUnread(userId),
+      this.repo.inboxSummary(userId, filter),
     ]);
     return { notifications: items, unreadCount, total, page, limit };
   }

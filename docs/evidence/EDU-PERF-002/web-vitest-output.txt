@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 D:/Online_Global_Tution/apps/web
+
+
+ Test Files  33 passed | 1 skipped (34)
+      Tests  414 passed | 2 skipped (416)
+   Start at  07:50:55
+   Duration  3.76s (tests 40%, import 39%, transform 13%, worker 7%)
+
+    Isolate  34 workers spawned · ~532ms startup each (spawn + environment, per file)
+             at least ~2.05s faster with isolate: false — reuses workers across files instead of one per file
+

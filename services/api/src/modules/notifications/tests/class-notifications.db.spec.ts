@@ -7,6 +7,7 @@ import { Test } from '@nestjs/testing';
 import { ThrottlerStorage } from '@nestjs/throttler';
 import request from 'supertest';
 import { addDays, localDate } from '../../classes/slots';
+import { NotificationSyncService } from '../notification-sync.service';
 
 const url = process.env.TEST_DATABASE_URL;
 if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
@@ -18,6 +19,9 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
   let prisma: import('../../../database/prisma.service').PrismaService;
   let notifications: import('../notifications.service').NotificationsService;
   let monitor: import('../notification-monitor.service').NotificationMonitorService;
+  let sync: import('../notification-sync.service').NotificationSyncService;
+  /** The sync service's private freshness bookkeeping, so a test can say how long ago a person was last looked at. */
+  const syncState = () => sync as unknown as { lastSync: Map<string, number>; running: Map<string, { promise: Promise<void> }> };
   const run = `cn${Date.now().toString(36)}`;
   const PASSWORD = 'Local-Only!Passw0rd';
   const SECRET = 'db-test-only-job-secret-0123456789abcdef';
@@ -99,6 +103,7 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     prisma = app.get(PrismaService);
     notifications = app.get(NotificationsService, { strict: false });
     monitor = app.get(NotificationMonitorService, { strict: false });
+    sync = app.get(NotificationSyncService, { strict: false });
 
     const subjectId = await id(`insert into subjects (code, name, subject_category, updated_at) values ($1,'Notices','GENERAL',now()) returning id::text`, run);
     courseId = await id(`insert into courses (course_code, title, slug, subject_id, status, updated_at) values ($1,$2,$1,$3::uuid,'PUBLISHED',now()) returning id::text`, run, `Notices ${run}`, subjectId);
@@ -246,9 +251,24 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     const start = new Date(Date.now() + 10 * MINUTE);
     await prisma.liveClass.update({ where: { id: made.id }, data: { startAt: start, endAt: new Date(start.getTime() + HOUR) } });
     await prisma.liveClassEvent.updateMany({ where: { liveClassId: made.id }, data: { createdAt: new Date(Date.now() - HOUR) } });
+    // The first look by this server for a person is waited for, so the reminder is there in the very response.
+    syncState().lastSync.delete(asha.id);
     await inbox(asha);
     expect(await notices(made.id, 'CLASS_REMINDER', asha)).toHaveLength(1);
     expect(await notices(made.id, 'CLASS_REMINDER', meera)).toHaveLength(0); // theirs comes from the job or their own inbox
+  });
+
+  it('refreshes a stale look behind the response, so a reminder that became due appears on the next open', async () => {
+    const made = await schedule();
+    const start = new Date(Date.now() + 10 * MINUTE);
+    await prisma.liveClass.update({ where: { id: made.id }, data: { startAt: start, endAt: new Date(start.getTime() + HOUR) } });
+    await prisma.liveClassEvent.updateMany({ where: { liveClassId: made.id }, data: { createdAt: new Date(Date.now() - HOUR) } });
+    await inbox(asha); // looked at a moment ago: nothing new is made yet
+    syncState().lastSync.set(asha.id, Date.now() - 60_000); // the freshness window has passed
+    await inbox(asha); // answers at once and starts the refresh behind the response
+    await syncState().running.get(asha.id)?.promise;
+    await inbox(asha);
+    expect(await notices(made.id, 'CLASS_REMINDER', asha)).toHaveLength(1);
   });
 
   it('respects the reminder switch separately from schedule changes', async () => {

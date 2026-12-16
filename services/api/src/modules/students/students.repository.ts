@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../../database/prisma.service';
 import {
+  DashboardBasics,
   IStudentsRepository,
   OnboardingStatus,
   OnboardingStepCode,
@@ -16,7 +17,42 @@ import {
 export class StudentsRepository implements IStudentsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getOrCreateStudentProfile(userId: string): Promise<StudentProfileDetails> {
+  async getDashboardBasics(userId: string): Promise<DashboardBasics | null> {
+    const [row] = await this.prisma.$queryRaw<Record<string, unknown>[]>(Prisma.sql`
+      select u.email, u.email_verified_at, u.mobile_verified_at,
+             p.user_id as p_user, p.first_name, p.last_name, p.profile_photo_id, p.country_code, p.city, p.preferred_language as p_language, p.timezone as p_timezone,
+             s.user_id as s_user, s.student_code, s.onboarding_status, s.preferred_language as s_language, s.timezone as s_timezone, s.active_enrolment_id
+        from users u
+        left join user_profiles p on p.user_id = u.id
+        left join student_profiles s on s.user_id = u.id
+       where u.id = ${userId}::uuid and u.deleted_at is null`);
+    if (!row) return null;
+    return {
+      email: row.email as string,
+      emailVerifiedAt: (row.email_verified_at as Date | null) ?? null,
+      mobileVerifiedAt: (row.mobile_verified_at as Date | null) ?? null,
+      common: row.p_user
+        ? {
+            firstName: row.first_name as string, lastName: (row.last_name as string | null) ?? null,
+            profilePhotoId: (row.profile_photo_id as string | null) ?? null, countryCode: (row.country_code as string | null) ?? null,
+            city: (row.city as string | null) ?? null, preferredLanguage: (row.p_language as string | null) ?? null, timezone: (row.p_timezone as string | null) ?? null,
+          }
+        : null,
+      student: row.s_user
+        ? {
+            studentCode: row.student_code as string, onboardingStatus: row.onboarding_status as OnboardingStatus,
+            preferredLanguage: (row.s_language as string | null) ?? null, timezone: (row.s_timezone as string | null) ?? null,
+            activeEnrolmentId: (row.active_enrolment_id as string | null) ?? null,
+          }
+        : null,
+    };
+  }
+
+  async getOrCreateStudentProfile(userId: string)
+: Promise<StudentProfileDetails> {
+    // Nearly every call finds the profile: one plain read, not an upsert (which Prisma runs as a transaction of several round trips).
+    const existing = await this.prisma.studentProfile.findUnique({ where: { userId } });
+    if (existing) return existing as StudentProfileDetails;
     const profile = await this.prisma.studentProfile.upsert({
       where: { userId },
       create: {

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Query } from '@/components/query';
-import { Button, Card, Unavailable } from '@/components/ui';
+import { Button, Card, LoadingState, Unavailable } from '@/components/ui';
 import { ConfirmDialog, field, Labelled } from '@/components/tutor/course/shared';
 import { ExpertiseManager } from './expertise';
 import { Outcome, message } from '@/components/tutor/account/shared';
@@ -357,6 +357,10 @@ function ExperienceManager({ list }: { list: Experience[] }) {
 export function EditProfile() {
   const account = useOwnAccount();
   const profile = useTutorProfile();
+  // One placeholder for the whole page until both reads have answered. Cards that arrive one at a time push the
+  // ones below them (the photo and platform cards) down the screen; a single block that is replaced moves nothing.
+  const waiting = (q: { data?: unknown; isError: boolean }) => q.data === undefined && !q.isError;
+  if (waiting(account) || waiting(profile)) return <LoadingState label="Loading your profile" className="min-h-[70vh]" />;
   return (
     <div className="space-y-4">
       <Card title="Personal information"><Query query={account}>{(a) => <PersonalForm account={a} />}</Query></Card>

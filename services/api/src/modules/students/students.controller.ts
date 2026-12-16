@@ -55,7 +55,7 @@ export class StudentsController {
   @Get('dashboard')
   @ApiOperation({ summary: 'Get personalised student learning dashboard' })
   getDashboard(@CurrentUser() user: AuthenticatedUser) {
-    return this.studentsService.getDashboard(user.userId);
+    return this.studentsService.getDashboard(user.userId, user.roles);
   }
 
   @Get('academic-contexts')

@@ -1,0 +1,161 @@
+{
+ "note": "next start, production build, unauthenticated fetch, 20 samples after 1 warm-up. Local machine.",
+ "rows": [
+  {
+   "path": "/",
+   "status": 200,
+   "ttfbP50": 27,
+   "ttfbP95": 33,
+   "totalP50": 31,
+   "bytes": 116987,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/about",
+   "status": 200,
+   "ttfbP50": 27,
+   "ttfbP95": 44,
+   "totalP50": 32,
+   "bytes": 154631,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/contact",
+   "status": 200,
+   "ttfbP50": 28,
+   "ttfbP95": 43,
+   "totalP50": 33,
+   "bytes": 85518,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/courses",
+   "status": 200,
+   "ttfbP50": 16,
+   "ttfbP95": 32,
+   "totalP50": 20,
+   "bytes": 57505,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/tutors",
+   "status": 200,
+   "ttfbP50": 19,
+   "ttfbP95": 30,
+   "totalP50": 24,
+   "bytes": 52362,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/privacy",
+   "status": 200,
+   "ttfbP50": 16,
+   "ttfbP95": 23,
+   "totalP50": 19,
+   "bytes": 53443,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/terms",
+   "status": 200,
+   "ttfbP50": 13,
+   "ttfbP95": 25,
+   "totalP50": 16,
+   "bytes": 53447,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/login",
+   "status": 200,
+   "ttfbP50": 15,
+   "ttfbP95": 31,
+   "totalP50": 18,
+   "bytes": 55646,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/register",
+   "status": 200,
+   "ttfbP50": 15,
+   "ttfbP95": 28,
+   "totalP50": 18,
+   "bytes": 58504,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/student/dashboard",
+   "status": 200,
+   "ttfbP50": 14,
+   "ttfbP95": 23,
+   "totalP50": 16,
+   "bytes": 44348,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/tutor/dashboard",
+   "status": 200,
+   "ttfbP50": 15,
+   "ttfbP95": 25,
+   "totalP50": 17,
+   "bytes": 40262,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/admin/dashboard",
+   "status": 200,
+   "ttfbP50": 12,
+   "ttfbP95": 20,
+   "totalP50": 15,
+   "bytes": 40014,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  },
+  {
+   "path": "/parent/dashboard",
+   "status": 200,
+   "ttfbP50": 13,
+   "ttfbP95": 24,
+   "totalP50": 15,
+   "bytes": 40016,
+   "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "nextCache": null,
+   "location": null
+  }
+ ]
+}

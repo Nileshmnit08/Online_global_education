@@ -123,9 +123,9 @@ export class CalendarRepository implements ICalendarRepository {
         take: limit,
         orderBy: { startDatetime: 'asc' },
       }),
-      this.prisma.academicCalendarEvent.count({ where }),
+      filter.withoutTotal ? Promise.resolve(-1) : this.prisma.academicCalendarEvent.count({ where }),
     ]);
-    return { items: items as CalendarEventRecord[], total };
+    return { items: items as CalendarEventRecord[], total: filter.withoutTotal ? items.length : total };
   }
 
   async findEventById(id: string) {

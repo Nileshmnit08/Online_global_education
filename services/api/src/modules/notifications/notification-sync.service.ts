@@ -9,9 +9,10 @@ import { NotificationsService } from './notifications.service';
 const DAY = 86_400_000;
 const WINDOW_DAYS = 30;
 const DUE_SOON_MS = 2 * DAY;
-/** How old the last look may be before the unread badge looks again. The inbox itself always looks. */
+/** How old the last look may be before the unread badge looks again. */
 const BADGE_SYNC_MS = 60_000;
-
+/** The same for the inbox page, which is opened on purpose and so looks more often. */
+const INBOX_SYNC_MS = 15_000;
 export interface EventNotice {
   key: string;
   type: string;
@@ -37,18 +38,42 @@ export class NotificationSyncService {
   private readonly logger = new Logger(NotificationSyncService.name);
   /** When each person's records were last turned into notices, by this instance. */
   private readonly lastSync = new Map<string, number>();
+  /** A look already under way for a person, so two requests at once (badge and inbox) share it. `first` marks a person's first look here. */
+  private readonly running = new Map<string, { promise: Promise<void>; first: boolean }>();
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
   ) {}
 
-  /** For the badge, which every page asks for: syncing each time costs more than the count itself. */
-  async syncIfStale(user: AuthenticatedUser): Promise<void> {
-    if (Date.now() - (this.lastSync.get(user.userId) ?? 0) >= BADGE_SYNC_MS) await this.sync(user);
+  /**
+   * The first look by this instance is waited for, so what the person opens already includes everything due. Later
+   * looks that have gone stale run behind the response instead: about twenty reads must not delay every page, and what
+   * they find is there on the next request. A look that is only a refresh is never waited for.
+   */
+  async syncIfStale(user: AuthenticatedUser, maxAgeMs = BADGE_SYNC_MS): Promise<void> {
+    const last = this.lastSync.get(user.userId);
+    if (last === undefined) return this.sync(user);
+    if (Date.now() - last >= maxAgeMs) void this.sync(user);
+    const under = this.running.get(user.userId);
+    if (under?.first) await under.promise;
   }
 
-  async sync(user: AuthenticatedUser): Promise<void> {
+  /** For the inbox page: fresh enough to show what changed a moment ago, without repeating the whole look on every open. */
+  syncForInbox(user: AuthenticatedUser): Promise<void> {
+    return this.syncIfStale(user, INBOX_SYNC_MS);
+  }
+
+  /** Looks now and waits for it. */
+  sync(user: AuthenticatedUser): Promise<void> {
+    const current = this.running.get(user.userId);
+    if (current) return current.promise;
+    const first = !this.lastSync.has(user.userId);
+    const promise = this.look(user).finally(() => this.running.delete(user.userId));
+    this.running.set(user.userId, { promise, first });
+    return promise;
+  }
+  private async look(user: AuthenticatedUser): Promise<void> {
     // Bounded: forgetting only means one extra sync.
     if (this.lastSync.size > 5000) this.lastSync.clear();
     this.lastSync.set(user.userId, Date.now());
@@ -69,11 +94,15 @@ export class NotificationSyncService {
       const notices = settled.flatMap((s) => (s.status === 'fulfilled' ? s.value : []));
       for (const s of settled) if (s.status === 'rejected') this.logger.warn(`Notification source failed: ${String(s.reason).slice(0, 200)}`);
       if (!notices.length) return;
+      // Most looks find nothing new: one read of the keys already filed costs less than the write and the preferences read.
+      const known = new Set((await this.prisma.notification.findMany({ where: { idempotencyKey: { in: notices.map((n) => `${n.key}:${user.userId}`) } }, select: { idempotencyKey: true } })).map((r) => r.idempotencyKey));
+      const added = notices.filter((n) => !known.has(`${n.key}:${user.userId}`));
+      if (!added.length) return;
 
       const muted = await this.notifications.mutedCategories(user.userId);
       await this.prisma.notification.createMany({
         skipDuplicates: true,
-        data: notices.map((n) => ({
+        data: added.map((n) => ({
           recipientUserId: user.userId,
           idempotencyKey: `${n.key}:${user.userId}`,
           notificationType: n.type,

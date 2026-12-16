@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { ClassOverviewCard, ClassStatCards } from '@/components/classes/dashboard';
 import { Query, useApi } from '@/components/query';
 import { buttonClass, Card, CardLink, EmptyState, ErrorState, LoadingState, StatCard, Unavailable } from '@/components/ui';
+import { UNREAD_COUNT_PATH } from '@/hooks/account';
 import { useTutorCourses, useTutorLearners, useTutorProfile, useTutorStudentRecords, useTutorSubmissions } from '@/hooks/tutor';
 import {
   activityEvents, categoryName, isVerified, pendingRows, studentLabel, verificationLabel,
@@ -19,7 +20,7 @@ const num = (loading: boolean, failed: boolean, value: number) => (loading ? 'â€
 export function TutorWelcome() {
   const { name } = useSession();
   const profile = useTutorProfile();
-  const unread = useApi<{ unreadCount: number }>('/students/me/notifications');
+  const unread = useApi<{ unreadCount: number }>(UNREAD_COUNT_PATH);
   const p = profile.data?.profile;
   const category = (profile.data?.categories ?? []).map(categoryName).find(Boolean) ?? p?.headline ?? null;
   const count = unread.data?.unreadCount ?? 0;

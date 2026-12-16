@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import {
   AnnouncementRecord,
@@ -51,6 +52,16 @@ export class NotificationsRepository implements INotificationsRepository {
 
   async countNotifications(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<number> {
     return this.prisma.notification.count({ where: this.inbox(userId, filter) });
+  }
+
+  /** One scan of the person's inbox rows: the filtered total, and the unread count that no filter narrows. */
+  async inboxSummary(userId: string, filter?: { category?: NotificationCategory; unreadOnly?: boolean }): Promise<{ total: number; unreadCount: number }> {
+    const matches = Prisma.sql`true ${filter?.category ? Prisma.sql`and category = ${filter.category}` : Prisma.empty} ${filter?.unreadOnly ? Prisma.sql`and read_at is null` : Prisma.empty}`;
+    const [row] = await this.prisma.$queryRaw<{ total: number; unread: number }[]>(Prisma.sql`
+      select (count(*) filter (where ${matches}))::int as total, (count(*) filter (where read_at is null))::int as unread
+        from notifications
+       where recipient_user_id = ${userId}::uuid and archived_at is null and (expires_at is null or expires_at > now())`);
+    return { total: row?.total ?? 0, unreadCount: row?.unread ?? 0 };
   }
 
   async countUnread(userId: string): Promise<number> {

@@ -5,7 +5,7 @@
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../../../database/prisma.service';
 import { PrismaLearningContentRepository } from '../learning-content.repository';
-import { tutorCourseIds } from '../tutor-course-access';
+import { tutorCourseIds, tutorTeachingStats } from '../tutor-course-access';
 
 const url = process.env.TEST_DATABASE_URL;
 if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
@@ -135,6 +135,41 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     );
     expect((await tutorCourseIds(prisma, t.userId)).sort()).toEqual([courseA, courseB].sort());
     expect(await tutorCourseIds(prisma, (await tutor()).userId)).toEqual([]);
+  });
+
+  it('counts courses for many tutors in one query exactly as the per-tutor rule does', async () => {
+    const all = await tutor(); // expertise + group + group subject
+    await prisma.$executeRawUnsafe(
+      `insert into tutor_subject_expertise (tutor_id, education_pathway_id, subject_id, course_id) values ($1::uuid,$2::uuid,$3::uuid,$4::uuid)`,
+      all.profileId,
+      pathwayId,
+      subjectId,
+      courseA,
+    );
+    const g = await group(courseA);
+    await prisma.$executeRawUnsafe(
+      `insert into group_subjects (group_id, subject_id, course_id, instructor_id) values ($1::uuid,$2::uuid,$3::uuid,$4::uuid)`,
+      g,
+      subjectId,
+      courseB,
+      all.userId,
+    );
+    const ended = await tutor();
+    await instruct(ended.userId, await group(courseA), '2021-01-01');
+    const archived = await tutor();
+    await instruct(archived.userId, await group(courseA, 'ARCHIVED'));
+    const grouped = await tutor();
+    await instruct(grouped.userId, await group(courseB));
+    const nobody = randomUUID();
+
+    const ids = [all.userId, ended.userId, archived.userId, grouped.userId, nobody];
+    const stats = await tutorTeachingStats(prisma, ids, ['ACTIVE']);
+    for (const userId of ids) {
+      const expected = (await tutorCourseIds(prisma, userId)).length;
+      expect(stats.get(userId)?.courses ?? 0).toBe(expected);
+    }
+    expect(stats.get(all.userId)).toEqual({ courses: 2, students: 0 });
+    expect(await tutorTeachingStats(prisma, [], ['ACTIVE'])).toEqual(new Map());
   });
 
   it('gives no access to an unknown user', async () => {

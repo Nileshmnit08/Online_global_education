@@ -64,7 +64,19 @@ export interface AcademicContextItem {
 
 export const STUDENTS_REPOSITORY = Symbol('STUDENTS_REPOSITORY');
 
+/** What the dashboard needs from a person's account, common profile and student profile, read in one query. */
+export interface DashboardBasics {
+  email: string;
+  emailVerifiedAt: Date | null;
+  mobileVerifiedAt: Date | null;
+  common: { firstName: string; lastName: string | null; profilePhotoId: string | null; countryCode: string | null; city: string | null; preferredLanguage: string | null; timezone: string | null } | null;
+  /** Null when the person has no student profile yet (the caller then creates it). */
+  student: Pick<StudentProfileDetails, 'studentCode' | 'onboardingStatus' | 'preferredLanguage' | 'timezone' | 'activeEnrolmentId'> | null;
+}
+
 export interface IStudentsRepository {
+  /** Optional fast path: the dashboard falls back to the separate reads when a repository does not offer it. */
+  getDashboardBasics?(userId: string): Promise<DashboardBasics | null>;
   getOrCreateStudentProfile(userId: string): Promise<StudentProfileDetails>;
   updateStudentProfile(
     userId: string,

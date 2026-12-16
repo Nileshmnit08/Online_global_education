@@ -1,0 +1,34 @@
+{
+ "student /students/me/notifications": [
+  "0.023 ms  execute s167: SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\" FROM \"public\".\"assignment_submissions\" WHERE (\"public\".\"assignment_submissions\".\"student_id\" = $1 AND \"public\".\"assignment_submissions\".\"assignment_id\" IN ($2,$3,$4,$5,$6,$7,$8,$9",
+  "0.100 ms  execute s168: SELECT \"public\".\"assignments\".\"id\", \"public\".\"assignments\".\"course_id\", \"public\".\"assignments\".\"course_version_id\", \"public\".\"assignments\".\"module_id\", \"public\".\"assignments\".\"lesson_id\", \"public\".\"assignments\".\"title\", \"public\".\"assignments\".\"description\", \"public\".\"assignme",
+  "0.366 ms  execute s148: ",
+  "0.055 ms  execute s167: SELECT \"public\".\"assignment_submissions\".\"id\", \"public\".\"assignment_submissions\".\"assignment_id\" FROM \"public\".\"assignment_submissions\" WHERE (\"public\".\"assignment_submissions\".\"student_id\" = $1 AND \"public\".\"assignment_submissions\".\"assignment_id\" IN ($2,$3,$4,$5,$6,$7,$8,$9",
+  "0.616 ms  execute s150: SELECT \"public\".\"notifications\".\"id\", \"public\".\"notifications\".\"recipient_user_id\", \"public\".\"notifications\".\"idempotency_key\", \"public\".\"notifications\".\"notification_type\", \"public\".\"notifications\".\"category\", \"public\".\"notifications\".\"title\", \"public\".\"notifications\".\"messa",
+  "0.188 ms  execute s149: ",
+  "0.324 ms  execute s169: SELECT \"public\".\"notifications\".\"id\", \"public\".\"notifications\".\"idempotency_key\" FROM \"public\".\"notifications\" WHERE \"public\".\"notifications\".\"idempotency_key\" IN ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28) OFFSET $"
+ ],
+ "heavy /students/me/notifications": [
+  "1.431 ms  execute s148: ",
+  "4.279 ms  execute s149: ",
+  "0.213 ms  execute s150: SELECT \"public\".\"notifications\".\"id\", \"public\".\"notifications\".\"recipient_user_id\", \"public\".\"notifications\".\"idempotency_key\", \"public\".\"notifications\".\"notification_type\", \"public\".\"notifications\".\"category\", \"public\".\"notifications\".\"title\", \"public\".\"notifications\".\"messa"
+ ],
+ "student /students/me/dashboard": [
+  "0.267 ms  statement: SELECT 1",
+  "1.478 ms  execute s148: ",
+  "0.119 ms  execute s173: ",
+  "0.429 ms  execute s162: SELECT \"public\".\"student_course_enrolments\".\"id\", \"public\".\"student_course_enrolments\".\"student_id\", \"public\".\"student_course_enrolments\".\"student_enrolment_id\", \"public\".\"student_course_enrolments\".\"course_id\", \"public\".\"student_course_enrolments\".\"course_version_id\", \"publi",
+  "0.076 ms  execute s154: SELECT \"public\".\"student_enrolments\".\"id\", \"public\".\"student_enrolments\".\"student_id\", \"public\".\"student_enrolments\".\"institution_id\", \"public\".\"student_enrolments\".\"academic_year_id\", \"public\".\"student_enrolments\".\"curriculum_id\", \"public\".\"student_enrolments\".\"pathway_id\", ",
+  "0.087 ms  execute s174: SELECT \"public\".\"academic_calendar_events\".\"id\", \"public\".\"academic_calendar_events\".\"calendar_id\", \"public\".\"academic_calendar_events\".\"academic_year_id\", \"public\".\"academic_calendar_events\".\"term_id\", \"public\".\"academic_calendar_events\".\"event_name\", \"public\".\"academic_cale",
+  "0.053 ms  execute s166: SELECT \"public\".\"academic_group_memberships\".\"id\", \"public\".\"academic_group_memberships\".\"group_id\", \"public\".\"academic_group_memberships\".\"student_id\", \"public\".\"academic_group_memberships\".\"enrolment_id\", \"public\".\"academic_group_memberships\".\"membership_role\", \"public\".\"ac"
+ ],
+ "admin /admin/oversight/tutors": [
+  "0.277 ms  statement: SELECT 1",
+  "0.912 ms  execute s148: ",
+  "1.746 ms  execute s175: SELECT COUNT(*) FROM (SELECT \"public\".\"users\".\"id\" FROM \"public\".\"users\" WHERE (\"public\".\"users\".\"deleted_at\" IS NULL AND (\"public\".\"users\".\"id\") IN (SELECT \"t1\".\"user_id\" FROM \"public\".\"user_roles\" AS \"t1\" LEFT JOIN \"public\".\"roles\" AS \"j2\" ON (\"j2\".\"id\") = (\"t1\".\"role_id\") ",
+  "0.599 ms  execute s176: SELECT \"public\".\"users\".\"id\", \"public\".\"users\".\"email\", \"public\".\"users\".\"account_status\", \"public\".\"users\".\"created_at\" FROM \"public\".\"users\" WHERE (\"public\".\"users\".\"deleted_at\" IS NULL AND (\"public\".\"users\".\"id\") IN (SELECT \"t1\".\"user_id\" FROM \"public\".\"user_roles\" AS \"t1\"",
+  "0.017 ms  execute s177: SELECT \"public\".\"user_profiles\".\"id\", \"public\".\"user_profiles\".\"display_name\", \"public\".\"user_profiles\".\"first_name\", \"public\".\"user_profiles\".\"last_name\", \"public\".\"user_profiles\".\"user_id\" FROM \"public\".\"user_profiles\" WHERE \"public\".\"user_profiles\".\"user_id\" IN ($1,$2,$3) ",
+  "0.033 ms  execute s178: SELECT \"public\".\"tutor_profiles\".\"id\", \"public\".\"tutor_profiles\".\"professional_display_name\", \"public\".\"tutor_profiles\".\"verification_status\", \"public\".\"tutor_profiles\".\"user_id\" FROM \"public\".\"tutor_profiles\" WHERE \"public\".\"tutor_profiles\".\"user_id\" IN ($1,$2,$3) OFFSET $4",
+  "0.634 ms  execute s179: "
+ ]
+}

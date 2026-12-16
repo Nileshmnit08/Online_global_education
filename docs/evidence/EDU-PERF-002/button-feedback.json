@@ -1,0 +1,83 @@
+{
+ "note": "Real Edge, production build, local API/DB. click() then two animation frames; Event Timing entries > 16 ms also recorded. Save/delete/submit-type buttons skipped.",
+ "pages": [
+  {
+   "page": "/student/dashboard",
+   "buttonsMeasured": 1,
+   "maxMs": 15.1,
+   "rows": [
+    {
+     "button": "Continue",
+     "clickToSecondFrameMs": 15.1
+    }
+   ],
+   "slowInputEvents": 0,
+   "eventTimingMaxMs": null
+  },
+  {
+   "page": "/tutor/profile/edit",
+   "buttonsMeasured": 12,
+   "maxMs": 30.2,
+   "rows": [
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 10.5
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 21.8
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 11.6
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 12.5
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 15
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 9.4
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 25.2
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 14.8
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 30.2
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 19.8
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 12.6
+    },
+    {
+     "button": "Add a language",
+     "clickToSecondFrameMs": 13.5
+    }
+   ],
+   "slowInputEvents": 0,
+   "eventTimingMaxMs": null
+  },
+  {
+   "page": "/tutor/dashboard",
+   "buttonsMeasured": 0,
+   "maxMs": null,
+   "rows": [],
+   "slowInputEvents": 0,
+   "eventTimingMaxMs": null
+  }
+ ]
+}

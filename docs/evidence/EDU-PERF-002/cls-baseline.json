@@ -1,0 +1,142 @@
+{
+ "label": "baseline",
+ "base": "http://localhost:3001",
+ "note": "Real Edge browser, production build, local DB, fresh context per run, login then hard load. CLS excludes shifts within 500ms of input.",
+ "pages": [
+  {
+   "page": "/student/dashboard",
+   "viewport": "desktop",
+   "runs": [
+    0.0275,
+    0.0576,
+    0.0583,
+    0.1628,
+    0.1791
+   ],
+   "median": 0.0583,
+   "max": 0.1791,
+   "worstRunShifts": [
+    {
+     "v": 0.0416,
+     "t": 240,
+     "src": [
+      "SECTION.min-w-0.rounded-2xl.border h276->276 y353->369",
+      "DIV.grid.items-start.gap-4 h265->249 y635->651",
+      "DIV.grid.gap-3.sm:grid-cols-2 h186->186 y161->177",
+      "P.mt-1.flex.items-center h16->16 y133->149",
+      "A.inline-flex.min-h-11.items-center h44->44 y93->101"
+     ]
+    },
+    {
+     "v": 0.0032,
+     "t": 279,
+     "src": [
+      "DIV.grid.items-start.gap-4 h249->233 y651->667",
+      "NAV.mt-4.flex.flex-wrap h44->44 y574->590"
+     ]
+    },
+    {
+     "v": 0.1343,
+     "t": 342,
+     "src": [
+      "SECTION.min-w-0.rounded-2xl.border h292->292 y369->402",
+      "DIV.grid.items-start.gap-4 h233->200 y667->700",
+      "A.block.rounded-2xl.hover:shadow-md h92->109 y271->288",
+      "A.block.rounded-2xl.hover:shadow-md h92->109 y271->288",
+      "A.block.rounded-2xl.hover:shadow-md h92->109 y271->288"
+     ]
+    }
+   ]
+  },
+  {
+   "page": "/student/dashboard",
+   "viewport": "mobile",
+   "runs": [
+    0.0421,
+    0.0421,
+    0.0421,
+    0.0421,
+    0.0421
+   ],
+   "median": 0.0421,
+   "max": 0.0421,
+   "worstRunShifts": [
+    {
+     "v": 0.0384,
+     "t": 267,
+     "src": [
+      "DIV.grid.gap-3.sm:grid-cols-2 h551->535 y293->309",
+      "A.inline-flex.min-h-11.items-center h44->44 y181->197",
+      "A.inline-flex.min-h-11.items-center h44->44 y237->253",
+      "P.mt-1.flex.items-center h16->16 y153->169",
+      "SPAN.flex.size-14.shrink-0 h56->56 y93->101"
+     ]
+    },
+    {
+     "v": 0.0037,
+     "t": 359,
+     "src": [
+      "A.block.rounded-2xl.hover:shadow-md h92->92 y685->702",
+      "A.block.rounded-2xl.hover:shadow-md h65->49 y779->796",
+      "SPAN.rounded-xl.bg-(--accent-soft).p-3 h44->44 y614->622"
+     ]
+    }
+   ]
+  },
+  {
+   "page": "/tutor/profile/edit",
+   "viewport": "desktop",
+   "runs": [
+    0.2152,
+    0.2152,
+    0.2152,
+    0.2152,
+    0.2152
+   ],
+   "median": 0.2152,
+   "max": 0.2152,
+   "worstRunShifts": [
+    {
+     "v": 0.0539,
+     "t": 169,
+     "src": [
+      "SECTION.min-w-0.rounded-2xl.border h206->181 y547->719",
+      "DIV.min-h-32.space-y-2.py-2 h128->128 y407->579",
+      "SECTION.min-w-0.rounded-2xl.border h141->0 y759->0"
+     ]
+    },
+    {
+     "v": 0.1614,
+     "t": 216,
+     "src": [
+      "SECTION.min-w-0.rounded-2xl.border h181->0 y719->0"
+     ]
+    }
+   ]
+  },
+  {
+   "page": "/tutor/profile/edit",
+   "viewport": "mobile",
+   "runs": [
+    0.2297,
+    0.2297,
+    0.2297,
+    0.2297,
+    0.2297
+   ],
+   "median": 0.2297,
+   "max": 0.2297,
+   "worstRunShifts": [
+    {
+     "v": 0.2297,
+     "t": 194,
+     "src": [
+      "SECTION.min-w-0.rounded-2xl.border h250->0 y531->0",
+      "DIV.min-h-32.space-y-2.py-2 h128->65 y391->779",
+      "SECTION.min-w-0.rounded-2xl.border h57->0 y787->0"
+     ]
+    }
+   ]
+  }
+ ]
+}

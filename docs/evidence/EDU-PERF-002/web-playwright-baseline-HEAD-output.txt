@@ -1,0 +1,631 @@
+
+Running 19 tests using 2 workers
+
+(node:18388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   2 e2e\home.spec.ts:29:3 › homepage › has the agreed title and description, one H1 and every section (7.2s)
+(node:11692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 e2e\dashboard.spec.ts:138:1 › quick links lead to existing pages and figures refresh on return (30.2s)
+(node:23548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   4 e2e\tutor-account.spec.ts:451:3 › saving when something goes wrong › a lost connection keeps the input and says so (1.5s)
+(node:1804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   5 e2e\tutor-account.spec.ts:457:3 › saving when something goes wrong › an unavailable database is named, not reported as success (1.4s)
+(node:25908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   3 e2e\mocked.spec.ts:119:5 › role navigation › every student sidebar entry opens (30.2s)
+(node:9904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   6 e2e\tutor-account.spec.ts:463:3 › saving when something goes wrong › a server that never answers ends in a time-out message, not an endless spinner (16.8s)
+(node:16012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  8 e2e\tutor-account.spec.ts:473:3 › saving when something goes wrong › clicking again while saving sends nothing more (1.5s)
+  ok  9 e2e\tutor-account.spec.ts:487:3 › saving when something goes wrong › an expired session goes to sign-in (1.1s)
+  x  10 e2e\tutor-evaluation.spec.ts:562:3 › tutor evaluation: access and layout › the sidebar keeps Assignments highlighted on the review and history pages (5.6s)
+(node:11532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  11 e2e\tutor-reviews.spec.ts:288:3 › courses and trends › course performance lists only own courses; unavailable cells are dashes (6.1s)
+  x   7 e2e\mocked.spec.ts:119:5 › role navigation › every tutor sidebar entry opens (30.2s)
+(node:21588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  12 e2e\mocked.spec.ts:119:5 › role navigation › every parent sidebar entry opens (30.1s)
+(node:22580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  13 e2e\mocked.spec.ts:119:5 › role navigation › every admin sidebar entry opens (30.2s)
+(node:1656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  14 e2e\mocked.spec.ts:204:3 › loading, empty and error states › a session that expires while on the dashboard returns to login (30.1s)
+(node:15180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  15 e2e\mocked.spec.ts:1702:3 › tutor portal › a new tutor sees explained empty states, not zeros dressed as data (5.9s)
+(node:3228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  16 e2e\mocked.spec.ts:1718:3 › tutor portal › courses: search, subject, status and sort (30.1s)
+(node:11628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  17 e2e\mocked.spec.ts:1783:3 › tutor portal › profile shows real fields and offers no verification or role controls (5.9s)
+(node:11168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  18 e2e\mocked.spec.ts:1800:3 › tutor portal › sidebar: Earnings is disabled, notifications bell shows the unread count (6.0s)
+(node:25448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  19 e2e\mocked.spec.ts:1960:3 › tutor courses › curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off (6.4s)
+
+
+  1) e2e\dashboard.spec.ts:138:1 › quick links lead to existing pages and figures refresh on return 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Dashboard' })
+
+
+      146 |   const before = mock.calls.filter((c) => c === '/learning/courses').length;
+      147 |   mock.replies['/learning/courses'] = { data: [learning('c1', 'Mechanics', 4, '2026-12-12T10:00:00Z')] };
+    > 148 |   await page.getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Dashboard' }).click();
+          |                                                                                                               ^
+      149 |   await expect(stat(page, 'Completed Courses')).toContainText('1');
+      150 |   await expect(stat(page, 'Courses In Progress')).toContainText('0');
+      151 |   expect(mock.calls.filter((c) => c === '/learning/courses').length).toBeGreaterThan(before);
+        at D:\Online_Global_Tution\apps\web\e2e\dashboard.spec.ts:148:111
+
+    Error Context: test-results\dashboard-quick-links-lead-6e4aa-d-figures-refresh-on-return\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\dashboard-quick-links-lead-6e4aa-d-figures-refresh-on-return\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\dashboard-quick-links-lead-6e4aa-d-figures-refresh-on-return\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\home.spec.ts:29:3 › homepage › has the agreed title and description, one H1 and every section 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  locator('html')
+    Expected: "en"
+    Received: "en-US"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" locator('html') with timeout 5000ms
+      - waiting for locator('html')
+        13 × locator resolved to <html dir="ltr" lang="en-US">…</html>
+           - unexpected value "en-US"
+
+
+      34 |       'Discover Global Online Education, an international learning platform connecting students, tutors, parents and institutions through modern online education.');
+      35 |     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Global Online Education | Learn, Teach and Grow Without Borders');
+    > 36 |     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+         |                                        ^
+      37 |     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      38 |     await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Global Online Education Platform');
+      39 |     for (const name of ['Learning for Everyone', 'Featured courses', 'Why Global Online Education', 'Need Help? Talk to Our Team', 'Your Learning Journey Starts Here.']) {
+        at D:\Online_Global_Tution\apps\web\e2e\home.spec.ts:36:40
+
+    Error Context: test-results\home-homepage-has-the-agre-6be69-on-one-H1-and-every-section\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\home-homepage-has-the-agre-6be69-on-one-H1-and-every-section\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\home-homepage-has-the-agre-6be69-on-one-H1-and-every-section\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\mocked.spec.ts:119:5 › role navigation › every student sidebar entry opens ────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-student-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-role-navigation-every-student-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-student-sidebar-entry-opens\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) e2e\mocked.spec.ts:119:5 › role navigation › every tutor sidebar entry opens ──────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-tutor-sidebar-entry-opens\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) e2e\mocked.spec.ts:119:5 › role navigation › every parent sidebar entry opens ─────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Parent navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-parent-sidebar-entry-opens\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) e2e\mocked.spec.ts:119:5 › role navigation › every admin sidebar entry opens ──────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Admin navigation' }).getByRole('link', { name: 'Dashboard', exact: true })
+
+
+      122 |       const nav = page.getByRole('navigation', { name: `${PORTAL_LABEL[portal]} navigation` });
+      123 |       for (const entry of NAV[portal].filter((e) => !e.soon)) {
+    > 124 |         await nav.getByRole('link', { name: entry.preview ? `${entry.label} Coming soon` : entry.label, exact: true }).click();
+          |                                                                                                                        ^
+      125 |         await expect(page).toHaveURL(`/${portal}/${entry.slug}`);
+      126 |         await expect(page.getByRole('banner').getByRole('heading', { level: 1 })).toHaveText(entry.slug === 'dashboard' ? `${PORTAL_LABEL[portal]} Dashboard` : entry.label);
+      127 |         await expect(page.getByText(/This page couldn.t load|Application error/)).toHaveCount(0);
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:124:120
+
+    Error Context: test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-role-navigation-every-admin-sidebar-entry-opens\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) e2e\mocked.spec.ts:204:3 › loading, empty and error states › a session that expires while on the dashboard returns to login 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Examinations' })
+
+
+      208 |     await page.unroute('**/api/v1/**');
+      209 |     await mockApi(page, null, { '/students/me/examinations': { status: 401 } });
+    > 210 |     await page.getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Examinations' }).click();
+          |                                                                                                                    ^
+      211 |     await expect(page).toHaveURL(/\/login\?next=/);
+      212 |   });
+      213 | });
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:210:116
+
+    Error Context: test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-loading-empty-and-e-3147a--dashboard-returns-to-login\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) e2e\mocked.spec.ts:1702:3 › tutor portal › a new tutor sees explained empty states, not zeros dressed as data 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main')
+    Expected substring: "No courses are linked to you yet"
+    Received string:    "MNWelcome, Meera Nair!School tutorVerifiedCreate New Course2 unread0Assigned CoursesCourses you are assigned to teach0Published Courses0Draft Courses0Total StudentsIncludes students who finished a course0Pending Evaluations0Today’s Classes3Upcoming Classes4Completed Classes1Cancelled ClassesManage my coursesReview assignmentsView studentsSet availabilityMy profileMy classesAll classes →TodayNo classes todayNothing is scheduled.Pending evaluationsView all →No submissions are waiting for evaluationMy coursesView all →Start sharing your expertise with students.Create your first course, organize your curriculum and submit it for approval.Create Your First CourseStudentsView all →No students are enrolled in your courses yetRecent student enrolmentsView all →No enrolments on your courses yetRecent teaching activityNo teaching activity yetTaken from submissions and evaluations on your assignments. Classes are listed under Class Schedule."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('main') with timeout 5000ms
+      - waiting for getByRole('main')
+        13 × locator resolved to <main class="min-w-0 flex-1 space-y-4 p-3 sm:p-5">…</main>
+           - unexpected value "MNWelcome, Meera Nair!School tutorVerifiedCreate New Course2 unread0Assigned CoursesCourses you are assigned to teach0Published Courses0Draft Courses0Total StudentsIncludes students who finished a course0Pending Evaluations0Today’s Classes3Upcoming Classes4Completed Classes1Cancelled ClassesManage my coursesReview assignmentsView studentsSet availabilityMy profileMy classesAll classes →TodayNo classes todayNothing is scheduled.Pending evaluationsView all →No submissions are waiting for evaluationMy coursesView all →Start sharing your expertise with students.Create your first course, organize your curriculum and submit it for approval.Create Your First CourseStudentsView all →No students are enrolled in your courses yetRecent student enrolmentsView all →No enrolments on your courses yetRecent teaching activityNo teaching activity yetTaken from submissions and evaluations on your assignments. Classes are listed under Class Schedule."
+
+
+      1702 |   test('a new tutor sees explained empty states, not zeros dressed as data', async ({ page }) => {
+      1703 |     await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/students': { data: [] }, '/analytics/tutors/me/students': { data: [] }, '/assignments': { data: [] } });
+    > 1704 |     await expect(main(page)).toContainText('No courses are linked to you yet');
+           |                              ^
+      1705 |     await expect(main(page)).toContainText('No students are enrolled in your courses yet');
+      1706 |     await expect(main(page)).toContainText('No submissions are waiting for evaluation');
+      1707 |     await expect(main(page)).toContainText('No teaching activity yet');
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1704:30
+
+    Error Context: test-results\mocked-tutor-portal-a-new--a4cd6-s-not-zeros-dressed-as-data\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-portal-a-new--a4cd6-s-not-zeros-dressed-as-data\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-a-new--a4cd6-s-not-zeros-dressed-as-data\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) e2e\mocked.spec.ts:1718:3 › tutor portal › courses: search, subject, status and sort ──────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('main').getByLabel('Subject')
+        - locator resolved to <select id="course-subject" class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm">…</select>
+      - attempting select option action
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+        - waiting 20ms
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+          - waiting 100ms
+        56 × waiting for element to be visible and enabled
+           - did not find some options
+         - retrying select option action
+           - waiting 500ms
+        - waiting for element to be visible and enabled
+
+
+      1722 |     await main(page).getByLabel('Sort by').selectOption('students');
+      1723 |     await expect(items.first()).toContainText('Cell Biology'); // 5 students > 2
+    > 1724 |     await main(page).getByLabel('Subject').selectOption('Mathematics');
+           |                                            ^
+      1725 |     await expect(items).toHaveCount(1);
+      1726 |     await main(page).getByLabel('Subject').selectOption('');
+      1727 |     await main(page).getByLabel('Status').selectOption('DRAFT');
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1724:44
+
+    Error Context: test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-courses-search-subject-status-and-sort\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) e2e\mocked.spec.ts:1783:3 › tutor portal › profile shows real fields and offers no verification or role controls 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main')
+    Expected substring: "Mathematics, Biology"
+    Received string:    "Tutor profileProfileEdit profileAccount settingsSecurityNotificationsNotification preferencesMNDr Meera NairMaths tutorVerified80%Edit profileMy coursesProfile status80%Every item the platform checks is filled in.Verification statusVerifiedProfile last updatedNot providedThe percentage is worked out by the platform from the profile items it checks; it is not a fixed figure.Personal and contactEmailmeera@example.test VerifiedMobile number+910000000001NameMeera NairPreferred languageNot providedLocationPune · Asia/KolkataVerificationVerifiedTeaching profileTutor categorySchool tutorCurrent roleNot providedTeaching experience10 yearsLanguagesEN (primary)Teaching subjectsNot providedBiographyTen years teaching.QualificationsNo qualifications added yet.Verification status, roles and permissions are set by the platform and cannot be changed here. Update your details under Edit profile."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('main') with timeout 5000ms
+      - waiting for getByRole('main')
+        13 × locator resolved to <main class="min-w-0 flex-1 space-y-4 p-3 sm:p-5">…</main>
+           - unexpected value "Tutor profileProfileEdit profileAccount settingsSecurityNotificationsNotification preferencesMNDr Meera NairMaths tutorVerified80%Edit profileMy coursesProfile status80%Every item the platform checks is filled in.Verification statusVerifiedProfile last updatedNot providedThe percentage is worked out by the platform from the profile items it checks; it is not a fixed figure.Personal and contactEmailmeera@example.test VerifiedMobile number+910000000001NameMeera NairPreferred languageNot providedLocationPune · Asia/KolkataVerificationVerifiedTeaching profileTutor categorySchool tutorCurrent roleNot providedTeaching experience10 yearsLanguagesEN (primary)Teaching subjectsNot providedBiographyTen years teaching.QualificationsNo qualifications added yet.Verification status, roles and permissions are set by the platform and cannot be changed here. Update your details under Edit profile."
+
+
+      1787 |     await expect(main(page)).toContainText('10 years');
+      1788 |     await expect(main(page)).toContainText('Ten years teaching.');
+    > 1789 |     await expect(main(page)).toContainText('Mathematics, Biology');
+           |                              ^
+      1790 |     await expect(main(page).getByRole('textbox')).toHaveCount(0);
+      1791 |     await expect(main(page).getByRole('combobox')).toHaveCount(0);
+      1792 |   });
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1789:30
+
+    Error Context: test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-profil-46c9e-rification-or-role-controls\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) e2e\mocked.spec.ts:1800:3 › tutor portal › sidebar: Earnings is disabled, notifications bell shows the unread count 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]')
+    Expected substring: "Earnings"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]') with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Tutor navigation' }).locator('[aria-disabled="true"]')
+
+
+      1802 |     const nav = page.getByRole('navigation', { name: 'Tutor navigation' });
+      1803 |     await expect(nav.getByRole('link', { name: /Earnings/ })).toHaveCount(0);
+    > 1804 |     await expect(nav.locator('[aria-disabled="true"]')).toContainText('Earnings');
+           |                                                         ^
+      1805 |     await expect(page.getByRole('link', { name: 'Notifications, 2 unread' })).toHaveAttribute('href', '/tutor/notifications');
+      1806 |   });
+      1807 |
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1804:57
+
+    Error Context: test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-portal-sideba-36503-bell-shows-the-unread-count\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) e2e\mocked.spec.ts:1960:3 › tutor courses › curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off 
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator: getByRole('main').getByRole('button', { name: /Lesson order for Variables/ })
+    Expected: disabled
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeDisabled" getByRole('main').getByRole('button', { name: /Lesson order for Variables/ }) with timeout 5000ms
+      - waiting for getByRole('main').getByRole('button', { name: /Lesson order for Variables/ })
+
+
+      1970 |     expect(hits.find((h) => h.path === '/modules/m2/reorder')!.body).toEqual({ sequenceNumber: 1 });
+      1971 |     await expect(main(page).getByRole('button', { name: 'Move module Algebra up' })).toBeDisabled(); // first item
+    > 1972 |     await expect(main(page).getByRole('button', { name: /Lesson order for Variables/ })).toBeDisabled();
+           |                                                                                          ^
+      1973 |   });
+      1974 |
+      1975 |   test('curriculum: deleting asks first; cancel sends nothing; a refused delete is reported and the item stays', async ({ page }) => {
+        at D:\Online_Global_Tution\apps\web\e2e\mocked.spec.ts:1972:90
+
+    Error Context: test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\mocked-tutor-courses-curri-6912f-ition-lesson-reorder-is-off\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) e2e\tutor-account.spec.ts:451:3 › saving when something goes wrong › a lost connection keeps the input and says so 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "Cannot reach the server"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">Cannot reach the server. Check your connection.</p> aka getByText('Cannot reach the server.')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">…</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('main').getByRole('alert')
+
+
+      443 |   }
+      444 |   const stillThere = async (page: Page, message: string) => {
+    > 445 |     await expect(main(page).getByRole('alert')).toContainText(message);
+          |                                                 ^
+      446 |     await expect(main(page).getByLabel(HEADLINE)).toHaveValue('Kept after a failure');
+      447 |     await expect(main(page)).not.toContainText('was saved');
+      448 |     await expect(save(page)).toBeEnabled();
+        at stillThere (D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:445:49)
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:454:11
+
+    Error Context: test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--4101a-keeps-the-input-and-says-so\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) e2e\tutor-account.spec.ts:457:3 › saving when something goes wrong › an unavailable database is named, not reported as success 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "database is temporarily unavailable"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">Our database is temporarily unavailable. Please t…</p> aka getByText('Our database is temporarily')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">…</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('main').getByRole('alert')
+
+
+      443 |   }
+      444 |   const stillThere = async (page: Page, message: string) => {
+    > 445 |     await expect(main(page).getByRole('alert')).toContainText(message);
+          |                                                 ^
+      446 |     await expect(main(page).getByLabel(HEADLINE)).toHaveValue('Kept after a failure');
+      447 |     await expect(main(page)).not.toContainText('was saved');
+      448 |     await expect(save(page)).toBeEnabled();
+        at stillThere (D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:445:49)
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:460:11
+
+    Error Context: test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--84aa4-med-not-reported-as-success\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  15) e2e\tutor-account.spec.ts:463:3 › saving when something goes wrong › a server that never answers ends in a time-out message, not an endless spinner 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('main').getByRole('alert')
+    Expected substring: "took too long"
+    Error: strict mode violation: getByRole('main').getByRole('alert') resolved to 2 elements:
+        1) <p role="alert" class="text-sm font-semibold text-red-700">The server took too long to respond.</p> aka getByText('The server took too long to')
+        2) <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">…</div> aka getByText('Could not load thisNot')
+
+    Call log:
+      - Expect "toContainText" getByRole('main').getByRole('alert') with timeout 25000ms
+      - waiting for getByRole('main').getByRole('alert')
+        33 × locator resolved to <div role="alert" class="flex flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-6 text-center border-red-200 bg-red-50">…</div>
+           - unexpected value "Could not load thisNot mockedTry again"
+
+
+      466 |     await edit(page, () => { sent++; });
+      467 |     await save(page).click();
+    > 468 |     await expect(main(page).getByRole('alert')).toContainText('took too long', { timeout: 25_000 });
+          |                                                 ^
+      469 |     await stillThere(page, 'took too long');
+      470 |     expect(sent).toBe(1); // never sent again on its own
+      471 |   });
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-account.spec.ts:468:49
+
+    Error Context: test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-account-saving-when--43045-sage-not-an-endless-spinner\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16) e2e\tutor-evaluation.spec.ts:562:3 › tutor evaluation: access and layout › the sidebar keeps Assignments highlighted on the review and history pages 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: /Assignments/ })
+    Expected: "page"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: /Assignments/ }) with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: /Assignments/ })
+
+
+      564 |     for (const path of ['/tutor/submissions/p1?assignmentId=a1', '/tutor/evaluations']) {
+      565 |       await settle(page, path);
+    > 566 |       await expect(page.getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name: /Assignments/ })).toHaveAttribute('aria-current', 'page');
+          |                                                                                                                           ^
+      567 |     }
+      568 |   });
+      569 |
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-evaluation.spec.ts:566:123
+
+    Error Context: test-results\tutor-evaluation-tutor-eva-f5c66-he-review-and-history-pages\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-evaluation-tutor-eva-f5c66-he-review-and-history-pages\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-evaluation-tutor-eva-f5c66-he-review-and-history-pages\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17) e2e\tutor-reviews.spec.ts:288:3 › courses and trends › course performance lists only own courses; unavailable cells are dashes 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('main').getByRole('row').filter({ has: getByRole('cell') }).filter({ hasText: 'Algebra Basics' }).getByRole('cell').nth(1)
+    Expected: "3"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('main').getByRole('row').filter({ has: getByRole('cell') }).filter({ hasText: 'Algebra Basics' }).getByRole('cell').nth(1) with timeout 5000ms
+      - waiting for getByRole('main').getByRole('row').filter({ has: getByRole('cell') }).filter({ hasText: 'Algebra Basics' }).getByRole('cell').nth(1)
+
+
+      293 |     const algebra = rows.filter({ hasText: 'Algebra Basics' });
+      294 |     const cells = algebra.getByRole('cell');
+    > 295 |     await expect(cells.nth(1)).toHaveText('3'); // students
+          |                                ^
+      296 |     await expect(cells.nth(2)).toHaveText('—'); // rating: reviews are not linked to courses
+      297 |     await expect(cells.nth(4)).toHaveText('—'); // classes
+      298 |     await expect(cells.nth(6)).toHaveText('1'); // assignments
+        at D:\Online_Global_Tution\apps\web\e2e\tutor-reviews.spec.ts:295:32
+
+    Error Context: test-results\tutor-reviews-courses-and--1e4f9-navailable-cells-are-dashes\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\tutor-reviews-courses-and--1e4f9-navailable-cells-are-dashes\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\tutor-reviews-courses-and--1e4f9-navailable-cells-are-dashes\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17 failed
+    e2e\dashboard.spec.ts:138:1 › quick links lead to existing pages and figures refresh on return ─
+    e2e\home.spec.ts:29:3 › homepage › has the agreed title and description, one H1 and every section 
+    e2e\mocked.spec.ts:119:5 › role navigation › every student sidebar entry opens ─────────────────
+    e2e\mocked.spec.ts:119:5 › role navigation › every tutor sidebar entry opens ───────────────────
+    e2e\mocked.spec.ts:119:5 › role navigation › every parent sidebar entry opens ──────────────────
+    e2e\mocked.spec.ts:119:5 › role navigation › every admin sidebar entry opens ───────────────────
+    e2e\mocked.spec.ts:204:3 › loading, empty and error states › a session that expires while on the dashboard returns to login 
+    e2e\mocked.spec.ts:1702:3 › tutor portal › a new tutor sees explained empty states, not zeros dressed as data 
+    e2e\mocked.spec.ts:1718:3 › tutor portal › courses: search, subject, status and sort ───────────
+    e2e\mocked.spec.ts:1783:3 › tutor portal › profile shows real fields and offers no verification or role controls 
+    e2e\mocked.spec.ts:1800:3 › tutor portal › sidebar: Earnings is disabled, notifications bell shows the unread count 
+    e2e\mocked.spec.ts:1960:3 › tutor courses › curriculum: edit sends only the changed fields; move sends a position; lesson reorder is off 
+    e2e\tutor-account.spec.ts:451:3 › saving when something goes wrong › a lost connection keeps the input and says so 
+    e2e\tutor-account.spec.ts:457:3 › saving when something goes wrong › an unavailable database is named, not reported as success 
+    e2e\tutor-account.spec.ts:463:3 › saving when something goes wrong › a server that never answers ends in a time-out message, not an endless spinner 
+    e2e\tutor-evaluation.spec.ts:562:3 › tutor evaluation: access and layout › the sidebar keeps Assignments highlighted on the review and history pages 
+    e2e\tutor-reviews.spec.ts:288:3 › courses and trends › course performance lists only own courses; unavailable cells are dashes 
+  2 passed (3.8m)
