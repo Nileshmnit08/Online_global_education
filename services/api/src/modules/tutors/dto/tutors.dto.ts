@@ -249,9 +249,26 @@ export class CreateTutorExpertiseDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   expertiseDescription?: string;
 
   @ApiPropertyOptional({ default: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(80)
+  experienceYears?: number;
+}
+
+/** What a tutor may change on an existing expertise entry. The subject, pathway, level and course cannot be changed. */
+export class UpdateTutorExpertiseDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  expertiseDescription?: string;
+
+  @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
   @Min(0)

@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Put,
   Query,
@@ -20,6 +21,7 @@ import {
   CreateTutorQualificationDto,
   InitTutorOnboardingDto,
   SubmitTutorApplicationDto,
+  UpdateTutorExpertiseDto,
   UpdateTutorExperienceDto,
   UpdateTutorLanguagesDto,
   UpdateTutorProfileDto,
@@ -131,6 +133,22 @@ export class TutorsController {
     @Body() dto: CreateTutorExpertiseDto,
   ) {
     return this.tutorsService.addExpertise(user.userId, dto);
+  }
+
+  @Get('expertise/options')
+  @ApiOperation({ summary: 'Pathways and specialisations (education levels) the catalogue offers for a subject' })
+  expertiseOptions(@Query('subjectId', ParseUUIDPipe) subjectId: string) {
+    return this.tutorsService.expertiseOptions(subjectId);
+  }
+
+  @Patch('expertise/:id')
+  @ApiOperation({ summary: 'Change the description or years of experience of an expertise entry' })
+  updateExpertise(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateTutorExpertiseDto,
+  ) {
+    return this.tutorsService.updateExpertise(user.userId, id, dto);
   }
 
   @Delete('expertise/:id')

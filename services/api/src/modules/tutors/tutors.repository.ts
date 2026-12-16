@@ -186,6 +186,13 @@ export class TutorsRepository implements ITutorsRepository {
     return this.prisma.tutorSubjectExpertise.create({ data });
   }
 
+  async updateExpertise(
+    id: string,
+    data: { expertiseDescription?: string | null; experienceYears?: number },
+  ): Promise<TutorSubjectExpertiseRecord> {
+    return this.prisma.tutorSubjectExpertise.update({ where: { id }, data });
+  }
+
   async deleteExpertise(id: string): Promise<void> {
     await this.prisma.tutorSubjectExpertise.delete({ where: { id } });
   }

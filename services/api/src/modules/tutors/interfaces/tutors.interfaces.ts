@@ -180,6 +180,10 @@ export interface ITutorsRepository {
   createExpertise(
     data: Omit<TutorSubjectExpertiseRecord, 'id' | 'createdAt' | 'updatedAt'>,
   ): Promise<TutorSubjectExpertiseRecord>;
+  updateExpertise(
+    id: string,
+    data: { expertiseDescription?: string | null; experienceYears?: number },
+  ): Promise<TutorSubjectExpertiseRecord>;
   deleteExpertise(id: string): Promise<void>;
 
   listLanguages(tutorId: string): Promise<TutorLanguageRecord[]>;

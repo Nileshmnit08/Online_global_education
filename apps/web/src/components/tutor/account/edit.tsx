@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Query } from '@/components/query';
 import { Button, Card, Unavailable } from '@/components/ui';
 import { ConfirmDialog, field, Labelled } from '@/components/tutor/course/shared';
+import { ExpertiseManager } from './expertise';
 import { Outcome, message } from '@/components/tutor/account/shared';
 import { useCountries } from '@/hooks/account';
 import { useTutorProfile } from '@/hooks/tutor';
@@ -367,8 +368,7 @@ export function EditProfile() {
             <Card title="Qualifications and certifications"><QualificationsManager list={p.qualifications ?? []} /></Card>
             <Card title="Teaching experience"><ExperienceManager list={p.experiences ?? []} /></Card>
             <Card title="Subjects and specialisations">
-              <p className="text-sm">{p.expertise?.length ? `${p.expertise.length} subject or course ${p.expertise.length === 1 ? 'entry is' : 'entries are'} on your profile.` : 'No subjects are on your profile yet.'}</p>
-              <p className="mt-2 text-xs text-slate-500">Subjects come from the platform’s academic catalogue and are linked to your courses. Adding or removing them is not offered on this page yet.</p>
+              <ExpertiseManager verificationStatus={p.profile.verificationStatus} />
             </Card>
           </>
         )}

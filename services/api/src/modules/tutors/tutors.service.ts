@@ -16,6 +16,7 @@ import {
   CreateTutorQualificationDto,
   InitTutorOnboardingDto,
   SubmitTutorApplicationDto,
+  UpdateTutorExpertiseDto,
   UpdateTutorExperienceDto,
   UpdateTutorLanguagesDto,
   UpdateTutorProfileDto,
@@ -242,9 +243,17 @@ export class TutorsService {
     if (dto.courseId) {
       throw new ForbiddenException('Only an administrator can assign you to a course.');
     }
+    if (!subject.isActive) throw new BadRequestException('This subject is not currently offered.');
+    // The pathway and level must be ones the catalogue offers for this subject (the same rule the options list applies).
+    const options = await this.expertiseOptions(dto.subjectId);
+    const offered = options.pathways.find((p) => p.id === dto.educationPathwayId);
+    if (!offered) throw new BadRequestException('This subject is not offered in the selected pathway.');
     if (dto.educationLevelId) {
       const level = await this.academicRepo.findLevelById(dto.educationLevelId);
       if (!level) throw new BadRequestException('Invalid educationLevelId');
+      if (!offered.levels.some((l) => l.id === dto.educationLevelId)) {
+        throw new BadRequestException('This specialisation (education level) does not belong to the selected subject and pathway.');
+      }
     }
 
     const existingList = await this.repo.listExpertise(profile.id);
@@ -277,8 +286,51 @@ export class TutorsService {
     if (existing.tutorId !== profile.id) {
       throw new ForbiddenException('Cannot remove another tutor’s expertise');
     }
+    // An entry tied to a course is what lets the tutor teach that course, so it is not removed from here.
+    if (existing.courseId) {
+      throw new ConflictException('This subject is linked to a course. Ask an administrator to change it.');
+    }
     await this.repo.deleteExpertise(id);
     return { deleted: true };
+  }
+
+  /** Only the description and years of experience may change; the catalogue-backed fields never do. */
+  async updateExpertise(userId: string, id: string, dto: UpdateTutorExpertiseDto) {
+    const profile = await this.ensureTutorProfile(userId);
+    this.assertNotSuspended(profile);
+    const existing = await this.repo.findExpertiseById(id);
+    if (!existing) throw new NotFoundException('Expertise record not found');
+    if (existing.tutorId !== profile.id) {
+      throw new ForbiddenException('Cannot change another tutor’s expertise');
+    }
+    return this.repo.updateExpertise(id, {
+      ...(dto.expertiseDescription !== undefined ? { expertiseDescription: dto.expertiseDescription.trim() || null } : {}),
+      ...(dto.experienceYears !== undefined ? { experienceYears: dto.experienceYears } : {}),
+    });
+  }
+
+  /**
+   * The pathways, and the levels within each, a tutor may pick for a subject. A subject the catalogue maps to particular
+   * levels is limited to those; a subject with no mapping can be taught at any published level of any active pathway.
+   */
+  async expertiseOptions(subjectId: string) {
+    const subject = await this.academicRepo.findSubjectById(subjectId);
+    if (!subject) throw new BadRequestException('Invalid subjectId');
+    const [pathways, levels, mappings] = await Promise.all([
+      this.academicRepo.listPathways({ limit: 100, page: 1 }),
+      this.academicRepo.listLevels({ limit: 100, page: 1 }),
+      this.academicRepo.listSubjectMappings({ subjectId }),
+    ]);
+    const mapped = new Set(mappings.filter((m) => m.status === 'ACTIVE').map((m) => m.educationLevelId));
+    const published = levels.items.filter((l) => l.status === 'PUBLISHED' && (mapped.size === 0 || mapped.has(l.id)));
+    return {
+      subject: { id: subject.id, name: subject.name, category: subject.subjectCategory },
+      pathways: pathways.items
+        .filter((p) => p.isActive)
+        .map((p) => ({ id: p.id, name: p.pathwayName, levels: published.filter((l) => l.pathwayId === p.id).map((l) => ({ id: l.id, name: l.name })) }))
+        // A mapped subject is offered only in the pathways that hold one of its levels.
+        .filter((p) => mapped.size === 0 || p.levels.length > 0),
+    };
   }
 
   // --- Teaching Languages ---

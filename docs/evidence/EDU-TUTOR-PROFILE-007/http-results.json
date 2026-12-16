@@ -1,0 +1,629 @@
+{
+  "run": "temxorn7xp",
+  "rows": [
+    {
+      "kind": "check",
+      "name": "catalogue subjects",
+      "method": "GET",
+      "path": "/academic/subjects?limit=100",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "catalogue has the new subject with its category",
+      "method": "DB",
+      "path": "-",
+      "expected": "math with Sciences",
+      "actual": 0,
+      "result": "PASS",
+      "note": "items=6"
+    },
+    {
+      "kind": "check",
+      "name": "options for an unmapped subject",
+      "method": "GET",
+      "path": "/tutors/me/expertise/options?subjectId=:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "unmapped subject: all levels offered",
+      "method": "DB",
+      "path": "-",
+      "expected": "lvlA, lvlB, lvlOther",
+      "actual": 0,
+      "result": "PASS",
+      "note": "6"
+    },
+    {
+      "kind": "check",
+      "name": "options for a mapped subject",
+      "method": "GET",
+      "path": "/tutors/me/expertise/options?subjectId=:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "mapped subject: only the mapped level",
+      "method": "DB",
+      "path": "-",
+      "expected": "only lvlB",
+      "actual": 0,
+      "result": "PASS",
+      "note": "[1]"
+    },
+    {
+      "kind": "check",
+      "name": "options without subjectId",
+      "method": "GET",
+      "path": "/tutors/me/expertise/options",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "The value passed as UUID is not a string"
+    },
+    {
+      "kind": "check",
+      "name": "options with free text",
+      "method": "GET",
+      "path": "/tutors/me/expertise/options?subjectId=Algebra",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed (uuid is expected)"
+    },
+    {
+      "kind": "check",
+      "name": "options for an unknown subject",
+      "method": "GET",
+      "path": "/tutors/me/expertise/options?subjectId=:id",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Invalid subjectId"
+    },
+    {
+      "kind": "check",
+      "name": "list before adding",
+      "method": "GET",
+      "path": "/tutors/me/expertise",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "add a subject",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "row stored against the authenticated tutor",
+      "method": "DB",
+      "path": "-",
+      "expected": "1 row, description kept",
+      "actual": 0,
+      "result": "PASS",
+      "note": "rows=1"
+    },
+    {
+      "kind": "check",
+      "name": "list after adding",
+      "method": "GET",
+      "path": "/tutors/me/expertise",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "add subject with a level",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "add a second subject at its mapped level",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "duplicate without level",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Duplicate subject expertise assignment"
+    },
+    {
+      "kind": "check",
+      "name": "duplicate with level",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "Duplicate subject expertise assignment"
+    },
+    {
+      "kind": "check",
+      "name": "free-text subject",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "unknown subject id",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Invalid subjectId"
+    },
+    {
+      "kind": "check",
+      "name": "unknown pathway",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Invalid educationPathwayId"
+    },
+    {
+      "kind": "check",
+      "name": "retired subject",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "This subject is not currently offered."
+    },
+    {
+      "kind": "check",
+      "name": "level of another pathway",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "This specialisation (education level) does not belong to the selected subject and pathway."
+    },
+    {
+      "kind": "check",
+      "name": "level not mapped to the subject",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "This specialisation (education level) does not belong to the selected subject and pathway."
+    },
+    {
+      "kind": "check",
+      "name": "unknown level",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Invalid educationLevelId"
+    },
+    {
+      "kind": "check",
+      "name": "years out of range",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "description too long",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "update own entry",
+      "method": "PATCH",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "cannot change the subject",
+      "method": "PATCH",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "cannot change the course",
+      "method": "PATCH",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous lists",
+      "method": "GET",
+      "path": "/tutors/me/expertise",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous adds",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous options",
+      "method": "GET",
+      "path": "/tutors/me/expertise/options?subjectId=:id",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous updates",
+      "method": "PATCH",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "anonymous removes",
+      "method": "DELETE",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "401",
+      "actual": 401,
+      "result": "PASS",
+      "note": "Unauthorized"
+    },
+    {
+      "kind": "check",
+      "name": "student lists",
+      "method": "GET",
+      "path": "/tutors/me/expertise",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student adds",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student options",
+      "method": "GET",
+      "path": "/tutors/me/expertise/options?subjectId=:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student updates",
+      "method": "PATCH",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student removes",
+      "method": "DELETE",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "B updates A",
+      "method": "PATCH",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Cannot change another tutor’s expertise"
+    },
+    {
+      "kind": "check",
+      "name": "B removes A",
+      "method": "DELETE",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Cannot remove another tutor’s expertise"
+    },
+    {
+      "kind": "check",
+      "name": "B lists",
+      "method": "GET",
+      "path": "/tutors/me/expertise",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "tutorId in the body",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "status APPROVED in the body",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "verificationStatus in the body",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "400",
+      "actual": 400,
+      "result": "PASS",
+      "note": "Validation failed"
+    },
+    {
+      "kind": "check",
+      "name": "course link in the body",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Only an administrator can assign you to a course."
+    },
+    {
+      "kind": "check",
+      "name": "tutor approves a tutor profile",
+      "method": "POST",
+      "path": "/admin/tutors/:id/approve",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "student approves a tutor profile",
+      "method": "POST",
+      "path": "/admin/tutors/:id/approve",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "probe",
+      "name": "tutor_subject_expertise has no status column",
+      "method": "DB",
+      "path": "-",
+      "expected": "no status/review columns",
+      "actual": 0,
+      "result": "PASS",
+      "note": "id,tutor_id,education_pathway_id,subject_id,course_id,education_level_id,expertise_description,experience_years,created_at,updated_at"
+    },
+    {
+      "kind": "probe",
+      "name": "admin route to approve one expertise entry (does not exist)",
+      "method": "POST",
+      "path": "/admin/tutors/expertise/:id/approve",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "Cannot POST /api/v1/admin/tutors/expertise/9b136c05-e7c9-4a3b-80a6-4b37aebaff2e/approve"
+    },
+    {
+      "kind": "probe",
+      "name": "no per-subject approval route",
+      "method": "DB",
+      "path": "-",
+      "expected": "404",
+      "actual": 0,
+      "result": "PASS",
+      "note": "404"
+    },
+    {
+      "kind": "probe",
+      "name": "admin opens the tutor review",
+      "method": "GET",
+      "path": "/admin/tutors/:id/review",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "admin tutor review shows the new subject",
+      "method": "DB",
+      "path": "-",
+      "expected": "math id present",
+      "actual": 0,
+      "result": "PASS",
+      "note": "bytes=2218"
+    },
+    {
+      "kind": "check",
+      "name": "a tutor cannot open the admin review",
+      "method": "GET",
+      "path": "/admin/tutors/:id/review",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Insufficient role permissions"
+    },
+    {
+      "kind": "check",
+      "name": "builder options, no expertise",
+      "method": "GET",
+      "path": "/tutors/me/courses/options",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "creating a course without expertise is refused",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Selected subject is not in your declared tutor expertise. Update your teaching profile first."
+    },
+    {
+      "kind": "check",
+      "name": "builder options, tutor A",
+      "method": "GET",
+      "path": "/tutors/me/courses/options",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "probe",
+      "name": "builder lists math and physics",
+      "method": "DB",
+      "path": "-",
+      "expected": "both present",
+      "actual": 0,
+      "result": "PASS",
+      "note": "n=3"
+    },
+    {
+      "kind": "check",
+      "name": "draft for an added subject",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "draft for a subject not on the profile",
+      "method": "POST",
+      "path": "/tutors/me/courses",
+      "expected": "403",
+      "actual": 403,
+      "result": "PASS",
+      "note": "Selected subject is not in your declared tutor expertise. Update your teaching profile first."
+    },
+    {
+      "kind": "check",
+      "name": "add a removable entry",
+      "method": "POST",
+      "path": "/tutors/me/expertise",
+      "expected": "201",
+      "actual": 201,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "remove own entry",
+      "method": "DELETE",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "200",
+      "actual": 200,
+      "result": "PASS"
+    },
+    {
+      "kind": "check",
+      "name": "remove an entry linked to a course",
+      "method": "DELETE",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "409",
+      "actual": 409,
+      "result": "PASS",
+      "note": "This subject is linked to a course. Ask an administrator to change it."
+    },
+    {
+      "kind": "check",
+      "name": "remove an unknown entry",
+      "method": "DELETE",
+      "path": "/tutors/me/expertise/:id",
+      "expected": "404",
+      "actual": 404,
+      "result": "PASS",
+      "note": "Expertise record not found"
+    }
+  ]
+}

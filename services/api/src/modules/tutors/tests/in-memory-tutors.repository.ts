@@ -185,6 +185,17 @@ export class InMemoryTutorsRepository implements ITutorsRepository {
     return record;
   }
 
+  async updateExpertise(
+    id: string,
+    data: { expertiseDescription?: string | null; experienceYears?: number },
+  ): Promise<TutorSubjectExpertiseRecord> {
+    const row = this.expertise.get(id);
+    if (!row) throw new Error('Expertise not found');
+    const next = { ...row, ...data, updatedAt: new Date() };
+    this.expertise.set(id, next);
+    return next;
+  }
+
   async deleteExpertise(id: string): Promise<void> {
     this.expertise.delete(id);
   }
