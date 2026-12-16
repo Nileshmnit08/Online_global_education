@@ -10,9 +10,10 @@ export interface VerificationStatus {
   profileCompletionPercentage: number;
   submittedAt: string | null;
   verifiedAt: string | null;
-  feedback: VerificationFeedback | null;
-  requirements: { mandatory: Requirement[]; optional: Requirement[] };
-  canSubmit: boolean;
+  feedback?: VerificationFeedback | null;
+  /** Absent when the API is an older version that does not send the checklist yet; the card then shows the status only. */
+  requirements?: { mandatory: Requirement[]; optional: Requirement[] };
+  canSubmit?: boolean;
 }
 
 export type Phase = 'NOT_SUBMITTED' | 'PENDING' | 'UNDER_REVIEW' | 'CHANGES_REQUIRED' | 'VERIFIED' | 'REJECTED' | 'SUSPENDED' | 'UNKNOWN';
@@ -61,14 +62,14 @@ export const REQUIREMENT_NOTE: Record<string, string> = {
   profile_photo: 'Profile photo changes are not available for tutors yet. This is optional.',
 };
 
-export const unmetMandatory = (s: Pick<VerificationStatus, 'requirements'>) => s.requirements.mandatory.filter((r) => !r.met);
+export const unmetMandatory = (s: Pick<VerificationStatus, 'requirements'>) => (s.requirements?.mandatory ?? []).filter((r) => !r.met);
 
 /** Where the tutor can fix a requirement in this portal; null when nothing here can. */
 export const requirementHref = (code: string): string | null => (code in REQUIREMENT_NOTE ? null : '/tutor/profile/edit');
 
 /** The phases from which the API accepts a submission. The server still decides; this only keeps a pointless button away. */
 export const SUBMIT_PHASES: readonly Phase[] = ['NOT_SUBMITTED', 'CHANGES_REQUIRED', 'REJECTED'];
-export const showSubmit = (s: Pick<VerificationStatus, 'verificationStatus' | 'canSubmit'>) => s.canSubmit && SUBMIT_PHASES.includes(phaseOf(s.verificationStatus));
+export const showSubmit = (s: Pick<VerificationStatus, 'verificationStatus' | 'canSubmit'>) => s.canSubmit === true && SUBMIT_PHASES.includes(phaseOf(s.verificationStatus));
 
 /** Words for a submission the API refused, kept short and actionable. */
 export function submitFailure(message: string | undefined): string {

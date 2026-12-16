@@ -93,10 +93,17 @@ function Body({ status }: { status: VerificationStatus }) {
         </div>
       )}
 
-      {editable && (
+      {editable && !status.requirements && (
+        <div data-testid="checklist-unavailable" className="space-y-2">
+          <p className="text-sm text-slate-700">The list of required items is not available right now, so submitting is switched off. Please check back soon.</p>
+          <Link href="/tutor/profile/edit" className={buttonClass('outline')}>Complete Profile</Link>
+        </div>
+      )}
+
+      {editable && status.requirements && (
         <>
-          <Checklist title="Required" items={status.requirements.mandatory} highlight={correcting} />
-          <Checklist title="Recommended (not required)" items={status.requirements.optional} highlight={false} />
+          <Checklist title="Required" items={status.requirements.mandatory ?? []} highlight={correcting} />
+          <Checklist title="Recommended (not required)" items={status.requirements.optional ?? []} highlight={false} />
           <div className="flex flex-wrap gap-2">
             <Link href="/tutor/profile/edit" className={buttonClass(missing.length || correcting ? 'primary' : 'outline')}>Complete Profile</Link>
           </div>

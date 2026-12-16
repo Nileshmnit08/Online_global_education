@@ -69,6 +69,23 @@ test('not submitted and incomplete: explains the purpose, lists what is missing,
   expect(t.calls('/tutors/me/submit')).toHaveLength(0);
 });
 
+test('an older API that sends no checklist still shows the status, with no crash and no submit', async ({ page }) => {
+  const { requirements: _r, canSubmit: _c, feedback: _f, ...olderShape } = status();
+  const t = await start(page, olderShape as unknown as Status);
+  await expect(t.phase).toContainText('Not submitted for verification');
+  await expect(page.getByTestId('checklist-unavailable')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Complete Profile' })).toHaveAttribute('href', '/tutor/profile/edit');
+  await expect(page.getByRole('button', { name: /Submit for Verification/ })).toHaveCount(0);
+  await expect(page.getByText('Could not load this')).toHaveCount(0);
+});
+
+test('an older API: a pending status still shows normally', async ({ page }) => {
+  const { requirements: _r, canSubmit: _c, feedback: _f, ...olderShape } = status({ verificationStatus: 'SUBMITTED', submittedAt: NOW });
+  const t = await start(page, olderShape as unknown as Status);
+  await expect(t.phase).toContainText('Verification pending');
+  await expect(page.getByText('Could not load this')).toHaveCount(0);
+});
+
 test('complete profile: Submit needs the declaration, sends one request, and shows pending only after the API answers', async ({ page }) => {
   const t = await start(page, status({ canSubmit: true, requirements: reqs() }), { submitDelayMs: 500 });
   const submit = page.getByRole('button', { name: 'Submit for Verification' });

@@ -49,6 +49,11 @@ describe('requirements', () => {
   it('lists the mandatory items still missing', () => {
     expect(unmetMandatory(status()).map((r) => r.code)).toEqual(['verification_documents']);
   });
+  it('copes with an older API that sends no checklist: nothing missing is claimed and no submission is offered', () => {
+    const old = status({ requirements: undefined, canSubmit: undefined });
+    expect(unmetMandatory(old)).toEqual([]);
+    expect(showSubmit(old)).toBe(false);
+  });
   it('labels every code the API sends, and falls back readably for a new one', () => {
     for (const c of ['professionalDisplayName_and_headline', 'tutor_categories', 'qualifications', 'subject_expertise', 'teaching_languages', 'verification_documents', 'teaching_experience', 'professional_biography', 'profile_photo']) {
       expect(requirementLabel(c)).not.toMatch(/_/);
