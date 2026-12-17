@@ -142,11 +142,17 @@ export class AttendanceService {
     }
 
     const now = new Date();
+    const startOfToday = new Date(now);
+    startOfToday.setUTCHours(0, 0, 0, 0);
+    const endOfToday = new Date(now);
+    endOfToday.setUTCHours(23, 59, 59, 999);
+
     const [
       totalScheduledSessions,
       conductedSessions,
       statusGroups,
       classesNeedingAttendance,
+      todayClasses,
     ] = await Promise.all([
       this.prisma.liveClass.count({
         where: { ...classBaseWhere, status: { not: 'CANCELLED' } },
@@ -169,7 +175,48 @@ export class AttendanceService {
           attendanceRecords: { none: {} },
         },
       }),
+      this.prisma.liveClass.findMany({
+        where: {
+          ...classBaseWhere,
+          status: { not: 'CANCELLED' },
+          startAt: { gte: startOfToday, lte: endOfToday },
+        },
+        orderBy: { startAt: 'asc' },
+        take: 10,
+        select: {
+          id: true,
+          title: true,
+          courseId: true,
+          tutorId: true,
+          startAt: true,
+          endAt: true,
+          status: true,
+          _count: { select: { participants: true, attendanceRecords: true } },
+        },
+      }),
     ]);
+
+    const todayTutorIds = Array.from(new Set(todayClasses.map((c) => c.tutorId)));
+    const todayTutors =
+      todayTutorIds.length > 0
+        ? await this.prisma.user.findMany({
+            where: { id: { in: todayTutorIds } },
+            select: {
+              id: true,
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+            },
+          })
+        : [];
+    const todayTutorMap = new Map(
+      todayTutors.map((u) => [u.id, displayName(u.profile, u.email ?? 'Tutor')]),
+    );
+
+    const todaySessions = todayClasses.length;
+    const attendanceTakenToday = todayClasses.filter((c) => c._count.attendanceRecords > 0).length;
+    const pendingToday = todayClasses.filter(
+      (c) => c._count.attendanceRecords === 0 && c.startAt <= now,
+    ).length;
 
     const countBy = (s: string) =>
       statusGroups.find((g) => g.status === s)?._count._all ?? 0;
@@ -194,6 +241,166 @@ export class AttendanceService {
       excusedCount,
       pendingSubmission: classesNeedingAttendance,
       attendanceRate,
+      todaySessions,
+      attendanceTakenToday,
+      pendingToday,
+      todaySchedule: todayClasses.map((c) => {
+        const enrolledCount = Math.max(0, c._count.participants - 1);
+        const markedCount = c._count.attendanceRecords;
+        return {
+          id: c.id,
+          title: c.title,
+          tutorName: todayTutorMap.get(c.tutorId) ?? 'Tutor',
+          startAt: c.startAt,
+          endAt: c.endAt,
+          status: c.status,
+          enrolledCount,
+          markedCount,
+          attendanceTaken: markedCount > 0,
+          canTakeAttendance: c.status !== 'CANCELLED' && c.startAt <= now,
+        };
+      }),
+    };
+  }
+
+  async listSessions(actor: AuthenticatedUser, filter: AttendanceFilterDto) {
+    await this.resolveInstitutionScope(actor, filter.institutionId);
+    const where: Prisma.LiveClassWhereInput = { status: { not: 'CANCELLED' } };
+    if (filter.courseId) where.courseId = filter.courseId;
+    if (filter.tutorId) where.tutorId = filter.tutorId;
+    if (filter.q?.trim()) {
+      where.title = { contains: filter.q.trim(), mode: 'insensitive' };
+    }
+    if (filter.from || filter.to) {
+      where.startAt = {
+        ...(filter.from ? { gte: new Date(filter.from) } : {}),
+        ...(filter.to ? { lte: new Date(filter.to) } : {}),
+      };
+    }
+
+    const page = filter.page ?? 1;
+    const limit = filter.limit ?? 20;
+    const skip = (page - 1) * limit;
+    const now = new Date();
+
+    const [total, items] = await Promise.all([
+      this.prisma.liveClass.count({ where }),
+      this.prisma.liveClass.findMany({
+        where,
+        orderBy: { startAt: 'desc' },
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          title: true,
+          courseId: true,
+          tutorId: true,
+          startAt: true,
+          endAt: true,
+          status: true,
+          _count: { select: { participants: true, attendanceRecords: true } },
+        },
+      }),
+    ]);
+
+    const tutorIds = Array.from(new Set(items.map((i) => i.tutorId)));
+    const tutors =
+      tutorIds.length > 0
+        ? await this.prisma.user.findMany({
+            where: { id: { in: tutorIds } },
+            select: {
+              id: true,
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+            },
+          })
+        : [];
+    const tutorMap = new Map(tutors.map((u) => [u.id, displayName(u.profile, u.email ?? 'Tutor')]));
+
+    return {
+      items: items.map((c) => ({
+        id: c.id,
+        title: c.title,
+        courseId: c.courseId,
+        tutorId: c.tutorId,
+        tutorName: tutorMap.get(c.tutorId) ?? 'Tutor',
+        startAt: c.startAt,
+        endAt: c.endAt,
+        status: c.status,
+        enrolledCount: Math.max(0, c._count.participants - 1),
+        markedCount: c._count.attendanceRecords,
+        canTakeAttendance: c.status !== 'CANCELLED' && c.startAt <= now,
+      })),
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async listCorrections(actor: AuthenticatedUser, filter: AttendanceFilterDto) {
+    const scope = await this.resolveInstitutionScope(actor, filter.institutionId);
+    const where: Prisma.AttendanceCorrectionAuditWhereInput = {};
+    if (typeof scope === 'string') {
+      where.record = { institutionId: scope };
+    } else if (Array.isArray(scope)) {
+      where.record = { institutionId: { in: scope } };
+    }
+
+    const page = filter.page ?? 1;
+    const limit = filter.limit ?? 20;
+    const skip = (page - 1) * limit;
+
+    const [total, items] = await Promise.all([
+      this.prisma.attendanceCorrectionAudit.count({ where }),
+      this.prisma.attendanceCorrectionAudit.findMany({
+        where,
+        orderBy: { modifiedAt: 'desc' },
+        skip,
+        take: limit,
+        include: {
+          record: {
+            select: {
+              id: true,
+              studentId: true,
+              liveClass: { select: { id: true, title: true, startAt: true } },
+            },
+          },
+        },
+      }),
+    ]);
+
+    const userIds = Array.from(
+      new Set(items.flatMap((c) => [c.modifiedBy, c.record.studentId])),
+    );
+    const users =
+      userIds.length > 0
+        ? await this.prisma.user.findMany({
+            where: { id: { in: userIds } },
+            select: {
+              id: true,
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+            },
+          })
+        : [];
+    const uMap = new Map(users.map((u) => [u.id, displayName(u.profile, u.email ?? 'User')]));
+
+    return {
+      items: items.map((c) => ({
+        id: c.id,
+        recordId: c.record.id,
+        studentName: uMap.get(c.record.studentId) ?? 'Student',
+        classTitle: c.record.liveClass.title,
+        sessionStartAt: c.record.liveClass.startAt,
+        previousStatus: c.previousStatus,
+        newStatus: c.newStatus,
+        reason: c.reason,
+        modifiedByName: uMap.get(c.modifiedBy) ?? 'Admin',
+        modifiedAt: c.modifiedAt,
+      })),
+      total,
+      page,
+      limit,
     };
   }
 

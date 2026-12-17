@@ -64,19 +64,30 @@ describe('Admin Attendance API routing & safety', () => {
     );
 
     await api('/admin/attendance/summary');
+    await api('/admin/attendance/sessions?page=1&limit=25');
+    await api('/admin/attendance/classes/cls-1');
+    await api('/admin/attendance/classes/cls-1/submit', {
+      method: 'POST',
+      body: JSON.stringify({ entries: [{ studentId: 'stu-1', status: 'PRESENT' }] }),
+    });
     await api('/admin/attendance/records?page=1&limit=20');
     await api('/admin/attendance/records/rec-1');
     await api('/admin/attendance/records/rec-1', {
       method: 'PATCH',
       body: JSON.stringify({ newStatus: 'EXCUSED', reason: 'Medical certificate', version: 1 }),
     });
+    await api('/admin/attendance/corrections?page=1&limit=20');
     await api('/admin/attendance/reports');
 
     expect(urls).toEqual([
       '/api/v1/admin/attendance/summary',
+      '/api/v1/admin/attendance/sessions?page=1&limit=25',
+      '/api/v1/admin/attendance/classes/cls-1',
+      '/api/v1/admin/attendance/classes/cls-1/submit',
       '/api/v1/admin/attendance/records?page=1&limit=20',
       '/api/v1/admin/attendance/records/rec-1',
       '/api/v1/admin/attendance/records/rec-1',
+      '/api/v1/admin/attendance/corrections?page=1&limit=20',
       '/api/v1/admin/attendance/reports',
     ]);
   });

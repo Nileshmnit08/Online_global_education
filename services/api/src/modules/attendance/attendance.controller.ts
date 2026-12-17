@@ -36,6 +36,20 @@ export class AttendanceController {
   }
 
   @RequirePermissions('attendance.view')
+  @Get('sessions')
+  @ApiOperation({ summary: 'List eligible scheduled/conducted sessions for taking attendance' })
+  listSessions(@CurrentUser() actor: AuthenticatedUser, @Query() query: AttendanceFilterDto) {
+    return this.attendance.listSessions(actor, query);
+  }
+
+  @RequirePermissions('attendance.view')
+  @Get('corrections')
+  @ApiOperation({ summary: 'List paginated attendance correction audit history' })
+  listCorrections(@CurrentUser() actor: AuthenticatedUser, @Query() query: AttendanceFilterDto) {
+    return this.attendance.listCorrections(actor, query);
+  }
+
+  @RequirePermissions('attendance.view')
   @Get('records')
   @ApiOperation({ summary: 'List paginated, filterable attendance records' })
   listRecords(@CurrentUser() actor: AuthenticatedUser, @Query() query: AttendanceFilterDto) {

@@ -14,6 +14,7 @@ function makePrismaMock() {
     liveClass: {
       count: jest.fn().mockResolvedValue(0),
       findUnique: jest.fn().mockResolvedValue(null),
+      findMany: jest.fn().mockResolvedValue([]),
     },
     attendanceRecord: {
       groupBy: jest.fn().mockResolvedValue([]),
@@ -83,6 +84,10 @@ describe('AttendanceService & AttendanceController', () => {
       excusedCount: 0,
       pendingSubmission: 1,
       attendanceRate: 83.3,
+      todaySessions: 0,
+      attendanceTakenToday: 0,
+      pendingToday: 0,
+      todaySchedule: [],
     });
   });
 
