@@ -691,6 +691,23 @@ export class LearningContentService {
     return { resource, upload };
   }
 
+  async uploadResourceBinary(
+    storageKey: string,
+    expires: number,
+    signature: string,
+    mimeType: string,
+    buffer: Buffer,
+    actor: AuthenticatedUser,
+  ): Promise<{ storageKey: string; sizeBytes: number; checksumSha256: string }> {
+    this.assertCanManageResources(actor);
+    if (!this.isAdmin(actor) && !storageKey.startsWith(`private/learning-resources/${actor.userId}/`)) {
+      throw new ForbiddenException('You are not authorized to upload to this storage key.');
+    }
+    this.storage.verifyUploadSignature(storageKey, expires, signature, mimeType);
+    const written = await this.storage.writeObject(storageKey, buffer, mimeType);
+    return { storageKey, ...written };
+  }
+
   async completeResourceUpload(
     dto: CompleteResourceUploadDto,
     actor: AuthenticatedUser,
@@ -703,10 +720,27 @@ export class LearningContentService {
       throw new ForbiddenException('You do not own this learning resource.');
     }
 
+    if (resource.status === 'READY' && resource.scanStatus === 'CLEAN' && !dto.scanStatus) {
+      return resource;
+    }
+
+    const stored =
+      dto.scanStatus !== 'INFECTED' && resource.storageKey
+        ? await this.storage.statAndHashObject(resource.storageKey)
+        : null;
+
+    if (stored && resource.fileSizeBytes && stored.sizeBytes !== resource.fileSizeBytes) {
+      throw new BadRequestException('Uploaded file size does not match initialized upload metadata.');
+    }
+
+    const nextScanStatus = dto.scanStatus ?? 'CLEAN';
+    const nextStatus = nextScanStatus === 'INFECTED' ? 'DRAFT' : 'READY';
+
     const updated = await this.repo.updateLearningResource(resource.id, {
-      checksumSha256: dto.checksumSha256 ?? resource.checksumSha256,
+      checksumSha256: stored?.checksumSha256 ?? dto.checksumSha256 ?? resource.checksumSha256,
       durationSeconds: dto.durationSeconds ?? resource.durationSeconds,
-      scanStatus: dto.scanStatus ?? 'CLEAN',
+      scanStatus: nextScanStatus,
+      status: nextStatus,
     });
 
     await this.repo.appendAuditLog({
@@ -714,7 +748,7 @@ export class LearningContentService {
       actionType: 'COMPLETE_RESOURCE_UPLOAD',
       entityType: 'RESOURCE',
       entityId: resource.id,
-      details: { scanStatus: updated.scanStatus },
+      details: { scanStatus: updated.scanStatus, status: updated.status },
     });
 
     return updated;
@@ -813,6 +847,56 @@ export class LearningContentService {
       scanStatus: this.isAdmin(actor) ? dto.scanStatus : undefined,
       status: dto.status,
     });
+  }
+
+  async downloadResourceFile(
+    resourceId: string,
+    actor: AuthenticatedUser,
+    expires?: number,
+    signature?: string,
+  ): Promise<{ buffer: Buffer; mimeType: string; fileName: string }> {
+    const resource = await this.getResource(resourceId, actor);
+    if (!resource.storageKey) {
+      throw new BadRequestException('External link resources do not have a stored file.');
+    }
+    if (expires !== undefined && signature) {
+      this.storage.verifyDownloadSignature(resource.storageKey, expires, signature);
+    }
+    let buffer: Buffer;
+    try {
+      buffer = await this.storage.readObjectBuffer(resource.storageKey);
+    } catch {
+      throw new NotFoundException('Stored file could not be found.');
+    }
+    const rawKeyName = resource.storageKey.split('/').pop() ?? resource.title;
+    const fileName = rawKeyName.replace(/^[0-9a-f-]{36}-/i, '') || resource.title;
+    return {
+      buffer,
+      mimeType: resource.mimeType || 'application/octet-stream',
+      fileName,
+    };
+  }
+
+  async deleteResource(resourceId: string, actor: AuthenticatedUser): Promise<{ id: string; status: string }> {
+    const resource = await this.repo.getLearningResourceById(resourceId);
+    if (!resource || resource.status === 'DELETED') {
+      throw new NotFoundException(`Resource ${resourceId} not found.`);
+    }
+    if (!this.isAdmin(actor) && resource.ownerUserId !== actor.userId) {
+      throw new ForbiddenException('You do not own this learning resource.');
+    }
+
+    await this.repo.updateLearningResource(resourceId, { status: 'DELETED' });
+    if (resource.storageKey) {
+      await this.storage.deleteObject(resource.storageKey);
+    }
+    await this.repo.appendAuditLog({
+      actorUserId: actor.userId,
+      actionType: 'DELETE_RESOURCE',
+      entityType: 'RESOURCE',
+      entityId: resourceId,
+    });
+    return { id: resourceId, status: 'DELETED' };
   }
 
   async attachResourceToLesson(

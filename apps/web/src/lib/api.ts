@@ -39,6 +39,55 @@ export function applyAuth(result: AuthResult | null) {
   onAuth(result);
 }
 
+/** Upload a binary File via XHR with progress & abort support using the in-memory access token. */
+export function apiUploadBinary(
+  uploadUrl: string,
+  file: File,
+  onProgress: (percent: number) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const target = uploadUrl.startsWith('/') || uploadUrl.startsWith('http') ? uploadUrl : `${BASE}/${uploadUrl}`;
+    xhr.open('PUT', target);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    if (accessToken && target.startsWith('/')) {
+      xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
+    }
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && ev.total > 0) {
+        onProgress(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress(100);
+        resolve();
+      } else {
+        let message = `Upload failed (HTTP ${xhr.status}).`;
+        try {
+          const parsed = JSON.parse(xhr.responseText) as { message?: string | string[] };
+          if (parsed?.message) message = Array.isArray(parsed.message) ? parsed.message.join(', ') : parsed.message;
+        } catch {
+          // ignore non-JSON error body
+        }
+        reject(new ApiError(message, xhr.status, 'UPLOAD_FAILED'));
+      }
+    };
+    xhr.onerror = () => reject(new ApiError('Network error during file upload.', 0, 'NETWORK'));
+    xhr.onabort = () => reject(new ApiError('Upload cancelled.', 0, 'ABORTED'));
+    if (signal) {
+      if (signal.aborted) {
+        xhr.abort();
+        return;
+      }
+      signal.addEventListener('abort', () => xhr.abort(), { once: true });
+    }
+    xhr.send(file);
+  });
+}
+
 async function send(path: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers);
   if (init.body) headers.set('Content-Type', 'application/json');

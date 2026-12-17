@@ -45,5 +45,8 @@ export const useSubmitVersionForReview = () => useContentWrite((arg: { versionId
 export const useDeleteLesson = () => useContentWrite((id: string) => send<unknown>('DELETE', `/lessons/${id}`));
 export const useAttachResource = () => useContentWrite((arg: { lessonId: string; resourceId: string }) => send<unknown>('POST', `/lessons/${arg.lessonId}/resources`, { resourceId: arg.resourceId, isDownloadable: false }));
 export const useCreateLinkResource = () => useContentWrite((body: { title: string; externalUrl: string; description?: string; accessLevel: string; resourceType: string }) => send<Resource>('POST', '/resources/external', body));
+export const useInitiateUpload = () => useContentWrite((body: { resourceType: string; title: string; description?: string; fileName: string; mimeType: string; fileSizeBytes: number; accessLevel: string }) => send<{ resource: Resource; upload: { uploadSessionId: string; storageKey: string; uploadUrl: string; expiresAt: string } }>('POST', '/resources/upload/initiate', body));
+export const useCompleteUpload = () => useContentWrite((body: { resourceId: string; checksumSha256?: string }) => send<Resource>('POST', '/resources/upload/complete', body));
+export const useDeleteResource = () => useContentWrite((id: string) => send<{ id: string; status: string }>('DELETE', `/resources/${id}`));
 export const useDetachResource = () => useContentWrite((arg: { lessonId: string; resourceId: string }) => send<unknown>('DELETE', `/lessons/${arg.lessonId}/resources/${arg.resourceId}`));
 export const useUpdateResource = () => useContentWrite((arg: { id: string; body: Record<string, unknown> }) => send<Resource>('PATCH', `/resources/${arg.id}`, arg.body));

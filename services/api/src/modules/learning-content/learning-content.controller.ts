@@ -1,15 +1,21 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
+  Req,
+  Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Request, Response } from 'express';
 import { CurrentUser, Public, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import {
@@ -230,6 +236,42 @@ export class LearningContentController {
     return this.learningContentService.initiateResourceUpload(dto, user);
   }
 
+  @Put('resources/upload/transfer')
+  @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'CONTENT_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN', 'INSTITUTION_ADMIN')
+  @ApiOperation({ summary: 'Transfer validated binary file to private object storage' })
+  async transferResourceUpload(
+    @Query('key') storageKey: string,
+    @Query('expires') expiresRaw: string,
+    @Query('sig') sig: string,
+    @Headers('content-type') contentType: string,
+    @Req() req: Request,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    if (!storageKey || !expiresRaw || !sig) {
+      throw new BadRequestException('Missing required upload transfer parameters.');
+    }
+    const mimeType = (contentType || 'application/octet-stream').split(';')[0].trim();
+    const chunks: Buffer[] = [];
+    let total = 0;
+    const hardLimit = 2 * 1024 * 1024 * 1024;
+    for await (const chunk of req) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += buf.length;
+      if (total > hardLimit) {
+        throw new BadRequestException('File exceeds maximum allowed upload size.');
+      }
+      chunks.push(buf);
+    }
+    return this.learningContentService.uploadResourceBinary(
+      storageKey,
+      Number(expiresRaw),
+      sig,
+      mimeType,
+      Buffer.concat(chunks),
+      user,
+    );
+  }
+
   @Post('resources/upload/complete')
   @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'CONTENT_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN', 'INSTITUTION_ADMIN')
   @ApiOperation({ summary: 'Complete resource upload and record checksum/malware scan status' })
@@ -267,6 +309,37 @@ export class LearningContentController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.learningContentService.getResource(resourceId, user);
+  }
+
+  @Get('resources/:resourceId/download')
+  @ApiOperation({ summary: 'Stream authorized private course material download' })
+  async downloadResource(
+    @Param('resourceId', ParseUUIDPipe) resourceId: string,
+    @Query('expires') expiresRaw: string | undefined,
+    @Query('sig') sig: string | undefined,
+    @CurrentUser() user: AuthenticatedUser,
+    @Res() res: Response,
+  ) {
+    const file = await this.learningContentService.downloadResourceFile(
+      resourceId,
+      user,
+      expiresRaw ? Number(expiresRaw) : undefined,
+      sig,
+    );
+    res.setHeader('Content-Type', file.mimeType);
+    res.setHeader('Content-Disposition', `attachment; filename="${file.fileName.replace(/"/g, '')}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(file.buffer);
+  }
+
+  @Delete('resources/:resourceId')
+  @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'CONTENT_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN', 'INSTITUTION_ADMIN')
+  @ApiOperation({ summary: 'Soft-delete a learning resource and remove its private storage object' })
+  deleteResource(
+    @Param('resourceId', ParseUUIDPipe) resourceId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.learningContentService.deleteResource(resourceId, user);
   }
 
   @Patch('resources/:resourceId')
