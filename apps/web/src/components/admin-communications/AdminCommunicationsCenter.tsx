@@ -16,6 +16,7 @@ import { useMemo, useState } from 'react';
 import { useApi } from '@/components/query';
 import { Button, Card, EmptyState, ErrorState, LoadingState, StatCard, cx } from '@/components/ui';
 import { api } from '@/lib/api';
+import { useDebounced } from '@/lib/useDebounced';
 
 export type CommSection =
   | 'overview'
@@ -74,6 +75,8 @@ interface MessageListData {
     status: string;
   }>;
   total: number;
+  page?: number;
+  pageSize?: number;
 }
 
 interface TemplateListData {
@@ -89,17 +92,18 @@ interface TemplateListData {
 }
 
 interface DeliveryFailureData {
-  days: number;
-  failedDeliveries: Array<{
+  attempts: Array<{
     id: string;
-    notificationId: string;
+    notificationType: string;
     channel: string;
+    provider: string;
     status: string;
-    attemptNumber: number;
-    failureReason: string | null;
-    attemptedAt: string;
+    attempt: number;
+    at: string;
+    reason: string | null;
+    retry: string;
   }>;
-  pendingClassNotices: Array<{ eventId: string; title: string }>;
+  unsent: Array<{ eventId: string; title?: string }>;
 }
 
 const LINKS: Array<{ id: CommSection; label: string; href: string }> = [
@@ -114,43 +118,48 @@ const LINKS: Array<{ id: CommSection; label: string; href: string }> = [
 
 export function AdminCommunicationsCenter({ section = 'overview' }: { section?: CommSection }) {
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounced(search, 350);
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const summary = useApi<SummaryData>(
-    section === 'overview' ? '/api/v1/admin/communications/summary' : null,
+    section === 'overview' ? '/admin/communications/summary' : null,
+    { staleTime: 30_000 },
   );
 
   const notifPath = useMemo(() => {
     if (section !== 'notifications') return null;
     const p = new URLSearchParams({ page: String(page), pageSize: '20' });
-    if (search.trim()) p.set('q', search.trim());
-    return `/api/v1/admin/communications/notifications?${p.toString()}`;
-  }, [section, page, search]);
-  const notifications = useApi<NotificationListData>(notifPath);
+    if (debouncedSearch.trim()) p.set('q', debouncedSearch.trim());
+    return `/admin/communications/notifications?${p.toString()}`;
+  }, [section, page, debouncedSearch]);
+  const notifications = useApi<NotificationListData>(notifPath, { keepPrevious: true });
 
   const msgPath = useMemo(() => {
     if (section !== 'messages' && section !== 'history' && section !== 'scheduled') return null;
-    if (section === 'scheduled') return '/api/v1/admin/communications/scheduled';
+    if (section === 'scheduled') return '/admin/communications/scheduled';
     const p = new URLSearchParams({ page: String(page), pageSize: '20' });
-    if (search.trim()) p.set('q', search.trim());
-    return `/api/v1/admin/communications/${section === 'history' ? 'history' : 'messages'}?${p.toString()}`;
-  }, [section, page, search]);
-  const messages = useApi<MessageListData>(msgPath);
+    if (debouncedSearch.trim()) p.set('q', debouncedSearch.trim());
+    return `/admin/communications/${section === 'history' ? 'history' : 'messages'}?${p.toString()}`;
+  }, [section, page, debouncedSearch]);
+  const messages = useApi<MessageListData>(msgPath, { keepPrevious: true });
 
   const templates = useApi<TemplateListData>(
-    section === 'templates' ? '/api/v1/admin/communications/templates' : null,
+    section === 'templates' ? '/admin/communications/templates' : null,
+    { staleTime: 60_000 },
   );
   const failures = useApi<DeliveryFailureData>(
-    section === 'delivery-reports' ? '/api/v1/admin/communications/delivery-reports' : null,
+    section === 'delivery-reports' ? '/admin/communications/delivery-reports' : null,
+    { staleTime: 15_000 },
   );
 
   async function retryFailed() {
+    if (busy) return;
     setBusy('retry');
     setActionMessage(null);
     try {
-      const res = await api<{ retried: number }>('/api/v1/admin/communications/delivery-reports/retry', {
+      const res = await api<{ retried: number }>('/admin/communications/delivery-reports/retry', {
         method: 'POST',
       });
       setActionMessage(`Retried ${res.retried} eligible failed deliveries.`);
@@ -163,10 +172,11 @@ export function AdminCommunicationsCenter({ section = 'overview' }: { section?: 
   }
 
   async function cancelScheduled(id: string) {
+    if (busy) return;
     setBusy(id);
     setActionMessage(null);
     try {
-      await api(`/api/v1/admin/announcements/${id}/cancel`, { method: 'POST' });
+      await api(`/admin/announcements/${id}/cancel`, { method: 'POST' });
       setActionMessage('Scheduled announcement cancelled.');
       await messages.refetch();
     } catch (err) {
@@ -308,6 +318,25 @@ export function AdminCommunicationsCenter({ section = 'overview' }: { section?: 
                   ))}
                 </tbody>
               </table>
+              {notifications.data.total > notifications.data.pageSize && (
+                <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
+                  <span>
+                    Page {notifications.data.page} of {Math.ceil(notifications.data.total / notifications.data.pageSize)} ({notifications.data.total} total)
+                  </span>
+                  <div className="flex gap-2">
+                    <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                      Previous
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={page >= Math.ceil(notifications.data.total / notifications.data.pageSize)}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </Card>
@@ -369,6 +398,25 @@ export function AdminCommunicationsCenter({ section = 'overview' }: { section?: 
                   ))}
                 </tbody>
               </table>
+              {section !== 'scheduled' && messages.data.total > (messages.data.pageSize ?? 20) && (
+                <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
+                  <span>
+                    Page {messages.data.page ?? page} of {Math.ceil(messages.data.total / (messages.data.pageSize ?? 20))} ({messages.data.total} total)
+                  </span>
+                  <div className="flex gap-2">
+                    <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                      Previous
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={page >= Math.ceil(messages.data.total / (messages.data.pageSize ?? 20))}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </Card>
@@ -419,7 +467,7 @@ export function AdminCommunicationsCenter({ section = 'overview' }: { section?: 
             <LoadingState label="Loading delivery reports..." />
           ) : failures.error ? (
             <ErrorState message={failures.error.message} onRetry={() => void failures.refetch()} />
-          ) : !failures.data || failures.data.failedDeliveries.length === 0 ? (
+          ) : !failures.data || (failures.data.attempts?.length ?? 0) === 0 ? (
             <EmptyState title="No failed deliveries recorded" />
           ) : (
             <div className="overflow-x-auto">
@@ -434,14 +482,14 @@ export function AdminCommunicationsCenter({ section = 'overview' }: { section?: 
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {failures.data.failedDeliveries.map((f) => (
+                  {failures.data.attempts.map((f) => (
                     <tr key={f.id}>
                       <td className="py-2 pr-4 text-xs font-semibold">{f.channel}</td>
                       <td className="py-2 pr-4 text-xs">{f.status}</td>
-                      <td className="py-2 pr-4 text-xs">#{f.attemptNumber}</td>
-                      <td className="py-2 pr-4 text-xs text-rose-700">{f.failureReason ?? '-'}</td>
+                      <td className="py-2 pr-4 text-xs">#{f.attempt}</td>
+                      <td className="py-2 pr-4 text-xs text-rose-700">{f.reason ?? '-'}</td>
                       <td className="py-2 text-xs text-slate-600">
-                        {new Date(f.attemptedAt).toLocaleString()}
+                        {new Date(f.at).toLocaleString()}
                       </td>
                     </tr>
                   ))}

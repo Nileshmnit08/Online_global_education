@@ -9,7 +9,8 @@ import { Button, Card, Field } from '@/components/ui';
 import { api } from '@/lib/api';
 
 interface AudienceResponse {
-  recipientCount: number;
+  recipients?: number;
+  recipientCount?: number;
 }
 
 export function AdminAnnouncementComposer() {
@@ -24,14 +25,14 @@ export function AdminAnnouncementComposer() {
   const [error, setError] = useState<string | null>(null);
 
   const audience = useApi<AudienceResponse>(
-    `/api/v1/admin/announcements/audience?targetType=${encodeURIComponent(targetType)}`,
+    `/admin/announcements/audience?targetType=${encodeURIComponent(targetType)}`,
   );
 
   async function saveAnnouncement(publishNow: boolean) {
     setSubmitting(true);
     setError(null);
     try {
-      const created = await api<{ id: string }>('/api/v1/admin/announcements', {
+      const created = await api<{ id: string }>('/admin/announcements', {
         method: 'POST',
         body: JSON.stringify({
           title: title.trim(),
@@ -42,7 +43,10 @@ export function AdminAnnouncementComposer() {
         }),
       });
       if (publishNow) {
-        await api(`/api/v1/admin/announcements/${created.id}/publish`, { method: 'POST' });
+        await api(`/admin/announcements/${created.id}/publish`, {
+          method: 'POST',
+          body: JSON.stringify(publishAt ? { publishAt: new Date(publishAt).toISOString() } : {}),
+        });
       }
       router.push('/admin/communications/messages');
     } catch (err) {
@@ -150,7 +154,11 @@ export function AdminAnnouncementComposer() {
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
             <div className="font-semibold text-slate-900">
               Verified Recipient Count:{' '}
-              {audience.isLoading ? 'Calculating...' : audience.data?.recipientCount ?? 0}
+              {audience.isLoading
+                ? 'Calculating...'
+                : audience.error
+                  ? 'Unavailable'
+                  : (audience.data?.recipients ?? audience.data?.recipientCount ?? 0)}
             </div>
             <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
               <input
