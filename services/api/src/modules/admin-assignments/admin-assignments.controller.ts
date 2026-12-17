@@ -29,6 +29,15 @@ export class AdminAssignmentsController {
     return this.adminAssignments.getAnalytics(query);
   }
 
+  @Get('submissions')
+  @ApiOperation({ summary: 'List student submissions across assignments with server-side pagination' })
+  listAllSubmissions(
+    @Query() query: AdminSubmissionListQueryDto,
+    @Query('assignmentId') assignmentId?: string,
+  ) {
+    return this.adminAssignments.listAllSubmissions(query, assignmentId);
+  }
+
   @Get()
   @ApiOperation({ summary: 'List assignments with server-side search, filters, and pagination' })
   listAssignments(@Query() query: AdminAssignmentListQueryDto) {

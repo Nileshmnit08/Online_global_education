@@ -106,7 +106,7 @@ export function AdminAssignmentDetail({
   const [subPage, setSubPage] = useState(1);
   const subPageSize = 20;
 
-  const detail = useApi<AssignmentDetailData>(`/api/v1/admin/assignments/${assignmentId}`);
+  const detail = useApi<AssignmentDetailData>(`/admin/assignments/${assignmentId}`);
 
   const submissionsPath = useMemo(() => {
     if (tab !== 'submissions') return null;
@@ -115,7 +115,7 @@ export function AdminAssignmentDetail({
     p.set('pageSize', String(subPageSize));
     if (subSearch.trim()) p.set('q', subSearch.trim());
     if (subStatus) p.set('status', subStatus);
-    return `/api/v1/admin/assignments/${assignmentId}/submissions?${p.toString()}`;
+    return `/admin/assignments/${assignmentId}/submissions?${p.toString()}`;
   }, [tab, assignmentId, subPage, subSearch, subStatus]);
 
   const submissions = useApi<SubmissionsResponse>(submissionsPath);

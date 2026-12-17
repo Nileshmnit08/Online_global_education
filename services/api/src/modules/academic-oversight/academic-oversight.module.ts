@@ -1,7 +1,7 @@
 import { Controller, Get, Module, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/auth.decorators';
-import { EnrolmentListQueryDto, StudentListQueryDto, TutorListQueryDto } from './academic-oversight.dto';
+import { EnrolmentListQueryDto, PageQueryDto, StudentListQueryDto, TutorListQueryDto } from './academic-oversight.dto';
 import { AcademicOversightService } from './academic-oversight.service';
 
 @ApiTags('Admin Academic Oversight')
@@ -40,6 +40,21 @@ export class AcademicOversightController {
   @Get('courses/:courseId/tutors')
   courseTutors(@Param('courseId', ParseUUIDPipe) courseId: string) {
     return this.oversight.courseTutors(courseId);
+  }
+
+  @Get('enrolments/summary')
+  enrolmentSummary() {
+    return this.oversight.enrolmentSummary();
+  }
+
+  @Get('enrolments/transfers')
+  enrolmentTransfers(@Query() query: PageQueryDto) {
+    return this.oversight.enrolmentTransfers(query);
+  }
+
+  @Get('enrolments/requests')
+  enrolmentRequests(@Query() query: PageQueryDto) {
+    return this.oversight.enrolmentRequests(query);
   }
 
   @Get('enrolments')

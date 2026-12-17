@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import { ACCOUNT_LIFECYCLE_STATUSES } from '../users/interfaces/users.interfaces';
 import { ENROLMENT_STATUSES } from './academic-oversight.rules';
 
@@ -49,4 +49,12 @@ export class EnrolmentListQueryDto extends PageQueryDto {
   @IsOptional()
   @IsUUID('all')
   courseId?: string;
+
+  @IsOptional()
+  @IsDateString()
+  fromDate?: string;
+
+  @IsOptional()
+  @IsDateString()
+  toDate?: string;
 }

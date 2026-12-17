@@ -28,6 +28,8 @@ describe('api client', () => {
     const mock = stubFetch(() => ok({ n: 1 }));
     await expect(api('/thing')).resolves.toEqual({ n: 1 });
     expect(mock.mock.calls[0][0]).toBe('/api/v1/thing');
+    await expect(api('/api/v1/thing')).resolves.toEqual({ n: 1 });
+    expect(mock.mock.calls[1][0]).toBe('/api/v1/thing');
     expect(new Headers(mock.mock.calls[0][1].headers).get('Authorization')).toBe('Bearer t1');
   });
 

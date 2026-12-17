@@ -17,6 +17,41 @@ export interface Summary {
   recentCourses: { id: string; title: string; status: string; updatedAt: string }[];
   activity: { id: string; action: string; entityType: string; actorName: string | null; at: string }[];
 }
+export interface EnrolmentSummary {
+  totalEnrolments: number;
+  activeEnrolments: number;
+  pendingCourseEnrolments: number;
+  completedEnrolments: number;
+  withdrawnEnrolments: number;
+  pendingAcademicEnrolments: number;
+  transfersCount: number;
+  enrolmentRequestsCount: number;
+}
+export interface EnrolmentTransferRow {
+  id: string;
+  studentEnrolmentId: string;
+  studentId: string;
+  studentName: string | null;
+  enrolmentNumber: string;
+  fromClassName: string;
+  toClassName: string;
+  transferDate: string;
+  transferReason: string | null;
+  approvedByName: string | null;
+  createdAt: string;
+}
+export interface EnrolmentRequestRow {
+  id: string;
+  studentId: string;
+  studentName: string | null;
+  requestedCourseId: string | null;
+  requestedCourseTitle: string | null;
+  status: string;
+  reviewedByName: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  createdAt: string;
+}
 export interface StudentRow { id: string; name: string | null; email: string | null; accountStatus: string; registeredAt: string; enrolledCourses: number; completedCourses: number }
 export interface Enrolment extends Progress { id: string; courseId: string; courseTitle: string; status: string; source: string; enrolledAt: string; endedAt: string | null }
 export interface EnrolmentRow extends Enrolment { studentId: string; studentName: string | null }
@@ -67,6 +102,7 @@ export interface CoursePerformance {
 const STATE: Record<string, string> = {
   IN_PROGRESS: 'In progress', NOT_SUBMITTED: 'Not submitted', AWAITING_EVALUATION: 'Awaiting evaluation',
   RETURNED_FOR_REVISION: 'Returned for revision', EVALUATED_NOT_RELEASED: 'Evaluated, not released', RELEASED: 'Released',
+  DROPPED: 'Withdrawn',
 };
 export const stateLabel = (s: string) => STATE[s] ?? words(s);
 export const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' }) : '—');

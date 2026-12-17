@@ -1,58 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { control, Labelled } from '@/components/admin-courses/shared';
 import { Query, useApi } from '@/components/query';
-import { Button, Card, CardLink, EmptyState, Progress, Table } from '@/components/ui';
+import { Card, CardLink, EmptyState } from '@/components/ui';
 import { words } from '@/lib/discovery';
-import { day, ENROLMENT_STATUSES, moment, OVERSIGHT, percent, type CoursePerformance, type CourseTutors, type EnrolmentRow, type History, type Summary } from '@/lib/oversight';
+import { moment, OVERSIGHT, type CourseTutors, type Summary } from '@/lib/oversight';
+import { AdminEnrolmentsWorkspace } from './AdminEnrolmentsWorkspace';
 import { AdminPerformanceDashboard } from './AdminPerformanceDashboard';
-import { PagedList, Select, State } from './shared';
 
 const link = (href: string, text: string) => <Link href={href} className="font-semibold text-(--accent) underline">{text}</Link>;
 
-function EnrolmentHistory({ enrolment, close }: { enrolment: EnrolmentRow; close: () => void }) {
-  const q = useApi<History>(`${OVERSIGHT}/enrolments/${enrolment.id}/history`);
-  return (
-    <Card title={`History: ${enrolment.studentName ?? 'student'} on ${enrolment.courseTitle}`} action={<Button variant="outline" onClick={close}>Close</Button>}>
-      <Query query={q}>
-        {(h) => (
-          <div className="space-y-3">
-            <Table head={['Enrolled', 'Status', 'How', 'Ended']} rows={h.enrolments.map((e) => [day(e.enrolledAt), <State key="s" value={e.status} />, words(e.source), day(e.endedAt)])} />
-            {h.events.length
-              ? <ul className="space-y-1 text-sm">{h.events.map((e) => <li key={e.id}>{moment(e.at)} · {words(e.action)} · {e.actorName ?? 'Unknown'}</li>)}</ul>
-              : <p className="text-sm text-slate-600">No audit entries were recorded for these enrolments.</p>}
-          </div>
-        )}
-      </Query>
-    </Card>
-  );
-}
-
 export function AdminEnrolments() {
-  const [status, setStatus] = useState('');
-  const [selected, setSelected] = useState<EnrolmentRow | null>(null);
-  return (
-    <div className="space-y-4">
-      {selected && <EnrolmentHistory enrolment={selected} close={() => setSelected(null)} />}
-      <Card>
-        <PagedList<EnrolmentRow>
-          path={`${OVERSIGHT}/enrolments`} noun="enrolments" searchLabel="Search by student or course" filters={{ status }}
-          controls={<Select label="Enrolment status" value={status} onChange={setStatus} options={ENROLMENT_STATUSES} all="Any status" />}
-          head={['Student', 'Course', 'Status', 'Enrolled', 'Progress', 'Completion', 'History']}
-          row={(e) => [
-            link(`/admin/students/${e.studentId}`, e.studentName ?? 'Unnamed student'),
-            e.courseTitle, <State key="s" value={e.status} />, day(e.enrolledAt),
-            <div key="p" className="min-w-28"><Progress value={e.progressPercentage} label={`${e.studentName} progress on ${e.courseTitle}`} /></div>,
-            <State key="c" value={e.completionStatus} />,
-            <button key="h" type="button" className="min-h-11 font-semibold text-(--accent) underline" onClick={() => setSelected(e)}>History<span className="sr-only"> of {e.studentName} on {e.courseTitle}</span></button>,
-          ]}
-        />
-        <p className="mt-3 text-xs text-slate-500">This page is read-only. Students enrol and withdraw themselves under the existing enrolment rules.</p>
-      </Card>
-    </div>
-  );
+  return <AdminEnrolmentsWorkspace />;
 }
 
 export function AdminPerformance() {

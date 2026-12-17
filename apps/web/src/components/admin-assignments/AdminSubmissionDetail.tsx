@@ -65,7 +65,7 @@ export function AdminSubmissionDetail({
   submissionId: string;
 }) {
   const { data, isLoading, error, refetch } = useApi<SubmissionDetailData>(
-    `/api/v1/admin/assignments/${assignmentId}/submissions/${submissionId}`,
+    `/admin/assignments/${assignmentId}/submissions/${submissionId}`,
   );
 
   if (isLoading) return <LoadingState label="Loading submission details..." />;

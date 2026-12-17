@@ -114,9 +114,9 @@ export function AdminExaminationDetail({
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const detail = useApi<ExamDetailData>(`/api/v1/admin/examinations/${examId}`);
+  const detail = useApi<ExamDetailData>(`/admin/examinations/${examId}`);
   const monitoring = useApi<MonitoringData>(
-    tab === 'monitoring' ? `/api/v1/admin/examinations/${examId}/monitoring` : null,
+    tab === 'monitoring' ? `/admin/examinations/${examId}/monitoring` : null,
   );
   const attemptsPath = useMemo(() => {
     if (tab !== 'attempts') return null;
@@ -124,11 +124,11 @@ export function AdminExaminationDetail({
     p.set('page', String(attemptPage));
     p.set('pageSize', '20');
     if (attemptStatus) p.set('status', attemptStatus);
-    return `/api/v1/admin/examinations/${examId}/attempts?${p.toString()}`;
+    return `/admin/examinations/${examId}/attempts?${p.toString()}`;
   }, [tab, examId, attemptPage, attemptStatus]);
   const attempts = useApi<AttemptsData>(attemptsPath);
   const results = useApi<ResultsData>(
-    tab === 'results' ? `/api/v1/admin/examinations/${examId}/results` : null,
+    tab === 'results' ? `/admin/examinations/${examId}/results` : null,
   );
 
   async function runExamAction(endpoint: string, key: string) {
@@ -177,7 +177,7 @@ export function AdminExaminationDetail({
           {e.status === 'DRAFT' && (
             <Button
               busy={actionBusy === 'publish'}
-              onClick={() => void runExamAction(`/api/v1/admin/examinations/${e.id}/publish`, 'publish')}
+              onClick={() => void runExamAction(`/admin/examinations/${e.id}/publish`, 'publish')}
             >
               Publish
             </Button>
@@ -186,7 +186,7 @@ export function AdminExaminationDetail({
             <Button
               variant="outline"
               busy={actionBusy === 'cancel'}
-              onClick={() => void runExamAction(`/api/v1/admin/examinations/${e.id}/cancel`, 'cancel')}
+              onClick={() => void runExamAction(`/admin/examinations/${e.id}/cancel`, 'cancel')}
             >
               Cancel Exam
             </Button>
@@ -495,7 +495,7 @@ export function AdminExaminationDetail({
                                 busy={actionBusy === r.attemptId}
                                 onClick={() =>
                                   void runExamAction(
-                                    `/api/v1/admin/examinations/${e.id}/attempts/${r.attemptId}/publish-result`,
+                                    `/admin/examinations/${e.id}/attempts/${r.attemptId}/publish-result`,
                                     r.attemptId,
                                   )
                                 }

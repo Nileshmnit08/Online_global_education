@@ -45,6 +45,7 @@ export class AdminAssignmentsService {
       pendingEvaluation,
       overdueAssignments,
       returnedForCorrection,
+      completedAssignments,
     ] = await Promise.all([
       this.prisma.assignment.count({ where: createdAtWhere }),
       this.prisma.assignment.count({ where: { ...createdAtWhere, status: 'PUBLISHED' } }),
@@ -75,12 +76,14 @@ export class AdminAssignmentsService {
           submissionStatus: 'REVISION_REQUIRED',
         },
       }),
+      this.prisma.assignment.count({ where: { ...createdAtWhere, status: 'CLOSED' } }),
     ]);
 
     return {
       totalAssignments,
       publishedAssignments,
       draftAssignments,
+      completedAssignments,
       totalSubmissions,
       pendingEvaluation,
       overdueAssignments,
@@ -352,20 +355,11 @@ export class AdminAssignmentsService {
     };
   }
 
-  async listSubmissions(assignmentId: string, query: AdminSubmissionListQueryDto) {
-    const assignment = await this.prisma.assignment.findUnique({
-      where: { id: assignmentId },
-      select: { id: true, title: true, dueAt: true, maximumMarks: true, status: true },
-    });
-    if (!assignment) {
-      throw new NotFoundException('Assignment not found.');
-    }
-
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
-    const skip = (page - 1) * pageSize;
-
-    const where: Prisma.AssignmentSubmissionWhereInput = { assignmentId };
+  private async buildSubmissionWhere(
+    query: AdminSubmissionListQueryDto,
+    assignmentId?: string,
+  ): Promise<Prisma.AssignmentSubmissionWhereInput> {
+    const where: Prisma.AssignmentSubmissionWhereInput = assignmentId ? { assignmentId } : {};
     if (query.status === 'NOT_SUBMITTED') {
       where.submittedAt = null;
       where.submissionStatus = 'IN_PROGRESS';
@@ -403,6 +397,116 @@ export class AdminAssignmentsService {
       });
       where.studentId = { in: matchingUsers.map((u) => u.id) };
     }
+    return where;
+  }
+
+  async listAllSubmissions(query: AdminSubmissionListQueryDto, assignmentId?: string) {
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 20;
+    const skip = (page - 1) * pageSize;
+    const where = await this.buildSubmissionWhere(query, assignmentId);
+
+    const [total, rows] = await Promise.all([
+      this.prisma.assignmentSubmission.count({ where }),
+      this.prisma.assignmentSubmission.findMany({
+        where,
+        orderBy: [{ submittedAt: 'desc' }, { updatedAt: 'desc' }],
+        skip,
+        take: pageSize,
+        include: {
+          assignment: {
+            select: {
+              id: true,
+              title: true,
+              maximumMarks: true,
+              courseId: true,
+            },
+          },
+          files: { select: { id: true } },
+          evaluations: {
+            orderBy: { evaluatedAt: 'desc' },
+            take: 1,
+            select: {
+              id: true,
+              marksObtained: true,
+              maximumMarks: true,
+              evaluationStatus: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    const studentIds = Array.from(new Set(rows.map((r) => r.studentId)));
+    const courseIds = Array.from(new Set(rows.map((r) => r.assignment.courseId).filter((id): id is string => !!id)));
+    const [students, courses] = await Promise.all([
+      studentIds.length > 0
+        ? this.prisma.user.findMany({
+            where: { id: { in: studentIds } },
+            select: {
+              id: true,
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+              studentProfile: { select: { studentCode: true } },
+            },
+          })
+        : Promise.resolve([]),
+      courseIds.length > 0
+        ? this.prisma.course.findMany({
+            where: { id: { in: courseIds } },
+            select: { id: true, title: true },
+          })
+        : Promise.resolve([]),
+    ]);
+    const studentMap = new Map(students.map((s) => [s.id, s]));
+    const courseMap = new Map(courses.map((c) => [c.id, c.title]));
+
+    return {
+      items: rows.map((row) => {
+        const student = studentMap.get(row.studentId);
+        const latestEval = row.evaluations[0];
+        const isReleased = latestEval?.evaluationStatus === 'PUBLISHED';
+        const isSubmitted = row.submittedAt !== null && ALL_SUBMITTED_STATUSES.includes(row.submissionStatus);
+
+        return {
+          id: row.id,
+          assignmentId: row.assignmentId,
+          assignmentTitle: row.assignment.title,
+          courseTitle: row.assignment.courseId ? (courseMap.get(row.assignment.courseId) ?? null) : null,
+          studentId: row.studentId,
+          studentCode: student?.studentProfile?.studentCode ?? null,
+          studentName: formatUserName(student, row.studentId),
+          attemptNumber: row.attemptNumber,
+          submittedAt: row.submittedAt,
+          submissionStatus: isSubmitted ? row.submissionStatus : 'IN_PROGRESS',
+          isSubmitted,
+          isLate: row.isLate,
+          attachmentCount: row.files.length,
+          evaluationStatus: latestEval?.evaluationStatus ?? (isSubmitted ? 'PENDING' : 'NOT_APPLICABLE'),
+          releasedMarks: isReleased ? Number(latestEval.marksObtained) : null,
+          maximumMarks: Number(row.assignment.maximumMarks),
+        };
+      }),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
+  async listSubmissions(assignmentId: string, query: AdminSubmissionListQueryDto) {
+    const assignment = await this.prisma.assignment.findUnique({
+      where: { id: assignmentId },
+      select: { id: true, title: true, dueAt: true, maximumMarks: true, status: true },
+    });
+    if (!assignment) {
+      throw new NotFoundException('Assignment not found.');
+    }
+
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 20;
+    const skip = (page - 1) * pageSize;
+
+    const where = await this.buildSubmissionWhere(query, assignmentId);
 
     const [total, rows] = await Promise.all([
       this.prisma.assignmentSubmission.count({ where }),

@@ -23,7 +23,7 @@ interface ExamDetailResponse {
 export function AdminExaminationForm({ examId }: { examId?: string }) {
   const router = useRouter();
   const isEdit = Boolean(examId);
-  const detail = useApi<ExamDetailResponse>(isEdit ? `/api/v1/admin/examinations/${examId}` : null);
+  const detail = useApi<ExamDetailResponse>(isEdit ? `/admin/examinations/${examId}` : null);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -68,13 +68,13 @@ export function AdminExaminationForm({ examId }: { examId?: string }) {
       };
 
       if (isEdit) {
-        await api(`/api/v1/admin/examinations/${examId}`, {
+        await api(`/admin/examinations/${examId}`, {
           method: 'PATCH',
           body: JSON.stringify(payload),
         });
         router.push(`/admin/examinations/${examId}`);
       } else {
-        const created = await api<{ id: string }>('/api/v1/admin/examinations', {
+        const created = await api<{ id: string }>('/admin/examinations', {
           method: 'POST',
           body: JSON.stringify({
             ...payload,

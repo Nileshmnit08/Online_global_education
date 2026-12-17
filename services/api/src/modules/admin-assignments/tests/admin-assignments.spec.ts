@@ -48,7 +48,8 @@ describe('AdminAssignmentsService & Controller', () => {
       .mockResolvedValueOnce(10) // total
       .mockResolvedValueOnce(7) // published
       .mockResolvedValueOnce(3) // draft
-      .mockResolvedValueOnce(2); // overdue
+      .mockResolvedValueOnce(2) // overdue
+      .mockResolvedValueOnce(4); // completed
     prisma.assignmentSubmission.count
       .mockResolvedValueOnce(25) // totalSubmissions (submittedAt != null)
       .mockResolvedValueOnce(5) // pendingEvaluation
@@ -61,6 +62,7 @@ describe('AdminAssignmentsService & Controller', () => {
       totalAssignments: 10,
       publishedAssignments: 7,
       draftAssignments: 3,
+      completedAssignments: 4,
       totalSubmissions: 25,
       pendingEvaluation: 5,
       overdueAssignments: 2,

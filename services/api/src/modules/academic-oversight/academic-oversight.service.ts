@@ -491,9 +491,49 @@ export class AcademicOversightService {
   // Enrolments
   // ---------------------------------------------------------------------------
 
+  async enrolmentSummary() {
+    const [
+      totalEnrolments,
+      activeEnrolments,
+      pendingCourseEnrolments,
+      completedEnrolments,
+      withdrawnEnrolments,
+      pendingAcademicEnrolments,
+      transfersCount,
+      enrolmentRequestsCount,
+    ] = await Promise.all([
+      this.prisma.studentCourseEnrolment.count(),
+      this.prisma.studentCourseEnrolment.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.studentCourseEnrolment.count({ where: { status: 'PENDING' } }),
+      this.prisma.studentCourseEnrolment.count({ where: { status: 'COMPLETED' } }),
+      this.prisma.studentCourseEnrolment.count({ where: { status: 'DROPPED' } }),
+      this.prisma.studentEnrolment.count({ where: { status: 'PENDING' } }),
+      this.prisma.academicTransfer.count(),
+      this.prisma.enrolmentRequest.count(),
+    ]);
+
+    return {
+      totalEnrolments,
+      activeEnrolments,
+      pendingCourseEnrolments,
+      completedEnrolments,
+      withdrawnEnrolments,
+      pendingAcademicEnrolments,
+      transfersCount,
+      enrolmentRequestsCount,
+    };
+  }
+
   async enrolments(query: EnrolmentListQueryDto) {
     const { page, limit, skip, take } = paging(query);
-    const where: Prisma.StudentCourseEnrolmentWhereInput = { status: query.status, courseId: query.courseId };
+    const createdAt: Prisma.DateTimeFilter = {};
+    if (query.fromDate) createdAt.gte = new Date(`${query.fromDate.slice(0, 10)}T00:00:00.000Z`);
+    if (query.toDate) createdAt.lte = new Date(`${query.toDate.slice(0, 10)}T23:59:59.999Z`);
+    const where: Prisma.StudentCourseEnrolmentWhereInput = {
+      status: query.status,
+      courseId: query.courseId,
+      ...(query.fromDate || query.toDate ? { createdAt } : {}),
+    };
     const search = query.search?.trim();
     if (search) {
       const [users, courses] = await Promise.all([
@@ -551,6 +591,80 @@ export class AcademicOversightService {
     return {
       enrolments: all.map((e) => ({ id: e.id, status: e.status, source: e.enrolmentSource, enrolledAt: e.createdAt, endedAt: e.actualEndDate })),
       events: events.map((e) => ({ id: e.id, action: e.action, actorName: (e.actorUserId && names.get(e.actorUserId)) || null, at: e.createdAt })),
+    };
+  }
+
+  async enrolmentTransfers(query: PageQueryDto) {
+    const { page, limit, skip, take } = paging(query);
+    const [rows, total] = await Promise.all([
+      this.prisma.academicTransfer.findMany({
+        include: { studentEnrolment: { select: { studentId: true, institutionId: true, enrolmentNumber: true } } },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take,
+      }),
+      this.prisma.academicTransfer.count(),
+    ]);
+    const classIds = [...new Set(rows.flatMap((r) => [r.fromClassId, r.toClassId]).filter((id): id is string => !!id))];
+    const actorIds = rows.map((r) => r.approvedBy).filter((id): id is string => !!id);
+    const studentIds = rows.map((r) => r.studentEnrolment.studentId);
+    const [names, classes] = await Promise.all([
+      this.names([...studentIds, ...actorIds]),
+      classIds.length
+        ? this.prisma.academicClass.findMany({ where: { id: { in: classIds } }, select: { id: true, className: true, classCode: true } })
+        : Promise.resolve([]),
+    ]);
+    const classMap = new Map(classes.map((c) => [c.id, `${c.className} (${c.classCode})`]));
+
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        studentEnrolmentId: r.studentEnrolmentId,
+        studentId: r.studentEnrolment.studentId,
+        studentName: names.get(r.studentEnrolment.studentId) ?? null,
+        enrolmentNumber: r.studentEnrolment.enrolmentNumber,
+        fromClassName: r.fromClassId ? (classMap.get(r.fromClassId) ?? 'Previous class') : 'Initial assignment',
+        toClassName: classMap.get(r.toClassId) ?? 'Destination class',
+        transferDate: r.transferDate,
+        transferReason: r.transferReason,
+        approvedByName: r.approvedBy ? (names.get(r.approvedBy) ?? null) : null,
+        createdAt: r.createdAt,
+      })),
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async enrolmentRequests(query: PageQueryDto) {
+    const { page, limit, skip, take } = paging(query);
+    const [rows, total] = await Promise.all([
+      this.prisma.enrolmentRequest.findMany({ orderBy: { createdAt: 'desc' }, skip, take }),
+      this.prisma.enrolmentRequest.count(),
+    ]);
+    const courseIds = rows.map((r) => r.requestedCourseId).filter((id): id is string => !!id);
+    const actorIds = rows.map((r) => r.reviewedBy).filter((id): id is string => !!id);
+    const [names, titles] = await Promise.all([
+      this.names([...rows.map((r) => r.studentId), ...actorIds]),
+      courseIds.length ? this.titles(courseIds) : Promise.resolve(new Map<string, string>()),
+    ]);
+
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        studentId: r.studentId,
+        studentName: names.get(r.studentId) ?? null,
+        requestedCourseId: r.requestedCourseId,
+        requestedCourseTitle: r.requestedCourseId ? (titles.get(r.requestedCourseId) ?? null) : null,
+        status: r.status,
+        reviewedByName: r.reviewedBy ? (names.get(r.reviewedBy) ?? null) : null,
+        reviewedAt: r.reviewedAt,
+        rejectionReason: r.rejectionReason,
+        createdAt: r.createdAt,
+      })),
+      total,
+      page,
+      limit,
     };
   }
 

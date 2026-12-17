@@ -44,7 +44,8 @@ async function send(path: string, init: RequestInit): Promise<Response> {
   if (init.body) headers.set('Content-Type', 'application/json');
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
   try {
-    const res = await fetch(`${BASE}${path}`, {
+    const normalized = path.startsWith(`${BASE}/`) ? path.slice(BASE.length) : path === BASE ? '/' : path;
+    const res = await fetch(`${BASE}${normalized}`, {
       ...init,
       headers,
       credentials: 'same-origin',
