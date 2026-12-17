@@ -1,5 +1,5 @@
-import { LiveClassesSoon } from '@/components/live-classes';
+import { AdminLiveClassesDashboard } from '@/components/live-classes/AdminLiveClassesDashboard';
 
 export default function Page() {
-  return <LiveClassesSoon audience="admin" />;
+  return <AdminLiveClassesDashboard />;
 }

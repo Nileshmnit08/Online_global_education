@@ -37,7 +37,7 @@ const a = (slug: string, label: string, labelKey: MessageKey, icon: LucideIcon, 
   permission: ADMIN_SECTION_PERMISSION[slug],
 });
 
-const adminLiveClasses: NavEntry = a('live-classes', 'Live Classes', 'portal.nav.liveClasses', Radio, true);
+const adminLiveClasses: NavEntry = a('live-classes', 'Live Classes', 'portal.nav.liveClasses', Radio);
 const liveClasses: NavEntry = n('live-classes', 'Live Classes', 'portal.nav.liveClasses', Radio);
 
 export const NAV: Record<Portal, NavEntry[]> = {

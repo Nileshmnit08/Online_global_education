@@ -53,10 +53,16 @@ describe('Admin Communications API URLs, contracts & error handling', () => {
       resolve(__dirname, '../src/components/admin-communications/AdminAnnouncementComposer.tsx'),
       'utf8',
     );
+    const templateSrc = readFileSync(
+      resolve(__dirname, '../src/components/admin-communications/AdminTemplateLibrary.tsx'),
+      'utf8',
+    );
 
     expect(centerSrc).not.toContain('/api/v1/');
     expect(composerSrc).not.toContain('/api/v1/');
+    expect(templateSrc).not.toContain('/api/v1/');
     expect(centerSrc).toContain('useDebounced');
+    expect(templateSrc).toContain('/admin/communications/templates/validate');
   });
 
   it('constructs single /api/v1 URLs for all seven tabs and actions', async () => {
@@ -74,6 +80,10 @@ describe('Admin Communications API URLs, contracts & error handling', () => {
     await api('/admin/communications/notifications?page=1&pageSize=20&q=exam');
     await api('/admin/communications/messages?page=1&pageSize=20');
     await api('/admin/communications/templates');
+    await api('/admin/communications/templates/validate', {
+      method: 'POST',
+      body: JSON.stringify({ templateKey: 'WELCOME', variables: { recipientName: 'Rahul', role: 'Student' } }),
+    });
     await api('/admin/communications/delivery-reports');
     await api('/admin/communications/scheduled');
     await api('/admin/communications/history?page=2&pageSize=20');
@@ -88,6 +98,7 @@ describe('Admin Communications API URLs, contracts & error handling', () => {
       '/api/v1/admin/communications/notifications?page=1&pageSize=20&q=exam',
       '/api/v1/admin/communications/messages?page=1&pageSize=20',
       '/api/v1/admin/communications/templates',
+      '/api/v1/admin/communications/templates/validate',
       '/api/v1/admin/communications/delivery-reports',
       '/api/v1/admin/communications/scheduled',
       '/api/v1/admin/communications/history?page=2&pageSize=20',

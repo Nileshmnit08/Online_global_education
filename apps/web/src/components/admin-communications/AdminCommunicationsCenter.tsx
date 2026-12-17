@@ -17,6 +17,7 @@ import { useApi } from '@/components/query';
 import { Button, Card, EmptyState, ErrorState, LoadingState, StatCard, cx } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useDebounced } from '@/lib/useDebounced';
+import { AdminTemplateLibrary, type TemplateItem } from './AdminTemplateLibrary';
 
 export type CommSection =
   | 'overview'
@@ -80,15 +81,7 @@ interface MessageListData {
 }
 
 interface TemplateListData {
-  items: Array<{
-    key: string;
-    name: string;
-    category: string;
-    subject: string;
-    body: string;
-    placeholders: string[];
-    version: number;
-  }>;
+  items: TemplateItem[];
 }
 
 interface DeliveryFailureData {
@@ -423,34 +416,12 @@ export function AdminCommunicationsCenter({ section = 'overview' }: { section?: 
       )}
 
       {section === 'templates' && (
-        <Card title="Reusable Message Templates">
-          {templates.isLoading ? (
-            <LoadingState label="Loading templates..." />
-          ) : templates.error ? (
-            <ErrorState message={templates.error.message} onRetry={() => void templates.refetch()} />
-          ) : !templates.data || templates.data.items.length === 0 ? (
-            <EmptyState title="No templates found" />
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {templates.data.items.map((t) => (
-                <div key={t.key} className="rounded-xl border border-slate-200 p-4 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
-                      <FileText className="size-4 text-blue-600" aria-hidden />
-                      {t.name}
-                    </span>
-                    <span className="text-xs text-slate-500">v{t.version} · {t.category}</span>
-                  </div>
-                  <div className="mt-2 text-xs font-semibold text-slate-700">Subject: {t.subject}</div>
-                  <p className="mt-1 text-xs text-slate-600">{t.body}</p>
-                  <div className="mt-2 text-[11px] text-slate-500">
-                    Placeholders: {t.placeholders.map((p) => `{{${p}}}`).join(', ')}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
+        <AdminTemplateLibrary
+          items={templates.data?.items ?? []}
+          isLoading={templates.isLoading}
+          error={templates.error}
+          onRetry={() => void templates.refetch()}
+        />
       )}
 
       {section === 'delivery-reports' && (
