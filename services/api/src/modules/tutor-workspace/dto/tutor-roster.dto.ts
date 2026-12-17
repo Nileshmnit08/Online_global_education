@@ -34,3 +34,41 @@ export class TutorRosterQueryDto {
   @ApiPropertyOptional({ enum: ROSTER_SORTS, default: 'id' }) @IsOptional() @IsIn(ROSTER_SORTS as unknown as string[])
   sort?: (typeof ROSTER_SORTS)[number];
 }
+
+export class TutorStudentCandidateQueryDto {
+  @IsUUID()
+  courseId!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  search?: string;
+}
+
+export class TutorAddStudentDto {
+  @IsUUID()
+  courseId!: string;
+
+  @IsUUID()
+  studentId!: string;
+}
+
+export class TutorVerificationListQueryDto {
+  @IsOptional()
+  @IsIn(['PENDING', 'VERIFIED', 'REJECTED', 'INFO_REQUESTED', 'ALL'])
+  status?: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'INFO_REQUESTED' | 'ALL';
+
+  @IsOptional()
+  @IsUUID()
+  courseId?: string;
+}
+
+export class TutorVerifyStudentDto {
+  @IsIn(['APPROVE', 'REJECT', 'REQUEST_INFO'])
+  decision!: 'APPROVE' | 'REJECT' | 'REQUEST_INFO';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}
