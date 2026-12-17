@@ -14,6 +14,7 @@ import {
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useApi } from '@/components/query';
+import { apiFile } from '@/lib/api';
 import { Button, Card, EmptyState, ErrorState, LoadingState, StatCard, cx } from '@/components/ui';
 
 export type AcademicReportSection = 'overview' | 'students' | 'courses' | 'tutors' | 'at-risk';
@@ -133,19 +134,19 @@ export function AdminAcademicReportsDashboard({
   }, [page, search, from, to, studentStatus]);
 
   const overview = useApi<OverviewResponse>(
-    section === 'overview' ? `/api/v1/admin/academic-reports/overview?${filterQs}` : null,
+    section === 'overview' ? `/admin/academic-reports/overview?${filterQs}` : null,
   );
   const students = useApi<StudentListResponse>(
-    section === 'students' ? `/api/v1/admin/academic-reports/students?${filterQs}` : null,
+    section === 'students' ? `/admin/academic-reports/students?${filterQs}` : null,
   );
   const courses = useApi<CourseListResponse>(
-    section === 'courses' ? `/api/v1/admin/academic-reports/courses?${filterQs}` : null,
+    section === 'courses' ? `/admin/academic-reports/courses?${filterQs}` : null,
   );
   const tutors = useApi<TutorListResponse>(
-    section === 'tutors' ? `/api/v1/admin/academic-reports/tutors?${filterQs}` : null,
+    section === 'tutors' ? `/admin/academic-reports/tutors?${filterQs}` : null,
   );
   const atRisk = useApi<AtRiskResponse>(
-    section === 'at-risk' ? `/api/v1/admin/academic-reports/at-risk-students?${filterQs}` : null,
+    section === 'at-risk' ? `/admin/academic-reports/at-risk-students?${filterQs}` : null,
   );
 
   async function handleExport(type: string, format: 'csv' | 'pdf') {
@@ -156,11 +157,7 @@ export function AdminAcademicReportsDashboard({
       const p = new URLSearchParams(filterQs);
       p.set('type', type);
       p.set('format', format);
-      const res = await fetch(`/api/v1/admin/academic-reports/export?${p.toString()}`, {
-        credentials: 'include',
-      });
-      if (!res.ok) throw new Error(`Export failed (${res.status})`);
-      const blob = await res.blob();
+      const blob = await apiFile(`/admin/academic-reports/export?${p.toString()}`);
       objectUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = objectUrl;

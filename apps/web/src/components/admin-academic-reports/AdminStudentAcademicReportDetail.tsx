@@ -61,7 +61,7 @@ const TABS: Array<{ id: StudentReportTab; label: string }> = [
 
 export function AdminStudentAcademicReportDetail({ studentId }: { studentId: string }) {
   const [tab, setTab] = useState<StudentReportTab>('overview');
-  const detail = useApi<StudentReportDetailData>(`/api/v1/admin/academic-reports/students/${studentId}`);
+  const detail = useApi<StudentReportDetailData>(`/admin/academic-reports/students/${studentId}`);
 
   if (detail.isLoading) return <LoadingState label="Loading student academic report..." />;
   if (detail.error) return <ErrorState message={detail.error.message} onRetry={() => void detail.refetch()} />;
