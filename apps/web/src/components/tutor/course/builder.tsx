@@ -10,6 +10,7 @@ import { Button, buttonClass, Card, cx, ErrorState, LoadingState } from '@/compo
 import { api } from '@/lib/api';
 import { AiAssistant } from './ai/assistant';
 import type { DraftModule } from './ai/helpers';
+import { evaluateCourseReadiness } from './readiness';
 
 interface ExpertiseItem {
   id: string;
@@ -43,7 +44,7 @@ const STEPS = [
 const inputCls = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm';
 
 export function TutorCourseBuilder() {
-  const options = useApi<TutorCourseOptions>('/tutors/me/courses/options', { refetchOnMount: 'always' });
+  const options = useApi<TutorCourseOptions>('/tutors/me/courses/options');
   const client = useQueryClient();
 
   const [step, setStep] = useState(0);
@@ -64,6 +65,16 @@ export function TutorCourseBuilder() {
 
   const selectedExpertise =
     options.data?.expertise.find((e) => e.id === selectedExpertiseId) ?? options.data?.expertise[0] ?? null;
+
+  const effectiveEducationLevelId = educationLevelId || selectedExpertise?.educationLevelId || '';
+  const readiness = evaluateCourseReadiness({
+    subjectId: selectedExpertise?.subjectId,
+    educationLevelId: effectiveEducationLevelId,
+    title,
+    description,
+    outcomes,
+    modules,
+  });
 
   const saveDraft = useMutation({
     mutationFn: () => {
@@ -370,6 +381,33 @@ export function TutorCourseBuilder() {
                   <p className="mt-2 text-xs text-slate-600">{modules.length} module(s) · {modules.reduce((n, m) => n + m.lessons.length, 0)} lesson(s)</p>
                 </div>
 
+                {!readiness.canSubmit && !submittedMessage && (
+                  <div role="status" data-testid="submission-requirements" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                    <p className="font-semibold">Your course is not ready for admin approval yet.</p>
+                    <ul className="mt-2 space-y-1.5">
+                      {readiness.checklist.map((item) => (
+                        <li key={item.id} className="flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            <strong className={item.passed ? 'text-emerald-800' : item.required ? 'text-rose-800' : 'text-slate-700'}>
+                              {item.label}:
+                            </strong>{' '}
+                            {item.detail}
+                          </span>
+                          {!item.passed && (
+                            <button
+                              type="button"
+                              onClick={() => setStep(item.stepIndex)}
+                              className="font-semibold text-violet-700 underline hover:text-violet-900"
+                            >
+                              Fix in Step {item.stepIndex + 1}
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {submittedMessage && (
                   <p role="status" className="flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-3 font-semibold text-emerald-900">
                     <CheckCircle2 className="size-4" aria-hidden /> {submittedMessage}
@@ -384,10 +422,24 @@ export function TutorCourseBuilder() {
                 <Problem error={saveDraft.error || submitForApproval.error} />
 
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" busy={saveDraft.isPending} onClick={() => saveDraft.mutate()} disabled={!title.trim()}>
+                  <Button
+                    variant="outline"
+                    busy={saveDraft.isPending}
+                    onClick={() => {
+                      if (!saveDraft.isPending && !submitForApproval.isPending) saveDraft.mutate();
+                    }}
+                    disabled={!readiness.canSaveDraft || saveDraft.isPending || submitForApproval.isPending}
+                  >
                     Save Draft
                   </Button>
-                  <Button variant="accent" busy={submitForApproval.isPending} onClick={() => submitForApproval.mutate()} disabled={!title.trim()}>
+                  <Button
+                    variant="accent"
+                    busy={submitForApproval.isPending}
+                    onClick={() => {
+                      if (!submitForApproval.isPending && !saveDraft.isPending) submitForApproval.mutate();
+                    }}
+                    disabled={!readiness.canSubmit || saveDraft.isPending || submitForApproval.isPending || !!submittedMessage}
+                  >
                     Submit for Admin Approval
                   </Button>
                 </div>
