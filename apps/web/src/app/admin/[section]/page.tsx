@@ -6,6 +6,7 @@ import { AdminAnalyticsDashboard } from '@admin/analytics/AdminAnalyticsDashboar
 import { AdminLearningContentConsole } from '@admin/learning/AdminLearningContentConsole';
 import { AdminAcademicManagementConsole } from '@/components/admin-academic/AdminAcademicManagementConsole';
 import { AdminAttendanceConsole } from '@/components/admin-attendance/AdminAttendanceConsole';
+import { AdminContentConsole } from '@/components/admin-content/AdminContentConsole';
 import { Accounts } from '@/components/admin-users/accounts';
 import { ModerationQueue } from '@/components/admin-users/moderation-queues';
 import { TutorVerification } from '@/components/admin-users/verification';
@@ -95,7 +96,7 @@ export default function AdminSection() {
         Administrative support tickets, escalations, and helpdesk workflows will be implemented in a future sprint.
       </ComingSoon>
     ),
-    content: () => <AdminLearningContentConsole authToken={token} />,
+    content: () => <AdminContentConsole />,
     institutions: () => <Unavailable title="Institutions are not connected yet">The API has no endpoint that lists or manages institutions.</Unavailable>,
     reports: () => <Reports token={token} />,
     settings: () => (
