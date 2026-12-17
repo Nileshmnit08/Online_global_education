@@ -37,10 +37,24 @@ export class TutorAssignmentsService {
     const courses = courseIds.length
       ? await this.prisma.course.findMany({
           where: { id: { in: courseIds }, status: { not: 'ARCHIVED' } },
-          select: { id: true, title: true, subjectId: true },
+          select: {
+            id: true,
+            title: true,
+            subjectId: true,
+            status: true,
+            educationLevel: { select: { name: true } },
+          },
           orderBy: { title: 'asc' },
         })
       : [];
+    const enrolmentCounts = courseIds.length
+      ? await this.prisma.studentCourseEnrolment.groupBy({
+          by: ['courseId'],
+          where: { courseId: { in: courseIds }, status: { in: ACTIVE_ENROLMENT } },
+          _count: { studentId: true },
+        })
+      : [];
+    const countByCourse = new Map(enrolmentCounts.map((e) => [e.courseId, e._count.studentId]));
     const subjectIds = [
       ...new Set([
         ...(profile?.subjectExpertise ?? []).map((e) => e.subjectId),
@@ -55,7 +69,14 @@ export class TutorAssignmentsService {
       hasProfile: !!profile,
       hasExpertise: subjects.length > 0,
       subjects: subjects.map((s) => ({ id: s.id, name: s.name })),
-      courses: courses.map((c) => ({ id: c.id, title: c.title, subjectId: c.subjectId })),
+      courses: courses.map((c) => ({
+        id: c.id,
+        title: c.title,
+        subjectId: c.subjectId,
+        status: c.status,
+        educationLevelName: c.educationLevel?.name ?? null,
+        eligibleStudentCount: countByCourse.get(c.id) ?? 0,
+      })),
     };
   }
 
