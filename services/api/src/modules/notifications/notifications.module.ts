@@ -32,6 +32,6 @@ import { NotificationsService } from './notifications.service';
     { provide: PUSH_NOTIFICATION_PROVIDER, useClass: UnconfiguredPushProvider },
     { provide: EMAIL_NOTIFICATION_PROVIDER, useClass: UnconfiguredEmailProvider },
   ],
-  exports: [NotificationsService, NOTIFICATIONS_REPOSITORY],
+  exports: [NotificationsService, NotificationMonitorService, NOTIFICATIONS_REPOSITORY],
 })
 export class NotificationsModule {}
