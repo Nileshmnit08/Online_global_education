@@ -88,4 +88,58 @@ describe('TutorAssignmentsService scoping', () => {
     expect(o.items[0].subjectName).toBe('Mathematics');
     expect(o.totals).toMatchObject({ totalAssignments: 1, pending: 1, submitted: 1, evaluated: 1, overdue: 0 });
   });
+
+  it('loads options with course status, grade level and batched eligibleStudentCount', async () => {
+    const courseId = '22222222-2222-4222-8222-222222222222';
+    const subjectId = '33333333-3333-4333-8333-333333333333';
+    const { service } = build({
+      $queryRaw: jest.fn().mockResolvedValue([{ course_id: courseId }]),
+      tutorProfile: { findUnique: jest.fn().mockResolvedValue({ id: 'tp-1', subjectExpertise: [{ subjectId }] }) },
+      course: {
+        findMany: jest.fn().mockResolvedValue([
+          { id: courseId, title: 'Cell Biology', subjectId, status: 'PUBLISHED', educationLevel: { name: 'Grade 11' } },
+        ]),
+      },
+      studentCourseEnrolment: {
+        findMany: jest.fn().mockResolvedValue([]),
+        groupBy: jest.fn().mockResolvedValue([{ courseId, _count: { studentId: 12 } }]),
+      },
+      subject: { findMany: jest.fn().mockResolvedValue([{ id: subjectId, name: 'Biology' }]) },
+    });
+    const res = await service.options('tutor-1');
+    expect(res.hasExpertise).toBe(true);
+    expect(res.subjects).toEqual([{ id: subjectId, name: 'Biology' }]);
+    expect(res.courses[0]).toMatchObject({
+      id: courseId,
+      title: 'Cell Biology',
+      status: 'PUBLISHED',
+      educationLevelName: 'Grade 11',
+      eligibleStudentCount: 12,
+    });
+  });
+
+  it('bounds eligibleStudents results with limit', async () => {
+    const courseId = '22222222-2222-4222-8222-222222222222';
+    const enrolments = [
+      { studentId: 's1', courseId },
+      { studentId: 's2', courseId },
+      { studentId: 's3', courseId },
+    ];
+    const { service } = build({
+      $queryRaw: jest.fn().mockResolvedValue([{ course_id: courseId }]),
+      studentCourseEnrolment: { findMany: jest.fn().mockResolvedValue(enrolments) },
+      userProfile: {
+        findMany: jest.fn().mockResolvedValue([
+          { userId: 's1', displayName: 'Aarav', firstName: 'Aarav', lastName: null },
+          { userId: 's2', displayName: 'Diya', firstName: 'Diya', lastName: null },
+          { userId: 's3', displayName: 'Kabir', firstName: 'Kabir', lastName: null },
+        ]),
+      },
+      studentProfile: { findMany: jest.fn().mockResolvedValue([]) },
+      course: { findMany: jest.fn().mockResolvedValue([{ id: courseId, title: 'Bio', subjectId: 'sub1' }]) },
+    });
+    const res = await service.eligibleStudents('tutor-1', courseId, undefined, 2);
+    expect(res.items).toHaveLength(2);
+    expect(res.items.map((i) => i.name)).toEqual(['Aarav', 'Diya']);
+  });
 });

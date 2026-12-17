@@ -54,8 +54,10 @@ function toIso(date: string, time: string): string {
 }
 
 export function TutorAssignmentWizard() {
-  const options = useApi<Options>('/tutors/me/assignments/options', { refetchOnMount: 'always' });
+  const options = useApi<Options>('/tutors/me/assignments/options');
   const client = useQueryClient();
+  const [retryCount, setRetryCount] = useState(0);
+  const [createdDraftId, setCreatedDraftId] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [assignmentMode, setAssignmentMode] = useState<'COURSE' | 'STANDALONE'>('COURSE');
   const [subjectId, setSubjectId] = useState('');
@@ -102,29 +104,34 @@ export function TutorAssignmentWizard() {
   const canNext = [
     assignmentMode === 'COURSE' && allCourses.length > 0,
     !!subjectId && !!courseId,
-    title.trim().length >= 3 && maxMarks > 0,
+    title.trim().length >= 3 && Number.isFinite(maxMarks) && maxMarks > 0,
     selected.length > 0 && dueValid,
     true,
   ][step];
 
   const save = useMutation({
     mutationFn: async (publish: boolean) => {
-      const created = await api<{ id: string }>('/assignments', {
-        method: 'POST',
-        body: JSON.stringify({
-          courseId,
-          title: title.trim(),
-          instructions: instructions.trim() || undefined,
-          description: description.trim() || undefined,
-          assignmentType: type,
-          maximumMarks: maxMarks,
-          startAt: toIso(startDate, '00:00'),
-          dueAt: toIso(dueDate, dueTime),
-          targets: selected.map((targetId) => ({ targetType: 'STUDENT', targetId })),
-        }),
-      });
-      if (publish) await api(`/assignments/${created.id}/publish`, { method: 'POST' });
-      return { id: created.id, published: publish };
+      const assignmentId =
+        createdDraftId ??
+        (
+          await api<{ id: string }>('/assignments', {
+            method: 'POST',
+            body: JSON.stringify({
+              courseId,
+              title: title.trim(),
+              instructions: instructions.trim() || undefined,
+              description: description.trim() || undefined,
+              assignmentType: type,
+              maximumMarks: maxMarks,
+              startAt: toIso(startDate, '00:00'),
+              dueAt: toIso(dueDate, dueTime),
+              targets: selected.map((targetId) => ({ targetType: 'STUDENT', targetId })),
+            }),
+          })
+        ).id;
+      if (!createdDraftId) setCreatedDraftId(assignmentId);
+      if (publish) await api(`/assignments/${assignmentId}/publish`, { method: 'POST' });
+      return { id: assignmentId, published: publish };
     },
     onSuccess: (r) => {
       setDone(r);
@@ -132,8 +139,45 @@ export function TutorAssignmentWizard() {
     },
   });
 
-  if (options.isError) return <ErrorState message={options.error.message} onRetry={() => void options.refetch()} />;
-  if (!options.data) return <LoadingState label="Loading assignment setup" />;
+  const handleRetryOptions = () => {
+    if (options.isFetching || retryCount >= 3) return;
+    setRetryCount((c) => c + 1);
+    void options.refetch();
+  };
+
+  if (options.isError) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create Assignment</h1>
+          <p className="text-sm text-slate-600">
+            Create homework, practice activities and assessments for your students.
+          </p>
+        </div>
+        <ErrorState
+          message={
+            retryCount >= 3
+              ? `${options.error.message} Maximum retry attempts reached. Please check your connection or try again later.`
+              : options.error.message
+          }
+          onRetry={retryCount < 3 && !options.isFetching ? handleRetryOptions : undefined}
+        />
+      </div>
+    );
+  }
+  if (!options.data) {
+    return (
+      <div className="space-y-5" role="status" aria-label="Loading assignment setup">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Create Assignment</h1>
+          <p className="text-sm text-slate-600">
+            Create homework, practice activities and assessments for your students.
+          </p>
+        </div>
+        <LoadingState label="Loading assignment setup" />
+      </div>
+    );
+  }
 
   if (!options.data.hasExpertise) {
     return (
@@ -446,7 +490,10 @@ export function TutorAssignmentWizard() {
                 />
               </label>
               {students.isError ? (
-                <Problem error={students.error} />
+                <ErrorState
+                  message={students.error.message}
+                  onRetry={!students.isFetching ? () => void students.refetch() : undefined}
+                />
               ) : !students.data ? (
                 <LoadingState label="Loading eligible students" />
               ) : eligible.length === 0 ? (
@@ -547,10 +594,24 @@ export function TutorAssignmentWizard() {
               <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} /> I confirm this will be visible to the {chosen.length} selected student{chosen.length === 1 ? '' : 's'} once published.
             </label>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" type="button" busy={save.isPending} onClick={() => save.mutate(false)}>
+              <Button
+                variant="outline"
+                type="button"
+                busy={save.isPending}
+                onClick={() => {
+                  if (!save.isPending) save.mutate(false);
+                }}
+              >
                 Save Draft
               </Button>
-              <Button type="button" busy={save.isPending} disabled={!confirm} onClick={() => save.mutate(true)}>
+              <Button
+                type="button"
+                busy={save.isPending}
+                disabled={!confirm || save.isPending}
+                onClick={() => {
+                  if (!save.isPending) save.mutate(true);
+                }}
+              >
                 Assign Now
               </Button>
               <Link href="/tutor/assignments" className={buttonClass('outline')}>

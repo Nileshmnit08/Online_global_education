@@ -29,31 +29,35 @@ export class TutorAssignmentsService {
 
   /** Subjects, courses and eligible students, all derived from this tutor's own teaching assignments. */
   async options(userId: string) {
-    const courseIds = await tutorCourseIds(this.prisma, userId);
-    const profile = await this.prisma.tutorProfile.findUnique({
-      where: { userId },
-      include: { subjectExpertise: true },
-    });
-    const courses = courseIds.length
-      ? await this.prisma.course.findMany({
-          where: { id: { in: courseIds }, status: { not: 'ARCHIVED' } },
-          select: {
-            id: true,
-            title: true,
-            subjectId: true,
-            status: true,
-            educationLevel: { select: { name: true } },
-          },
-          orderBy: { title: 'asc' },
-        })
-      : [];
-    const enrolmentCounts = courseIds.length
-      ? await this.prisma.studentCourseEnrolment.groupBy({
-          by: ['courseId'],
-          where: { courseId: { in: courseIds }, status: { in: ACTIVE_ENROLMENT } },
-          _count: { studentId: true },
-        })
-      : [];
+    const [courseIds, profile] = await Promise.all([
+      tutorCourseIds(this.prisma, userId),
+      this.prisma.tutorProfile.findUnique({
+        where: { userId },
+        select: { id: true, subjectExpertise: { select: { subjectId: true } } },
+      }),
+    ]);
+
+    const [courses, enrolmentCounts] = courseIds.length
+      ? await Promise.all([
+          this.prisma.course.findMany({
+            where: { id: { in: courseIds }, status: { not: 'ARCHIVED' } },
+            select: {
+              id: true,
+              title: true,
+              subjectId: true,
+              status: true,
+              educationLevel: { select: { name: true } },
+            },
+            orderBy: { title: 'asc' },
+          }),
+          this.prisma.studentCourseEnrolment.groupBy({
+            by: ['courseId'],
+            where: { courseId: { in: courseIds }, status: { in: ACTIVE_ENROLMENT } },
+            _count: { studentId: true },
+          }),
+        ])
+      : [[], []];
+
     const countByCourse = new Map(enrolmentCounts.map((e) => [e.courseId, e._count.studentId]));
     const subjectIds = [
       ...new Set([
@@ -62,7 +66,11 @@ export class TutorAssignmentsService {
       ]),
     ];
     const subjects = subjectIds.length
-      ? await this.prisma.subject.findMany({ where: { id: { in: subjectIds } }, orderBy: { name: 'asc' } })
+      ? await this.prisma.subject.findMany({
+          where: { id: { in: subjectIds } },
+          select: { id: true, name: true },
+          orderBy: { name: 'asc' },
+        })
       : [];
 
     return {
@@ -81,12 +89,13 @@ export class TutorAssignmentsService {
   }
 
   /** Only students enrolled on a course this tutor teaches. Others are invisible, not merely disabled. */
-  async eligibleStudents(userId: string, courseId?: string, search?: string) {
+  async eligibleStudents(userId: string, courseId?: string, search?: string, limit = 200) {
     const courseIds = await tutorCourseIds(this.prisma, userId, courseId);
     if (courseId && courseIds.length === 0) {
       throw new ForbiddenException('You are not assigned to this course.');
     }
     if (courseIds.length === 0) return { items: [] };
+    const safeLimit = Math.min(Math.max(Number.isFinite(limit) ? limit : 200, 1), 200);
     const enrolments = await this.prisma.studentCourseEnrolment.findMany({
       where: { courseId: { in: courseIds }, status: { in: ACTIVE_ENROLMENT } },
       select: { studentId: true, courseId: true },
@@ -94,7 +103,10 @@ export class TutorAssignmentsService {
     const studentIds = [...new Set(enrolments.map((e) => e.studentId))];
     if (studentIds.length === 0) return { items: [] };
     const [profiles, students, courses] = await Promise.all([
-      this.prisma.userProfile.findMany({ where: { userId: { in: studentIds } } }),
+      this.prisma.userProfile.findMany({
+        where: { userId: { in: studentIds } },
+        select: { userId: true, displayName: true, firstName: true, lastName: true },
+      }),
       this.prisma.studentProfile.findMany({ where: { userId: { in: studentIds } }, select: { userId: true, studentCode: true } }),
       this.prisma.course.findMany({ where: { id: { in: courseIds } }, select: { id: true, title: true, subjectId: true } }),
     ]);
@@ -112,20 +124,27 @@ export class TutorAssignmentsService {
           .map((e) => ({ courseId: e.courseId, title: courseOf.get(e.courseId)?.title ?? 'Course', subjectId: courseOf.get(e.courseId)?.subjectId ?? null })),
       }))
       .filter((s) => !needle || s.name.toLowerCase().includes(needle) || (s.studentCode ?? '').toLowerCase().includes(needle))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .slice(0, safeLimit);
     return { items };
   }
 
   /** Dashboard figures and one row per assignment, with progress counted per individual recipient. */
   async overview(userId: string, now = new Date()) {
     const courseIds = await tutorCourseIds(this.prisma, userId);
-    const assignments = courseIds.length
-      ? await this.prisma.assignment.findMany({
-          where: { createdBy: userId, courseId: { in: courseIds } },
-          include: { targets: true },
-          orderBy: { createdAt: 'desc' },
-        })
-      : [];
+    const [assignments, courses] = courseIds.length
+      ? await Promise.all([
+          this.prisma.assignment.findMany({
+            where: { createdBy: userId, courseId: { in: courseIds } },
+            include: { targets: true },
+            orderBy: { createdAt: 'desc' },
+          }),
+          this.prisma.course.findMany({
+            where: { id: { in: courseIds } },
+            select: { id: true, title: true, subjectId: true, subject: { select: { name: true } } },
+          }),
+        ])
+      : [[], []];
     const ids = assignments.map((a) => a.id);
     const submissions = ids.length
       ? await this.prisma.assignmentSubmission.findMany({
@@ -133,18 +152,23 @@ export class TutorAssignmentsService {
           select: { assignmentId: true, studentId: true, submissionStatus: true, attemptNumber: true },
         })
       : [];
-    const courses = courseIds.length
-      ? await this.prisma.course.findMany({ where: { id: { in: courseIds } }, select: { id: true, title: true, subjectId: true, subject: { select: { name: true } } } })
-      : [];
     const courseOf = new Map(courses.map((c) => [c.id, c]));
+    const subsByAssignment = new Map<string, Map<string, { submissionStatus: string; attemptNumber: number }[]>>();
+    for (const s of submissions) {
+      let byStudent = subsByAssignment.get(s.assignmentId);
+      if (!byStudent) {
+        byStudent = new Map();
+        subsByAssignment.set(s.assignmentId, byStudent);
+      }
+      const list = byStudent.get(s.studentId);
+      if (list) list.push(s);
+      else byStudent.set(s.studentId, [s]);
+    }
 
     const totals = { totalAssignments: assignments.length, pending: 0, submitted: 0, evaluated: 0, overdue: 0 };
     const items = assignments.map((a) => {
       const studentIds = a.targets.filter((t) => t.targetType === 'STUDENT').map((t) => t.targetId);
-      const byStudent = new Map<string, { submissionStatus: string; attemptNumber: number }[]>();
-      for (const s of submissions.filter((x) => x.assignmentId === a.id)) {
-        byStudent.set(s.studentId, [...(byStudent.get(s.studentId) ?? []), s]);
-      }
+      const byStudent = subsByAssignment.get(a.id) ?? new Map();
       const counts = { PENDING: 0, IN_PROGRESS: 0, SUBMITTED: 0, RETURNED: 0, EVALUATED: 0, OVERDUE: 0 };
       if (a.status === 'PUBLISHED') {
         for (const sid of studentIds) counts[recipientStatus(byStudent.get(sid) ?? [], a.dueAt, now)] += 1;

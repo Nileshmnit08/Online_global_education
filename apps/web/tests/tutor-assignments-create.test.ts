@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api, applyAuth } from '@/lib/api';
+import { api, applyAuth, REQUEST_TIMEOUT_MS } from '@/lib/api';
 
 afterEach(() => {
   applyAuth(null);
@@ -50,5 +50,15 @@ describe('Tutor Assignment Creation Wizard & API Routing (EDU-TUTOR-ASSIGNMENTS-
     for (const url of urls) {
       expect(url).not.toContain('/api/v1/api/v1/');
     }
+  });
+
+  it('uses bounded retry, section-level student retry, idempotent draft creation, and 25s timeout', () => {
+    expect(REQUEST_TIMEOUT_MS).toBe(25_000);
+    const src = readFileSync(resolve(__dirname, '../src/components/tutor/assignments/wizard.tsx'), 'utf8');
+    expect(src).not.toContain("refetchOnMount: 'always'");
+    expect(src).toContain('retryCount >= 3');
+    expect(src).toContain('createdDraftId');
+    expect(src).toContain('students.refetch()');
+    expect(src).toContain('if (!save.isPending)');
   });
 });

@@ -18,7 +18,7 @@ export interface AuthResult {
   user: { id: string; email: string | null; mobileNumber: string | null; accountStatus: string; roles: string[] };
 }
 
-export const REQUEST_TIMEOUT_MS = 15_000;
+export const REQUEST_TIMEOUT_MS = 25_000;
 const BASE = '/api/v1';
 
 let accessToken: string | null = null;
