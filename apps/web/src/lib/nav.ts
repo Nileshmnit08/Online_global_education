@@ -93,7 +93,7 @@ export const NAV: Record<Portal, NavEntry[]> = {
     a('assignments', 'Assignments', 'portal.nav.assignments', ClipboardList),
     a('examinations', 'Examinations', 'portal.nav.examinations', FileText),
     a('academic-management', 'Academic Management', 'portal.nav.academicManagement', Layers),
-    a('attendance', 'Attendance', 'portal.nav.attendance', CalendarCheck2, true),
+    a('attendance', 'Attendance', 'portal.nav.attendance', CalendarCheck2),
     a('enrolments', 'Enrolments', 'portal.nav.enrolments', ListChecks),
     a('content', 'Courses & Content', 'portal.nav.content', BookOpen),
     adminLiveClasses,

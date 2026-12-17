@@ -3006,10 +3006,58 @@ model LiveClass {
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  participants LiveClassParticipant[]
-  events       LiveClassEvent[]
+  participants      LiveClassParticipant[]
+  events            LiveClassEvent[]
+  attendanceRecords AttendanceRecord[]
 
   @@map("live_classes")
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+model AttendanceRecord {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  liveClassId   String           @map("live_class_id") @db.Uuid
+  studentId     String           @map("student_id") @db.Uuid
+  enrolmentId   String?          @map("enrolment_id") @db.Uuid
+  institutionId String?          @map("institution_id") @db.Uuid
+  status        AttendanceStatus
+  checkedInAt   DateTime?        @map("checked_in_at") @db.Timestamptz(6)
+  checkedOutAt  DateTime?        @map("checked_out_at") @db.Timestamptz(6)
+  recordedBy    String           @map("recorded_by") @db.Uuid
+  recordedAt    DateTime         @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  notes         String?          @db.VarChar(500)
+  version       Int              @default(1)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  liveClass   LiveClass                   @relation(fields: [liveClassId], references: [id], onDelete: Cascade)
+  corrections AttendanceCorrectionAudit[]
+
+  @@unique([liveClassId, studentId], map: "uq_attendance_records_class_student")
+  @@index([studentId, recordedAt], map: "idx_attendance_records_student_date")
+  @@index([institutionId, recordedAt], map: "idx_attendance_records_institution_date")
+  @@index([liveClassId, status], map: "idx_attendance_records_class_status")
+  @@map("attendance_records")
+}
+
+model AttendanceCorrectionAudit {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attendanceRecordId String           @map("attendance_record_id") @db.Uuid
+  previousStatus     AttendanceStatus @map("previous_status")
+  newStatus          AttendanceStatus @map("new_status")
+  reason             String           @db.VarChar(500)
+  modifiedBy         String           @map("modified_by") @db.Uuid
+  modifiedAt         DateTime         @default(now()) @map("modified_at") @db.Timestamptz(6)
+
+  record AttendanceRecord @relation(fields: [attendanceRecordId], references: [id], onDelete: Cascade)
+
+  @@index([attendanceRecordId, modifiedAt], map: "idx_attendance_correction_record_date")
+  @@map("attendance_correction_audits")
 }
 
 model LiveClassParticipant {

@@ -40,6 +40,7 @@ import { AdminExaminationsModule } from './modules/admin-examinations/admin-exam
 import { AdminAcademicReportsModule } from './modules/admin-academic-reports/admin-academic-reports.module';
 import { AdminCommunicationsModule } from './modules/admin-communications/admin-communications.module';
 import { AdminSettingsModule } from './modules/admin-settings/admin-settings.module';
+import { AttendanceModule } from './modules/attendance/attendance.module';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { AdminSettingsModule } from './modules/admin-settings/admin-settings.mod
     AdminAcademicReportsModule,
     AdminCommunicationsModule,
     AdminSettingsModule,
+    AttendanceModule,
     AcademicModule,
     EnrolmentModule,
     StudentsModule,

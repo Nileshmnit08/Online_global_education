@@ -5,6 +5,7 @@ import { Suspense, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { AdminAnalyticsDashboard } from '@admin/analytics/AdminAnalyticsDashboard';
 import { AdminLearningContentConsole } from '@admin/learning/AdminLearningContentConsole';
 import { AdminAcademicManagementConsole } from '@/components/admin-academic/AdminAcademicManagementConsole';
+import { AdminAttendanceConsole } from '@/components/admin-attendance/AdminAttendanceConsole';
 import { Accounts } from '@/components/admin-users/accounts';
 import { ModerationQueue } from '@/components/admin-users/moderation-queues';
 import { TutorVerification } from '@/components/admin-users/verification';
@@ -88,11 +89,7 @@ export default function AdminSection() {
   const sections: Record<string, () => ReactNode> = {
     users: () => <Suspense><Users /></Suspense>,
     'academic-management': () => <AdminAcademicManagementConsole />,
-    attendance: () => (
-      <ComingSoon title="Attendance management is not implemented yet">
-        Platform-wide class attendance tracking and reporting will be available here once the attendance module is built.
-      </ComingSoon>
-    ),
+    attendance: () => <AdminAttendanceConsole />,
     support: () => (
       <ComingSoon title="Support desk is not implemented yet">
         Administrative support tickets, escalations, and helpdesk workflows will be implemented in a future sprint.
