@@ -1,0 +1,78 @@
+{
+  "afterLogin": "/admin/dashboard",
+  "tutorsRows": true,
+  "tutorsMs": 1007,
+  "accountName": "Tutors Choose language American English ▾ P perf-admin@example.test Platform Admin",
+  "reloadRows": true,
+  "reloadMs": 339,
+  "navEntries": 21,
+  "navLinks": [
+    "/admin/dashboard",
+    "/admin/users",
+    "/admin/tutors",
+    "/admin/students",
+    "/admin/parents",
+    "/admin/courses",
+    "/admin/classes",
+    "/admin/assignments",
+    "/admin/examinations",
+    "/admin/academic-management",
+    "/admin/attendance",
+    "/admin/enrolments",
+    "/admin/content",
+    "/admin/live-classes",
+    "/admin/performance",
+    "/admin/certificates",
+    "/admin/communication",
+    "/admin/communications",
+    "/admin/reports",
+    "/admin/academic-reports",
+    "/admin/support"
+  ],
+  "studentsRows": true,
+  "beforeLogout": "/admin/students",
+  "headerButtons": [
+    "Open menu",
+    "Collapse sidebar",
+    "Choose language",
+    "Account menu"
+  ],
+  "afterLogout": "/admin/login?next=%2Fadmin%2Fstudents",
+  "protectedAfterLogout": "/admin/login?next=%2Fadmin%2Ftutors",
+  "requests": {
+    "login": [
+      "POST /api/v1/identity/login 200",
+      "GET /api/v1/users/me/profile 200"
+    ],
+    "hard-load /admin/tutors": [
+      "POST /api/v1/identity/refresh 200",
+      "GET /api/v1/students/me/notifications/unread-count 200",
+      "GET /api/v1/users/me/profile 200",
+      "GET /api/v1/admin/oversight/tutors 200",
+      "GET /api/v1/admin/tutors/summary 200",
+      "GET /api/v1/authorization/me 200"
+    ],
+    "reload": [
+      "POST /api/v1/identity/refresh 200",
+      "GET /api/v1/students/me/notifications/unread-count 200",
+      "GET /api/v1/users/me/profile 200",
+      "GET /api/v1/admin/oversight/tutors 200",
+      "GET /api/v1/admin/tutors/summary 200",
+      "GET /api/v1/authorization/me 200"
+    ],
+    "client nav /admin/students": [
+      "GET /api/v1/admin/students/summary 200",
+      "GET /api/v1/admin/oversight/students 200"
+    ],
+    "logout": [
+      "POST /api/v1/identity/logout 200"
+    ]
+  },
+  "failures": [
+    {
+      "phase": "login",
+      "console": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "at": "/favicon.ico"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "label": "baseline-sim",
+  "at": "2026-12-17T05:07:53.401Z",
+  "runs": 8,
+  "results": [
+    {
+      "name": "authorization/me (cold permission cache)",
+      "status": 200,
+      "statements": 9,
+      "p50": 10738.8,
+      "p95": 10738.8,
+      "max": 10738.8,
+      "n": 1
+    },
+    {
+      "name": "login",
+      "status": 200,
+      "statements": 6,
+      "p50": 4974,
+      "p95": 9417.2,
+      "max": 9417.2,
+      "n": 5
+    },
+    {
+      "name": "refresh",
+      "status": 200,
+      "statements": 7,
+      "p50": 4599.1,
+      "p95": 6881.9,
+      "max": 6881.9,
+      "n": 14
+    },
+    {
+      "name": "authorization/me (warm)",
+      "status": 200,
+      "statements": 8,
+      "p50": 2297.8,
+      "p95": 3071.1,
+      "max": 3071.1,
+      "n": 8
+    },
+    {
+      "name": "users/me/profile",
+      "status": 200,
+      "statements": 5,
+      "p50": 3846.6,
+      "p95": 4588.6,
+      "max": 4588.6,
+      "n": 8
+    },
+    {
+      "name": "notifications unread-count",
+      "status": 200,
+      "statements": 6,
+      "p50": 1547.4,
+      "p95": 2293,
+      "max": 2293,
+      "n": 8
+    }
+  ],
+  "refusals": {
+    "reusedToken": 401,
+    "noCookie": 401
+  }
+}

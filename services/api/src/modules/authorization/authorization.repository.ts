@@ -171,26 +171,33 @@ export class AuthorizationRepository implements IAuthorizationRepository {
     });
   }
 
+  /** Assignments with their role, newest first, in one statement (the relation include took two). */
   async getUserRoles(userId: string): Promise<UserRoleAssignmentRecord[]> {
-    const rows = await this.prisma.userRole.findMany({
-      where: { userId },
-      include: { role: true },
-      orderBy: { assignedAt: 'desc' },
-    });
-    return rows.map((ur) => ({
-      id: ur.id,
-      userId: ur.userId,
-      roleId: ur.roleId,
-      roleKey: ur.role.code,
-      roleName: ur.role.name,
-      scopeType: ur.scopeType as RoleScopeType,
-      institutionId: ur.institutionId,
-      organisationId: ur.organisationId,
-      status: ur.status,
-      expiresAt: ur.expiresAt,
-      assignedAt: ur.assignedAt,
-      assignedBy: ur.assignedBy,
-    }));
+    return this.prisma.$queryRaw<UserRoleAssignmentRecord[]>(Prisma.sql`
+      select ur.id::text as "id", ur.user_id::text as "userId", ur.role_id::text as "roleId", r.code as "roleKey",
+             r.name as "roleName", ur.scope_type::text as "scopeType", ur.institution_id::text as "institutionId",
+             ur.organisation_id::text as "organisationId", ur.status, ur.expires_at as "expiresAt",
+             ur.assigned_at as "assignedAt", ur.assigned_by::text as "assignedBy"
+        from user_roles ur join roles r on r.id = ur.role_id
+       where ur.user_id = ${userId}::uuid
+       order by ur.assigned_at desc`);
+  }
+
+  /**
+   * The permission codes a user holds now, in one statement: live assignments (filtered to one role when asked)
+   * of active roles. The general role listing this replaces also read every role's permissions and counted every
+   * role's users, which is four round trips on each permission check the cache cannot answer.
+   */
+  async getEffectivePermissionCodes(userId: string, activeRoleKey: string | null): Promise<string[]> {
+    const [row] = await this.prisma.$queryRaw<{ codes: string[] | null }[]>(Prisma.sql`
+      select array_agg(distinct p.code order by p.code) as codes
+        from user_roles ur
+        join roles r on r.id = ur.role_id and r.is_active
+        join role_permissions rp on rp.role_id = r.id
+        join permissions p on p.id = rp.permission_id
+       where ur.user_id = ${userId}::uuid and ur.status = 'ACTIVE' and (ur.expires_at is null or ur.expires_at > now())
+         and (${activeRoleKey}::text is null or r.code = ${activeRoleKey}::text)`);
+    return row?.codes ?? [];
   }
 
   async assignUserRole(input: {

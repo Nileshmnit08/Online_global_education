@@ -137,6 +137,19 @@ export class InMemoryAuthorizationRepository implements IAuthorizationRepository
     return this.userRoles.filter((ur) => ur.userId === userId);
   }
 
+  async getEffectivePermissionCodes(userId: string, activeRoleKey: string | null): Promise<string[]> {
+    const now = new Date();
+    const codes = new Set<string>();
+    for (const a of this.userRoles) {
+      if (a.userId !== userId || a.status !== 'ACTIVE' || (a.expiresAt && a.expiresAt <= now)) continue;
+      if (activeRoleKey && a.roleKey !== activeRoleKey) continue;
+      const role = this.roles.find((r) => r.id === a.roleId);
+      if (!role?.isActive) continue;
+      for (const code of this.rolePermissions.get(role.id) ?? []) codes.add(code);
+    }
+    return [...codes].sort();
+  }
+
   async assignUserRole(input: {
     userId: string;
     roleId: string;

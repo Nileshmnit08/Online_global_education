@@ -1,0 +1,65 @@
+{
+  "label": "baseline",
+  "at": "2026-12-17T05:07:36.625Z",
+  "runs": 20,
+  "results": [
+    {
+      "name": "authorization/me (cold permission cache)",
+      "status": 200,
+      "statements": 8,
+      "p50": 36.6,
+      "p95": 36.6,
+      "max": 36.6,
+      "n": 1
+    },
+    {
+      "name": "login",
+      "status": 200,
+      "statements": 6,
+      "p50": 204.4,
+      "p95": 245.7,
+      "max": 245.7,
+      "n": 5
+    },
+    {
+      "name": "refresh",
+      "status": 200,
+      "statements": 6,
+      "p50": 17.2,
+      "p95": 42.5,
+      "max": 42.5,
+      "n": 14
+    },
+    {
+      "name": "authorization/me (warm)",
+      "status": 200,
+      "statements": 3,
+      "p50": 14.4,
+      "p95": 27.8,
+      "max": 31.7,
+      "n": 20
+    },
+    {
+      "name": "users/me/profile",
+      "status": 200,
+      "statements": 5,
+      "p50": 9.8,
+      "p95": 20.4,
+      "max": 29.8,
+      "n": 20
+    },
+    {
+      "name": "notifications unread-count",
+      "status": 200,
+      "statements": 5,
+      "p50": 9.9,
+      "p95": 18.3,
+      "max": 19,
+      "n": 20
+    }
+  ],
+  "refusals": {
+    "reusedToken": 401,
+    "noCookie": 401
+  }
+}

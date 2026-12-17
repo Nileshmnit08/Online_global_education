@@ -44,32 +44,8 @@ export class PermissionService {
       return cached.permissions;
     }
 
-    const now = new Date();
-    const assignments = await this.repo.getUserRoles(userId);
-    const activeAssignments = assignments.filter(
-      (a) =>
-        a.status === 'ACTIVE' &&
-        (!a.expiresAt || a.expiresAt > now) &&
-        (!activeRoleKey || a.roleKey === activeRoleKey),
-    );
-
-    if (activeAssignments.length === 0) {
-      this.setCache(cacheKey, []);
-      return [];
-    }
-
-    const allRoles = await this.repo.listRoles();
-    const permSet = new Set<string>();
-
-    for (const assignment of activeAssignments) {
-      const role = allRoles.find((r) => r.id === assignment.roleId);
-      if (!role || !role.isActive) continue;
-      for (const perm of role.permissions ?? []) {
-        permSet.add(perm);
-      }
-    }
-
-    const permissions = Array.from(permSet);
+    // Live assignments (one role's, when a role is named) of active roles, and their permissions: one round trip.
+    const permissions = await this.repo.getEffectivePermissionCodes(userId, activeRoleKey ?? null);
     this.setCache(cacheKey, permissions);
     return permissions;
   }

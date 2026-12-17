@@ -58,6 +58,16 @@ export interface AuthEventInput {
   deviceInformation: Record<string, unknown>;
 }
 
+export interface RotateRefreshInput {
+  sessionId: string;
+  userId: string;
+  presentedRefreshTokenHash: string;
+  newRefreshTokenHash: string;
+  newExpiresAt: Date;
+  now: Date;
+  event: AuthEventInput;
+}
+
 /** What authenticating one request needs: the session and the user it names, read together. */
 export interface AuthContextRecord {
   session: Pick<SessionRecord, 'id' | 'revokedAt' | 'expiresAt'> | null;
@@ -82,6 +92,11 @@ export interface IIdentityRepository {
   /** The session and the user (with live roles) in one database round trip; runs on every authenticated request. */
   findAuthContext(sessionId: string, userId: string): Promise<AuthContextRecord>;
   rotateSessionToken(sessionId: string, newRefreshTokenHash: string, newExpiresAt: Date): Promise<void>;
+  /**
+   * Rotates a live session whose stored token is the presented one, for an active user, and records the event:
+   * all in one round trip. Returns the user, or null when nothing was rotated (the caller then finds out why).
+   */
+  rotateRefreshSession(input: RotateRefreshInput): Promise<UserWithRoles | null>;
   revokeSession(sessionId: string): Promise<void>;
   revokeAllUserSessions(userId: string): Promise<void>;
   recordAuthEvent(event: AuthEventInput): Promise<void>;

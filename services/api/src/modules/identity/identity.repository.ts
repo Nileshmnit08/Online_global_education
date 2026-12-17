@@ -7,9 +7,39 @@ import {
   CreateUserInput,
   IIdentityRepository,
   AuthContextRecord,
+  RotateRefreshInput,
   SessionRecord,
   UserWithRoles,
 } from './interfaces/identity.interfaces';
+
+interface UserRow {
+  id: string; email: string | null; normalized_email: string | null; mobile_number: string | null; normalized_mobile: string | null;
+  password_hash: string | null; account_status: string; email_verified_at: Date | null; mobile_verified_at: Date | null;
+  security_version: number; created_at: Date; updated_at: Date; roles: string[] | null;
+}
+
+/** The columns of `UserWithRoles`, for a query over `users u`. Roles: live assignments only (see `isLiveRole`). */
+const USER_COLUMNS = Prisma.sql`
+  u.id::text as id, u.email, u.normalized_email, u.mobile_number, u.normalized_mobile, u.password_hash, u.account_status,
+  u.email_verified_at, u.mobile_verified_at, u.security_version, u.created_at, u.updated_at,
+  (select coalesce(array_agg(r.code order by ur.assigned_at, ur.id), '{}') from user_roles ur join roles r on r.id = ur.role_id
+    where ur.user_id = u.id and ur.status = 'ACTIVE' and (ur.expires_at is null or ur.expires_at > now())) as roles`;
+
+const userFromRow = (row: UserRow): UserWithRoles => ({
+  id: row.id,
+  email: row.email,
+  normalizedEmail: row.normalized_email,
+  mobileNumber: row.mobile_number,
+  normalizedMobile: row.normalized_mobile,
+  passwordHash: row.password_hash,
+  accountStatus: row.account_status,
+  emailVerifiedAt: row.email_verified_at,
+  mobileVerifiedAt: row.mobile_verified_at,
+  securityVersion: Number(row.security_version),
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+  roles: row.roles ?? [],
+});
 
 @Injectable()
 export class IdentityRepository implements IIdentityRepository {
@@ -39,28 +69,55 @@ export class IdentityRepository implements IIdentityRepository {
     };
   }
 
+  /**
+   * One user that is not deleted, with its live roles, in a single statement. The ordinary finder with the roles
+   * included takes three sequential round trips (user, role assignments, roles), and these lookups sit on login,
+   * session refresh and profile reads. Same rules as `mapUser`: a role counts only while `isLiveRole` holds.
+   */
+  private async findUserWhere(condition: Prisma.Sql): Promise<UserWithRoles | null> {
+    const [row] = await this.prisma.$queryRaw<UserRow[]>(Prisma.sql`
+      select ${USER_COLUMNS} from users u where ${condition} and u.deleted_at is null limit 1`);
+    return row ? userFromRow(row) : null;
+  }
+
   async findUserByNormalizedEmail(normalizedEmail: string): Promise<UserWithRoles | null> {
-    const user = await this.prisma.user.findFirst({
-      where: { normalizedEmail, deletedAt: null },
-      include: { userRoles: { include: { role: true } } },
-    });
-    return this.mapUser(user);
+    return this.findUserWhere(Prisma.sql`u.normalized_email = ${normalizedEmail}`);
   }
 
   async findUserByNormalizedMobile(normalizedMobile: string): Promise<UserWithRoles | null> {
-    const user = await this.prisma.user.findFirst({
-      where: { normalizedMobile, deletedAt: null },
-      include: { userRoles: { include: { role: true } } },
-    });
-    return this.mapUser(user);
+    return this.findUserWhere(Prisma.sql`u.normalized_mobile = ${normalizedMobile}`);
   }
 
   async findUserById(userId: string): Promise<UserWithRoles | null> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      include: { userRoles: { include: { role: true } } },
-    });
-    return this.mapUser(user);
+    return this.findUserWhere(Prisma.sql`u.id = ${userId}::uuid`);
+  }
+
+  /**
+   * Session refresh in one statement: the session is rotated only if it is the one named, still holds the presented
+   * token, is neither revoked nor expired and belongs to an active, undeleted user; the refresh is recorded in the
+   * same statement, and the user comes back with its live roles. Null means nothing was rotated, and the caller
+   * works out why. Because the stored token is part of the condition, two requests presenting the same token can
+   * no longer both succeed.
+   */
+  async rotateRefreshSession(input: RotateRefreshInput): Promise<UserWithRoles | null> {
+    const [row] = await this.prisma.$queryRaw<UserRow[]>(Prisma.sql`
+      with rotated as (
+        update user_sessions s
+           set refresh_token_hash = ${input.newRefreshTokenHash}, expires_at = ${input.newExpiresAt}
+         where s.id = ${input.sessionId}::uuid
+           and s.user_id = ${input.userId}::uuid
+           and s.refresh_token_hash = ${input.presentedRefreshTokenHash}
+           and s.revoked_at is null
+           and s.expires_at > ${input.now}
+           and exists (select 1 from users a where a.id = s.user_id and a.deleted_at is null and a.account_status = 'ACTIVE')
+        returning s.user_id
+      ), recorded as (
+        insert into authentication_events (user_id, event_type, ip_address, device_information)
+        select user_id, ${input.event.eventType}, ${input.event.ipAddress}::inet, ${JSON.stringify(input.event.deviceInformation)}::jsonb
+          from rotated
+      )
+      select ${USER_COLUMNS} from rotated join users u on u.id = rotated.user_id`);
+    return row ? userFromRow(row) : null;
   }
 
   async createUserWithRoles(input: CreateUserInput): Promise<UserWithRoles> {

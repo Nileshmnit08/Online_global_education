@@ -134,11 +134,8 @@ export class IdentityService {
     };
   }
 
-  private async issueTokenPair(
-    user: UserWithRoles,
-    sessionId: string,
-  ): Promise<TokenPair> {
-    const accessToken = await this.jwtService.signAsync(
+  private signAccessToken(user: UserWithRoles, sessionId: string): Promise<string> {
+    return this.jwtService.signAsync(
       {
         sub: user.id,
         sid: sessionId,
@@ -151,10 +148,12 @@ export class IdentityService {
         expiresIn: this.accessTtlSeconds,
       },
     );
+  }
 
-    const refreshToken = await this.jwtService.signAsync(
+  private signRefreshToken(userId: string, sessionId: string): Promise<string> {
+    return this.jwtService.signAsync(
       {
-        sub: user.id,
+        sub: userId,
         sid: sessionId,
         jti: randomUUID(),
         type: 'refresh',
@@ -164,10 +163,15 @@ export class IdentityService {
         expiresIn: this.refreshTtlSeconds,
       },
     );
+  }
 
+  private async issueTokenPair(
+    user: UserWithRoles,
+    sessionId: string,
+  ): Promise<TokenPair> {
     return {
-      accessToken,
-      refreshToken,
+      accessToken: await this.signAccessToken(user, sessionId),
+      refreshToken: await this.signRefreshToken(user.id, sessionId),
       expiresInSeconds: this.accessTtlSeconds,
     };
   }
@@ -342,6 +346,36 @@ export class IdentityService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
+    // Every full page load restores the session here, before any other request can be made, so the usual case is
+    // one database round trip: the new refresh token only names the user and session, both already in the presented
+    // token, so it is signed first and the session is rotated, checked and recorded in one statement.
+    const sessionId = payload.sid;
+    const newExpiresAt = new Date(Date.now() + this.refreshTtlSeconds * 1000);
+    const newRefreshToken = await this.signRefreshToken(payload.sub, sessionId);
+    const rotatedUser = await this.identityRepo.rotateRefreshSession({
+      sessionId,
+      userId: payload.sub,
+      presentedRefreshTokenHash: this.hashToken(refreshToken),
+      newRefreshTokenHash: this.hashToken(newRefreshToken),
+      newExpiresAt,
+      now: new Date(),
+      event: {
+        userId: payload.sub,
+        eventType: 'TOKEN_REFRESHED',
+        ipAddress: meta.ipAddress,
+        deviceInformation: { userAgent: meta.userAgent, sessionId },
+      },
+    });
+    if (rotatedUser) {
+      return {
+        accessToken: await this.signAccessToken(rotatedUser, sessionId),
+        refreshToken: newRefreshToken,
+        expiresInSeconds: this.accessTtlSeconds,
+        user: this.toUserView(rotatedUser),
+      };
+    }
+
+    // Nothing was rotated: find out why, with the same checks and answers as before.
     const session = await this.identityRepo.findSessionById(payload.sid);
     if (!session || session.revokedAt || session.expiresAt < new Date()) {
       throw new UnauthorizedException('Session is revoked or expired');
@@ -365,25 +399,9 @@ export class IdentityService {
       throw new UnauthorizedException('Account is inactive or unavailable');
     }
 
-    const newExpiresAt = new Date(Date.now() + this.refreshTtlSeconds * 1000);
-    const tokens = await this.issueTokenPair(user, session.id);
-    await this.identityRepo.rotateSessionToken(
-      session.id,
-      this.hashToken(tokens.refreshToken),
-      newExpiresAt,
-    );
-
-    await this.identityRepo.recordAuthEvent({
-      userId: user.id,
-      eventType: 'TOKEN_REFRESHED',
-      ipAddress: meta.ipAddress,
-      deviceInformation: { userAgent: meta.userAgent, sessionId: session.id },
-    });
-
-    return {
-      ...tokens,
-      user: this.toUserView(user),
-    };
+    // A live session holding this token, for an active user, that was still not rotated: the token names another
+    // user than its session, or the expiry fell between the two reads. Either way the token is not accepted.
+    throw new UnauthorizedException('Invalid refresh token');
   }
 
   async logout(authUser: AuthenticatedUser, meta: RequestContextMeta): Promise<{ success: true }> {

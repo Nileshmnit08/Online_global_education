@@ -94,6 +94,8 @@ export interface IAuthorizationRepository {
   findPermissionsByKeys(keys: string[]): Promise<PermissionRecord[]>;
   replaceRolePermissions(roleId: string, permissionIds: string[]): Promise<void>;
   getUserRoles(userId: string): Promise<UserRoleAssignmentRecord[]>;
+  /** Permission codes from the user's live assignments of active roles, limited to one role when it is given. */
+  getEffectivePermissionCodes(userId: string, activeRoleKey: string | null): Promise<string[]>;
   assignUserRole(input: {
     userId: string;
     roleId: string;

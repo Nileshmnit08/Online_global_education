@@ -4,6 +4,7 @@ import {
   AuthEventInput,
   CreateUserInput,
   IIdentityRepository,
+  RotateRefreshInput,
   SessionRecord,
   UserWithRoles,
 } from '../interfaces/identity.interfaces';
@@ -85,6 +86,19 @@ export class InMemoryIdentityRepository implements IIdentityRepository {
       session.refreshTokenHash = newRefreshTokenHash;
       session.expiresAt = newExpiresAt;
     }
+  }
+
+  async rotateRefreshSession(input: RotateRefreshInput): Promise<UserWithRoles | null> {
+    const session = this.sessions.find((s) => s.id === input.sessionId);
+    const user = session && this.users.find((u) => u.id === session.userId);
+    if (
+      !session || !user || session.userId !== input.userId || session.refreshTokenHash !== input.presentedRefreshTokenHash ||
+      session.revokedAt || session.expiresAt <= input.now || user.accountStatus !== 'ACTIVE'
+    ) return null;
+    session.refreshTokenHash = input.newRefreshTokenHash;
+    session.expiresAt = input.newExpiresAt;
+    this.events.push(input.event);
+    return user;
   }
 
   async revokeSession(sessionId: string): Promise<void> {
