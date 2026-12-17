@@ -1,10 +1,11 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { ConfirmButton, Problem } from '@/components/admin-courses/shared';
 import { CATALOGUE_STALE_MS, useApi } from '@/components/query';
-import { Button, Card, cx, EmptyState, ErrorState, LoadingState } from '@/components/ui';
+import { Button, buttonClass, Card, cx, EmptyState, ErrorState, LoadingState } from '@/components/ui';
 import { TUTOR_COURSES, useTutorProfile } from '@/hooks/tutor';
 import { api } from '@/lib/api';
 import {
@@ -95,13 +96,28 @@ export function TeachingServices() {
     <Card title="Teaching services">
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
-          {canAdd && <Button variant="accent" aria-expanded={adding} onClick={() => setAdding(!adding)}>Add teaching service</Button>}
-          <Button variant="outline" aria-expanded={managing} onClick={() => setManaging(!managing)}>Manage subjects</Button>
+          {canAdd ? (
+            <Button variant="accent" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+              {adding ? 'Close service form' : 'Add teaching service'}
+            </Button>
+          ) : (
+            <Button variant="accent" disabled title="Complete tutor verification and add at least one subject first">
+              Add teaching service
+            </Button>
+          )}
+          <Button variant="outline" aria-expanded={managing} onClick={() => setManaging(!managing)}>
+            {managing ? 'Hide subjects' : 'Manage subjects'}
+          </Button>
         </div>
         {missing.length > 0 && (
           <div role="note" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
             <p className="font-semibold">Your profile is incomplete for adding a teaching service:</p>
             <ul className="list-disc pl-5">{missing.map((m) => <li key={m}>{m}</li>)}</ul>
+            {!approved && (
+              <div className="mt-2">
+                <Link href="/tutor/profile" className={buttonClass('outline')}>Complete Profile &amp; Verification</Link>
+              </div>
+            )}
           </div>
         )}
         {notice}
@@ -110,6 +126,7 @@ export function TeachingServices() {
 
         {adding && canAdd && (
           <AddService expertise={expertise} courses={courses.data} levels={levels.data} label={subjectLabel} busy={save.isPending}
+            onCancel={() => setAdding(false)}
             onSubmit={(body) => save.mutate({ path: SERVICES, body, message: 'Service saved as a draft. Set a price, then submit it for approval.', after: () => setAdding(false) })} />
         )}
 
@@ -168,8 +185,8 @@ function Service({ s, about, save, approved }: { s: TeachingService; about: stri
 
 const Options = ({ of }: { of: Record<string, string> }) => <>{Object.entries(of).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</>;
 
-function AddService({ expertise, courses, levels, label, busy, onSubmit }: {
-  expertise: Expertise[]; courses?: TutorWorkspaceCourse[]; levels?: Named; label: (e: Expertise) => string; busy: boolean; onSubmit: (body: Record<string, string>) => void;
+function AddService({ expertise, courses, levels, label, busy, onCancel, onSubmit }: {
+  expertise: Expertise[]; courses?: TutorWorkspaceCourse[]; levels?: Named; label: (e: Expertise) => string; busy: boolean; onCancel: () => void; onSubmit: (body: Record<string, string>) => void;
 }) {
   const [v, setV] = useState({ serviceTitle: '', serviceType: 'ONE_TO_ONE', teachingFormat: 'LIVE_ONLINE', subject: '', courseId: '', educationLevelId: '', serviceDescription: '' });
   const set = (key: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [key]: e.target.value });
@@ -210,7 +227,10 @@ function AddService({ expertise, courses, levels, label, busy, onSubmit }: {
         </select>
       </label>
       <label className="text-sm font-semibold sm:col-span-2">Description (optional)<textarea className={field} rows={2} maxLength={2000} value={v.serviceDescription} onChange={set('serviceDescription')} /></label>
-      <div><Button type="submit" busy={busy}>Save draft</Button></div>
+      <div className="flex flex-wrap gap-2 sm:col-span-2">
+        <Button type="submit" busy={busy}>Save draft</Button>
+        <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>Cancel</Button>
+      </div>
     </form>
   );
 }
@@ -248,6 +268,9 @@ function Price({ current, busy, onSubmit }: { current: TeachingService['activePr
 function Subjects({ expertise, pathways, subjects, label, save }: { expertise: Expertise[]; pathways: Named; subjects: Named; label: (e: Expertise) => string; save: Save }) {
   const [pathwayId, setPathway] = useState('');
   const [subjectId, setSubject] = useState('');
+  const isDuplicate = Boolean(
+    pathwayId && subjectId && expertise.some((e) => e.educationPathwayId === pathwayId && e.subjectId === subjectId),
+  );
   return (
     <section aria-label="Your subjects" className="space-y-2 rounded-xl border border-slate-200 p-3">
       {expertise.length ? (
@@ -262,7 +285,7 @@ function Subjects({ expertise, pathways, subjects, label, save }: { expertise: E
       ) : <p className="text-sm text-slate-600">No subjects recorded.</p>}
       <form aria-label="Add a subject" className="grid gap-2 sm:grid-cols-3" onSubmit={(e) => {
         e.preventDefault();
-        if (pathwayId && subjectId) save.mutate({ path: EXPERTISE, body: { educationPathwayId: pathwayId, subjectId }, message: 'Subject added.', after: () => setSubject('') });
+        if (pathwayId && subjectId && !isDuplicate) save.mutate({ path: EXPERTISE, body: { educationPathwayId: pathwayId, subjectId }, message: 'Subject added.', after: () => setSubject('') });
       }}>
         <label className="text-sm font-semibold">Pathway
           <select className={field} required value={pathwayId} onChange={(e) => setPathway(e.target.value)}>
@@ -276,8 +299,9 @@ function Subjects({ expertise, pathways, subjects, label, save }: { expertise: E
             {subjects.items?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </label>
-        <div className="self-end"><Button type="submit" busy={save.isPending}>Add subject</Button></div>
+        <div className="self-end"><Button type="submit" busy={save.isPending} disabled={!pathwayId || !subjectId || isDuplicate}>Add subject</Button></div>
       </form>
+      {isDuplicate && <p role="alert" className="text-xs font-semibold text-amber-800">This subject and pathway is already in your list.</p>}
     </section>
   );
 }

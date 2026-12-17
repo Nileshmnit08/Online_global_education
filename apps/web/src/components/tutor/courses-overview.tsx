@@ -35,19 +35,56 @@ export function TeachingStatus() {
   );
 }
 
-export function CourseStats() {
+export function CourseStats({
+  onSelectStatus,
+}: {
+  onSelectStatus?: (status: string) => void;
+}) {
   const courses = useApi<TutorWorkspaceCourse[]>(TUTOR_COURSES);
   const records = useTutorStudentRecords();
   const classes = useClassSummary('tutor');
   const count = (status?: string) => figure(courses, (c) => c.filter((x) => !status || x.status === status).length);
+  const filterWrap = (status: string, card: React.ReactNode) =>
+    onSelectStatus ? (
+      <button
+        type="button"
+        onClick={() => onSelectStatus(status)}
+        className="w-full rounded-2xl text-left transition hover:ring-2 hover:ring-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+      >
+        {card}
+      </button>
+    ) : (
+      card
+    );
+
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Course figures">
-      <StatCard label="Total courses" icon={BookOpen} value={count()} />
-      <StatCard label="Published" icon={CheckCircle2} value={count('PUBLISHED')} />
-      <StatCard label="Draft" icon={FileEdit} value={count('DRAFT')} />
-      <StatCard label="Enrolled students" icon={Users} value={figure(records, (r) => new Set(r.map((x) => x.studentId)).size)} />
-      <StatCard label="Total classes" icon={CalendarRange} value={figure(classes, (c) => c.total)} href="/tutor/classes" />
-      <StatCard label="Average progress" icon={BarChart3} value={figure(records, (r) => { const p = averageProgress(r); return p === null ? '—' : `${p}%`; })} note="Required lessons completed" />
+    <div className="space-y-2">
+      {courses.isError && (
+        <p role="alert" className="text-xs font-semibold text-rose-700">
+          Could not load course counts ({courses.error.message}).
+        </p>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Course figures">
+        {filterWrap('', <StatCard label="Total courses" icon={BookOpen} value={count()} />)}
+        {filterWrap('PUBLISHED', <StatCard label="Published" icon={CheckCircle2} value={count('PUBLISHED')} />)}
+        {filterWrap('DRAFT', <StatCard label="Draft" icon={FileEdit} value={count('DRAFT')} />)}
+        <StatCard
+          label="Enrolled students"
+          icon={Users}
+          value={figure(records, (r) => new Set(r.map((x) => x.studentId)).size)}
+          href="/tutor/students"
+        />
+        <StatCard label="Total classes" icon={CalendarRange} value={figure(classes, (c) => c.total)} href="/tutor/classes" />
+        <StatCard
+          label="Average progress"
+          icon={BarChart3}
+          value={figure(records, (r) => {
+            const p = averageProgress(r);
+            return p === null ? '—' : `${p}%`;
+          })}
+          note="Required lessons completed"
+        />
+      </div>
     </div>
   );
 }

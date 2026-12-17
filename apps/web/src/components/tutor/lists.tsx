@@ -24,15 +24,24 @@ function Select({ id, label, value, onChange, children }: { id: string; label: s
 
 // ------------------------------------------------------------------ courses
 
-export function TutorCourseList() {
+export function TutorCourseList({
+  statusFilter,
+  onStatusFilterChange,
+}: {
+  statusFilter?: string;
+  onStatusFilterChange?: (v: string) => void;
+} = {}) {
   const c = useTutorCourses();
   const [q, setQ] = useState('');
   const [subject, setSubject] = useState('');
-  const [status, setStatus] = useState('');
+  const [internalStatus, setInternalStatus] = useState('');
+  const status = statusFilter ?? internalStatus;
+  const setStatus = onStatusFilterChange ?? setInternalStatus;
   const [level, setLevel] = useState('');
   const [sort, setSort] = useState<CourseSort>('name');
   const [layout, setLayout] = useState<'grid' | 'list'>('grid');
   const records = useTutorStudentRecords();
+  const hasFilters = Boolean(q || subject || status || level);
   if (c.loading) return <LoadingState />;
   if (c.failed && !c.rows.length) return <ErrorState message={c.failed} onRetry={c.retry} />;
   if (!c.rows.length) {
@@ -71,13 +80,24 @@ export function TutorCourseList() {
           <option value="students">Student count</option>
         </Select>
       </form>
-      <div role="group" aria-label="Show courses as" className="flex gap-2">
-        {(['grid', 'list'] as const).map((v) => (
-          <button key={v} type="button" aria-pressed={layout === v} onClick={() => setLayout(v)}
-            className={cx('min-h-11 rounded-lg border px-4 text-sm font-semibold', layout === v ? 'border-(--accent) bg-(--accent) text-white' : 'border-slate-300 bg-white')}>
-            {v === 'grid' ? 'Grid' : 'List'}
+      <div role="group" aria-label="Show courses as" className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-2">
+          {(['grid', 'list'] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={layout === v} onClick={() => setLayout(v)}
+              className={cx('min-h-11 rounded-lg border px-4 text-sm font-semibold', layout === v ? 'border-(--accent) bg-(--accent) text-white' : 'border-slate-300 bg-white')}>
+              {v === 'grid' ? 'Grid' : 'List'}
+            </button>
+          ))}
+        </div>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => { setQ(''); setSubject(''); setStatus(''); setLevel(''); }}
+            className="min-h-11 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Clear Filters
           </button>
-        ))}
+        )}
       </div>
       {shown.length ? (
         <ul aria-label="Your courses" className={cx('grid gap-3', layout === 'grid' && 'lg:grid-cols-2')}>
@@ -101,6 +121,8 @@ export function TutorCourseList() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link href={`/tutor/courses/${r.courseId}`} className="inline-flex min-h-11 items-center rounded-lg bg-(--accent) px-4 text-sm font-semibold text-white">View course<span className="sr-only">: {r.detail?.courseName}</span></Link>
                 <Link href={`/tutor/courses/${r.courseId}/curriculum`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Manage Content<span className="sr-only">: {r.detail?.courseName}</span></Link>
+                <Link href={`/tutor/courses/${r.courseId}/materials`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Materials<span className="sr-only">: {r.detail?.courseName}</span></Link>
+                <Link href={`/tutor/courses/${r.courseId}/students`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Students<span className="sr-only">: {r.detail?.courseName}</span></Link>
                 <Link href={`/tutor/courses/${r.courseId}/preview`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold">Preview Course<span className="sr-only">: {r.detail?.courseName}</span></Link>
               </div>
             </li>
