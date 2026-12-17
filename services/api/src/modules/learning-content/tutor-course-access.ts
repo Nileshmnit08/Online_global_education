@@ -2,22 +2,14 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 
 /**
- * How many courses each of these tutors teaches, and how many distinct students are enrolled in them, in one query.
- * The courses are the three sources of `tutorCourseIds` with the same conditions (the group and subject-instructor
- * sources count only for a tutor who has a profile); a student counts when enrolled in one of the given statuses.
- * Doing this per tutor took five queries each, one after another.
+ * The (user_id, course_id) pairs of the courses each tutor teaches, as a SQL fragment for a `with` clause. The caller
+ * defines a CTE named `mine` with columns (user_id, profile_id), one row per tutor who has a profile. The sources and
+ * conditions are those of `tutorCourseIds` (the group and subject-instructor sources count only for a tutor who has a
+ * profile), so a list or detail query can join to them inside one statement.
  */
-export async function tutorTeachingStats(
-  prisma: PrismaService,
-  userIds: string[],
-  enrolledStatuses: string[],
-): Promise<Map<string, { courses: number; students: number }>> {
-  const stats = new Map<string, { courses: number; students: number }>();
-  if (!userIds.length) return stats;
+export function teachingSourceSql(): Prisma.Sql {
   const today = new Date().toISOString().slice(0, 10);
-  const rows = await prisma.$queryRaw<{ user_id: string; courses: number; students: number }[]>(Prisma.sql`
-    with mine as (select user_id, id as profile_id from tutor_profiles where user_id = any(${userIds}::uuid[])),
-    source as (
+  return Prisma.sql`
       select m.user_id, e.course_id
         from tutor_subject_expertise e join mine m on m.profile_id = e.tutor_id
        where e.course_id is not null
@@ -29,12 +21,35 @@ export async function tutorTeachingStats(
       union
       select m.user_id, gs.course_id
         from group_subjects gs join mine m on m.user_id = gs.instructor_id join academic_groups g on g.id = gs.group_id
-       where gs.status = 'ACTIVE' and g.status <> 'ARCHIVED' and gs.course_id is not null
-    )
+       where gs.status = 'ACTIVE' and g.status <> 'ARCHIVED' and gs.course_id is not null`;
+}
+
+/**
+ * Per tutor in `mine`: how many courses they teach and how many distinct students are enrolled in them in one of the
+ * given statuses. A SQL fragment for a `with` clause that already defines `mine` (see `teachingSourceSql`).
+ */
+export function teachingStatsSql(enrolledStatuses: string[]): Prisma.Sql {
+  return Prisma.sql`
     select s.user_id, count(distinct s.course_id)::int as courses,
            count(distinct e.student_id) filter (where e.status = any(${enrolledStatuses}::text[]))::int as students
-      from source s left join student_course_enrolments e on e.course_id = s.course_id
-     group by s.user_id`);
+      from (${teachingSourceSql()}) s left join student_course_enrolments e on e.course_id = s.course_id
+     group by s.user_id`;
+}
+
+/**
+ * How many courses each of these tutors teaches, and how many distinct students are enrolled in them, in one query.
+ * A student counts when enrolled in one of the given statuses. Doing this per tutor took five queries each, one after another.
+ */
+export async function tutorTeachingStats(
+  prisma: PrismaService,
+  userIds: string[],
+  enrolledStatuses: string[],
+): Promise<Map<string, { courses: number; students: number }>> {
+  const stats = new Map<string, { courses: number; students: number }>();
+  if (!userIds.length) return stats;
+  const rows = await prisma.$queryRaw<{ user_id: string; courses: number; students: number }[]>(Prisma.sql`
+    with mine as (select user_id, id as profile_id from tutor_profiles where user_id = any(${userIds}::uuid[]))
+    ${teachingStatsSql(enrolledStatuses)}`);
   for (const r of rows) stats.set(r.user_id, { courses: r.courses, students: r.students });
   return stats;
 }

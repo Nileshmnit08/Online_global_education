@@ -1,0 +1,101 @@
+{
+  "label": "baseline-sim",
+  "at": "2026-12-17T03:46:16.068Z",
+  "tutor": {
+    "user_id": "c32316e0-a395-44de-ad5d-46f57dfeab03",
+    "profile_id": "31be9f91-6886-4536-bbd7-23c707fb2522"
+  },
+  "runs": 5,
+  "results": [
+    {
+      "name": "list page 1",
+      "path": "/admin/oversight/tutors?page=1",
+      "status": 200,
+      "bytes": 4766,
+      "statements": 6,
+      "p50": 4671.5,
+      "p95": 5416.2,
+      "max": 5416.2
+    },
+    {
+      "name": "list page 50",
+      "path": "/admin/oversight/tutors?page=50",
+      "status": 200,
+      "bytes": 4798,
+      "statements": 6,
+      "p50": 4665.9,
+      "p95": 5425.4,
+      "max": 5425.4
+    },
+    {
+      "name": "list search \"asha rao\"",
+      "path": "/admin/oversight/tutors?search=asha%20rao&page=1",
+      "status": 200,
+      "bytes": 4978,
+      "statements": 6,
+      "p50": 4689.7,
+      "p95": 5432,
+      "max": 5432
+    },
+    {
+      "name": "list account=SUSPENDED",
+      "path": "/admin/oversight/tutors?accountStatus=SUSPENDED&page=1",
+      "status": 200,
+      "bytes": 4978,
+      "statements": 7,
+      "p50": 4632.9,
+      "p95": 5429.1,
+      "max": 5429.1
+    },
+    {
+      "name": "list verification=APPROVED",
+      "path": "/admin/oversight/tutors?verificationStatus=APPROVED&page=1",
+      "status": 200,
+      "bytes": 4719,
+      "statements": 7,
+      "p50": 4647.3,
+      "p95": 5409.3,
+      "max": 5409.3
+    },
+    {
+      "name": "summary",
+      "path": "/admin/tutors/summary",
+      "status": 200,
+      "bytes": 203,
+      "statements": 3,
+      "p50": 2325.5,
+      "p95": 3095.2,
+      "max": 3095.2
+    },
+    {
+      "name": "detail",
+      "path": "/admin/oversight/tutors/:id",
+      "status": 200,
+      "bytes": 703,
+      "statements": 9,
+      "p50": 6163.9,
+      "p95": 12353.7,
+      "max": 12353.7
+    },
+    {
+      "name": "performance",
+      "path": "/admin/tutors/:id/performance",
+      "status": 200,
+      "bytes": 395,
+      "statements": 9,
+      "p50": 6137.3,
+      "p95": 6893.8,
+      "max": 6893.8
+    },
+    {
+      "name": "review",
+      "path": "/admin/tutors/:id/review",
+      "status": 200,
+      "bytes": 2612,
+      "statements": 9,
+      "p50": 7629.5,
+      "p95": 7673.4,
+      "max": 7673.4
+    }
+  ]
+}

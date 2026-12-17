@@ -3,55 +3,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { control, ConfirmButton, Labelled, Problem } from '@/components/admin-courses/shared';
-import { Query, useApi } from '@/components/query';
 import { Button, Card, EmptyState, Table } from '@/components/ui';
 import { api } from '@/lib/api';
-import { day } from '@/lib/oversight';
+import { day, type TutorPerformance, type TutorVerification } from '@/lib/oversight';
 import { State } from './shared';
-
-interface TutorPerformanceData {
-  tutorId: string;
-  userId: string;
-  classes: { conducted: number; upcoming: number; completed: number; cancelled: number; total: number };
-  evaluationsCompleted: number;
-  reviews: { averageRating: number | null; reviewCount: number };
-  availabilityRulesCount: number;
-}
-
-interface TutorReviewDetail {
-  profile: {
-    id: string;
-    verificationStatus: string;
-    professionalDisplayName: string | null;
-    experienceYears: number;
-    city: string | null;
-    timezone: string | null;
-    currentDesignation: string | null;
-    organisationName: string | null;
-  };
-  categories: Array<{ categoryName?: string; categoryCode?: string }>;
-  qualifications: Array<{ id: string; degreeName: string; institutionName: string; graduationYear?: number | null }>;
-  experiences: Array<{ id: string; roleTitle: string; organizationName: string; isCurrent?: boolean }>;
-  expertise: Array<{ id: string; subjectName?: string; educationLevelName?: string }>;
-  languages: Array<{ id: string; languageCode: string; proficiencyLevel: string }>;
-  documents: Array<{
-    id: string;
-    documentType: string;
-    documentName: string;
-    mimeType: string | null;
-    fileSize: number | null;
-    verificationStatus: string;
-    rejectionReason: string | null;
-    uploadedAt: string;
-  }>;
-  reviews: Array<{
-    id: string;
-    reviewStatus: string;
-    reviewNotes: string | null;
-    additionalInformationRequested: string | null;
-    reviewedAt: string;
-  }>;
-}
 
 interface DocumentAccessDescriptor {
   documentId: string;
@@ -62,16 +17,18 @@ interface DocumentAccessDescriptor {
   expiresAt: string;
 }
 
-export function AdminTutorVerificationPanel({ tutorUserId }: { tutorUserId: string }) {
+/**
+ * Teaching counts, verification records and the decisions on them. The data arrives with the tutor's page in one
+ * answer (it used to be two more requests, made one after the other); after a decision, the page is asked again.
+ */
+export function AdminTutorVerificationPanel({ profileId, status, performance: p, verification: d }: {
+  profileId: string; status: string; performance: TutorPerformance; verification: TutorVerification;
+}) {
   const client = useQueryClient();
   const [notes, setNotes] = useState('');
   const [docReason, setDocReason] = useState<Record<string, string>>({});
   const [docAccess, setDocAccess] = useState<DocumentAccessDescriptor | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-
-  const performance = useApi<TutorPerformanceData>(`/admin/tutors/${tutorUserId}/performance`);
-  const profileId = performance.data?.tutorId ?? null;
-  const detail = useApi<TutorReviewDetail>(profileId ? `/admin/tutors/${profileId}/review` : null);
 
   const decision = useMutation({
     mutationFn: ({ action, body }: { action: string; body?: unknown }) =>
@@ -98,17 +55,16 @@ export function AdminTutorVerificationPanel({ tutorUserId }: { tutorUserId: stri
     },
   });
 
-  const checkAccess = async (docId: string) => {
-    if (!profileId) return;
-    const res = await api<DocumentAccessDescriptor>(`/admin/tutors/${profileId}/documents/${docId}/access`);
-    setDocAccess(res);
-  };
+  // A read that writes an audit row: never retried on its own, and a failure is shown, not thrown away.
+  const access = useMutation({
+    mutationFn: (docId: string) => api<DocumentAccessDescriptor>(`/admin/tutors/${profileId}/documents/${docId}/access`),
+    onSuccess: setDocAccess,
+  });
+  const canReopen = status === 'REJECTED' || status === 'SUSPENDED';
 
   return (
     <div className="space-y-4">
       <Card title="Teaching Performance Overview">
-        <Query query={performance}>
-          {(p) => (
             <dl className="grid gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
               <div><dt className="text-xs uppercase text-slate-500">Conducted</dt><dd className="text-lg font-bold">{p.classes.conducted}</dd></div>
               <div><dt className="text-xs uppercase text-slate-500">Upcoming</dt><dd className="text-lg font-bold">{p.classes.upcoming}</dd></div>
@@ -122,16 +78,8 @@ export function AdminTutorVerificationPanel({ tutorUserId }: { tutorUserId: stri
               </div>
               <div><dt className="text-xs uppercase text-slate-500">Availability Rules</dt><dd className="text-lg font-bold">{p.availabilityRulesCount}</dd></div>
             </dl>
-          )}
-        </Query>
       </Card>
 
-      {profileId && (
-        <Query query={detail}>
-          {(d) => {
-            const status = d.profile.verificationStatus;
-            const canReopen = status === 'REJECTED' || status === 'SUSPENDED';
-            return (
               <>
                 <Card title="Qualifications, Experience & Languages">
                   <div className="grid gap-4 md:grid-cols-2">
@@ -140,7 +88,7 @@ export function AdminTutorVerificationPanel({ tutorUserId }: { tutorUserId: stri
                       {d.qualifications.length ? (
                         <ul className="space-y-1 text-sm">
                           {d.qualifications.map((q) => (
-                            <li key={q.id}>{q.degreeName} — {q.institutionName} {q.graduationYear ? `(${q.graduationYear})` : ''}</li>
+                            <li key={q.id}>{q.qualificationName} — {q.institutionName} {q.completionYear ? `(${q.completionYear})` : ''}</li>
                           ))}
                         </ul>
                       ) : <p className="text-sm text-slate-500">No qualifications recorded.</p>}
@@ -148,10 +96,10 @@ export function AdminTutorVerificationPanel({ tutorUserId }: { tutorUserId: stri
                     <div>
                       <h3 className="mb-2 text-xs font-bold uppercase text-slate-500">Languages & Experience</h3>
                       <p className="text-sm text-slate-700">
-                        Languages: {d.languages.length ? d.languages.map((l) => `${l.languageCode} (${l.proficiencyLevel})`).join(', ') : 'None listed'}
+                        Languages: {d.languages.length ? d.languages.map((l) => (l.proficiencyLevel ? `${l.languageCode} (${l.proficiencyLevel})` : l.languageCode)).join(', ') : 'None listed'}
                       </p>
                       <p className="mt-1 text-sm text-slate-700">
-                        Experience entries: {d.experiences.length} · Subject mappings: {d.expertise.length}
+                        Experience entries: {d.experienceCount} · Subject mappings: {d.expertiseCount}
                       </p>
                     </div>
                   </div>
@@ -221,6 +169,7 @@ export function AdminTutorVerificationPanel({ tutorUserId }: { tutorUserId: stri
 
                 <Card title="Document Verification">
                   <Problem error={docReview.error} />
+                  <Problem error={access.error} />
                   {docAccess && (
                     <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-950">
                       Private signed access verified for <strong>{docAccess.documentName}</strong> ({docAccess.mimeType ?? 'unknown'}, {docAccess.fileSize ?? 0} bytes). Expires at {new Date(docAccess.expiresAt).toLocaleTimeString()}.
@@ -245,7 +194,7 @@ export function AdminTutorVerificationPanel({ tutorUserId }: { tutorUserId: stri
                               <State value={doc.verificationStatus} />
                             </div>
                             <div className="mt-2 flex flex-wrap items-center gap-2">
-                              <Button type="button" variant="outline" onClick={() => void checkAccess(doc.id)}>
+                              <Button type="button" variant="outline" disabled={access.isPending} onClick={() => access.mutate(doc.id)}>
                                 Verify private access
                               </Button>
                               <ConfirmButton
@@ -298,10 +247,6 @@ export function AdminTutorVerificationPanel({ tutorUserId }: { tutorUserId: stri
                   ) : <EmptyState title="No verification decisions recorded yet" />}
                 </Card>
               </>
-            );
-          }}
-        </Query>
-      )}
     </div>
   );
 }

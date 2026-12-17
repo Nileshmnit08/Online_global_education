@@ -28,10 +28,30 @@ export interface StudentDetail {
   certificates: { id: string; certificateNumber: string; courseTitle: string; status: string; issuedAt: string; revokedAt: string | null }[];
 }
 export interface TutorRow { id: string; name: string | null; email: string | null; accountStatus: string; verificationStatus: string | null; courses: number; students: number; registeredAt: string }
+export interface TutorPerformance {
+  classes: { conducted: number; upcoming: number; completed: number; cancelled: number; total: number };
+  evaluationsCompleted: number;
+  reviews: { averageRating: number | null; reviewCount: number };
+  availabilityRulesCount: number;
+}
+export interface TutorVerification {
+  qualifications: { id: string; qualificationName: string; institutionName: string; completionYear: number | null }[];
+  experienceCount: number;
+  expertiseCount: number;
+  languages: { id: string; languageCode: string; proficiencyLevel: string | null }[];
+  documents: {
+    id: string; documentType: string; documentName: string; mimeType: string | null; fileSize: number | null;
+    verificationStatus: string; rejectionReason: string | null; uploadedAt: string;
+  }[];
+  reviews: { id: string; reviewStatus: string; reviewNotes: string | null; additionalInformationRequested: string | null; reviewedAt: string }[];
+}
+/** The whole admin tutor page in one answer. `performance` and `verification` are null when there is no tutor profile. */
 export interface TutorDetail {
   id: string; name: string | null; email: string | null; accountStatus: string; registeredAt: string;
-  profile: { headline: string | null; bio: string | null; experienceYears: number; verificationStatus: string; profileStatus: string } | null;
+  profile: { id: string; headline: string | null; bio: string | null; experienceYears: number; verificationStatus: string; profileStatus: string } | null;
   courses: { courseId: string; title: string; status: string; enrolled: number; assignedThrough: 'DIRECT' | 'GROUP' }[];
+  performance: TutorPerformance | null;
+  verification: TutorVerification | null;
 }
 export interface CourseTutors { tutors: { userId: string; name: string; assignedThrough: 'DIRECT' | 'GROUP' }[]; pendingReviews: number }
 export interface History {

@@ -1,0 +1,20 @@
+EDU-TUTORS-PERF-001 shared-connection simulation (connection_limit=1, ~0.77 s per statement), browser, after sign-in + 20 s idle, then full load of /admin/tutors.
+Times are request durations from Playwright (ms). Captured 2026-12-17T10:07:18.
+
+BASELINE build:
+REQ POST /api/v1/identity/refresh 200 9955
+REQ GET /api/v1/students/me/notifications/unread-count 200 9188
+REQ GET /api/v1/admin/tutors/summary 503 13845
+FAILED GET /api/v1/users/me/profile net::ERR_ABORTED
+FAILED GET /api/v1/admin/oversight/tutors?page=1 net::ERR_ABORTED
+FAILED GET /api/v1/authorization/me net::ERR_ABORTED
+Result: "Could not load this", rows 0
+
+AFTER build:
+REQ POST /api/v1/identity/refresh 200 6086
+REQ GET /api/v1/students/me/notifications/unread-count 200 6809
+REQ GET /api/v1/admin/oversight/tutors?page=1 200 8333
+REQ GET /api/v1/admin/tutors/summary 200 9846
+REQ GET /api/v1/authorization/me 200 12126
+REQ GET /api/v1/users/me/profile 200 12898
+Result: table rendered, rows 20

@@ -2,7 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { PENDING_IN_DATABASE } from '../learning-content/review-decision';
-import { tutorCourseIds, tutorTeachingStats } from '../learning-content/tutor-course-access';
+import { teachingSourceSql, teachingStatsSql, tutorCourseIds } from '../learning-content/tutor-course-access';
+import { toTutorPerformance, tutorPerformanceSql } from '../tutors/tutor-performance.sql';
 import { EnrolmentListQueryDto, PageQueryDto, StudentListQueryDto, TutorListQueryDto } from './academic-oversight.dto';
 import {
   AWAITING_REVIEW,
@@ -26,9 +27,11 @@ const person = {
 
 const holding = (code: string): Prisma.UserWhereInput => ({ deletedAt: null, userRoles: { some: { role: { code } } } });
 
+const searchWords = (search?: string) => search?.trim().split(/\s+/).filter(Boolean) ?? [];
+
 /** Every word of the search must appear in the email or a name, so "asha rao" finds Asha Rao. */
 const matching = (search?: string): Prisma.UserWhereInput[] =>
-  (search?.trim().split(/\s+/).filter(Boolean) ?? []).map((word) => {
+  searchWords(search).map((word) => {
     const contains = { contains: word, mode: 'insensitive' as const };
     return {
       OR: [
@@ -37,6 +40,43 @@ const matching = (search?: string): Prisma.UserWhereInput[] =>
       ],
     };
   });
+
+/** Extra `and ...` conditions for a raw where clause; nothing when there are none. */
+const andAll = (conditions: Prisma.Sql[]) => (conditions.length ? Prisma.join(conditions, ' ') : Prisma.empty);
+
+/** A timestamp as the API writes dates everywhere else (ISO 8601, UTC), for a value built inside a json object. */
+const utc = (column: Prisma.Sql) => Prisma.sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
+
+interface PersonColumns { display_name: string | null; first_name: string | null; last_name: string | null }
+/** The user-profile name columns of a raw row, in the shape `personName` reads; null when the user has no profile. */
+const profileOf = (r: PersonColumns) =>
+  r.first_name === null ? null : { displayName: r.display_name, firstName: r.first_name, lastName: r.last_name };
+
+interface TutorListRow extends PersonColumns {
+  id: string; email: string | null; account_status: string; created_at: Date; total: number;
+  professional_display_name: string | null; verification_status: string | null; courses: number; students: number;
+}
+
+interface TutorDetailRow extends PersonColumns {
+  id: string; email: string | null; account_status: string; created_at: Date;
+  profile: {
+    id: string; displayName: string | null; headline: string | null; bio: string | null; experienceYears: number;
+    verificationStatus: string; profileStatus: string;
+    performance: Parameters<typeof toTutorPerformance>[0];
+    verification: {
+      qualifications: { id: string; qualificationName: string; institutionName: string; completionYear: number | null }[];
+      experienceCount: number;
+      expertiseCount: number;
+      languages: { id: string; languageCode: string; proficiencyLevel: string | null }[];
+      documents: {
+        id: string; documentType: string; documentName: string; mimeType: string | null; fileSize: number | null;
+        verificationStatus: string; rejectionReason: string | null; uploadedAt: string;
+      }[];
+      reviews: { id: string; reviewStatus: string; reviewNotes: string | null; additionalInformationRequested: string | null; reviewedAt: string }[];
+    };
+  } | null;
+  courses: { courseId: string; title: string; status: string; enrolled: number; assignedThrough: 'DIRECT' | 'GROUP' }[];
+}
 
 const paging = (q: PageQueryDto) => {
   const page = q.page ?? 1;
@@ -275,92 +315,143 @@ export class AcademicOversightService {
   // Tutors
   // ---------------------------------------------------------------------------
 
+  /**
+   * One page of tutors with their course and student counts, in one statement: the filtered, ordered page, its total
+   * (a window count, taken before the page is cut) and the teaching counts of the tutors on it. With one pooled
+   * connection each statement is a round trip to the database, and this list used to take five.
+   */
   async tutors(query: TutorListQueryDto) {
     const { page, limit, skip, take } = paging(query);
-    const and: Prisma.UserWhereInput[] = [holding('TUTOR'), ...matching(query.search)];
-    if (query.accountStatus) and.push({ accountStatus: query.accountStatus });
-    if (query.verificationStatus) and.push({ tutorProfile: { is: { verificationStatus: query.verificationStatus } } });
-    const where: Prisma.UserWhereInput = { AND: and };
-    const select = { ...person, tutorProfile: { select: { professionalDisplayName: true, verificationStatus: true } } };
+    const filters: Prisma.Sql[] = [
+      ...(query.accountStatus ? [Prisma.sql`and u.account_status = ${query.accountStatus}`] : []),
+      ...(query.verificationStatus ? [Prisma.sql`and tp.verification_status = ${query.verificationStatus}`] : []),
+      // Every word must appear in the email or a name, so "asha rao" finds Asha Rao. Wildcards are matched literally.
+      ...searchWords(query.search).map((word) => {
+        const like = `%${word.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+        return Prisma.sql`and (u.email ilike ${like} or up.first_name ilike ${like} or up.last_name ilike ${like} or up.display_name ilike ${like})`;
+      }),
+    ];
+    const rows = await this.prisma.$queryRaw<TutorListRow[]>(Prisma.sql`
+      with page as (
+        select u.id, u.email, u.account_status, u.created_at, count(*) over () as total
+          from users u
+          left join user_profiles up on up.user_id = u.id
+          left join tutor_profiles tp on tp.user_id = u.id
+         where u.deleted_at is null
+           and exists (select 1 from user_roles ur join roles r on r.id = ur.role_id where ur.user_id = u.id and r.code = 'TUTOR')
+           ${andAll(filters)}
+         order by u.created_at desc, u.id desc
+         offset ${skip} limit ${take}
+      ),
+      mine as (select tp.user_id, tp.id as profile_id from tutor_profiles tp join page p on p.id = tp.user_id),
+      stats as (${teachingStatsSql(ENROLLED_STATUSES)})
+      select p.id::text as id, p.email, p.account_status, p.created_at, p.total::int as total,
+             up.display_name, up.first_name, up.last_name, tp.professional_display_name, tp.verification_status,
+             coalesce(s.courses, 0) as courses, coalesce(s.students, 0) as students
+        from page p
+        left join user_profiles up on up.user_id = p.id
+        left join tutor_profiles tp on tp.user_id = p.id
+        left join stats s on s.user_id = p.id
+       order by p.created_at desc, p.id desc`);
 
-    const [rows, total] = await Promise.all([
-      this.prisma.user.findMany({ where, select, orderBy: { createdAt: 'desc' }, skip, take }),
-      this.prisma.user.count({ where }),
-    ]);
-    // Courses and distinct students for every tutor on the page in one query (it was five queries per tutor, in turn).
-    const teaching = await tutorTeachingStats(this.prisma, rows.map((u) => u.id), ENROLLED_STATUSES);
-    const items = rows.map((u) => ({
-      id: u.id,
-      name: u.tutorProfile?.professionalDisplayName ?? personName(u.profile),
-      email: u.email,
-      accountStatus: u.accountStatus,
-      verificationStatus: u.tutorProfile?.verificationStatus ?? null,
-      courses: teaching.get(u.id)?.courses ?? 0,
-      students: teaching.get(u.id)?.students ?? 0,
-      registeredAt: u.createdAt,
+    // A page past the end has no rows to carry the total, so only then is it counted on its own.
+    const total = rows[0]?.total ?? (skip > 0 ? await this.countTutors(filters) : 0);
+    const items = rows.map((r) => ({
+      id: r.id,
+      name: r.professional_display_name ?? personName(profileOf(r)),
+      email: r.email,
+      accountStatus: r.account_status,
+      verificationStatus: r.verification_status,
+      courses: r.courses,
+      students: r.students,
+      registeredAt: r.created_at,
     }));
     return { items, total, page, limit };
   }
 
+  private async countTutors(filters: Prisma.Sql[]) {
+    const [{ total }] = await this.prisma.$queryRaw<{ total: number }[]>(Prisma.sql`
+      select count(*)::int as total
+        from users u
+        left join user_profiles up on up.user_id = u.id
+        left join tutor_profiles tp on tp.user_id = u.id
+       where u.deleted_at is null
+         and exists (select 1 from user_roles ur join roles r on r.id = ur.role_id where ur.user_id = u.id and r.code = 'TUTOR')
+         ${andAll(filters)}`);
+    return total;
+  }
+
+  /**
+   * Everything the admin tutor page shows, in one statement: the account, the tutor profile, the courses taught (the
+   * course-access rule) with enrolled students, the verification records and the teaching counts. It used to be three
+   * requests made one after another (detail, then performance, then review), 25 statements in all.
+   * Documents are listed without their storage reference: opening one goes through the audited access endpoint.
+   */
   async tutor(userId: string) {
-    const user = await this.prisma.user.findFirst({
-      where: { id: userId, ...holding('TUTOR') },
-      select: {
-        ...person,
-        tutorProfile: {
-          select: {
-            id: true,
-            professionalDisplayName: true,
-            headline: true,
-            professionalBio: true,
-            experienceYears: true,
-            verificationStatus: true,
-            profileStatus: true,
-          },
-        },
-      },
-    });
-    if (!user) throw new NotFoundException('Tutor not found.');
+    const [row] = await this.prisma.$queryRaw<TutorDetailRow[]>(Prisma.sql`
+      with u as (
+        select u.id, u.email, u.account_status, u.created_at
+          from users u
+         where u.id = ${userId}::uuid and u.deleted_at is null
+           and exists (select 1 from user_roles ur join roles r on r.id = ur.role_id where ur.user_id = u.id and r.code = 'TUTOR')
+      ),
+      tp as (select tp.* from tutor_profiles tp join u on u.id = tp.user_id),
+      mine as (select tp.user_id, tp.id as profile_id from tp),
+      taught as (select distinct course_id from (${teachingSourceSql()}) s)
+      select u.id::text as id, u.email, u.account_status, u.created_at,
+             up.display_name, up.first_name, up.last_name,
+             (select json_build_object(
+                 'id', tp.id, 'displayName', tp.professional_display_name, 'headline', tp.headline, 'bio', tp.professional_bio,
+                 'experienceYears', tp.experience_years, 'verificationStatus', tp.verification_status, 'profileStatus', tp.profile_status,
+                 'performance', ${tutorPerformanceSql(Prisma.sql`tp.id`, Prisma.sql`tp.user_id`)},
+                 'verification', json_build_object(
+                   'qualifications', coalesce((select json_agg(json_build_object('id', q.id, 'qualificationName', q.qualification_name,
+                       'institutionName', q.institution_name, 'completionYear', q.completion_year) order by q.created_at desc)
+                     from tutor_qualifications q where q.tutor_id = tp.id), '[]'::json),
+                   'experienceCount', (select count(*) from tutor_experience x where x.tutor_id = tp.id),
+                   'expertiseCount', (select count(*) from tutor_subject_expertise x where x.tutor_id = tp.id),
+                   'languages', coalesce((select json_agg(json_build_object('id', l.id, 'languageCode', l.language_code,
+                       'proficiencyLevel', l.proficiency_level) order by l.is_primary desc, l.language_code)
+                     from tutor_languages l where l.tutor_id = tp.id), '[]'::json),
+                   'documents', coalesce((select json_agg(json_build_object('id', d.id, 'documentType', d.document_type,
+                       'documentName', d.document_name, 'mimeType', d.mime_type, 'fileSize', d.file_size,
+                       'verificationStatus', d.verification_status, 'rejectionReason', d.rejection_reason,
+                       'uploadedAt', ${utc(Prisma.sql`d.uploaded_at`)}) order by d.uploaded_at desc)
+                     from tutor_documents d where d.tutor_id = tp.id), '[]'::json),
+                   'reviews', coalesce((select json_agg(json_build_object('id', v.id, 'reviewStatus', v.review_status,
+                       'reviewNotes', v.review_notes, 'additionalInformationRequested', v.additional_information_requested,
+                       'reviewedAt', ${utc(Prisma.sql`v.reviewed_at`)}) order by v.reviewed_at desc)
+                     from tutor_verification_reviews v where v.tutor_id = tp.id), '[]'::json)))
+                from tp) as profile,
+             coalesce((select json_agg(json_build_object(
+                 'courseId', c.id, 'title', c.title, 'status', c.status,
+                 'enrolled', (select count(distinct e.student_id) from student_course_enrolments e
+                               where e.course_id = c.id and e.status = any(${ENROLLED_STATUSES}::text[])),
+                 'assignedThrough', case when exists (select 1 from tutor_subject_expertise x join tp on tp.id = x.tutor_id
+                                                       where x.course_id = c.id) then 'DIRECT' else 'GROUP' end)
+                 order by c.title)
+               from courses c where c.id in (select course_id from taught)), '[]'::json) as courses
+        from u left join user_profiles up on up.user_id = u.id`);
+    if (!row) throw new NotFoundException('Tutor not found.');
 
-    const courseIds = await tutorCourseIds(this.prisma, userId);
-    const [courses, enrolments, expertise] = await Promise.all([
-      this.prisma.course.findMany({
-        where: { id: { in: courseIds } },
-        orderBy: { title: 'asc' },
-        select: { id: true, title: true, status: true },
-      }),
-      this.prisma.studentCourseEnrolment.findMany({
-        where: { courseId: { in: courseIds }, status: { in: ENROLLED_STATUSES } },
-        select: { courseId: true, studentId: true },
-        distinct: ['courseId', 'studentId'],
-      }),
-      user.tutorProfile
-        ? this.prisma.tutorSubjectExpertise.findMany({ where: { tutorId: user.tutorProfile.id }, select: { courseId: true } })
-        : Promise.resolve([] as { courseId: string | null }[]),
-    ]);
-    const direct = new Set(expertise.map((e) => e.courseId));
-
+    const p = row.profile;
     return {
-      id: user.id,
-      name: user.tutorProfile?.professionalDisplayName ?? personName(user.profile),
-      email: user.email,
-      accountStatus: user.accountStatus,
-      registeredAt: user.createdAt,
-      profile: user.tutorProfile && {
-        headline: user.tutorProfile.headline,
-        bio: user.tutorProfile.professionalBio,
-        experienceYears: user.tutorProfile.experienceYears,
-        verificationStatus: user.tutorProfile.verificationStatus,
-        profileStatus: user.tutorProfile.profileStatus,
+      id: row.id,
+      name: p?.displayName ?? personName(profileOf(row)),
+      email: row.email,
+      accountStatus: row.account_status,
+      registeredAt: row.created_at,
+      profile: p && {
+        id: p.id,
+        headline: p.headline,
+        bio: p.bio,
+        experienceYears: p.experienceYears,
+        verificationStatus: p.verificationStatus,
+        profileStatus: p.profileStatus,
       },
-      courses: courses.map((c) => ({
-        courseId: c.id,
-        title: c.title,
-        status: c.status,
-        enrolled: enrolments.filter((e) => e.courseId === c.id).length,
-        // DIRECT is set from the course editor; GROUP comes from an academic group and is changed there.
-        assignedThrough: direct.has(c.id) ? 'DIRECT' : 'GROUP',
-      })),
+      courses: row.courses,
+      performance: p ? toTutorPerformance(p.performance) : null,
+      verification: p?.verification ?? null,
     };
   }
 

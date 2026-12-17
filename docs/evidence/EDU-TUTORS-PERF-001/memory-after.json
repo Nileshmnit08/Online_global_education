@@ -1,0 +1,46 @@
+{
+  "label": "after",
+  "cycles": 20,
+  "seconds": 33,
+  "apiRequests": 81,
+  "samples": [
+    {
+      "cycle": 0,
+      "heapMB": 7.11,
+      "nodes": 1142,
+      "listeners": 408,
+      "documents": 2
+    },
+    {
+      "cycle": 5,
+      "heapMB": 7.95,
+      "nodes": 1136,
+      "listeners": 408,
+      "documents": 1
+    },
+    {
+      "cycle": 10,
+      "heapMB": 8.14,
+      "nodes": 1136,
+      "listeners": 408,
+      "documents": 1
+    },
+    {
+      "cycle": 15,
+      "heapMB": 8.25,
+      "nodes": 1136,
+      "listeners": 408,
+      "documents": 1
+    },
+    {
+      "cycle": 20,
+      "heapMB": 8.41,
+      "nodes": 1136,
+      "listeners": 408,
+      "documents": 1
+    }
+  ],
+  "heapSlopeKBPerCycle": 59.4,
+  "pageErrors": [],
+  "notFound": []
+}

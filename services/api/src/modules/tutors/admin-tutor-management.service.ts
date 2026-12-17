@@ -6,12 +6,29 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import {
   AUTHORIZATION_REPOSITORY,
   IAuthorizationRepository,
 } from '../authorization/interfaces/authorization.interfaces';
 import { AdminTutorDecisionDto, ReviewTutorDocumentDto } from './dto/tutors.dto';
+import { toTutorPerformance, tutorPerformanceSql } from './tutor-performance.sql';
+
+/**
+ * The Tutors page figures from tutor-profile counts per verification status and the number of tutor accounts that are
+ * suspended or locked. A tutor can be suspended in either place, so the larger of the two counts is shown.
+ */
+export function tutorSummary(byStatus: Record<string, number>, suspendedAccounts: number) {
+  const count = (status: string) => byStatus[status] ?? 0;
+  return {
+    totalTutors: Object.values(byStatus).reduce((sum, n) => sum + n, 0),
+    pendingVerification: count('SUBMITTED') + count('UNDER_REVIEW') + count('ADDITIONAL_INFORMATION_REQUIRED'),
+    approvedTutors: count('APPROVED'),
+    rejectedApplications: count('REJECTED'),
+    suspendedTutors: Math.max(count('SUSPENDED'), suspendedAccounts),
+  };
+}
 
 export const ALLOWED_DOCUMENT_MIME_TYPES = [
   'application/pdf',
@@ -94,99 +111,34 @@ export class AdminTutorManagementService {
     return profile;
   }
 
+  /** Tutor counts for the admin Tutors page, in one statement. */
   async getSummary() {
-    const [byVerification, suspendedAccounts] = await Promise.all([
-      this.prisma.tutorProfile.groupBy({
-        by: ['verificationStatus'],
-        where: { user: { deletedAt: null } },
-        _count: { _all: true },
-      }),
-      this.prisma.user.count({
-        where: {
-          deletedAt: null,
-          accountStatus: { in: ['SUSPENDED', 'LOCKED'] },
-          userRoles: { some: { status: 'ACTIVE', role: { code: 'TUTOR' } } },
-        },
-      }),
-    ]);
-
-    const countStatus = (status: string) =>
-      byVerification.find((g) => g.verificationStatus === status)?._count._all ?? 0;
-
-    return {
-      totalTutors: byVerification.reduce((sum, g) => sum + g._count._all, 0),
-      pendingVerification:
-        countStatus('SUBMITTED') + countStatus('UNDER_REVIEW') + countStatus('ADDITIONAL_INFORMATION_REQUIRED'),
-      approvedTutors: countStatus('APPROVED'),
-      rejectedApplications: countStatus('REJECTED'),
-      suspendedTutors: Math.max(countStatus('SUSPENDED'), suspendedAccounts),
-    };
+    const [row] = await this.prisma.$queryRaw<{ by_status: Record<string, number>; suspended_accounts: number }[]>(Prisma.sql`
+      select
+        (select coalesce(json_object_agg(g.status, g.n), '{}'::json)
+           from (select tp.verification_status as status, count(*)::int as n
+                   from tutor_profiles tp join users u on u.id = tp.user_id
+                  where u.deleted_at is null
+                  group by tp.verification_status) g) as by_status,
+        (select count(*)::int from users u
+          where u.deleted_at is null and u.account_status in ('SUSPENDED', 'LOCKED')
+            and exists (select 1 from user_roles ur join roles r on r.id = ur.role_id
+                         where ur.user_id = u.id and ur.status = 'ACTIVE' and r.code = 'TUTOR')) as suspended_accounts`);
+    return tutorSummary(row.by_status, row.suspended_accounts);
   }
 
+  /**
+   * A tutor's teaching counts, by tutor profile id or user id, in one statement. A profile of a deleted user is not found.
+   */
   async getPerformance(tutorIdOrUserId: string) {
-    const profile = await this.resolveTutorProfile(tutorIdOrUserId);
-    const now = new Date();
-
-    const [
-      classesByStatus,
-      upcomingClasses,
-      evaluationsCompleted,
-      reviewStats,
-      availabilityRulesCount,
-      assignedCoursesCount,
-    ] = await Promise.all([
-      this.prisma.liveClass.groupBy({
-        by: ['status'],
-        where: { tutorId: profile.userId },
-        _count: { _all: true },
-      }),
-      this.prisma.liveClass.count({
-        where: { tutorId: profile.userId, status: 'SCHEDULED', endAt: { gt: now } },
-      }),
-      this.prisma.assignmentEvaluation.count({
-        where: { evaluatorId: profile.userId, evaluationStatus: 'PUBLISHED' },
-      }),
-      this.prisma.tutorReview.aggregate({
-        where: { tutorId: profile.id, reviewStatus: 'PUBLISHED' },
-        _avg: { overallRating: true },
-        _count: { _all: true },
-      }),
-      this.prisma.tutorAvailabilityRule.count({
-        where: { tutorId: profile.id, ruleStatus: 'ACTIVE' },
-      }),
-      this.prisma.courseVersion.count({
-        where: {
-          status: 'PUBLISHED',
-          course: { status: 'PUBLISHED' },
-          modules: { some: {} },
-        },
-      }).catch(() => 0),
-    ]);
-
-    const classCount = (s: string) => classesByStatus.find((g) => g.status === s)?._count._all ?? 0;
-    const completedClasses = classCount('COMPLETED');
-    const cancelledClasses = classCount('CANCELLED');
-    const totalClasses = classesByStatus.reduce((sum, g) => sum + g._count._all, 0);
-
-    return {
-      tutorId: profile.id,
-      userId: profile.userId,
-      classes: {
-        conducted: completedClasses,
-        upcoming: upcomingClasses,
-        completed: completedClasses,
-        cancelled: cancelledClasses,
-        total: totalClasses,
-      },
-      evaluationsCompleted,
-      reviews: {
-        averageRating: reviewStats._avg?.overallRating ? Number(reviewStats._avg.overallRating) : null,
-        reviewCount:
-          typeof reviewStats._count === 'number' ? reviewStats._count : reviewStats._count?._all ?? 0,
-      },
-      availabilityRulesCount,
-      publishedPlatformCoursesRef: assignedCoursesCount,
-    };
+    const [row] = await this.prisma.$queryRaw<{ tutor_id: string; user_id: string; performance: Parameters<typeof toTutorPerformance>[0] }[]>(Prisma.sql`
+      select tp.id::text as tutor_id, tp.user_id::text as user_id,
+             ${tutorPerformanceSql(Prisma.sql`tp.id`, Prisma.sql`tp.user_id`)} as performance
+        from tutor_profiles tp join users u on u.id = tp.user_id
+       where (tp.id = ${tutorIdOrUserId}::uuid or tp.user_id = ${tutorIdOrUserId}::uuid) and u.deleted_at is null
+       limit 1`);
+    if (!row) throw new NotFoundException('Tutor profile not found');
+    return { tutorId: row.tutor_id, userId: row.user_id, ...toTutorPerformance(row.performance) };
   }
 
   async reopenApplication(reviewerUserId: string, tutorIdOrUserId: string, dto: AdminTutorDecisionDto) {

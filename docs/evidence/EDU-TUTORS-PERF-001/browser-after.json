@@ -1,0 +1,239 @@
+{
+  "label": "after",
+  "at": "2026-12-17T04:41:50.958Z",
+  "scenarios": [
+    {
+      "name": "A initial navigation",
+      "timeToDataMs": 315,
+      "dns": 0,
+      "connect": 0,
+      "ttfb": 26,
+      "domContentLoaded": 107,
+      "load": 131,
+      "fcp": 236,
+      "lcp": 236,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "inpLab": null,
+      "jsFiles": 12,
+      "jsTransferBytes": 11001,
+      "jsDecodedBytes": 730120,
+      "apiRequests": 5,
+      "identityRequests": 1,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "POST /api/v1/identity/refresh 200 20ms 1020B",
+        "GET /api/v1/students/me/notifications/unread-count 200 21ms 104B",
+        "GET /api/v1/users/me/profile 200 24ms 340B",
+        "GET /api/v1/admin/oversight/tutors?page=1 200 60ms 1163B",
+        "GET /api/v1/admin/tutors/summary 200 73ms 203B",
+        "GET /api/v1/authorization/me 200 73ms 940B"
+      ]
+    },
+    {
+      "name": "B hard refresh",
+      "timeToDataMs": 382,
+      "dns": 0,
+      "connect": 0,
+      "ttfb": 14,
+      "domContentLoaded": 69,
+      "load": 70,
+      "fcp": 196,
+      "lcp": 196,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "inpLab": null,
+      "jsFiles": 12,
+      "jsTransferBytes": 0,
+      "jsDecodedBytes": 730120,
+      "apiRequests": 5,
+      "identityRequests": 1,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "POST /api/v1/identity/refresh 200 19ms 1020B",
+        "GET /api/v1/students/me/notifications/unread-count 200 38ms 104B",
+        "GET /api/v1/users/me/profile 200 40ms 340B",
+        "GET /api/v1/admin/oversight/tutors?page=1 200 151ms 1164B",
+        "GET /api/v1/admin/tutors/summary 200 178ms 203B",
+        "GET /api/v1/authorization/me 200 194ms 940B"
+      ]
+    },
+    {
+      "name": "C repeat navigation (client-side)",
+      "timeToDataMs": 119,
+      "apiRequests": 0,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": []
+    },
+    {
+      "name": "D search \"asha rao\" (8 keystrokes)",
+      "msFromLastKeystrokeToResults": 303,
+      "dns": 0,
+      "connect": 0,
+      "ttfb": 14,
+      "domContentLoaded": 69,
+      "load": 70,
+      "fcp": 196,
+      "lcp": 196,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "inpLab": 32,
+      "jsFiles": 13,
+      "jsTransferBytes": 0,
+      "jsDecodedBytes": 775857,
+      "apiRequests": 1,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "GET /api/v1/admin/oversight/tutors?search=asha+rao&page=1 200 66ms 1137B"
+      ]
+    },
+    {
+      "name": "E filter account=SUSPENDED",
+      "timeToDataMs": 71,
+      "apiRequests": 1,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "GET /api/v1/admin/oversight/tutors?accountStatus=SUSPENDED&page=1 200 34ms 1115B"
+      ]
+    },
+    {
+      "name": "F pagination next x2",
+      "page2Ms": 74,
+      "shown": "2036 tutors · page 3 of 102",
+      "apiRequests": 2,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "GET /api/v1/admin/oversight/tutors?page=2 200 32ms 1180B",
+        "GET /api/v1/admin/oversight/tutors?page=3 200 44ms 1184B"
+      ]
+    },
+    {
+      "name": "F2 filter change while on page 3",
+      "shown": "637 tutors · page 1 of 32",
+      "apiRequests": 1,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "GET /api/v1/admin/oversight/tutors?verificationStatus=APPROVED&page=1 200 35ms 1085B"
+      ]
+    },
+    {
+      "name": "G open tutor profile",
+      "detailMs": 108,
+      "performanceMs": 114,
+      "verificationMs": 119,
+      "apiRequests": 1,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "GET /api/v1/admin/oversight/tutors/:id 200 25ms 888B"
+      ]
+    },
+    {
+      "name": "H document access check",
+      "ms": 54,
+      "apiRequests": 1,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "GET /api/v1/admin/tutors/:id/documents/:id/access 200 16ms 382B"
+      ]
+    },
+    {
+      "name": "J back to list",
+      "timeToDataMs": 36,
+      "apiRequests": 0,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": []
+    },
+    {
+      "name": "J forward to profile",
+      "verificationMs": 38,
+      "apiRequests": 0,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": []
+    },
+    {
+      "name": "I window refocus after 31 s",
+      "apiRequests": 5,
+      "identityRequests": 0,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "GET /api/v1/students/me/notifications/unread-count 200 120ms 104B",
+        "GET /api/v1/admin/tutors/summary 200 141ms 203B",
+        "GET /api/v1/admin/oversight/tutors?page=1 200 172ms 1164B",
+        "GET /api/v1/users/me/profile 200 180ms 340B",
+        "GET /api/v1/authorization/me 200 199ms 940B"
+      ]
+    },
+    {
+      "name": "K mobile initial navigation",
+      "timeToDataMs": 244,
+      "horizontalOverflowPx": -15,
+      "dns": 0,
+      "connect": 0,
+      "ttfb": 19,
+      "domContentLoaded": 79,
+      "load": 100,
+      "fcp": 200,
+      "lcp": 200,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "inpLab": null,
+      "jsFiles": 12,
+      "jsTransferBytes": 11001,
+      "jsDecodedBytes": 730120,
+      "apiRequests": 5,
+      "identityRequests": 1,
+      "duplicates": [],
+      "failed": [],
+      "over1s": [],
+      "requests": [
+        "POST /api/v1/identity/refresh 200 22ms 1020B",
+        "GET /api/v1/students/me/notifications/unread-count 200 16ms 104B",
+        "GET /api/v1/users/me/profile 200 24ms 340B",
+        "GET /api/v1/admin/oversight/tutors?page=1 200 47ms 1164B",
+        "GET /api/v1/admin/tutors/summary 200 60ms 203B",
+        "GET /api/v1/authorization/me 200 61ms 940B"
+      ]
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mobileConsoleErrors": []
+}

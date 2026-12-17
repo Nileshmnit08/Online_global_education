@@ -1,0 +1,129 @@
+{
+  "at": "2026-12-17T03:35:35.224Z",
+  "out": [
+    {
+      "name": "web /admin/tutors (HTML shell)",
+      "status": 200,
+      "bytes": 40323,
+      "vercelRoute": "bom1::iad1",
+      "cache": "MISS",
+      "first": 444,
+      "median": 295,
+      "min": 257,
+      "max": 444
+    },
+    {
+      "name": "web /api/v1/admin/oversight/tutors (no token, via rewrite)",
+      "status": 401,
+      "bytes": 135,
+      "vercelRoute": "bom1:bom1:bom1::iad1",
+      "cache": "MISS",
+      "first": 283,
+      "median": 292,
+      "min": 270,
+      "max": 379
+    },
+    {
+      "name": "api /api/v1/health (1 statement)",
+      "status": 200,
+      "bytes": 195,
+      "vercelRoute": "bom1::iad1",
+      "cache": "MISS",
+      "first": 1280,
+      "median": 1052,
+      "min": 1017,
+      "max": 1280
+    },
+    {
+      "name": "api 404 (0 statements)",
+      "status": 404,
+      "bytes": 161,
+      "vercelRoute": "bom1::iad1",
+      "cache": "MISS",
+      "first": 255,
+      "median": 276,
+      "min": 255,
+      "max": 841
+    },
+    {
+      "name": "api /admin/oversight/tutors no token (0 statements)",
+      "status": 401,
+      "bytes": 135,
+      "vercelRoute": "bom1::iad1",
+      "cache": "MISS",
+      "first": 267,
+      "median": 285,
+      "min": 267,
+      "max": 328
+    }
+  ],
+  "scripts": [
+    {
+      "s": "/_next/static/immutable/chunks/13pn9uukw555u.js",
+      "encoded": null,
+      "decoded": 26143
+    },
+    {
+      "s": "/_next/static/immutable/chunks/2pz95n7l97tgp.js",
+      "encoded": null,
+      "decoded": 165630
+    },
+    {
+      "s": "/_next/static/immutable/chunks/29-xnb58-59o1.js",
+      "encoded": null,
+      "decoded": 230011
+    },
+    {
+      "s": "/_next/static/immutable/chunks/turbopack-19dr8k-3m82lf.js",
+      "encoded": null,
+      "decoded": 10548
+    },
+    {
+      "s": "/_next/static/immutable/chunks/1-oiribwx-hk6.js",
+      "encoded": null,
+      "decoded": 24364
+    },
+    {
+      "s": "/_next/static/immutable/chunks/05s6xqj7aqf48.js",
+      "encoded": null,
+      "decoded": 130187
+    },
+    {
+      "s": "/_next/static/immutable/chunks/0m9946jb9aibg.js",
+      "encoded": null,
+      "decoded": 30607
+    },
+    {
+      "s": "/_next/static/immutable/chunks/1n_qvdkol9mpm.js",
+      "encoded": null,
+      "decoded": 57980
+    },
+    {
+      "s": "/_next/static/immutable/chunks/2_g2k5s2jxecx.js",
+      "encoded": null,
+      "decoded": 8849
+    },
+    {
+      "s": "/_next/static/immutable/chunks/0vf9rpwun-0su.js",
+      "encoded": null,
+      "decoded": 25065
+    },
+    {
+      "s": "/_next/static/immutable/chunks/0ipor0rccwdnw.js",
+      "encoded": null,
+      "decoded": 7870
+    },
+    {
+      "s": "/_next/static/immutable/chunks/0c0hxoamwjsbw.js",
+      "encoded": null,
+      "decoded": 112594
+    },
+    {
+      "s": "/_next/static/immutable/chunks/2--m2ruzz5p8k.js",
+      "encoded": null,
+      "decoded": 13246
+    }
+  ],
+  "total": 0,
+  "totalRaw": 843094
+}

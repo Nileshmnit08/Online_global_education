@@ -206,7 +206,9 @@ export function AdminTutor({ tutorId }: { tutorId: string }) {
               <p className="mt-2 text-xs text-slate-500">To assign or change a tutor, edit a draft course in <Link href="/admin/courses" className="underline">Course Management</Link>. A published course must be unpublished first. Group assignments are managed with the academic group.</p>
             </Card>
             <Card title="Account access"><AccountAccess tutor={t} /></Card>
-            {t.profile && <AdminTutorVerificationPanel tutorUserId={t.id} />}
+            {t.profile && t.performance && t.verification && (
+              <AdminTutorVerificationPanel profileId={t.profile.id} status={t.profile.verificationStatus} performance={t.performance} verification={t.verification} />
+            )}
           </>
         )}
       </Query>

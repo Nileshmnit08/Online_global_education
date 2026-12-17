@@ -23,6 +23,7 @@ import { InMemoryIdentityRepository } from '../../identity/tests/in-memory-ident
 import {
   AdminTutorManagementService,
   MAX_DOCUMENT_BYTES,
+  tutorSummary,
   validateTutorDocumentContent,
 } from '../admin-tutor-management.service';
 import { AdminTutorsController } from '../tutors.controller';
@@ -47,40 +48,22 @@ describe('EDU-ADMIN-004 Tutor Management, Verification & Document Security', () 
           verificationStatus: 'REJECTED',
           professionalDisplayName: 'Dr. Jane Doe',
         }),
-        groupBy: jest.fn().mockResolvedValue([
-          { verificationStatus: 'SUBMITTED', _count: { _all: 3 } },
-          { verificationStatus: 'UNDER_REVIEW', _count: { _all: 2 } },
-          { verificationStatus: 'APPROVED', _count: { _all: 14 } },
-          { verificationStatus: 'REJECTED', _count: { _all: 1 } },
-          { verificationStatus: 'SUSPENDED', _count: { _all: 1 } },
-        ]),
       },
-      user: {
-        count: jest.fn().mockResolvedValue(2), // suspended tutor accounts
-      },
-      liveClass: {
-        groupBy: jest.fn().mockResolvedValue([
-          { status: 'COMPLETED', _count: { _all: 20 } },
-          { status: 'CANCELLED', _count: { _all: 2 } },
-          { status: 'SCHEDULED', _count: { _all: 4 } },
-        ]),
-        count: jest.fn().mockResolvedValue(4),
-      },
-      assignmentEvaluation: {
-        count: jest.fn().mockResolvedValue(15),
-      },
-      tutorReview: {
-        aggregate: jest.fn().mockResolvedValue({
-          _avg: { overallRating: 4.8 },
-          _count: { _all: 12 },
-        }),
-      },
-      tutorAvailabilityRule: {
-        count: jest.fn().mockResolvedValue(5),
-      },
-      courseVersion: {
-        count: jest.fn().mockResolvedValue(3),
-      },
+      // Summary and performance are one statement each; the SQL itself is covered by tutor-admin-page.db.spec.ts.
+      $queryRaw: jest.fn(async (query: { sql: string }) =>
+        query.sql.includes('by_status')
+          ? [{ by_status: { SUBMITTED: 3, UNDER_REVIEW: 2, APPROVED: 14, REJECTED: 1, SUSPENDED: 1 }, suspended_accounts: 2 }]
+          : [{
+              tutor_id: tutorProfileId,
+              user_id: tutorUserId,
+              performance: {
+                classes: { completed: 20, cancelled: 2, upcoming: 4, total: 26 },
+                evaluationsCompleted: 15,
+                reviews: { averageRating: 4.8, reviewCount: 12 },
+                availabilityRulesCount: 5,
+              },
+            }],
+      ),
       tutorDocument: {
         findUnique: jest.fn().mockResolvedValue({
           id: docId,
@@ -153,6 +136,23 @@ describe('EDU-ADMIN-004 Tutor Management, Verification & Document Security', () 
     });
     expect(perf.evaluationsCompleted).toBe(15);
     expect(perf.reviews).toEqual({ averageRating: 4.8, reviewCount: 12 });
+    expect(perf).toMatchObject({ tutorId: tutorProfileId, userId: tutorUserId, availabilityRulesCount: 5 });
+    // The platform-wide course-version count had nothing to do with this tutor and is gone.
+    expect(perf).not.toHaveProperty('publishedPlatformCoursesRef');
+  });
+
+  it('counts a suspended tutor once even when the account and the profile are both suspended', () => {
+    expect(tutorSummary({ SUSPENDED: 3 }, 2).suspendedTutors).toBe(3);
+    expect(tutorSummary({ SUSPENDED: 1 }, 4).suspendedTutors).toBe(4);
+    expect(tutorSummary({}, 0)).toEqual({
+      totalTutors: 0, pendingVerification: 0, approvedTutors: 0, rejectedApplications: 0, suspendedTutors: 0,
+    });
+  });
+
+  it('answers 404 for performance when no tutor profile matches', async () => {
+    const { service, prisma } = createMockDeps();
+    prisma.$queryRaw.mockResolvedValueOnce([]);
+    await expect(service.getPerformance(tutorUserId)).rejects.toThrow('Tutor profile not found');
   });
 
   it('enforces state transitions, self-review prevention, and concurrent conflict handling on reopen', async () => {
