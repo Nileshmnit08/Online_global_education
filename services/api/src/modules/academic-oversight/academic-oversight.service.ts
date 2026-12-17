@@ -325,6 +325,8 @@ export class AcademicOversightService {
     const filters: Prisma.Sql[] = [
       ...(query.accountStatus ? [Prisma.sql`and u.account_status = ${query.accountStatus}`] : []),
       ...(query.verificationStatus ? [Prisma.sql`and tp.verification_status = ${query.verificationStatus}`] : []),
+      ...(query.fromDate ? [Prisma.sql`and u.created_at >= ${new Date(`${query.fromDate.slice(0, 10)}T00:00:00.000Z`)}`] : []),
+      ...(query.toDate ? [Prisma.sql`and u.created_at <= ${new Date(`${query.toDate.slice(0, 10)}T23:59:59.999Z`)}`] : []),
       // Every word must appear in the email or a name, so "asha rao" finds Asha Rao. Wildcards are matched literally.
       ...searchWords(query.search).map((word) => {
         const like = `%${word.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;

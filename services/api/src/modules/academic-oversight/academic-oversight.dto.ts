@@ -39,6 +39,14 @@ export class TutorListQueryDto extends PageQueryDto {
   @IsString()
   @MaxLength(32)
   verificationStatus?: string;
+
+  @IsOptional()
+  @IsDateString()
+  fromDate?: string;
+
+  @IsOptional()
+  @IsDateString()
+  toDate?: string;
 }
 
 export class EnrolmentListQueryDto extends PageQueryDto {

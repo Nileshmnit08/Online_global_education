@@ -24,7 +24,7 @@ export class AdminStudentListQueryDto {
   status?: string;
 
   @IsOptional()
-  @IsIn(['ACTIVE', 'COMPLETED', 'PENDING', 'WITHDRAWN'])
+  @IsIn(['ACTIVE', 'COMPLETED', 'PENDING', 'WITHDRAWN', 'DROPPED'])
   enrolmentStatus?: string;
 
   @IsOptional()

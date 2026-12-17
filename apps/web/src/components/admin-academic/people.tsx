@@ -12,6 +12,8 @@ import { words } from '@/lib/discovery';
 import { ACCOUNT_STATUSES, day, ENROLMENT_STATUSES, OVERSIGHT, percent, type StudentDetail, type StudentRow, type TutorDetail, type TutorRow } from '@/lib/oversight';
 import { useSession } from '@/lib/session';
 import { AdminStudentControlPanel } from './AdminStudentControlPanel';
+import { AdminStudentsWorkspace } from './AdminStudentsWorkspace';
+import { AdminTutorsWorkspace } from './AdminTutorsWorkspace';
 import { AdminTutorVerificationPanel } from './AdminTutorVerificationPanel';
 import { Fact, PagedList, Select, State } from './shared';
 
@@ -20,34 +22,8 @@ const open = (href: string, name: string) => (
   <Link href={href} className="font-semibold text-(--accent) underline">View<span className="sr-only"> {name}</span></Link>
 );
 
-interface StudentSummary {
-  totalStudents: number;
-  activeStudents: number;
-  enrolledStudents: number;
-  pendingEnrollments: number;
-}
-
 export function AdminStudents() {
-  const [enrolmentStatus, setStatus] = useState('');
-  const summary = useApi<StudentSummary>('/admin/students/summary');
-  return (
-    <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={GraduationCap} label="Total Students" value={figure(summary, (s) => s.totalStudents)} />
-        <StatCard icon={Users} label="Active Students" value={figure(summary, (s) => s.activeStudents)} />
-        <StatCard icon={BookOpen} label="Enrolled Students" value={figure(summary, (s) => s.enrolledStudents)} />
-        <StatCard icon={Clock} label="Pending Enrollments" value={figure(summary, (s) => s.pendingEnrollments)} />
-      </div>
-      <Card>
-        <PagedList<StudentRow>
-          path={`${OVERSIGHT}/students`} noun="students" searchLabel="Search by name or email" filters={{ enrolmentStatus }}
-          controls={<Select label="Enrolment status" value={enrolmentStatus} onChange={setStatus} options={ENROLMENT_STATUSES} all="Any enrolment" />}
-          head={['Student', 'Email', 'Account', 'Courses', 'Completed', 'Registered', 'Details']}
-          row={(s) => [s.name ?? 'No name', <span key="e" className="break-all">{s.email ?? '—'}</span>, <State key="s" value={s.accountStatus} />, s.enrolledCourses, s.completedCourses, day(s.registeredAt), <span key="v">{open(`/admin/students/${s.id}`, s.name ?? s.email ?? 'student')}</span>]}
-        />
-      </Card>
-    </div>
-  );
+  return <AdminStudentsWorkspace />;
 }
 
 export function AdminStudent({ studentId }: { studentId: string }) {
@@ -107,42 +83,8 @@ export function AdminStudent({ studentId }: { studentId: string }) {
   );
 }
 
-interface TutorSummary {
-  totalTutors: number;
-  pendingVerification: number;
-  approvedTutors: number;
-  rejectedApplications: number;
-  suspendedTutors: number;
-}
-
 export function AdminTutors() {
-  const [accountStatus, setStatus] = useState('');
-  const [verificationStatus, setVerification] = useState('');
-  const summary = useApi<TutorSummary>('/admin/tutors/summary');
-  return (
-    <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <StatCard icon={UserCheck} label="Total Tutors" value={figure(summary, (s) => s.totalTutors)} />
-        <StatCard icon={Clock} label="Pending Verification" value={figure(summary, (s) => s.pendingVerification)} />
-        <StatCard icon={ShieldCheck} label="Approved Tutors" value={figure(summary, (s) => s.approvedTutors)} />
-        <StatCard icon={XCircle} label="Rejected Applications" value={figure(summary, (s) => s.rejectedApplications)} />
-        <StatCard icon={ShieldAlert} label="Suspended Tutors" value={figure(summary, (s) => s.suspendedTutors)} />
-      </div>
-      <Card>
-        <PagedList<TutorRow>
-          path={`${OVERSIGHT}/tutors`} noun="tutors" searchLabel="Search by name or email" filters={{ accountStatus, verificationStatus }}
-          controls={(
-            <>
-              <Select label="Account status" value={accountStatus} onChange={setStatus} options={ACCOUNT_STATUSES} all="Any account status" />
-              <Select label="Verification" value={verificationStatus} onChange={setVerification} options={['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'ADDITIONAL_INFORMATION_REQUIRED', 'APPROVED', 'REJECTED', 'SUSPENDED']} all="Any verification" />
-            </>
-          )}
-          head={['Tutor', 'Email', 'Account', 'Verification', 'Courses', 'Students', 'Details']}
-          row={(t) => [t.name ?? 'No name', <span key="e" className="break-all">{t.email ?? '—'}</span>, <State key="s" value={t.accountStatus} />, t.verificationStatus ? <State key="v" value={t.verificationStatus} /> : 'No profile', t.courses, t.students, <span key="o">{open(`/admin/tutors/${t.id}`, t.name ?? t.email ?? 'tutor')}</span>]}
-        />
-      </Card>
-    </div>
-  );
+  return <AdminTutorsWorkspace />;
 }
 
 /** Suspending an account signs the person out everywhere. Only a super administrator holds the permission. */

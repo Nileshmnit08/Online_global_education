@@ -14,6 +14,8 @@ import {
 import { DEFAULT_ACADEMIC_GUARDIAN_PERMISSIONS } from '../parents/interfaces/parents.interfaces';
 import {
   AdminParentListQueryDto,
+  AdminParentRequestListQueryDto,
+  AdminRelationshipListQueryDto,
   LinkStudentToParentDto,
   RevokeGuardianRelationshipDto,
   UpdateGuardianPermissionsDto,
@@ -95,6 +97,12 @@ export class AdminParentsService {
     if (query.status) {
       and.push({ accountStatus: query.status });
     }
+    if (query.fromDate) {
+      and.push({ createdAt: { gte: new Date(`${query.fromDate.slice(0, 10)}T00:00:00.000Z`) } });
+    }
+    if (query.toDate) {
+      and.push({ createdAt: { lte: new Date(`${query.toDate.slice(0, 10)}T23:59:59.999Z`) } });
+    }
     if (query.search?.trim()) {
       for (const word of query.search.trim().split(/\s+/).filter(Boolean)) {
         const contains = { contains: word, mode: 'insensitive' as const };
@@ -167,6 +175,153 @@ export class AdminParentsService {
           registeredAt: u.createdAt,
         };
       }),
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+
+  async listRelationships(query: AdminRelationshipListQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.StudentGuardianRelationshipWhereInput = {};
+    if (query.accessStatus) {
+      where.accessStatus = query.accessStatus;
+    }
+    if (query.search?.trim()) {
+      const contains = { contains: query.search.trim(), mode: 'insensitive' as const };
+      where.OR = [
+        { guardian: { email: contains } },
+        { guardian: { profile: { is: { OR: [{ firstName: contains }, { lastName: contains }, { displayName: contains }] } } } },
+        { student: { email: contains } },
+        { student: { profile: { is: { OR: [{ firstName: contains }, { lastName: contains }, { displayName: contains }] } } } },
+      ];
+    }
+
+    const [rows, total] = await Promise.all([
+      this.prisma.studentGuardianRelationship.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          guardianUserId: true,
+          studentId: true,
+          relationshipType: true,
+          isPrimaryGuardian: true,
+          accessStatus: true,
+          verifiedAt: true,
+          revokedAt: true,
+          revocationReason: true,
+          createdAt: true,
+          guardian: {
+            select: {
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+            },
+          },
+          student: {
+            select: {
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+              studentProfile: { select: { studentCode: true } },
+            },
+          },
+        },
+      }),
+      this.prisma.studentGuardianRelationship.count({ where }),
+    ]);
+
+    const formatName = (p: { displayName: string | null; firstName: string | null; lastName: string | null } | null) =>
+      p?.displayName || [p?.firstName, p?.lastName].filter(Boolean).join(' ') || null;
+
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        parentId: r.guardianUserId,
+        parentName: formatName(r.guardian.profile),
+        parentEmail: r.guardian.email,
+        studentId: r.studentId,
+        studentName: formatName(r.student.profile),
+        studentCode: r.student.studentProfile?.studentCode ?? null,
+        relationshipType: r.relationshipType,
+        isPrimaryGuardian: r.isPrimaryGuardian,
+        accessStatus: r.accessStatus,
+        verifiedAt: r.verifiedAt,
+        revokedAt: r.revokedAt,
+        revocationReason: r.revocationReason,
+        createdAt: r.createdAt,
+      })),
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+
+  async listParentRequests(query: AdminParentRequestListQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const skip = (page - 1) * limit;
+    const where: Prisma.GuardianInvitationWhereInput = query.status ? { invitationStatus: query.status } : {};
+
+    const [rows, total] = await Promise.all([
+      this.prisma.guardianInvitation.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          studentId: true,
+          guardianUserId: true,
+          guardianEmail: true,
+          relationshipType: true,
+          invitationDirection: true,
+          invitationStatus: true,
+          expiresAt: true,
+          acceptedAt: true,
+          createdAt: true,
+          student: {
+            select: {
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+              studentProfile: { select: { studentCode: true } },
+            },
+          },
+          guardian: {
+            select: {
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+            },
+          },
+        },
+      }),
+      this.prisma.guardianInvitation.count({ where }),
+    ]);
+
+    const formatName = (p: { displayName: string | null; firstName: string | null; lastName: string | null } | null) =>
+      p?.displayName || [p?.firstName, p?.lastName].filter(Boolean).join(' ') || null;
+
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        studentId: r.studentId,
+        studentName: formatName(r.student.profile),
+        studentCode: r.student.studentProfile?.studentCode ?? null,
+        parentId: r.guardianUserId,
+        parentName: r.guardian ? formatName(r.guardian.profile) : null,
+        guardianEmail: r.guardianEmail ?? r.guardian?.email ?? null,
+        relationshipType: r.relationshipType,
+        invitationDirection: r.invitationDirection,
+        invitationStatus: r.invitationStatus,
+        expiresAt: r.expiresAt,
+        acceptedAt: r.acceptedAt,
+        createdAt: r.createdAt,
+      })),
       page,
       limit,
       total,

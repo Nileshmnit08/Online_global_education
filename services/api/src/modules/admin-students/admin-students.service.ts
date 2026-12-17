@@ -100,8 +100,12 @@ export class AdminStudentsService {
       and.push({ accountStatus: query.status });
     }
     if (query.registeredFrom || query.registeredTo) {
-      const from = query.registeredFrom ? new Date(query.registeredFrom) : undefined;
-      const to = query.registeredTo ? new Date(query.registeredTo) : undefined;
+      const from = query.registeredFrom
+        ? new Date(query.registeredFrom.length === 10 ? `${query.registeredFrom}T00:00:00.000Z` : query.registeredFrom)
+        : undefined;
+      const to = query.registeredTo
+        ? new Date(query.registeredTo.length === 10 ? `${query.registeredTo}T23:59:59.999Z` : query.registeredTo)
+        : undefined;
       if (from && to && from > to) {
         throw new BadRequestException('registeredFrom must be before or equal to registeredTo');
       }
@@ -118,6 +122,7 @@ export class AdminStudentsService {
         and.push({
           OR: [
             { email: contains },
+            { studentProfile: { is: { studentCode: contains } } },
             { profile: { is: { OR: [{ firstName: contains }, { lastName: contains }, { displayName: contains }] } } },
           ],
         });
@@ -151,16 +156,32 @@ export class AdminStudentsService {
       this.prisma.user.count({ where }),
     ]);
 
+    const studentIds = rows.map((r) => r.id);
+    const enrolmentRows = studentIds.length
+      ? await this.prisma.studentCourseEnrolment.findMany({
+          where: { studentId: { in: studentIds } },
+          select: { studentId: true, status: true },
+        })
+      : [];
+
     return {
-      items: rows.map((u) => ({
-        id: u.id,
-        email: u.email,
-        name: u.profile?.displayName || [u.profile?.firstName, u.profile?.lastName].filter(Boolean).join(' ') || null,
-        accountStatus: u.accountStatus,
-        studentCode: u.studentProfile?.studentCode ?? null,
-        academicStatus: u.studentProfile?.academicStatus ?? null,
-        registeredAt: u.createdAt,
-      })),
+      items: rows.map((u) => {
+        const own = enrolmentRows.filter((g) => g.studentId === u.id);
+        const enrolledCoursesCount = own.filter((g) => ['ACTIVE', 'IN_PROGRESS', 'ENROLLED'].includes(g.status)).length;
+        const completedCoursesCount = own.filter((g) => g.status === 'COMPLETED').length;
+
+        return {
+          id: u.id,
+          email: u.email,
+          name: u.profile?.displayName || [u.profile?.firstName, u.profile?.lastName].filter(Boolean).join(' ') || null,
+          accountStatus: u.accountStatus,
+          studentCode: u.studentProfile?.studentCode ?? null,
+          academicStatus: u.studentProfile?.academicStatus ?? null,
+          enrolledCoursesCount,
+          completedCoursesCount,
+          registeredAt: u.createdAt,
+        };
+      }),
       page,
       limit,
       total,

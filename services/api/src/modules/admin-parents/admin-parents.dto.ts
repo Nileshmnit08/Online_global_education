@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsDateString,
   IsIn,
   IsInt,
   IsOptional,
@@ -28,6 +29,57 @@ export class AdminParentListQueryDto {
   @IsOptional()
   @IsIn(['ACTIVE', 'PENDING_VERIFICATION', 'REJECTED', 'REVOKED'])
   relationshipStatus?: string;
+
+  @IsOptional()
+  @IsDateString()
+  fromDate?: string;
+
+  @IsOptional()
+  @IsDateString()
+  toDate?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number = 1;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit?: number = 20;
+}
+
+export class AdminRelationshipListQueryDto {
+  @IsOptional()
+  @IsIn(['PENDING_VERIFICATION', 'ACTIVE', 'REJECTED', 'REVOKED'])
+  accessStatus?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number = 1;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit?: number = 20;
+}
+
+export class AdminParentRequestListQueryDto {
+  @IsOptional()
+  @IsIn(['PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED'])
+  status?: string;
 
   @IsOptional()
   @Type(() => Number)

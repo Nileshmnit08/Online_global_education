@@ -5,6 +5,8 @@ import { RequirePermissions } from '../authorization/decorators/authorization.de
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import {
   AdminParentListQueryDto,
+  AdminParentRequestListQueryDto,
+  AdminRelationshipListQueryDto,
   LinkStudentToParentDto,
   RevokeGuardianRelationshipDto,
   UpdateGuardianPermissionsDto,
@@ -24,6 +26,18 @@ export class AdminParentsController {
   @ApiOperation({ summary: 'Get parent directory and guardian relationship summary counts' })
   getSummary() {
     return this.parents.getSummary();
+  }
+
+  @Get('relationships')
+  @ApiOperation({ summary: 'List parent-student relationships by verification status' })
+  listRelationships(@Query() query: AdminRelationshipListQueryDto) {
+    return this.parents.listRelationships(query);
+  }
+
+  @Get('requests')
+  @ApiOperation({ summary: 'List guardian linking invitations and parent requests' })
+  listParentRequests(@Query() query: AdminParentRequestListQueryDto) {
+    return this.parents.listParentRequests(query);
   }
 
   @Get()
