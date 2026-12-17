@@ -2,7 +2,13 @@
  * EDU-COURSE-004: the one seam between the Course Builder and any AI vendor. The service only knows this interface;
  * replacing the vendor means writing another adapter, not touching the builder or the service.
  */
-export type AiFailureCode = 'NOT_CONFIGURED' | 'TIMEOUT' | 'RATE_LIMITED' | 'UNAVAILABLE' | 'BAD_RESPONSE';
+export type AiFailureCode =
+  | 'NOT_CONFIGURED'
+  | 'INVALID_CREDENTIALS'
+  | 'TIMEOUT'
+  | 'RATE_LIMITED'
+  | 'UNAVAILABLE'
+  | 'BAD_RESPONSE';
 
 export class AiProviderError extends Error {
   constructor(readonly code: AiFailureCode, message: string) {

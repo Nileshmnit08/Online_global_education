@@ -9,7 +9,9 @@ import { AI_KINDS, cleanText, parseAiResponse } from '../course-ai.schemas';
 import { CourseAiService } from '../course-ai.service';
 import { createCourseAiProvider } from '../course-ai.module';
 import { AnthropicProvider } from '../providers/anthropic.provider';
+import { GeminiProvider } from '../providers/gemini.provider';
 import { NoProvider } from '../providers/no.provider';
+import { OpenAiProvider } from '../providers/openai.provider';
 import { SimulatedProvider } from '../providers/simulated.provider';
 
 const cfg = (v: Record<string, string>) => ({ get: (k: string) => v[k] }) as unknown as ConfigService;
@@ -18,7 +20,9 @@ const reply = (status: number, body: unknown) => (async () => new Response(JSON.
 
 describe('provider selection', () => {
   it('defaults to none, never to a vendor', () => expect(createCourseAiProvider(cfg({})).name).toBe('none'));
-  it('selects anthropic and simulated by name', () => {
+  it('selects gemini, openai, anthropic and simulated by name', () => {
+    expect(createCourseAiProvider(cfg({ COURSE_AI_PROVIDER: 'gemini' })).name).toBe('gemini');
+    expect(createCourseAiProvider(cfg({ COURSE_AI_PROVIDER: 'openai' })).name).toBe('openai');
     expect(createCourseAiProvider(cfg({ COURSE_AI_PROVIDER: 'anthropic' })).name).toBe('anthropic');
     expect(createCourseAiProvider(cfg({ COURSE_AI_PROVIDER: 'simulated', NODE_ENV: 'test' })).simulated).toBe(true);
   });
@@ -45,7 +49,7 @@ describe('AnthropicProvider (stubbed HTTP)', () => {
     expect((init.headers as Record<string, string>)['x-api-key']).toBe('sk-test-secret');
     expect(String(init.body)).not.toContain('sk-test-secret');
   });
-  it.each([[429, 'RATE_LIMITED'], [500, 'UNAVAILABLE'], [401, 'UNAVAILABLE']])('maps HTTP %i to %s without leaking the key', async (status, code) => {
+  it.each([[429, 'RATE_LIMITED'], [500, 'UNAVAILABLE'], [401, 'INVALID_CREDENTIALS'], [403, 'INVALID_CREDENTIALS']])('maps HTTP %i to %s without leaking the key', async (status, code) => {
     const err = await make(reply(status, { error: 'sk-test-secret' })).complete(req).catch((e) => e);
     expect(err).toBeInstanceOf(AiProviderError);
     expect(err.code).toBe(code);
@@ -59,6 +63,32 @@ describe('AnthropicProvider (stubbed HTTP)', () => {
     await expect(make((async () => { throw new Error('ECONNRESET sk-test-secret'); }) as unknown as typeof fetch).complete(req)).rejects.toMatchObject({ code: 'UNAVAILABLE' });
     await expect(make(reply(200, { content: [] })).complete(req)).rejects.toMatchObject({ code: 'BAD_RESPONSE' });
     await expect(make((async () => new Response('not json', { status: 200 })) as unknown as typeof fetch).complete(req)).rejects.toMatchObject({ code: 'BAD_RESPONSE' });
+  });
+});
+
+describe('GeminiProvider and OpenAiProvider (stubbed HTTP)', () => {
+  it('GeminiProvider sends x-goog-api-key header, extracts candidate text, and maps 401 to INVALID_CREDENTIALS', async () => {
+    const f = jest.fn(reply(200, { candidates: [{ content: { parts: [{ text: '{"outcomes":["a","b"]}' }] } }] }));
+    const g = new GeminiProvider({ apiKey: 'AIza-secret', model: 'gemini-2.5-flash', baseUrl: 'https://g.test', fetchImpl: f as unknown as typeof fetch });
+    await expect(g.complete(req)).resolves.toBe('{"outcomes":["a","b"]}');
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://g.test/v1beta/models/gemini-2.5-flash:generateContent');
+    expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('AIza-secret');
+    expect(url).not.toContain('AIza-secret');
+
+    const badAuth = new GeminiProvider({ apiKey: 'AIza-bad', model: 'gemini-2.5-flash', baseUrl: 'https://g.test', fetchImpl: reply(401, { error: 'AIza-bad' }) });
+    const err = await badAuth.complete(req).catch((e) => e);
+    expect(err).toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    expect(err.message).not.toContain('AIza-bad');
+  });
+
+  it('OpenAiProvider sends Bearer header and extracts choice content', async () => {
+    const f = jest.fn(reply(200, { choices: [{ message: { content: '{"outcomes":["a","b"]}' } }] }));
+    const o = new OpenAiProvider({ apiKey: 'sk-openai-secret', model: 'gpt-4o-mini', baseUrl: 'https://o.test', fetchImpl: f as unknown as typeof fetch });
+    await expect(o.complete(req)).resolves.toBe('{"outcomes":["a","b"]}');
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://o.test/v1/chat/completions');
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer sk-openai-secret');
   });
 });
 
@@ -138,10 +168,13 @@ describe('CourseAiService failure handling (no database)', () => {
   const stub = (complete: () => Promise<string>, configured = true): CourseAiProvider => ({ name: 'stub', simulated: false, isConfigured: () => configured, complete });
 
   it('status never exposes secrets', () => {
-    expect(Object.keys(service(stub(async () => '')).svc.status()).sort()).toEqual(['available', 'provider', 'simulated']);
+    expect(Object.keys(service(stub(async () => '')).svc.status()).sort()).toEqual(['available', 'provider', 'reason', 'simulated']);
+    expect(service(new NoProvider()).svc.status().reason).toBe('MISSING_PROVIDER');
+    expect(service(new GeminiProvider({ model: 'm', baseUrl: 'https://g.test' })).svc.status().reason).toBe('MISSING_API_KEY');
   });
   it.each([
-    ['NOT_CONFIGURED', 503, 'AI_NOT_CONFIGURED'], ['TIMEOUT', 504, 'AI_TIMEOUT'], ['RATE_LIMITED', 429, 'AI_RATE_LIMITED'],
+    ['NOT_CONFIGURED', 503, 'AI_NOT_CONFIGURED'], ['INVALID_CREDENTIALS', 503, 'AI_INVALID_CREDENTIALS'],
+    ['TIMEOUT', 504, 'AI_TIMEOUT'], ['RATE_LIMITED', 429, 'AI_RATE_LIMITED'],
     ['UNAVAILABLE', 503, 'AI_UNAVAILABLE'], ['BAD_RESPONSE', 502, 'AI_BAD_RESPONSE'],
   ] as const)('maps %s to HTTP %i', async (code, status, appCode) => {
     const { svc, auditCreate } = service(stub(async () => { throw new AiProviderError(code, 'x'); }));

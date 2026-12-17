@@ -110,9 +110,12 @@ export function mergeModuleLessons(module: DraftModule, d: ModuleContentDraft, k
 }
 
 export const FRIENDLY_ERRORS: Record<string, string> = {
-  AI_NOT_CONFIGURED: 'AI drafting is not set up on this server. You can keep building your course by hand.',
-  AI_UNAVAILABLE: 'The AI service is unavailable right now. Try again shortly, or continue by hand.',
-  AI_TIMEOUT: 'The AI service took too long to answer. Try again, or continue by hand.',
-  AI_RATE_LIMITED: 'The AI service is busy. Wait a moment, then try again.',
-  AI_BAD_RESPONSE: 'The AI returned something we could not use, so nothing was changed. Try again.',
+  AI_NOT_CONFIGURED: 'AI drafting has not been configured by the platform administrator.',
+  AI_INVALID_CREDENTIALS: 'AI service authentication failed. Please contact the administrator.',
+  AI_UNAVAILABLE: 'AI drafting is temporarily unavailable. Please try again.',
+  AI_RATE_LIMITED: 'AI service is busy. Please try again shortly.',
+  AI_TIMEOUT: 'AI generation took too long. Your course details are safe; please retry.',
+  AI_BAD_RESPONSE: 'AI could not produce a valid draft. Please try again.',
+  TIMEOUT: 'AI generation took too long. Your course details are safe; please retry.',
+  NETWORK: 'Unable to connect to the AI service. Check your connection.',
 };

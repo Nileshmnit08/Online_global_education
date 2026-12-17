@@ -1,4 +1,4 @@
-import { ForbiddenException, HttpException, Inject, Injectable, Logger } from '@nestjs/common';
+import { ForbiddenException, HttpException, Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../database/prisma.service';
 import { tutorCourseIds } from '../learning-content/tutor-course-access';
@@ -9,6 +9,7 @@ import { GenerateCourseAiDto } from './dto/course-ai.dto';
 
 const HTTP_FOR: Record<AiProviderError['code'], { status: number; code: string }> = {
   NOT_CONFIGURED: { status: 503, code: 'AI_NOT_CONFIGURED' },
+  INVALID_CREDENTIALS: { status: 503, code: 'AI_INVALID_CREDENTIALS' },
   TIMEOUT: { status: 504, code: 'AI_TIMEOUT' },
   RATE_LIMITED: { status: 429, code: 'AI_RATE_LIMITED' },
   UNAVAILABLE: { status: 503, code: 'AI_UNAVAILABLE' },
@@ -22,7 +23,7 @@ const MAX_TOKENS: Record<AiKind, number> = { description: 1200, outcomes: 600, c
  * row. Saving, submitting, approving and publishing stay with the existing tutor and admin endpoints.
  */
 @Injectable()
-export class CourseAiService {
+export class CourseAiService implements OnModuleInit {
   private readonly logger = new Logger(CourseAiService.name);
 
   constructor(
@@ -31,9 +32,26 @@ export class CourseAiService {
     @Inject(COURSE_AI_PROVIDER) private readonly provider: CourseAiProvider,
   ) {}
 
+  onModuleInit() {
+    const s = this.status();
+    if (s.available) {
+      this.logger.log(`Course AI ready (provider=${s.provider}, simulated=${s.simulated})`);
+    } else {
+      this.logger.warn(`Course AI not configured (provider=${s.provider}, reason=${s.reason})`);
+    }
+  }
+
   /** Safe to show to any tutor: whether generation can run, never the key, model or URL. */
   status() {
-    return { available: this.provider.isConfigured(), provider: this.provider.name, simulated: this.provider.simulated };
+    const available = this.provider.isConfigured();
+    const reason = available
+      ? this.provider.simulated
+        ? 'SIMULATED'
+        : 'READY'
+      : this.provider.name === 'none'
+        ? 'MISSING_PROVIDER'
+        : 'MISSING_API_KEY';
+    return { available, provider: this.provider.name, simulated: this.provider.simulated, reason };
   }
 
   /** The tutor must hold the subject in their expertise; a given course must be theirs and belong to that subject. */

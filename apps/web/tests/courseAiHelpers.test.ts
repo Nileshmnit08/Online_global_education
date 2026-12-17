@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  combineText, descriptionDraftToText, isPlaceholderModule, lessonDraftToText, mergeModuleLessons, mergeModules, mergeOutcomes, questionsToText,
+  combineText, descriptionDraftToText, FRIENDLY_ERRORS, isPlaceholderModule, lessonDraftToText, mergeModuleLessons, mergeModules, mergeOutcomes, questionsToText,
   type DraftModule, type ModuleDraft,
 } from '../src/components/tutor/course/ai/helpers';
 
@@ -55,5 +55,14 @@ describe('draft formatting', () => {
   it('formats questions with answers marked for the tutor', () => {
     const t = questionsToText({ multipleChoice: [{ question: 'Q?', options: ['a', 'b'], correctIndex: 1, explanation: 'because' }], shortAnswer: [], descriptive: [], exercises: [] });
     expect(t).toContain('Answer: B — because');
+  });
+  it('maps all AI error conditions to safe user-facing messages', () => {
+    expect(FRIENDLY_ERRORS.AI_NOT_CONFIGURED).toContain('not been configured');
+    expect(FRIENDLY_ERRORS.AI_INVALID_CREDENTIALS).toContain('authentication failed');
+    expect(FRIENDLY_ERRORS.AI_UNAVAILABLE).toContain('temporarily unavailable');
+    expect(FRIENDLY_ERRORS.AI_RATE_LIMITED).toContain('busy');
+    expect(FRIENDLY_ERRORS.AI_TIMEOUT).toContain('took too long');
+    expect(FRIENDLY_ERRORS.AI_BAD_RESPONSE).toContain('valid draft');
+    expect(FRIENDLY_ERRORS.NETWORK).toContain('connect');
   });
 });

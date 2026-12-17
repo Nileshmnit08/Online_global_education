@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { BookOpen, Check, RefreshCw, Sparkles, Trash2, X } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApi } from '@/components/query';
 import { Button, Card, cx } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
@@ -13,7 +13,7 @@ import {
   mergeModuleLessons, mergeModules, mergeOutcomes, questionsToText,
 } from './helpers';
 
-interface Status { available: boolean; provider: string; simulated: boolean }
+interface Status { available: boolean; provider: string; simulated: boolean; reason?: string }
 interface Generated { kind: AiKind; draft: unknown; provider: string; simulated: boolean }
 
 export interface AssistantProps {
@@ -94,6 +94,9 @@ export function AiAssistant(p: AssistantProps) {
   const [useDuration, setUseDuration] = useState(false);
   const [done, setDone] = useState('');
   const ticket = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const available = status.data?.available === true;
   const mod = p.modules[Math.min(moduleIdx, p.modules.length - 1)];
@@ -115,30 +118,44 @@ export function AiAssistant(p: AssistantProps) {
   });
 
   const generate = useMutation({
-    mutationFn: (kind: AiKind) => api<Generated>(`/tutors/me/course-ai/generate/${kind}`, { method: 'POST', body: JSON.stringify(body(kind)) }),
+    mutationFn: ({ kind, signal }: { kind: AiKind; signal: AbortSignal }) =>
+      api<Generated>(`/tutors/me/course-ai/generate/${kind}`, { method: 'POST', body: JSON.stringify(body(kind)), signal }),
   });
 
   const start = (kind: AiKind) => {
+    if (generate.isPending) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     const mine = ++ticket.current;
     setDone('');
     setMode('append');
     setUseDuration(false);
     setJob({ kind, state: 'loading' });
-    generate.mutate(kind, {
-      onSuccess: (res) => {
-        if (mine !== ticket.current) return; // cancelled while waiting: the answer is discarded
-        setDraft(res.draft);
-        setSimulated(res.simulated);
-        setJob({ kind, state: 'preview' });
+    generate.mutate(
+      { kind, signal: controller.signal },
+      {
+        onSuccess: (res) => {
+          if (mine !== ticket.current) return; // cancelled while waiting: the answer is discarded
+          setDraft(res.draft);
+          setSimulated(res.simulated);
+          setJob({ kind, state: 'preview' });
+        },
+        onError: (e) => {
+          if (mine !== ticket.current) return;
+          const code = e instanceof ApiError ? e.code : '';
+          setJob({ kind, state: 'error', code, error: FRIENDLY_ERRORS[code] ?? (e instanceof Error ? e.message : 'Something went wrong.') });
+        },
       },
-      onError: (e) => {
-        if (mine !== ticket.current) return;
-        const code = e instanceof ApiError ? e.code : '';
-        setJob({ kind, state: 'error', code, error: FRIENDLY_ERRORS[code] ?? (e instanceof Error ? e.message : 'Something went wrong.') });
-      },
-    });
+    );
   };
-  const cancel = () => { ticket.current++; setJob(null); setDraft(null); };
+  const cancel = () => {
+    ticket.current++;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setJob(null);
+    setDraft(null);
+  };
   const finish = (message: string) => { ticket.current++; setJob(null); setDraft(null); setDone(message); };
 
   const accept = () => {
@@ -342,7 +359,9 @@ export function AiAssistant(p: AssistantProps) {
         <div role="alert" data-testid="ai-error" className="space-y-2">
           <p className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-900">{job.error} Your course was not changed.</p>
           <div className="flex flex-wrap gap-2">
-            {job.code !== 'AI_NOT_CONFIGURED' && <Button variant="accent" onClick={() => start(job.kind)}><RefreshCw className="size-4" aria-hidden /> Try again</Button>}
+            {job.code !== 'AI_NOT_CONFIGURED' && job.code !== 'AI_INVALID_CREDENTIALS' && (
+              <Button variant="accent" onClick={() => start(job.kind)}><RefreshCw className="size-4" aria-hidden /> Try again</Button>
+            )}
             <Button variant="outline" onClick={cancel}>Close</Button>
           </div>
         </div>
@@ -354,7 +373,7 @@ export function AiAssistant(p: AssistantProps) {
             Draft preview{needsTarget(job.kind) ? ` — ${mod?.title}${needsTarget(job.kind) === 'lesson' ? ` / ${lesson?.title}` : ''}` : ''}
             {simulated ? ' (simulated)' : ''}
           </p>
-          <p className="text-xs text-slate-600">Edit anything below. Nothing is added until you press Accept.</p>
+          <p className="text-xs text-slate-600">Your draft is ready for review. Edit anything below. Nothing is added until you press Accept.</p>
           {preview}
           {hasExisting && (job.kind === 'description' || job.kind === 'lesson') && (
             <fieldset className="rounded-lg border border-slate-200 p-2 text-xs">

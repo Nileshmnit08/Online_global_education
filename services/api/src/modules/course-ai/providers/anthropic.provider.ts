@@ -49,6 +49,7 @@ export class AnthropicProvider implements CourseAiProvider {
       clearTimeout(timer);
     }
 
+    if (res.status === 401 || res.status === 403) throw new AiProviderError('INVALID_CREDENTIALS', 'AI service authentication failed.');
     if (res.status === 429) throw new AiProviderError('RATE_LIMITED', 'The AI provider is rate limiting requests.');
     if (!res.ok) throw new AiProviderError('UNAVAILABLE', `The AI provider returned an error (${res.status}).`);
 
