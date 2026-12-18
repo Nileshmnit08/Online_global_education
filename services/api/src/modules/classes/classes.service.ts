@@ -370,6 +370,12 @@ export class ClassesService {
   }
 
   async create(scope: Scope, dto: CreateClassDto) {
+    if (dto.bookingType === 'GROUP') {
+      throw new BadRequestException('Scheduled group class booking requires the approved group-session schema migration.');
+    }
+    if (dto.deliveryFormat === 'OFFLINE') {
+      throw new BadRequestException('Offline class booking requires an approved teaching venue schema migration and configured venue.');
+    }
     const who = await this.pair(scope, dto.courseId, dto);
     if (scope.audience === 'student') {
       await this.assertPublished(who.tutorId);

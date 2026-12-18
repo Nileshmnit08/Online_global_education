@@ -43,6 +43,8 @@ export class CreateClassDto {
   @IsUUID() courseId!: string;
   @IsOptional() @IsUUID() tutorId?: string;
   @IsOptional() @IsUUID() studentId?: string;
+  @IsOptional() @IsIn(['PRIVATE', 'GROUP']) bookingType?: 'PRIVATE' | 'GROUP';
+  @IsOptional() @IsIn(['ONLINE', 'OFFLINE']) deliveryFormat?: 'ONLINE' | 'OFFLINE';
   @IsISO8601() startAt!: string;
   @IsInt() @Min(15) @Max(480) durationMinutes!: number;
   @IsOptional() @IsString() @MaxLength(200) @Matches(/\S/, { message: 'title must not be blank' }) title?: string;
