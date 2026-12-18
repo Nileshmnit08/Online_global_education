@@ -1,13 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTutorNames } from '@/hooks/discovery';
 import { useLearningCourses } from '@/hooks/student';
-import type { Outline } from '@/lib/course';
+import { learningPaths, type Outline } from '@/lib/course';
 import { formatWhen } from '@/lib/student';
 import { buttonClass, Card, ErrorState, LoadingState, Progress } from '../ui';
 
 export function LearningHeader({ courseId, outline }: { courseId: string; outline?: Outline }) {
+  const pathname = usePathname();
+  const paths = learningPaths(pathname);
   const courses = useLearningCourses();
   const tutor = useTutorNames()(courseId);
   const summary = courses.data?.find((c) => c.courseId === courseId);
@@ -26,7 +29,7 @@ export function LearningHeader({ courseId, outline }: { courseId: string; outlin
             ].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <Link href="/student/courses" className={buttonClass('outline')}>Back to My Courses</Link>
+        <Link href={paths.coursesBase} className={buttonClass('outline')}>Back to My Courses</Link>
       </div>
       {summary && summary.totalRequiredLessons > 0 && <Progress value={summary.progressPercentage} label="Course progress" />}
     </Card>

@@ -2,7 +2,8 @@
 
 import { BookOpen } from 'lucide-react';
 import Link from 'next/link';
-import { courseState, STATE_LABEL, type CourseMeta } from '@/lib/course';
+import { usePathname } from 'next/navigation';
+import { courseState, learningPaths, STATE_LABEL, type CourseMeta } from '@/lib/course';
 import { formatDay, formatWhen, type LearningCourse } from '@/lib/student';
 import { Badge } from '../student/badge';
 import { Progress } from '../ui';
@@ -17,6 +18,8 @@ const coverOf = (name: string) => COVERS[[...name].reduce((sum, ch) => sum + ch.
 export function CourseCard({ course, meta, enrolmentStatus, enrolledAt, tutor, cover, describe }: {
   course: LearningCourse; meta?: CourseMeta; enrolmentStatus?: string; enrolledAt?: string; tutor?: string; cover?: boolean; describe?: boolean;
 }) {
+  const pathname = usePathname();
+  const paths = learningPaths(pathname);
   const state = courseState(course);
   const facts = [meta?.subjectName, meta?.educationLevelName, meta?.estimatedHours ? `${meta.estimatedHours} hours` : null].filter(Boolean);
   return (
@@ -29,7 +32,7 @@ export function CourseCard({ course, meta, enrolmentStatus, enrolledAt, tutor, c
       <div className="flex items-start gap-3">
         {!cover && <span className="rounded-lg bg-(--accent-soft) p-3 text-(--accent)"><BookOpen className="size-5" aria-hidden /></span>}
         <div className="min-w-0 flex-1">
-          <Link href={`/student/courses/${course.courseId}`} className="block text-sm font-bold hover:underline wrap-anywhere">{course.courseName}</Link>
+          <Link href={paths.courseHref(course.courseId)} className="block text-sm font-bold hover:underline wrap-anywhere">{course.courseName}</Link>
           <p className="text-xs text-slate-500">{facts.join(' · ')}</p>
           {tutor && <p className="text-xs text-slate-500">Tutor: {tutor}</p>}
         </div>

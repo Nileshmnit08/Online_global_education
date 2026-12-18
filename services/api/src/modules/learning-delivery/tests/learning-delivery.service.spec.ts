@@ -322,4 +322,22 @@ describe('EDU-032: LearningDeliveryService Unit Tests', () => {
     const tutorAgg = await service.getTutorCourseProgressAggregate(courseId, tutorUser);
     expect(tutorAgg.courseId).toBe(courseId);
   });
+
+  it('continueCourse selects first lesson, advances past completed last lesson, and flags allCompleted', async () => {
+    const first = await service.continueCourse(courseId, student);
+    expect(first.hasPublishedLessons).toBe(true);
+    expect(first.allCompleted).toBe(false);
+    expect(first.resumeLesson?.id).toBe(videoLessonId);
+
+    // Start & manually complete textLessonId -> continueCourse must not reopen completed textLessonId
+    await service.startLesson(textLessonId, { eventId: 'resume-start-1' }, student);
+    await service.completeLesson(
+      textLessonId,
+      { eventId: 'resume-done-1', occurredAt: new Date().toISOString(), confirmedCompletion: true },
+      student,
+    );
+    const next = await service.continueCourse(courseId, student);
+    expect(next.allCompleted).toBe(false);
+    expect(next.resumeLesson?.id).toBe(videoLessonId);
+  });
 });

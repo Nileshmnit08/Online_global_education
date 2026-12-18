@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { canAccess } from '@/lib/access';
+import { learningPaths } from '@/lib/course';
 import { NAV } from '@/lib/nav';
 
 describe('Tutor Learn Mode Navigation & Dual-Role Access (EDU-TUTOR-LEARN-MODE-001)', () => {
@@ -55,5 +56,26 @@ describe('Tutor Learn Mode Navigation & Dual-Role Access (EDU-TUTOR-LEARN-MODE-0
     expect(progressPage).toContain('CertificatesPage');
     expect(certPage).toContain('CertificatesPage');
     expect(certPage).not.toContain('useAnalytics');
+  });
+
+  it('routes Student and Tutor Learn Mode through shared LessonPlayer without stats redirects', () => {
+    const studentPaths = learningPaths('/student/courses/c1');
+    const tutorPaths = learningPaths('/tutor/learn/courses/c1');
+    expect(studentPaths.lessonHref('c1', 'l1')).toBe('/student/learning/l1');
+    expect(tutorPaths.lessonHref('c1', 'l1')).toBe('/tutor/learn/courses/c1/lessons/l1');
+    expect(tutorPaths.coursesBase).toBe('/tutor/learn/courses');
+    expect(tutorPaths.progressHref).toBe('/tutor/learn/progress');
+
+    const playerSrc = readFileSync(
+      resolve(__dirname, '../src/components/course/LessonPlayer.tsx'),
+      'utf8',
+    );
+    const continueSrc = readFileSync(
+      resolve(__dirname, '../src/components/course/ContinueButton.tsx'),
+      'utf8',
+    );
+    expect(playerSrc).toContain('Mark as Complete');
+    expect(continueSrc).toContain('You have completed all available lessons in this course.');
+    expect(continueSrc).toContain('This course does not have any published lessons available yet. Please check back later.');
   });
 });

@@ -2,7 +2,7 @@
 
 import { BookOpen } from 'lucide-react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 import { ContinueButton } from '@/components/course/ContinueButton';
 import { CourseGate } from '@/components/course/CourseGate';
 import { CurriculumTree } from '@/components/course/CurriculumTree';
@@ -12,7 +12,7 @@ import { buttonClass, Card, CardLink, EmptyState, Progress } from '@/components/
 import { useDeadline } from '@/hooks/assignment';
 import { useTutorNames } from '@/hooks/discovery';
 import { useAssignments, useCourseEnrolments, useCourseSubjects } from '@/hooks/student';
-import { courseState, STATE_LABEL, type OutlineModule } from '@/lib/course';
+import { courseState, learningPaths, STATE_LABEL, type OutlineModule } from '@/lib/course';
 import { assignmentStatus, type LearningCourse } from '@/lib/student';
 
 interface Overview {
@@ -22,11 +22,13 @@ interface Overview {
 }
 
 function Assignments({ courseId }: { courseId: string }) {
+  const pathname = usePathname();
+  const paths = learningPaths(pathname);
   const assignments = useAssignments();
   const when = useDeadline();
   return (
     <section id="assignments" className="scroll-mt-20">
-      <Card title="Assignments for this course" action={<CardLink href="/student/assignments" />}>
+      <Card title="Assignments for this course" action={<CardLink href={paths.assignmentsBase} />}>
         <Query query={assignments}>
           {(all) => {
             const list = all.filter((a) => a.courseId === courseId);
@@ -39,7 +41,7 @@ function Assignments({ courseId }: { courseId: string }) {
                       <p className="text-xs text-slate-500">Due {when(a.dueAt)}</p>
                     </div>
                     <Badge {...assignmentStatus(a)} />
-                    <Link href={`/student/assignments/${a.id}`} className="flex min-h-11 items-center font-semibold text-(--accent)" aria-label={`View assignment ${a.title}`}>View</Link>
+                    <Link href={`${paths.assignmentsBase}/${a.id}`} className="flex min-h-11 items-center font-semibold text-(--accent)" aria-label={`View assignment ${a.title}`}>View</Link>
                   </li>
                 ))}
               </ul>
@@ -52,6 +54,8 @@ function Assignments({ courseId }: { courseId: string }) {
 }
 
 function Details({ courseId, overview: { course, progress, modules } }: { courseId: string; overview: Overview }) {
+  const pathname = usePathname();
+  const paths = learningPaths(pathname);
   const { metaOf } = useCourseSubjects([courseId]);
   const enrolments = useCourseEnrolments();
   const tutorNames = useTutorNames();
@@ -76,7 +80,7 @@ function Details({ courseId, overview: { course, progress, modules } }: { course
 
   return (
     <>
-      <Link href="/student/courses" className="inline-flex min-h-11 items-center text-sm font-semibold text-(--accent)">← My Courses</Link>
+      <Link href={paths.coursesBase} className="inline-flex min-h-11 items-center text-sm font-semibold text-(--accent)">← My Courses</Link>
       <Card>
         <div className="flex items-start gap-3">
           <span className="rounded-xl bg-(--accent-soft) p-4 text-(--accent)"><BookOpen className="size-6" aria-label="No course image" /></span>
@@ -100,15 +104,19 @@ function Details({ courseId, overview: { course, progress, modules } }: { course
         {hasLessons && (
           <div className="mt-4 flex flex-wrap items-start gap-2">
             <ContinueButton courseId={courseId} label={state === 'COMPLETED' ? 'Review Course' : progress ? 'Continue Learning' : 'Start Learning'} />
-            <Link href={`/student/courses/${courseId}/curriculum`} className={buttonClass('outline')}>View Curriculum</Link>
-            <Link href={`/student/courses/${courseId}/materials`} className={buttonClass('outline')}>Open Materials</Link>
+            {!paths.tutorLearn && (
+              <>
+                <Link href={`/student/courses/${courseId}/curriculum`} className={buttonClass('outline')}>View Curriculum</Link>
+                <Link href={`/student/courses/${courseId}/materials`} className={buttonClass('outline')}>Open Materials</Link>
+              </>
+            )}
             <a href="#assignments" className={buttonClass('outline')}>View Assignments</a>
-            <Link href="/student/progress" className={buttonClass('outline')}>View Progress</Link>
+            <Link href={paths.progressHref} className={buttonClass('outline')}>View Progress</Link>
           </div>
         )}
       </Card>
       <Card title="Curriculum">
-        <CurriculumTree modules={modules} open="first" />
+        <CurriculumTree modules={modules} open="first" lessonHref={(id) => paths.lessonHref(courseId, id)} />
       </Card>
       <Assignments courseId={courseId} />
     </>

@@ -170,27 +170,39 @@ export class LearningDeliveryService {
     );
 
     const orderedLessons = outline.modules.flatMap((m) => m.lessons);
+    const hasPublishedLessons = orderedLessons.length > 0;
+    const allCompleted =
+      hasPublishedLessons &&
+      orderedLessons.every((l) => l.progress?.lessonStatus === 'COMPLETED');
+
     const lastLesson = courseProgress?.lastAccessedLessonId
       ? orderedLessons.find((l) => l.id === courseProgress.lastAccessedLessonId) ?? null
       : null;
 
-    const nextRecommendedLesson =
+    const firstIncomplete =
       orderedLessons.find(
         (l) => l.isMandatory && l.progress?.lessonStatus !== 'COMPLETED',
       ) ??
-      orderedLessons[0] ??
+      orderedLessons.find((l) => l.progress?.lessonStatus !== 'COMPLETED') ??
       null;
 
-    const targetLesson = lastLesson ?? nextRecommendedLesson;
+    // Case B/C: Resume the last accessed lesson only if it is still incomplete; otherwise pick the next incomplete lesson.
+    const resumeLesson =
+      lastLesson && lastLesson.progress?.lessonStatus !== 'COMPLETED'
+        ? lastLesson
+        : firstIncomplete;
 
     return {
       courseId: course.id,
       courseVersionId: version.id,
       courseProgress,
-      resumeLesson: targetLesson,
-      resumeVideoPositionSeconds: targetLesson?.progress?.lastVideoPositionSeconds ?? 0,
-      resumeDocumentPage: targetLesson?.progress?.lastDocumentPage ?? 1,
-      nextRecommendedLesson,
+      resumeLesson,
+      firstLessonId: orderedLessons[0]?.id ?? null,
+      allCompleted,
+      hasPublishedLessons,
+      resumeVideoPositionSeconds: resumeLesson?.progress?.lastVideoPositionSeconds ?? 0,
+      resumeDocumentPage: resumeLesson?.progress?.lastDocumentPage ?? 1,
+      nextRecommendedLesson: firstIncomplete,
     };
   }
 

@@ -149,3 +149,22 @@ export const watchedDelta = (previous: number | null, current: number) => {
   const delta = previous === null ? 0 : current - previous;
   return delta > 0 && delta <= 2 ? delta : 0;
 };
+
+/** Context-aware route builder shared between Student and Tutor Learn Mode. */
+export function learningPaths(pathname: string | null | undefined) {
+  const tutorLearn = Boolean(pathname?.startsWith('/tutor/learn'));
+  return {
+    tutorLearn,
+    coursesBase: tutorLearn ? '/tutor/learn/courses' : '/student/courses',
+    exploreBase: tutorLearn ? '/tutor/learn/explore' : '/student/explore',
+    assignmentsBase: tutorLearn ? '/tutor/learn/assignments' : '/student/assignments',
+    progressHref: tutorLearn ? '/tutor/learn/progress' : '/student/analytics',
+    certificatesHref: tutorLearn ? '/tutor/learn/certificates' : '/student/certificates',
+    courseHref: (courseId: string) =>
+      tutorLearn ? `/tutor/learn/courses/${courseId}` : `/student/courses/${courseId}`,
+    curriculumHref: (courseId: string) =>
+      tutorLearn ? `/tutor/learn/courses/${courseId}` : `/student/courses/${courseId}/curriculum`,
+    lessonHref: (courseId: string, lessonId: string) =>
+      tutorLearn ? `/tutor/learn/courses/${courseId}/lessons/${lessonId}` : `/student/learning/${lessonId}`,
+  };
+}

@@ -7,12 +7,13 @@ import { cx, EmptyState } from '../ui';
 const ASSESSMENT = new Set(['PRACTICE', 'INTERACTIVE']);
 
 /** Modules and lessons with completion status. Native <details> gives expand and collapse. */
-export function CurriculumTree({ modules, resourceCount, currentLessonId, open = 'all' }: {
+export function CurriculumTree({ modules, resourceCount, currentLessonId, open = 'all', lessonHref }: {
   modules: OutlineModule[];
   /** Omit where resources are not loaded: no indicator is shown. */
   resourceCount?: (lessonId: string) => number;
   currentLessonId?: string;
   open?: 'all' | 'first' | 'current';
+  lessonHref?: (lessonId: string) => string;
 }) {
   if (!modules.length) return <EmptyState title="No curriculum available yet">Lessons appear here once they are published.</EmptyState>;
   return (
@@ -31,7 +32,7 @@ export function CurriculumTree({ modules, resourceCount, currentLessonId, open =
                 const count = resourceCount?.(lesson.id) ?? 0;
                 return (
                   <li key={lesson.id}>
-                    <Link href={`/student/learning/${lesson.id}`} aria-current={lesson.id === currentLessonId ? 'page' : undefined}
+                    <Link href={lessonHref ? lessonHref(lesson.id) : `/student/learning/${lesson.id}`} aria-current={lesson.id === currentLessonId ? 'page' : undefined}
                       className={cx('flex min-h-11 flex-wrap items-center justify-between gap-2 py-2 text-sm hover:bg-slate-50', lesson.id === currentLessonId && 'font-bold text-(--accent)')}>
                       <span className="min-w-0 flex-1 wrap-anywhere">
                         {lesson.title}
