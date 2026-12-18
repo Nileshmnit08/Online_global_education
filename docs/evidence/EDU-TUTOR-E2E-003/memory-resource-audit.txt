@@ -1,0 +1,48 @@
+
+round                                    rssMB load                                                                                 dbClientConns
+-----                                    ----- ----                                                                                 -------------
+baseline                                141.10                                                                                      6
+after round 1 (1500 req, 25 concurrent) 213.80 {"done":1500,"errors":0,"seconds":8.8,"rps":170,"p50":131.8,"p95":225.9,"p99":400.2} 6
+after round 2 (1500 req, 25 concurrent) 280.10 {"done":1500,"errors":0,"seconds":8.4,"rps":178,"p50":130.8,"p95":206.7,"p99":228.1} 6
+after round 3 (1500 req, 25 concurrent) 273.60 {"done":1500,"errors":0,"seconds":8.4,"rps":179,"p50":128.9,"p95":202.5,"p99":243.5} 6
+after round 4 (1500 req, 25 concurrent) 282.50 {"done":1500,"errors":0,"seconds":7.7,"rps":195,"p50":121.8,"p95":189.9,"p99":218.7} 6
+after round 5 (1500 req, 25 concurrent) 298.90 {"done":1500,"errors":0,"seconds":8.1,"rps":184,"p50":123.5,"p95":198.9,"p99":299.3} 6
+after round 6 (1500 req, 25 concurrent) 298.90 ERROR Cannot read properties of null (reading 'accessToken')                         6
+
+
+
+round                                         workingSetMB privateMB load
+-----                                         ------------ --------- ----
+continuation baseline (after first 7,500 req)       141.30    138.90 
+round 7                                             223.40    289.20 {"done":1500,"errors":0,"seconds":5.4,"rps":279,"p50":83.5,"p95":129.1,"p99":145.1}
+round 8                                             280.80    301.70 {"done":1500,"errors":0,"seconds":5.3,"rps":282,"p50":83.5,"p95":128.5,"p99":137.1}
+round 9                                             307.10    323.70 {"done":1500,"errors":0,"seconds":5.4,"rps":280,"p50":84.3,"p95":128.5,"p99":135.4}
+round 10                                            305.70    332.10 {"done":1500,"errors":0,"seconds":6.5,"rps":231,"p50":100.2,"p95":170.5,"p99":202.7}
+round 11                                            325.20    347.40 {"done":1500,"errors":0,"seconds":6.7,"rps":225,"p50":105.2,"p95":184,"p99":214}
+round 12                                            357.20    374.40 {"done":1500,"errors":0,"seconds":5.5,"rps":274,"p50":86.4,"p95":131.8,"p99":139.1}
+round 13                                            369.50    386.30 {"done":1500,"errors":0,"seconds":5.5,"rps":271,"p50":86.7,"p95":133,"p99":141.5}
+round 14                                            370.30    386.30 {"done":1500,"errors":0,"seconds":5.5,"rps":271,"p50":86.6,"p95":133.5,"p99":142.1}
+
+
+db client backends after load: │ 0       │ 6 │
+
+=== Heap-capped leak test ===
+
+round                                            workingSetMB load
+-----                                            ------------ ----
+heap-capped API (--max-old-space-size=160) start       181.40 
+capped round 1                                         214.00 {"done":1500,"errors":0,"seconds":7.7,"rps":195,"p50":124.1,"p95":200.6,"p99":210}
+capped round 2                                         267.80 {"done":1500,"errors":0,"seconds":8.5,"rps":177,"p50":133.7,"p95":205.8,"p99":215.2}
+capped round 3                                         267.30 {"done":1500,"errors":0,"seconds":9.5,"rps":158,"p50":147.6,"p95":231.4,"p99":268.1}
+capped round 4                                         269.70 {"done":1500,"errors":0,"seconds":12.1,"rps":124,"p50":174.9,"p95":306.4,"p99":755.7}
+capped round 5                                         269.80 {"done":1500,"errors":0,"seconds":10.8,"rps":139,"p50":170.8,"p95":263.3,"p99":284.7}
+capped round 6                                         270.50 {"done":1500,"errors":0,"seconds":12.3,"rps":122,"p50":179.3,"p95":318.1,"p99":668.4}
+capped round 7                                         270.60 {"done":1500,"errors":0,"seconds":11.7,"rps":128,"p50":176.7,"p95":283.1,"p99":567.7}
+capped round 8                                         271.20 {"done":1500,"errors":0,"seconds":17.5,"rps":86,"p50":260.6,"p95":525.2,"p99":702.7}
+capped round 9                                         273.00 {"done":1500,"errors":0,"seconds":12.3,"rps":122,"p50":189.5,"p95":320.2,"p99":402.6}
+capped round 10                                        273.30 {"done":1500,"errors":0,"seconds":12.5,"rps":120,"p50":188.5,"p95":323.8,"p99":469.5}
+capped round 11                                        272.30 {"done":1500,"errors":0,"seconds":10.7,"rps":140,"p50":167.6,"p95":261.2,"p99":290.1}
+capped round 12                                        272.70 {"done":1500,"errors":0,"seconds":9.7,"rps":155,"p50":147,"p95":250.2,"p99":303.4}
+after 45 s idle                                        270.10 
+
+

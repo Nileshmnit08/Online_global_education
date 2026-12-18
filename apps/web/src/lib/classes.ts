@@ -10,10 +10,20 @@ export const API_BASE: Record<Audience, string> = {
 
 export interface ClassItem {
   id: string; title: string; description: string | null; courseId: string | null; courseTitle: string | null;
+  bookingType?: 'PRIVATE' | 'GROUP'; deliveryFormat?: 'ONLINE' | 'OFFLINE'; maxCapacity?: number; seatsTaken?: number;
+  venueName?: string | null; venueAddress?: string | null; venueInstructions?: string | null;
   tutor: { id: string; name: string }; student: { id: string | null; name: string };
   startAt: string; endAt: string; timezone: string; status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'; cancellationReason: string | null;
   inProgress: boolean; awaitingReview: boolean; hasMeetingLink: boolean; meetingUrl: string | null; canJoin: boolean; joinOpensAt: string; joinBlocked?: boolean;
   canReschedule: boolean; canCancel: boolean; canComplete: boolean; canEditLink: boolean;
+  /** A student's seat in a group class: leave it rather than cancel the class for everyone. */
+  canLeave?: boolean;
+}
+export interface GroupSessionItem {
+  id: string; title: string; description: string | null; courseId: string | null; courseTitle: string | null;
+  tutor: { id: string; name: string }; startAt: string; endAt: string; timezone: string;
+  bookingType: 'GROUP'; deliveryFormat: 'ONLINE' | 'OFFLINE'; maxCapacity: number; seatsTaken: number; seatsAvailable: number;
+  alreadyJoined: boolean; venueName: string | null; venueAddress: string | null; venueInstructions: string | null;
 }
 export interface ClassDetailItem extends ClassItem {
   history: { type: string; at: string; by: string; previousStartAt: string | null; newStartAt: string | null; reason: string | null }[];

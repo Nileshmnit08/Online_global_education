@@ -10,6 +10,7 @@ import {
   Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { RequirePermissions } from '../authorization/decorators/authorization.decorators';
@@ -117,5 +118,37 @@ export class AttendanceController {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="attendance-report.csv"');
     res.send(csv);
+  }
+}
+
+/**
+ * A tutor takes the register for the tutor's own classes: online, in person (offline) and group sessions alike.
+ * Ownership is checked in the service; another tutor's class answers 404.
+ */
+@ApiTags('Tutor Attendance')
+@ApiBearerAuth()
+@Roles('TUTOR', 'TEACHER')
+@Controller('api/v1/tutors/me/classes')
+export class TutorAttendanceController {
+  constructor(private readonly attendance: AttendanceService) {}
+
+  @Get(':liveClassId/attendance')
+  @ApiOperation({ summary: 'The register for one of the tutor’s own classes' })
+  getRegister(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('liveClassId', ParseUUIDPipe) liveClassId: string,
+  ) {
+    return this.attendance.getTutorClassAttendance(actor, liveClassId);
+  }
+
+  @Post(':liveClassId/attendance')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  @ApiOperation({ summary: 'Mark attendance for the seat holders of one of the tutor’s own classes' })
+  submitRegister(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('liveClassId', ParseUUIDPipe) liveClassId: string,
+    @Body() dto: SubmitClassAttendanceDto,
+  ) {
+    return this.attendance.submitTutorClassAttendance(actor, liveClassId, dto);
   }
 }

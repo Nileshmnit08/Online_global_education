@@ -45,7 +45,8 @@ describe('link signing secret', () => {
     delete process.env.STORAGE_SIGNING_SECRET;
     try {
       const link = new PrivateObjectStorageAdapter().createSignedDownloadUrl('id', 'key', null, 'CLEAN');
-      const url = new URL(link.downloadUrl);
+      // Without PRIVATE_STORAGE_BASE_URL the link is relative to the API, so give it a base to parse against.
+      const url = new URL(link.downloadUrl, 'http://localhost');
       const published = createHmac('sha256', 'edu-dev-private-storage-signing-secret')
         .update(`GET:key:${url.searchParams.get('expires')}`)
         .digest('hex');

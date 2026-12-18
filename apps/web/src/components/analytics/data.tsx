@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useExamAnalytics, type ExamAnalytics } from '@/hooks/exam';
 import { useAssignments, useCourseEnrolments, useCourseSubjects, useLearningCourses, useLearningHistory } from '@/hooks/student';
 import {
@@ -43,9 +43,17 @@ function source(key: string, label: string, q: { isError: boolean; error: Error 
   return { key, label, state: q.data === undefined ? 'loading' : 'ready' };
 }
 
+/** The filters a link asks for: `?courseId=` opens the view on one course (`View Course Progress`). */
+export function filtersFromSearch(search: string): Filters {
+  const courseId = new URLSearchParams(search).get('courseId') ?? '';
+  return /^[0-9a-f-]{36}$/i.test(courseId) ? { ...NO_FILTERS, courseId } : NO_FILTERS;
+}
+
 /** Loads every record once for the whole analytics area; each page filters and aggregates it. */
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  // Read after mounting, so the server render and the first client render agree.
+  useEffect(() => { const f = filtersFromSearch(window.location.search); if (f.courseId) setFilters(f); }, []);
   const courses = useLearningCourses();
   const enrolments = useCourseEnrolments();
   const assignments = useAssignments();

@@ -7,6 +7,8 @@ import { UserRound } from 'lucide-react';
 import { Card, EmptyState, ErrorState, LoadingState, Progress, Table, Unavailable, buttonClass, cx } from '@/components/ui';
 import { useStudentDetail, useStudentWork } from '@/hooks/students';
 import { useTutorStudentRecords } from '@/hooks/tutor';
+import { useApi } from '@/components/query';
+import { attendanceLine, ReportCard, reportCardPath, type ReportCardData } from '@/components/analytics/report-card';
 import {
   attentionFor, dateOnly, dateTime, evaluationStatus, isSubmitted, NOT_ASSESSABLE, pct, publishedEvaluation, RULES, submissionLabel, timeline,
   type ExamStats, type Indicator, type StudentDetail, type SubjectProgress,
@@ -114,7 +116,7 @@ export function StudentAcademicOverview({ d, studentId }: { d: StudentDetail; st
         <Fact label="Pending assignments">{a ? `${a.pendingCount} started, not handed in` : 'Not available'}</Fact>
         <Fact label="Assignments handed in">{a ? `${a.submittedCount} of ${a.assignedCount}` : 'Not available'}</Fact>
         <Fact label="Released examination results">{d.examinations ? d.examinations.attemptedCount : 'Not available'}</Fact>
-        <Fact label="Attendance">Not recorded by the platform</Fact>
+        <Fact label="Attendance">On the report card, from your class registers</Fact>
       </dl>
       <nav aria-label="Student quick actions" className="mt-4 flex flex-wrap gap-2">
         {[['/progress', 'View Progress'], ['/assignments', 'View Assignments'], ['/attendance', 'View Attendance'], ['/examinations', 'View Examination Results'], ['/activity', 'View Learning Activity']].map(([s, l]) => (
@@ -144,6 +146,7 @@ export function TutorStudentProfile({ studentId }: { studentId: string }) {
           </Card>
           <StudentAcademicOverview d={d} studentId={studentId} />
           <StudentAttentionIndicators indicators={attentionFor(w.rows, Date.now())} loading={w.loading} failed={w.failed} />
+          <ReportCard path={reportCardPath.tutor(studentId)} note="Only your own courses and the classes on them are counted." />
         </>
       )}
     </StudentFrame>
@@ -215,16 +218,20 @@ export const StudentProgressPage = ({ studentId }: { studentId: string }) => (
 
 // ------------------------------------------------------------------ attendance
 
-/** No attendance records or API exist: attendance needs class sessions, and the platform has none. */
-export function StudentAttendanceSummary() {
+/** Attendance from the registers of the tutor's own classes, counted as the report card counts it. */
+export function StudentAttendanceSummary({ studentId }: { studentId: string }) {
+  const card = useApi<ReportCardData>(reportCardPath.tutor(studentId));
   return (
-    <Unavailable title="Attendance is not recorded yet">
-      Attendance has to be linked to a real class session, and the platform records classes but not who attended them, so there is nothing to show and nothing to record. No attendance rate, history or monthly view is built from guesses, and no tutor can record or correct attendance until the platform supports it.
-    </Unavailable>
+    <Card title="Attendance">
+      {card.isError ? <ErrorState message={card.error.message} onRetry={() => void card.refetch()} />
+        : !card.data ? <LoadingState label="Loading attendance" />
+        : <p className="text-sm font-semibold">{attendanceLine(card.data.attendance)}</p>}
+      <p className="mt-2 text-xs text-slate-500">Counted from the registers of classes on your courses. Present and late count as attended. Mark a register from the class page once the class has started.</p>
+    </Card>
   );
 }
 export const StudentAttendancePage = ({ studentId }: { studentId: string }) => (
-  <StudentFrame studentId={studentId} title="Attendance">{() => <StudentAttendanceSummary />}</StudentFrame>
+  <StudentFrame studentId={studentId} title="Attendance">{() => <StudentAttendanceSummary studentId={studentId} />}</StudentFrame>
 );
 
 // ------------------------------------------------------------------ assignments

@@ -66,7 +66,7 @@ export function AcademicProgressReport() {
             ['Assignments evaluated', a.assignments ? `${a.assignments.evaluated} of ${a.assignments.total}` : 'Not available'],
             ['Average released assignment mark', pct(a.assignments?.averagePercentage)],
             ['Average examination score', ex && ex.attemptedCount ? `${pct(ex.averageScorePercentage)} over ${ex.attemptedCount} released results` : 'No released results'],
-            ['Attendance', 'Not recorded by the platform'],
+            ['Attendance', 'On your report card, from class registers'],
           ]} />
         </section>
 

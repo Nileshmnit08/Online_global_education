@@ -111,7 +111,7 @@ function Details({ courseId, overview: { course, progress, modules } }: { course
               </>
             )}
             <a href="#assignments" className={buttonClass('outline')}>View Assignments</a>
-            <Link href={paths.progressHref} className={buttonClass('outline')}>View Progress</Link>
+            <Link href={paths.courseProgressHref(courseId)} className={buttonClass('outline')}>View Progress</Link>
           </div>
         )}
       </Card>

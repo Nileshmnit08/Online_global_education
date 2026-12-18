@@ -1382,7 +1382,7 @@ test.describe('student analytics', () => {
     await expect(report).toContainText('person@example.test');
     await expect(report).toContainText('68% (13 of 19 required lessons)');
     await expect(report).toContainText('71.5% over 2 released results');
-    await expect(report).toContainText('Not recorded by the platform');
+    await expect(report).toContainText('On your report card, from class registers');
     await expect(report.getByRole('row', { name: /Course A/ })).toContainText('40%');
     await page.getByRole('button', { name: 'Print or save as PDF' }).click();
     expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
@@ -1407,7 +1407,8 @@ test.describe('student analytics', () => {
     await open(page, '/student/analytics/reports');
     await expect(page.getByRole('article', { name: 'Academic progress report' })).toBeVisible(); // every source has answered
     const analytics = seen.filter((p) => p.includes('/analytics/'));
-    expect([...new Set(analytics)]).toEqual(['/api/v1/analytics/students/me/examinations']); // refetches may repeat it
+    // EDU-TUTOR-E2E-003 added the report card, also a "me" endpoint.
+    expect([...new Set(analytics)].sort()).toEqual(['/api/v1/analytics/students/me/examinations', '/api/v1/analytics/students/me/report-card']); // refetches may repeat them
     expect(seen.some((p) => /studentId|userId/i.test(p))).toBe(false);
   });
 

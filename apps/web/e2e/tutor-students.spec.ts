@@ -82,6 +82,8 @@ async function start(page: Page, opts: Opts = {}) {
     if (path === '/analytics/tutors/me/students') return opts.failStudents ? send(500, undefined, 'boom') : send(200, opts.students ?? LEARNERS);
     if (path === '/analytics/tutors/me/course-learners') return send(200, { courses: [{ courseId: 'c1', learnerCount: 3, studentIds: [S.one, S.two, S.three] }, { courseId: 'c2', learnerCount: 2, studentIds: [S.one, S.four] }] });
     if ((m = path.match(/^\/analytics\/tutors\/me\/courses\/(c\d)$/))) { const ids = m[1] === 'c1' ? [S.one, S.two, S.three] : [S.one, S.four]; return send(200, { courseId: m[1], learnerCount: ids.length, learners: LEARNERS.filter((l) => ids.includes(l.studentId)) }); }
+    // EDU-TUTOR-E2E-003: attendance and the report card come from the class registers through this one read.
+    if ((m = path.match(/^\/analytics\/tutors\/me\/students\/([^/]+)\/report-card$/))) return send(200, { studentId: m[1], studentName: 'Student s1000000', studentEmail: null, generatedAt: '2026-06-10T12:00:00Z', overallPerformanceScore: 72, overallGrade: 'B', overallCategory: 'GOOD', courseCompletionPercentage: 40, assignmentAverage: 70, examinationAverage: null, attendance: { totalSessions: 4, present: 2, late: 1, excused: 0, absent: 1, attendanceRate: 75 }, subjects: [] });
     if ((m = path.match(/^\/analytics\/tutors\/me\/students\/([^/]+)$/))) {
       if (m[1] === 'other') return send(403, undefined, 'Student is outside your assigned academic scope.');
       if (m[1] === 'ghost') return send(404, undefined, 'Student not found.');
@@ -259,7 +261,7 @@ test.describe('student profile and pages', () => {
     await expect(main(page)).toContainText('Algebra Basics, Cell Biology');
     await expect(main(page)).toContainText('40%');
     await expect(main(page)).toContainText('2 started, not handed in');
-    await expect(main(page)).toContainText('Not recorded by the platform');
+    await expect(main(page)).toContainText('On the report card, from your class registers');
     await expect(main(page)).not.toContainText(/Overall performance|overallPerformance|ON_TRACK|\b61\b/);
     const ind = main(page).getByRole('heading', { name: 'Attention indicators' }).locator('xpath=ancestor::section[1]');
     await expect(ind).toContainText('2 assignments past their due date and not handed in');
@@ -344,14 +346,16 @@ test.describe('student profile and pages', () => {
     await expect(main(page)).not.toContainText('0%');
   });
 
-  test('attendance is unavailable: nothing to record, no form, no attendance call', async ({ page }) => {
+  // EDU-TUTOR-E2E-003: attendance is now recorded on each class's register. This page only reads it.
+  test('attendance comes from the class registers: read-only here, no form, one read', async ({ page }) => {
     const { hits } = await start(page);
     await settle(page, `/tutor/students/${S.one}/attendance`);
-    await expect(main(page)).toContainText('Attendance is not recorded yet');
+    await expect(main(page)).toContainText('75% (2 present, 1 late, 0 excused, 1 absent of 4)');
+    await expect(main(page)).toContainText('Mark a register from the class page');
     await expect(main(page).getByRole('button', { name: /record|save|present|absent|late|excused|correct/i })).toHaveCount(0);
     await expect(main(page).getByRole('form')).toHaveCount(0);
-    await expect(main(page)).not.toContainText(/\d+% attendance|attendance rate: \d/i);
     expect(hits.filter((h) => /attendance/i.test(h.path))).toEqual([]);
+    expect(hits.map((h) => h.path)).toContain(`/analytics/tutors/me/students/${S.one}/report-card`);
     expect(writes(hits)).toEqual([]);
   });
 

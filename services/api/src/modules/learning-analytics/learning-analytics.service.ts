@@ -4,7 +4,10 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import PDFDocument from 'pdfkit';
+import { PrismaService } from '../../database/prisma.service';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import { LearningDeliveryRepository } from '../learning-delivery/interfaces/learning-delivery.interfaces';
 import { LEARNING_DELIVERY_REPOSITORY } from '../learning-delivery/learning-delivery.service';
@@ -51,6 +54,7 @@ export class LearningAnalyticsService {
     @Inject(LEARNING_DELIVERY_REPOSITORY)
     private readonly deliveryRepo: LearningDeliveryRepository,
     private readonly recommendationService: RecommendationService,
+    @Optional() private readonly prisma?: PrismaService,
   ) {}
 
   configureWeights(dto: ConfigureWeightsDto, actor: AuthenticatedUser): OverallScoreWeights {
@@ -546,4 +550,179 @@ export class LearningAnalyticsService {
       throw new ForbiddenException('Administrative role is required.');
     }
   }
+
+  private letterGrade(score: number | null): string {
+    if (score === null) return 'N/A';
+    if (score >= 90) return 'A+';
+    if (score >= 80) return 'A';
+    if (score >= 70) return 'B';
+    if (score >= 60) return 'C';
+    if (score >= 50) return 'D';
+    return 'F';
+  }
+
+  private async buildReportCard(studentId: string, courseIds?: string[]) {
+    // One read of the student's figures feeds both the overview and the subject rows, so they cannot disagree.
+    const source = await this.repo.getStudentSourceData(studentId, courseIds);
+    const [overview, subjects, profile, attendanceRows] = await Promise.all([
+      this.getStudentOverview(studentId, undefined, courseIds, source),
+      this.getStudentSubjectAnalytics(studentId, courseIds, source),
+      this.prisma
+        ? this.prisma.user.findUnique({
+            where: { id: studentId },
+            select: {
+              email: true,
+              profile: { select: { firstName: true, lastName: true, displayName: true } },
+            },
+          })
+        : Promise.resolve(null),
+      this.prisma
+        ? this.prisma.attendanceRecord.groupBy({
+            by: ['status'],
+            // A tutor's card counts only classes on the tutor's own courses.
+            where: { studentId, ...(courseIds ? { liveClass: { courseId: { in: courseIds } } } : {}) },
+            _count: { _all: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const counts = { PRESENT: 0, LATE: 0, EXCUSED: 0, ABSENT: 0 };
+    for (const row of attendanceRows) {
+      if (row.status in counts) {
+        counts[row.status as keyof typeof counts] = row._count._all;
+      }
+    }
+    const totalSessions = counts.PRESENT + counts.LATE + counts.EXCUSED + counts.ABSENT;
+    // The same rate the admin attendance console reports: present or late over all marked sessions.
+    const attendedSessions = counts.PRESENT + counts.LATE;
+    const attendanceRate = totalSessions > 0 ? Number(((attendedSessions / totalSessions) * 100).toFixed(2)) : null;
+
+    const studentName =
+      profile?.profile?.displayName?.trim() ||
+      [profile?.profile?.firstName, profile?.profile?.lastName].filter(Boolean).join(' ').trim() ||
+      'Student';
+
+    return {
+      studentId,
+      studentName,
+      studentEmail: profile?.email ?? null,
+      generatedAt: new Date().toISOString(),
+      overallPerformanceScore: overview.overallPerformanceScore,
+      overallGrade: this.letterGrade(overview.overallPerformanceScore),
+      overallCategory: overview.overallCategory,
+      courseCompletionPercentage: overview.courseCompletionPercentage,
+      assignmentAverage: overview.assignmentAveragePercentage,
+      examinationAverage: overview.examinationAveragePercentage,
+      attendance: {
+        totalSessions,
+        present: counts.PRESENT,
+        late: counts.LATE,
+        excused: counts.EXCUSED,
+        absent: counts.ABSENT,
+        attendanceRate,
+      },
+      subjects: subjects.map((s) => ({
+        subjectId: s.subjectId,
+        subjectName: s.subjectName,
+        completionPercentage:
+          s.totalRequiredLessons > 0 ? Number(((s.completedLessons / s.totalRequiredLessons) * 100).toFixed(2)) : null,
+        assessmentAverage: s.assessmentAverage,
+        grade: this.letterGrade(s.assessmentAverage),
+        performanceCategory: s.performanceCategory,
+      })),
+    };
+  }
+
+  async getMyReportCard(actor: AuthenticatedUser) {
+    return this.buildReportCard(actor.userId);
+  }
+
+  async getParentChildReportCard(studentId: string, actor: AuthenticatedUser) {
+    const granted = await this.assertParentAuthorized(actor.userId, studentId);
+    const card = await this.buildReportCard(studentId);
+    const canSeeMarks = granted.has('VIEW_RESULTS') && granted.has('VIEW_ASSIGNMENTS');
+    // Attendance follows its own sharing permission, as on the parent attendance page.
+    const shared = granted.has('VIEW_ATTENDANCE') ? card : { ...card, attendance: null };
+    if (canSeeMarks) return shared;
+    return {
+      ...shared,
+      overallPerformanceScore: null,
+      overallGrade: 'N/A',
+      assignmentAverage: null,
+      examinationAverage: null,
+      subjects: card.subjects.map((s) => ({
+        ...s,
+        assessmentAverage: null,
+        grade: 'N/A',
+        performanceCategory: 'INSUFFICIENT_DATA' as PerformanceCategory,
+      })),
+    };
+  }
+
+  async getTutorStudentReportCard(studentId: string, actor: AuthenticatedUser) {
+    let courseIds: string[] | undefined;
+    if (!this.isAdmin(actor)) {
+      const allowedStudents = await this.repo.listStudentIdsForTutor(actor.userId);
+      if (!allowedStudents.includes(studentId)) {
+        throw new ForbiddenException('You do not have access to this student report card.');
+      }
+      courseIds = await this.repo.listCourseIdsForTutor(actor.userId);
+      // Tutors are not shown a student's contact details anywhere else in the portal.
+      return { ...(await this.buildReportCard(studentId, courseIds)), studentEmail: null };
+    }
+    return this.buildReportCard(studentId, courseIds);
+  }
+
+  async getAdminStudentReportCard(studentId: string, actor: AuthenticatedUser) {
+    this.assertAdmin(actor);
+    return this.buildReportCard(studentId);
+  }
+
+  async renderReportCardPdf(card: ReportCard): Promise<Buffer> {
+    return new Promise((resolve, reject) => {
+      const doc = new PDFDocument({ size: 'A4', margin: 48 });
+      const chunks: Buffer[] = [];
+      doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+
+      doc.fontSize(20).text('Global Online Education — Student Report Card', { align: 'left' });
+      doc.moveDown(0.5);
+      doc.fontSize(11).text(`Student: ${card.studentName}${card.studentEmail ? ` (${card.studentEmail})` : ''}`);
+      doc.text(`Generated: ${card.generatedAt.slice(0, 10)}`);
+      doc.moveDown(0.75);
+      doc.fontSize(13).text('Overall Summary');
+      doc.fontSize(10).text(
+        `Overall Score: ${card.overallPerformanceScore ?? 'N/A'}% (${card.overallGrade}) | Category: ${card.overallCategory}`,
+      );
+      doc.text(
+        `Completion: ${card.courseCompletionPercentage ?? 'N/A'}% | Assignments Avg: ${card.assignmentAverage ?? 'N/A'}% | Exams Avg: ${card.examinationAverage ?? 'N/A'}%`,
+      );
+      doc.text(
+        card.attendance
+          ? `Attendance: ${card.attendance.attendanceRate ?? 'N/A'}% (${card.attendance.present} present, ${card.attendance.late} late, ${card.attendance.excused} excused, ${card.attendance.absent} absent out of ${card.attendance.totalSessions})`
+          : 'Attendance: not shared',
+      );
+      doc.moveDown(0.75);
+      doc.fontSize(13).text('Subject Performance');
+      doc.moveDown(0.25);
+      if (card.subjects.length === 0) {
+        doc.fontSize(10).text('Results by subject are not available yet. The summary above covers every course counted on this card.');
+      } else {
+        for (const subj of card.subjects) {
+          doc
+            .fontSize(10)
+            .text(
+              `• ${subj.subjectName}: Score ${subj.assessmentAverage ?? 'N/A'}% (${subj.grade}) | Completion ${subj.completionPercentage ?? 'N/A'}% | ${subj.performanceCategory}`,
+            );
+        }
+      }
+      doc.end();
+    });
+  }
 }
+
+/** A report card as served: attendance is null when a parent's link does not share attendance. */
+export type ReportCard = Omit<Awaited<ReturnType<LearningAnalyticsService['buildReportCard']>>, 'attendance'> & {
+  attendance: Awaited<ReturnType<LearningAnalyticsService['buildReportCard']>>['attendance'] | null;
+};

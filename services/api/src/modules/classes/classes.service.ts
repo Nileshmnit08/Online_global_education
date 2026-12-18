@@ -6,9 +6,9 @@ import { tutorCourseIds } from '../learning-content/tutor-course-access';
 import { INotificationsRepository, NOTIFICATIONS_REPOSITORY } from '../notifications/interfaces/notifications.interfaces';
 import { NotificationsService } from '../notifications/notifications.service';
 import { publishClassEvent } from './class-notices';
-import { classEligibility, ENROLLED } from './eligibility';
+import { classEligibility, ENROLLED, tutorEligibility } from './eligibility';
 import { TutorAvailabilityService } from '../tutors/availability/tutor-availability.service';
-import { CancelClassDto, ClassListQueryDto, CreateClassDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto, UpdateClassDto } from './classes.dto';
+import { CancelClassDto, ClassListQueryDto, CreateClassDto, GroupSessionsQueryDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto, UpdateClassDto } from './classes.dto';
 import { hasClassTables, tabWhere } from './tabs';
 import { addDays, DAY, DEFAULT_DURATIONS, freeStarts, localDate, MINUTE, SlotLimits, Span, startOfDay } from './slots';
 
@@ -239,11 +239,29 @@ export class ClassesService {
     return { tutorId, tutorUserId: tutorUserId!, studentId };
   }
 
-  /** Fails closed: a class without a course or a student cannot be joined. */
-  private async mayMeet(row: ClassRow): Promise<boolean> {
+  /**
+   * Fails closed: a class without a course, or a private class without a student, cannot be joined.
+   * A group class is asked about the student looking at it (each seat holder separately); for the tutor it is open
+   * while the tutor may still teach the course.
+   */
+  private async mayMeet(row: ClassRow, viewer?: Scope): Promise<boolean> {
+    if (!row.courseId) return false;
+    if (row.bookingType === 'GROUP') {
+      if (viewer?.audience === 'student') {
+        return !(await classEligibility(this.prisma, row.tutorId, viewer.userId, row.courseId)).refused;
+      }
+      return !!(await tutorEligibility(this.prisma, row.tutorId, row.courseId));
+    }
     const studentId = row.participants.find((p) => p.participantRole === 'STUDENT')?.userId;
-    if (!studentId || !row.courseId) return false;
+    if (!studentId) return false;
     return !(await classEligibility(this.prisma, row.tutorId, studentId, row.courseId)).refused;
+  }
+
+  /** A seat holder in a group class leaves it; only the tutor or an administrator changes the class itself. */
+  private assertMayManage(scope: Scope, row: ClassRow) {
+    if (scope.audience === 'student' && row.bookingType === 'GROUP') {
+      throw new ForbiddenException('Only the tutor can change a group class. Leave the class instead.');
+    }
   }
 
   private async assertPublished(tutorId: string) {
@@ -289,13 +307,13 @@ export class ClassesService {
   }
 
   /** Bookable start times: the tutor's rules minus both people's existing classes. */
-  private async open(db: Db, scope: Scope, who: { tutorUserId: string; studentId: string }, rules: Awaited<ReturnType<ClassesService['rules']>>, excludeId?: string) {
+  private async open(db: Db, scope: Scope, who: { tutorUserId: string; studentId?: string }, rules: Awaited<ReturnType<ClassesService['rules']>>, excludeId?: string) {
     const { prefs, spans, timeZone, from, to, durationMinutes } = rules;
     const rangeStart = startOfDay(addDays(from, -2), timeZone);
     const rangeEnd = startOfDay(addDays(to, 3), timeZone);
     // One after the other: a transaction has a single connection.
     const tutorBusy = await this.busy(db, who.tutorUserId, rangeStart, rangeEnd, excludeId);
-    const studentBusy = await this.busy(db, who.studentId, rangeStart, rangeEnd, excludeId);
+    const studentBusy = who.studentId ? await this.busy(db, who.studentId, rangeStart, rangeEnd, excludeId) : [];
     const now = Date.now();
     const limits: SlotLimits = prefs;
     const starts = freeStarts({
@@ -326,6 +344,12 @@ export class ClassesService {
 
   async slots(scope: Scope, query: SlotQueryDto) {
     this.assertRange(query.from, query.to);
+    if (scope.audience === 'tutor' && !query.studentId) {
+      // Group-class slots: no student yet, so only the tutor's side is checked. tutorEligibility asks by USER id.
+      if (!(await tutorEligibility(this.prisma, scope.tutorId!, query.courseId))) throw new ForbiddenException('You are not assigned to this course');
+      const found = await this.open(this.prisma, scope, { tutorUserId: scope.userId }, await this.rules(scope.tutorId!, query.courseId, query.from, query.to, query.durationMinutes));
+      return this.shape(found, query.from, query.to, query.durationMinutes);
+    }
     const who = await this.pair(scope, query.courseId, query);
     if (scope.audience === 'student') await this.assertPublished(who.tutorId);
     const found = await this.open(this.prisma, scope, who, await this.rules(who.tutorId, query.courseId, query.from, query.to, query.durationMinutes));
@@ -363,39 +387,89 @@ export class ClassesService {
     }, { timeout: 15_000, maxWait: 10_000 });
   }
 
-  private async assertOpen(tx: Db, scope: Scope, who: { tutorUserId: string; studentId: string }, rules: Awaited<ReturnType<ClassesService['rules']>>, start: number, excludeId?: string) {
+  private async assertOpen(tx: Db, scope: Scope, who: { tutorUserId: string; studentId?: string }, rules: Awaited<ReturnType<ClassesService['rules']>>, start: number, excludeId?: string) {
     const { starts, timeZone } = await this.open(tx, scope, who, rules, excludeId);
     if (!starts.includes(start)) throw new ConflictException('That time is no longer available. Choose another slot.');
     return timeZone;
   }
 
+  /**
+   * The teaching service named on a booking must be one of this tutor's own: otherwise another tutor's venue
+   * (a private address) could be copied into the class, and the class would point at a service it is not part of.
+   */
+  private async ownService(tutorId: string, tutorServiceId?: string) {
+    if (!tutorServiceId) return null;
+    const svc = await this.prisma.tutorService.findFirst({
+      where: { id: tutorServiceId, tutorId },
+      select: { venueName: true, venueAddress: true, venueInstructions: true },
+    });
+    if (!svc) throw new BadRequestException('That teaching service is not offered by this tutor');
+    return svc;
+  }
+
+  private resolveVenue(dto: CreateClassDto, svc: { venueName: string | null; venueAddress: string | null; venueInstructions: string | null } | null) {
+    const venueName = dto.venueName?.trim() || svc?.venueName || null;
+    const venueAddress = dto.venueAddress?.trim() || svc?.venueAddress || null;
+    const venueInstructions = dto.venueInstructions?.trim() || svc?.venueInstructions || null;
+    if (!venueName || !venueAddress) {
+      throw new BadRequestException('Offline classes require both a teaching venue name and venue address.');
+    }
+    return { venueName, venueAddress, venueInstructions };
+  }
+
   async create(scope: Scope, dto: CreateClassDto) {
-    if (dto.bookingType === 'GROUP') {
-      throw new BadRequestException('Scheduled group class booking requires the approved group-session schema migration.');
+    const bookingType = dto.bookingType ?? 'PRIVATE';
+    const deliveryFormat = dto.deliveryFormat ?? 'ONLINE';
+    if (bookingType === 'GROUP' && scope.audience === 'student') {
+      throw new BadRequestException('Students join scheduled group classes via the group sessions directory.');
     }
-    if (dto.deliveryFormat === 'OFFLINE') {
-      throw new BadRequestException('Offline class booking requires an approved teaching venue schema migration and configured venue.');
+    const maxCapacity = bookingType === 'GROUP' ? (dto.maxCapacity ?? 10) : 1;
+    if (bookingType === 'GROUP' && maxCapacity < 2) {
+      throw new BadRequestException('Scheduled group classes must allow at least 2 seats.');
     }
-    const who = await this.pair(scope, dto.courseId, dto);
+    let who: { tutorId: string; tutorUserId: string; studentId?: string };
+    if (bookingType === 'GROUP' && !dto.studentId) {
+      const tutorId = scope.audience === 'tutor' ? scope.tutorId! : dto.tutorId;
+      if (!tutorId) throw new BadRequestException('Choose a tutor');
+      // The same tutor-side rule as a private class: approved, active and still teaching the course.
+      // (tutorEligibility looks the course up by the tutor's USER id; the profile id here is not that.)
+      const tutorUserId = await tutorEligibility(this.prisma, tutorId, dto.courseId);
+      if (!tutorUserId) throw new ForbiddenException('Tutor is not assigned to this course');
+      who = { tutorId, tutorUserId };
+    } else {
+      who = await this.pair(scope, dto.courseId, dto);
+    }
+    const service = await this.ownService(who.tutorId, dto.tutorServiceId);
+    const venue = deliveryFormat === 'OFFLINE'
+      ? this.resolveVenue(dto, service)
+      : { venueName: null, venueAddress: null, venueInstructions: null };
+
     if (scope.audience === 'student') {
       await this.assertPublished(who.tutorId);
       if (dto.meetingUrl) throw new ForbiddenException('Only the tutor can set the meeting link');
     }
-    const meetingUrl = this.meetingUrl(dto.meetingUrl);
+    const meetingUrl = deliveryFormat === 'OFFLINE' ? null : this.meetingUrl(dto.meetingUrl);
+    const providerCode = deliveryFormat === 'OFFLINE' ? 'IN_PERSON' : meetingUrl ? 'EXTERNAL_LINK' : 'NONE';
     const start = Date.parse(dto.startAt);
     const course = await this.prisma.course.findUniqueOrThrow({ where: { id: dto.courseId }, select: { title: true } });
 
     const date = localDate(start, 'UTC');
     const rules = await this.rules(who.tutorId, dto.courseId, date, date, dto.durationMinutes);
+    const lockIds = who.studentId ? [who.tutorUserId, who.studentId] : [who.tutorUserId];
 
-    const { row, eventId } = await this.locked([who.tutorUserId, who.studentId], async (tx) => {
+    const { row, eventId } = await this.locked(lockIds, async (tx) => {
       const timeZone = await this.assertOpen(tx, scope, who, rules, start);
+      const participants: { userId: string; participantRole: string }[] = [{ userId: who.tutorUserId, participantRole: 'TUTOR' }];
+      if (who.studentId) participants.push({ userId: who.studentId, participantRole: 'STUDENT' });
       const made = await tx.liveClass.create({
         data: {
-          courseId: dto.courseId, tutorId: who.tutorId, title: dto.title?.trim() || `${course.title} class`.slice(0, 200),
+          courseId: dto.courseId, tutorId: who.tutorId,
+          title: dto.title?.trim() || `${course.title}${bookingType === 'GROUP' ? ' group class' : ' class'}`.slice(0, 200),
           description: dto.description?.trim() || null, startAt: new Date(start), endAt: new Date(start + dto.durationMinutes * MINUTE),
-          timezone: timeZone, providerCode: meetingUrl ? 'EXTERNAL_LINK' : 'NONE', meetingUrl, createdBy: scope.userId,
-          participants: { create: [{ userId: who.tutorUserId, participantRole: 'TUTOR' }, { userId: who.studentId, participantRole: 'STUDENT' }] },
+          timezone: timeZone, bookingType, deliveryFormat, maxCapacity, tutorServiceId: dto.tutorServiceId ?? null,
+          venueName: venue.venueName, venueAddress: venue.venueAddress, venueInstructions: venue.venueInstructions,
+          providerCode, meetingUrl, createdBy: scope.userId,
+          participants: { create: participants },
         },
         include: withPeople,
       });
@@ -407,8 +481,144 @@ export class ClassesService {
     return this.detail(scope, row.id);
   }
 
+  async groupSessions(scope: Scope, query: GroupSessionsQueryDto) {
+    await this.assertReady();
+    const enrolledCourseIds = scope.audience === 'admin'
+      ? undefined
+      : (await this.prisma.studentCourseEnrolment.findMany({
+          where: { studentId: scope.userId, status: { in: ENROLLED } },
+          select: { courseId: true },
+        })).map((e) => e.courseId);
+
+    if (enrolledCourseIds && enrolledCourseIds.length === 0) {
+      return { items: [], total: 0, page: query.page ?? 1, limit: query.limit ?? 20 };
+    }
+    if (query.courseId && enrolledCourseIds && !enrolledCourseIds.includes(query.courseId)) {
+      throw new ForbiddenException('You are not enrolled in this course');
+    }
+
+    const where: Prisma.LiveClassWhereInput = {
+      bookingType: 'GROUP',
+      status: 'SCHEDULED',
+      startAt: {
+        gte: query.from ? new Date(startOfDay(query.from, 'UTC')) : new Date(),
+        ...(query.to ? { lt: new Date(startOfDay(addDays(query.to, 1), 'UTC')) } : {}),
+      },
+      ...(query.deliveryFormat ? { deliveryFormat: query.deliveryFormat } : {}),
+      ...(query.courseId
+        ? { courseId: query.courseId }
+        : enrolledCourseIds
+          ? { courseId: { in: enrolledCourseIds } }
+          : {}),
+    };
+
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const [rows, total] = await Promise.all([
+      this.prisma.liveClass.findMany({
+        where, include: withPeople, orderBy: [{ startAt: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * limit, take: limit,
+      }),
+      this.prisma.liveClass.count({ where }),
+    ]);
+
+    const names = await this.names(rows.flatMap((r) => r.participants.map((p) => p.userId)));
+    const courseIds = [...new Set(rows.map((r) => r.courseId).filter((v): v is string => !!v))];
+    const courses = courseIds.length
+      ? await this.prisma.course.findMany({ where: { id: { in: courseIds } }, select: { id: true, title: true } })
+      : [];
+
+    return {
+      items: rows.map((r) => {
+        const tutorUserId = r.participants.find((p) => p.participantRole === 'TUTOR')?.userId;
+        const students = r.participants.filter((p) => p.participantRole === 'STUDENT');
+        const seatsTaken = students.length;
+        return {
+          id: r.id,
+          title: r.title,
+          description: r.description,
+          courseId: r.courseId,
+          courseTitle: courses.find((c) => c.id === r.courseId)?.title ?? null,
+          tutor: { id: r.tutorId, name: (tutorUserId && names.get(tutorUserId)) || 'Tutor' },
+          startAt: r.startAt,
+          endAt: r.endAt,
+          timezone: r.timezone,
+          bookingType: r.bookingType,
+          deliveryFormat: r.deliveryFormat,
+          maxCapacity: r.maxCapacity,
+          seatsTaken,
+          seatsAvailable: Math.max(0, r.maxCapacity - seatsTaken),
+          alreadyJoined: students.some((s) => s.userId === scope.userId),
+          venueName: r.venueName,
+          venueAddress: r.venueAddress,
+          venueInstructions: r.venueInstructions,
+        };
+      }),
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async joinGroupSession(scope: Scope, id: string) {
+    await this.assertReady();
+    if (scope.audience !== 'student') throw new ForbiddenException('Only students take seats in group classes');
+    const target = await this.prisma.liveClass.findUnique({ where: { id }, select: { bookingType: true, tutorId: true, courseId: true } });
+    if (!target || target.bookingType !== 'GROUP' || !target.courseId) throw new NotFoundException('Group class not found');
+    // The same rule as a private booking: enrolled and active student, approved tutor still teaching the course,
+    // and never the class's own tutor. Asked before the lock, which holds a connection of its own.
+    const { refused } = await classEligibility(this.prisma, target.tutorId, scope.userId, target.courseId);
+    if (refused === 'student') throw new ForbiddenException('You must be enrolled in this course to join this group class');
+    if (refused) throw new ForbiddenException('This group class cannot be booked');
+    const eventId = await this.locked([id], async (tx) => {
+      // Read again under the lock, so seats are counted one request at a time.
+      const row = await tx.liveClass.findUnique({ where: { id }, include: withPeople });
+      if (!row || row.bookingType !== 'GROUP') throw new NotFoundException('Group class not found');
+      if (row.status !== 'SCHEDULED') throw new ConflictException('This group class is no longer open for booking');
+      if (row.startAt.getTime() <= Date.now()) throw new ConflictException('This group class has already started');
+      const students = row.participants.filter((p) => p.participantRole === 'STUDENT');
+      if (students.some((s) => s.userId === scope.userId)) {
+        throw new ConflictException('You have already joined this group class');
+      }
+      if (students.length >= row.maxCapacity) {
+        throw new ConflictException('This group class is full');
+      }
+      await tx.liveClassParticipant.create({
+        data: { liveClassId: id, userId: scope.userId, participantRole: 'STUDENT', status: 'INVITED' },
+      });
+      const ev = await tx.liveClassEvent.create({
+        data: { liveClassId: id, actorUserId: scope.userId, eventType: 'STUDENT_JOINED_GROUP' },
+      });
+      return ev.id;
+    });
+    await publishClassEvent(this.prisma, this.notifications, eventId);
+    return this.detail(scope, id);
+  }
+
+  async leaveGroupSession(scope: Scope, id: string) {
+    await this.assertReady();
+    if (scope.audience !== 'student') throw new ForbiddenException('Only students take seats in group classes');
+    await this.locked([id], async (tx) => {
+      const row = await tx.liveClass.findUnique({ where: { id }, include: withPeople });
+      if (!row || row.bookingType !== 'GROUP') throw new NotFoundException('Group class not found');
+      if (row.status !== 'SCHEDULED') throw new ConflictException('Cannot leave a non-scheduled class');
+      if (row.startAt.getTime() <= Date.now()) throw new ConflictException('Cannot leave a class that has already started');
+      const deleted = await tx.liveClassParticipant.deleteMany({
+        where: { liveClassId: id, userId: scope.userId, participantRole: 'STUDENT' },
+      });
+      if (deleted.count === 0) throw new NotFoundException('You are not booked into this group class');
+      await tx.liveClassEvent.create({
+        data: { liveClassId: id, actorUserId: scope.userId, eventType: 'STUDENT_LEFT_GROUP' },
+      });
+    });
+    return { left: true, id };
+  }
+
   async update(scope: Scope, id: string, dto: UpdateClassDto) {
     const row = await this.find(scope, id);
+    this.assertMayManage(scope, row);
+    // The same rule as booking: the meeting link is the tutor's to set.
+    if (scope.audience === 'student' && dto.meetingUrl !== undefined) throw new ForbiddenException('Only the tutor can set the meeting link');
     if (row.status !== 'SCHEDULED') {
       throw new ConflictException(`Cannot edit a ${row.status.toLowerCase()} class.`);
     }
@@ -434,6 +644,7 @@ export class ClassesService {
 
   async reschedule(scope: Scope, id: string, dto: RescheduleClassDto) {
     const row = await this.find(scope, id);
+    this.assertMayManage(scope, row);
     if (row.status !== 'SCHEDULED') throw new BadRequestException('Only a scheduled class can be rescheduled');
     if (row.startAt.getTime() <= Date.now()) throw new BadRequestException('A class that has started cannot be rescheduled');
     const who = await this.pairOf(scope, row);
@@ -469,6 +680,7 @@ export class ClassesService {
 
   async cancel(scope: Scope, id: string, dto: CancelClassDto) {
     const row = await this.find(scope, id);
+    this.assertMayManage(scope, row);
     if (scope.audience === 'student' && row.startAt.getTime() <= Date.now()) throw new BadRequestException('A class that has started cannot be cancelled');
     const reason = dto.reason.trim();
     const eventId = await this.prisma.$transaction(async (tx) => {
@@ -549,8 +761,10 @@ export class ClassesService {
     const blocked = new Set<string>();
     if (scope.audience !== 'admin') {
       await Promise.all(rows.filter((r) => r.status === 'SCHEDULED' && r.endAt.getTime() > now).map(async (r) => {
-        const key = `${r.tutorId}:${r.participants.find((p) => p.participantRole === 'STUDENT')?.userId}:${r.courseId}`;
-        if (!asked.has(key)) asked.set(key, this.mayMeet(r));
+        const key = r.bookingType === 'GROUP'
+          ? `group:${r.tutorId}:${scope.audience === 'student' ? scope.userId : 'tutor'}:${r.courseId}`
+          : `${r.tutorId}:${r.participants.find((p) => p.participantRole === 'STUDENT')?.userId}:${r.courseId}`;
+        if (!asked.has(key)) asked.set(key, this.mayMeet(r, scope));
         if (!(await asked.get(key))) blocked.add(r.id);
       }));
     }
@@ -565,24 +779,38 @@ export class ClassesService {
       // The tutor manages the link until the class ends; the student gets it only while the class can be joined; an
       // administrator never needs it. Neither gets it once the relationship behind the class has ended.
       const open = scheduled && now < end && !blocked.has(r.id);
-      const link = open && (scope.audience === 'tutor' || (scope.audience === 'student' && inWindow)) ? r.meetingUrl : null;
+      const isOffline = r.deliveryFormat === 'OFFLINE';
+      const link = !isOffline && open && (scope.audience === 'tutor' || (scope.audience === 'student' && inWindow)) ? r.meetingUrl : null;
+      const studentParticipants = r.participants.filter((p) => p.participantRole === 'STUDENT');
+      const groupSeat = scope.audience === 'student' && r.bookingType === 'GROUP';
       return {
         id: r.id, title: r.title, description: r.description, courseId: r.courseId,
         courseTitle: courses.find((c) => c.id === r.courseId)?.title ?? null,
+        bookingType: r.bookingType,
+        deliveryFormat: r.deliveryFormat,
+        maxCapacity: r.maxCapacity,
+        seatsTaken: studentParticipants.length,
+        venueName: r.venueName,
+        venueAddress: r.venueAddress,
+        venueInstructions: r.venueInstructions,
         tutor: { id: r.tutorId, name: (tutorUserId && names.get(tutorUserId)) || 'Tutor' },
-        student: { id: studentId ?? null, name: (studentId && names.get(studentId)) || 'Student' },
+        // A group class names no seat holder: other students' identities are not shared.
+        student: r.bookingType === 'GROUP'
+          ? { id: null, name: `${studentParticipants.length}/${r.maxCapacity} seats` }
+          : { id: studentId ?? null, name: (studentId && names.get(studentId)) || 'Student' },
         startAt: r.startAt, endAt: r.endAt, timezone: r.timezone, status: r.status, cancellationReason: r.cancellationReason,
         inProgress: scheduled && now >= start && now < end,
         awaitingReview: scheduled && now >= end,
-        hasMeetingLink: !!r.meetingUrl && r.status !== 'CANCELLED' && !blocked.has(r.id),
+        hasMeetingLink: !isOffline && !!r.meetingUrl && r.status !== 'CANCELLED' && !blocked.has(r.id),
         joinBlocked: blocked.has(r.id),
         meetingUrl: link,
-        canJoin: inWindow && !!link,
+        canJoin: !isOffline && inWindow && !!link,
         joinOpensAt: new Date(start - JOIN_EARLY_MS),
-        canReschedule: scheduled && now < start && (scope.audience !== 'student' || start - now >= (notice.get(r.tutorId) ?? 0)),
-        canCancel: scheduled && (scope.audience !== 'student' || now < start),
+        canReschedule: scheduled && now < start && !(groupSeat) && (scope.audience !== 'student' || start - now >= (notice.get(r.tutorId) ?? 0)),
+        canCancel: scheduled && !(groupSeat) && (scope.audience !== 'student' || now < start),
+        canLeave: groupSeat && scheduled && now < start,
         canComplete: scope.audience === 'tutor' && scheduled && now >= start,
-        canEditLink: scope.audience === 'tutor' && open,
+        canEditLink: !isOffline && scope.audience === 'tutor' && open,
       };
     });
   }

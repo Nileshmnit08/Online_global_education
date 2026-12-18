@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ConfirmButton, Problem } from '@/components/admin-courses/shared';
 import { field } from '@/components/tutor/course/shared';
@@ -10,11 +10,18 @@ import { useApi } from '@/components/query';
 import { Button, buttonClass, Card, ErrorState, LoadingState } from '@/components/ui';
 import { api } from '@/lib/api';
 import { API_BASE, type Audience, calendarFile, classBasePath, type ClassDetailItem, dateTimeRange, durationOf } from '@/lib/classes';
+import { AttendanceRegister } from './attendance-register';
 import { ClassStatus, JoinLink, withWho } from './shared';
 import { SlotPicker } from './slot-picker';
 
 const EVENT: Record<string, string> = {
-  CREATED: 'Scheduled', RESCHEDULED: 'Rescheduled', CANCELLED: 'Cancelled', COMPLETED: 'Marked completed', MEETING_LINK_UPDATED: 'Meeting link changed',
+  CREATED: 'Scheduled',
+  RESCHEDULED: 'Rescheduled',
+  CANCELLED: 'Cancelled',
+  COMPLETED: 'Marked completed',
+  MEETING_LINK_UPDATED: 'Meeting link changed',
+  STUDENT_JOINED_GROUP: 'Student joined group',
+  STUDENT_LEFT_GROUP: 'Student left group',
 };
 
 export function ClassDetail({ audience, id }: { audience: Audience; id: string }) {
@@ -29,6 +36,12 @@ export function ClassDetail({ audience, id }: { audience: Audience; id: string }
   const [reason, setReason] = useState('');
   const [link, setLink] = useState<string | null>(null);
   const [done, setDone] = useState('');
+  const router = useRouter();
+  // A seat holder leaves a group class; the class itself stays for everyone else.
+  const leave = useMutation({
+    mutationFn: () => api(`${base}/group-sessions/${id}/leave`, { method: 'POST' }),
+    onSuccess: () => { void client.invalidateQueries(); router.push(basePath); },
+  });
 
   const save = useMutation({
     mutationFn: ({ path, method = 'POST', body }: { path: string; method?: string; body?: unknown; message: string }) =>
@@ -57,9 +70,27 @@ export function ClassDetail({ audience, id }: { audience: Audience; id: string }
           <div><dt className="text-xs text-slate-500">Who</dt><dd className="font-semibold">{withWho(audience, c)}</dd></div>
           <div><dt className="text-xs text-slate-500">Course</dt><dd>{c.courseTitle ?? 'Not linked to a course'}</dd></div>
           <div><dt className="text-xs text-slate-500">Length</dt><dd>{duration} minutes</dd></div>
+          <div>
+            <dt className="text-xs text-slate-500">Format</dt>
+            <dd>
+              {c.bookingType === 'GROUP' ? `Group (${c.seatsTaken ?? 0}/${c.maxCapacity ?? 1} seats)` : 'Private One-to-One'}
+              {' · '}
+              {c.deliveryFormat === 'OFFLINE' ? 'Offline (In-person)' : 'Online'}
+            </dd>
+          </div>
+          {c.deliveryFormat === 'OFFLINE' && c.venueName && (
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-slate-500">Teaching Venue</dt>
+              <dd>
+                <p className="font-semibold">{c.venueName}</p>
+                {c.venueAddress && <p className="text-slate-700">{c.venueAddress}</p>}
+                {c.venueInstructions && <p className="text-xs text-slate-600">{c.venueInstructions}</p>}
+              </dd>
+            </div>
+          )}
           {c.description && <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Description</dt><dd className="whitespace-pre-wrap break-words">{c.description}</dd></div>}
           {c.cancellationReason && <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Cancellation reason</dt><dd className="break-words">{c.cancellationReason}</dd></div>}
-          {c.status === 'SCHEDULED' && (
+          {c.status === 'SCHEDULED' && c.deliveryFormat !== 'OFFLINE' && (
             <div className="sm:col-span-2">
               <dt className="text-xs text-slate-500">Meeting</dt>
               <dd className="break-all">
@@ -78,10 +109,13 @@ export function ClassDetail({ audience, id }: { audience: Audience; id: string }
           )}
           {c.canReschedule && <Button variant="outline" aria-expanded={open === 'reschedule'} onClick={() => setOpen(open === 'reschedule' ? null : 'reschedule')}>Reschedule</Button>}
           {c.canCancel && <Button variant="outline" aria-expanded={open === 'cancel'} onClick={() => setOpen(open === 'cancel' ? null : 'cancel')}>Cancel class</Button>}
+          {c.canLeave && <ConfirmButton label="Leave group class" question="Give up your seat? Someone else can take it." keep="Keep my seat" busy={leave.isPending} onConfirm={() => leave.mutate()} />}
           {c.canComplete && <ConfirmButton label="Mark completed" question="Did this class take place?" keep="Not yet" busy={save.isPending} onConfirm={() => save.mutate({ path: 'complete', message: 'Class marked completed.' })} />}
         </div>
-        <div className="mt-3"><Problem error={save.error} /></div>
+        <div className="mt-3"><Problem error={save.error ?? leave.error} /></div>
       </Card>
+
+      {audience === 'tutor' && c.status !== 'CANCELLED' && Date.parse(c.startAt) <= Date.now() && <AttendanceRegister classId={c.id} />}
 
       {c.canEditLink && (
         <Card title="Meeting link">

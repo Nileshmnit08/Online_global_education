@@ -38,6 +38,31 @@ export class AttendanceService {
     return actor.roles.includes('SUPER_ADMIN') || actor.roles.includes('PLATFORM_ADMIN');
   }
 
+  /** live_classes.tutor_id holds a tutor PROFILE id; the name lives on the tutor's user account. */
+  private async tutorNames(tutorProfileIds: string[]): Promise<Map<string, string>> {
+    const ids = Array.from(new Set(tutorProfileIds));
+    if (ids.length === 0) return new Map();
+    const rows = await this.prisma.tutorProfile.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        professionalDisplayName: true,
+        user: { select: { email: true, profile: { select: { firstName: true, lastName: true, displayName: true } } } },
+      },
+    });
+    return new Map(
+      rows.map((r) => [r.id, r.professionalDisplayName?.trim() || displayName(r.user?.profile, r.user?.email ?? 'Tutor')]),
+    );
+  }
+
+  /** The tutor's own class, or 404: another tutor's class is answered as if it did not exist. */
+  private async assertTutorOwnsClass(actor: AuthenticatedUser, liveClassId: string): Promise<void> {
+    const profile = await this.prisma.tutorProfile.findUnique({ where: { userId: actor.userId }, select: { id: true } });
+    if (!profile) throw new ForbiddenException('A tutor profile is required.');
+    const owned = await this.prisma.liveClass.findFirst({ where: { id: liveClassId, tutorId: profile.id }, select: { id: true } });
+    if (!owned) throw new NotFoundException('Class session not found.');
+  }
+
   /**
    * Resolves institution scope for the caller.
    * Non-platform admins are restricted to their ACTIVE INSTITUTION-scoped UserRole rows.
@@ -196,21 +221,7 @@ export class AttendanceService {
       }),
     ]);
 
-    const todayTutorIds = Array.from(new Set(todayClasses.map((c) => c.tutorId)));
-    const todayTutors =
-      todayTutorIds.length > 0
-        ? await this.prisma.user.findMany({
-            where: { id: { in: todayTutorIds } },
-            select: {
-              id: true,
-              email: true,
-              profile: { select: { firstName: true, lastName: true, displayName: true } },
-            },
-          })
-        : [];
-    const todayTutorMap = new Map(
-      todayTutors.map((u) => [u.id, displayName(u.profile, u.email ?? 'Tutor')]),
-    );
+    const todayTutorMap = await this.tutorNames(todayClasses.map((c) => c.tutorId));
 
     const todaySessions = todayClasses.length;
     const attendanceTakenToday = todayClasses.filter((c) => c._count.attendanceRecords > 0).length;
@@ -303,19 +314,7 @@ export class AttendanceService {
       }),
     ]);
 
-    const tutorIds = Array.from(new Set(items.map((i) => i.tutorId)));
-    const tutors =
-      tutorIds.length > 0
-        ? await this.prisma.user.findMany({
-            where: { id: { in: tutorIds } },
-            select: {
-              id: true,
-              email: true,
-              profile: { select: { firstName: true, lastName: true, displayName: true } },
-            },
-          })
-        : [];
-    const tutorMap = new Map(tutors.map((u) => [u.id, displayName(u.profile, u.email ?? 'Tutor')]));
+    const tutorMap = await this.tutorNames(items.map((i) => i.tutorId));
 
     return {
       items: items.map((c) => ({
@@ -474,9 +473,8 @@ export class AttendanceService {
       }),
     ]);
 
-    const userIds = Array.from(
-      new Set(rows.flatMap((r) => [r.studentId, r.recordedBy, r.liveClass.tutorId])),
-    );
+    const userIds = Array.from(new Set(rows.flatMap((r) => [r.studentId, r.recordedBy])));
+    const tutorNameMap = await this.tutorNames(rows.map((r) => r.liveClass.tutorId));
     const courseIds = Array.from(
       new Set(rows.map((r) => r.liveClass.courseId).filter((id): id is string => Boolean(id))),
     );
@@ -507,7 +505,6 @@ export class AttendanceService {
     return {
       items: rows.map((r) => {
         const student = userMap.get(r.studentId);
-        const tutor = userMap.get(r.liveClass.tutorId);
         const recorder = userMap.get(r.recordedBy);
         return {
           id: r.id,
@@ -520,7 +517,7 @@ export class AttendanceService {
           courseTitle: r.liveClass.courseId ? (courseMap.get(r.liveClass.courseId) ?? 'Course') : 'General Session',
           classTitle: r.liveClass.title,
           tutorId: r.liveClass.tutorId,
-          tutorName: displayName(tutor?.profile, tutor?.email ?? 'Tutor'),
+          tutorName: tutorNameMap.get(r.liveClass.tutorId) ?? 'Tutor',
           sessionStartAt: r.liveClass.startAt,
           sessionStatus: r.liveClass.status,
           status: r.status,
@@ -572,7 +569,6 @@ export class AttendanceService {
       new Set([
         record.studentId,
         record.recordedBy,
-        record.liveClass.tutorId,
         ...record.corrections.map((c) => c.modifiedBy),
       ]),
     );
@@ -587,7 +583,7 @@ export class AttendanceService {
     });
     const userMap = new Map(users.map((u) => [u.id, u]));
     const student = userMap.get(record.studentId);
-    const tutor = userMap.get(record.liveClass.tutorId);
+    const recordTutorName = (await this.tutorNames([record.liveClass.tutorId])).get(record.liveClass.tutorId) ?? 'Tutor';
     const recorder = userMap.get(record.recordedBy);
 
     const originalStatus =
@@ -605,7 +601,7 @@ export class AttendanceService {
       studentId: record.studentId,
       studentCode: student?.studentProfile?.studentCode ?? null,
       studentName: displayName(student?.profile, student?.email ?? 'Student'),
-      tutorName: displayName(tutor?.profile, tutor?.email ?? 'Tutor'),
+      tutorName: recordTutorName,
       institutionId: record.institutionId,
       originalStatus,
       status: record.status,
@@ -630,6 +626,22 @@ export class AttendanceService {
 
   async getClassAttendance(actor: AuthenticatedUser, liveClassId: string) {
     await this.resolveInstitutionScope(actor);
+    return this.classRoster(liveClassId);
+  }
+
+  /** A tutor's register for one of the tutor's own classes. */
+  async getTutorClassAttendance(actor: AuthenticatedUser, liveClassId: string) {
+    await this.assertTutorOwnsClass(actor, liveClassId);
+    return this.classRoster(liveClassId);
+  }
+
+  /** The tutor marks the register (online or in-person) for one of the tutor's own classes. */
+  async submitTutorClassAttendance(actor: AuthenticatedUser, liveClassId: string, dto: SubmitClassAttendanceDto) {
+    await this.assertTutorOwnsClass(actor, liveClassId);
+    return this.recordAttendance(actor, liveClassId, dto);
+  }
+
+  private async classRoster(liveClassId: string) {
     const liveClass = await this.prisma.liveClass.findUnique({
       where: { id: liveClassId },
       include: {
@@ -641,9 +653,7 @@ export class AttendanceService {
     });
     if (!liveClass) throw new NotFoundException('Class session not found.');
 
-    const userIds = Array.from(
-      new Set([liveClass.tutorId, ...liveClass.participants.map((p) => p.userId)]),
-    );
+    const userIds = Array.from(new Set(liveClass.participants.map((p) => p.userId)));
     const users = await this.prisma.user.findMany({
       where: { id: { in: userIds } },
       select: {
@@ -655,7 +665,7 @@ export class AttendanceService {
     });
     const userMap = new Map(users.map((u) => [u.id, u]));
     const recordMap = new Map(liveClass.attendanceRecords.map((r) => [r.studentId, r]));
-    const tutor = userMap.get(liveClass.tutorId);
+    const rosterTutorName = (await this.tutorNames([liveClass.tutorId])).get(liveClass.tutorId) ?? 'Tutor';
 
     return {
       id: liveClass.id,
@@ -663,9 +673,13 @@ export class AttendanceService {
       status: liveClass.status,
       startAt: liveClass.startAt,
       endAt: liveClass.endAt,
-      tutorName: displayName(tutor?.profile, tutor?.email ?? 'Tutor'),
+      bookingType: liveClass.bookingType,
+      deliveryFormat: liveClass.deliveryFormat,
+      venueName: liveClass.venueName,
+      tutorName: rosterTutorName,
+      // Only seat holders are on the register; the tutor is a participant too but never a student.
       participants: liveClass.participants
-        .filter((p) => p.userId !== liveClass.tutorId)
+        .filter((p) => p.participantRole === 'STUDENT')
         .map((p) => {
           const u = userMap.get(p.userId);
           const rec = recordMap.get(p.userId);
@@ -689,13 +703,17 @@ export class AttendanceService {
     dto: SubmitClassAttendanceDto,
   ) {
     await this.resolveInstitutionScope(actor);
+    return this.recordAttendance(actor, liveClassId, dto);
+  }
+
+  private async recordAttendance(actor: AuthenticatedUser, liveClassId: string, dto: SubmitClassAttendanceDto) {
     const liveClass = await this.prisma.liveClass.findUnique({
       where: { id: liveClassId },
       select: {
         id: true,
         status: true,
         startAt: true,
-        participants: { select: { userId: true } },
+        participants: { select: { userId: true, participantRole: true } },
       },
     });
     if (!liveClass) throw new NotFoundException('Class session not found.');
@@ -706,7 +724,12 @@ export class AttendanceService {
       throw new BadRequestException('Cannot record attendance before a session has started.');
     }
 
-    const eligibleIds = new Set(liveClass.participants.map((p) => p.userId));
+    const eligibleIds = new Set(
+      liveClass.participants.filter((p) => p.participantRole === 'STUDENT').map((p) => p.userId),
+    );
+    if (new Set(dto.entries.map((e) => e.studentId)).size !== dto.entries.length) {
+      throw new BadRequestException('Each student can appear only once in a register.');
+    }
     for (const entry of dto.entries) {
       if (!eligibleIds.has(entry.studentId)) {
         throw new BadRequestException(`Student ${entry.studentId} is not a participant of this class.`);
@@ -825,7 +848,8 @@ export class AttendanceService {
     const byTutor = agg((r) => r.liveClass.tutorId);
     const byCourse = agg((r) => r.liveClass.courseId ?? 'GENERAL');
 
-    const userIds = Array.from(new Set([...byStudent.keys(), ...byTutor.keys()]));
+    const userIds = Array.from(byStudent.keys());
+    const reportTutorNames = await this.tutorNames(Array.from(byTutor.keys()));
     const courseIds = Array.from(byCourse.keys()).filter((id) => id !== 'GENERAL');
     const [users, courses] = await Promise.all([
       userIds.length > 0
@@ -855,7 +879,7 @@ export class AttendanceService {
 
     return {
       students: toRows(byStudent, (id) => uMap.get(id) ?? id),
-      tutors: toRows(byTutor, (id) => uMap.get(id) ?? id),
+      tutors: toRows(byTutor, (id) => reportTutorNames.get(id) ?? 'Tutor'),
       courses: toRows(byCourse, (id) => (id === 'GENERAL' ? 'General Session' : (cMap.get(id) ?? id))),
     };
   }

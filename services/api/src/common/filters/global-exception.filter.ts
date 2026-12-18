@@ -31,6 +31,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const res = exception.getResponse();
+      // A string response (ThrottlerException, for one) still gets the code of its status, never INTERNAL_SERVER_ERROR.
+      code = HttpStatus[status] ?? code;
       if (typeof res === 'string') {
         message = res;
       } else if (typeof res === 'object' && res !== null) {

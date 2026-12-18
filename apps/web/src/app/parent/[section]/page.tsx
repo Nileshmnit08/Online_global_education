@@ -6,8 +6,9 @@ import { ParentFamilyDashboard } from '@public/parents/ParentFamilyDashboard';
 import { ParentMonitoringDashboard } from '@public/parents/ParentMonitoringDashboard';
 import { ParentAssignmentsPage } from '@/components/parent/assignments';
 import { ParentClassesPage } from '@/components/parent/classes';
+import { ParentReportCardsPage } from '@/components/parent/report-cards';
 import { ProfileSection } from '@/components/sections/profile';
-import { ComingSoon, Unavailable } from '@/components/ui';
+import { Unavailable } from '@/components/ui';
 import { useSession } from '@/lib/session';
 
 export default function ParentSection() {
@@ -19,7 +20,7 @@ export default function ParentSection() {
     assignments: () => <ParentAssignmentsPage />,
     examinations: () => <Unavailable title="Children’s examinations are not connected yet">There is no verified parent endpoint for examinations.</Unavailable>,
     'live-classes': () => <ParentClassesPage />,
-    reports: () => <ComingSoon title="Reports are not available yet" />,
+    reports: () => <ParentReportCardsPage />,
     settings: () => <ProfileSection />,
   };
   const render = sections[section];

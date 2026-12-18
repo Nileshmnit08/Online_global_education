@@ -1,22 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 import { CertificateStatus, DownloadButton, Facts } from '@/components/certificates/parts';
 import { useApi } from '@/components/query';
 import { buttonClass, Card, EmptyState, ErrorState, LoadingState } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { certificateDate, verifyPath, type Certificate } from '@/lib/certificates';
+import { learningPaths } from '@/lib/course';
 
 export default function CertificatePage() {
   const { certificateId } = useParams<{ certificateId: string }>();
   const query = useApi<Certificate>(`/students/me/certificates/${encodeURIComponent(certificateId)}`);
   const missing = query.error instanceof ApiError && [400, 403, 404].includes(query.error.status);
   const c = query.data;
+  const back = learningPaths(usePathname()).certificatesHref;
 
   return (
     <>
-      <Link href="/student/certificates" className="inline-flex min-h-11 items-center text-sm font-semibold text-(--accent)">← Certificates</Link>
+      <Link href={back} className="inline-flex min-h-11 items-center text-sm font-semibold text-(--accent)">← Certificates</Link>
       {missing ? (
         <Card><EmptyState title="Certificate not found">There is no certificate with this address on your account.</EmptyState></Card>
       ) : query.isError ? (

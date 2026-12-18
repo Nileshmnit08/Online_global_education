@@ -1,0 +1,1410 @@
+{
+ "summary": {
+  "run": "mxsrrvit",
+  "api": "http://localhost:3000/api/v1",
+  "database": "postgresql://***@127.0.0.1:55437/postgres",
+  "startedAt": "2026-12-18T09:12:10.325Z",
+  "durationSeconds": 15.69,
+  "checks": 198,
+  "passed": 198,
+  "failed": 0
+ },
+ "results": [
+  {
+   "section": "1 Accounts",
+   "name": "admin (bootstrap CLI), 2 tutors, 5 students and 1 parent registered through the API",
+   "result": "PASS",
+   "detail": "run mxsrrvit"
+  },
+  {
+   "section": "2 Catalogue",
+   "name": "admin creates subject Mathematics",
+   "result": "PASS",
+   "detail": "POST /admin/courses/subjects -> 201"
+  },
+  {
+   "section": "2 Catalogue",
+   "name": "admin creates subject Physics",
+   "result": "PASS",
+   "detail": "POST /admin/courses/subjects -> 201"
+  },
+  {
+   "section": "2 Catalogue",
+   "name": "admin creates education level Class 11",
+   "result": "PASS",
+   "detail": "POST /admin/courses/levels -> 201"
+  },
+  {
+   "section": "2 Catalogue",
+   "name": "tutor cannot create catalogue subjects (403)",
+   "result": "PASS",
+   "detail": "POST /admin/courses/subjects -> 403"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "tutor starts onboarding as a subject expert",
+   "result": "PASS",
+   "detail": "POST /tutors/me/onboarding -> 201"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "tutor completes profile",
+   "result": "PASS",
+   "detail": "PUT /tutors/me/profile -> 200"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "tutor adds qualification",
+   "result": "PASS",
+   "detail": "POST /tutors/me/qualifications -> 201"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "tutor sets teaching languages",
+   "result": "PASS",
+   "detail": "PUT /tutors/me/languages -> 200"
+  },
+  {
+   "section": "4 Expertise",
+   "name": "tutor declares Mathematics expertise",
+   "result": "PASS",
+   "detail": "POST /tutors/me/expertise -> 201"
+  },
+  {
+   "section": "4 Expertise",
+   "name": "tutor declares Physics expertise",
+   "result": "PASS",
+   "detail": "POST /tutors/me/expertise -> 201"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "document outside own private folder is refused (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/documents -> 400"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "tutor registers identity document in own private folder",
+   "result": "PASS",
+   "detail": "POST /tutors/me/documents -> 201"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "tutor submits application with declaration",
+   "result": "PASS",
+   "detail": "POST /tutors/me/submit -> 201"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "DB: tutor profile is awaiting verification",
+   "result": "PASS",
+   "detail": "SUBMITTED"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "tutor cannot approve own application (403)",
+   "result": "PASS",
+   "detail": "POST /admin/tutors/45538047-3e10-4ae0-9f33-ef3872c55fb1/approve -> 403"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "admin approves identity document",
+   "result": "PASS",
+   "detail": "POST /admin/tutors/45538047-3e10-4ae0-9f33-ef3872c55fb1/documents/758456c7-64fc-4ec0-a96d-53274db732dc/review -> 201"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "admin approves tutor",
+   "result": "PASS",
+   "detail": "POST /admin/tutors/45538047-3e10-4ae0-9f33-ef3872c55fb1/approve -> 201"
+  },
+  {
+   "section": "3 Onboarding",
+   "name": "DB: tutor verification_status = APPROVED",
+   "result": "PASS",
+   "detail": "APPROVED"
+  },
+  {
+   "section": "4 Expertise",
+   "name": "tutor cannot create a course outside declared expertise (403)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/courses -> 403"
+  },
+  {
+   "section": "5 Courses",
+   "name": "tutor creates draft \"maths\" with modules and lessons",
+   "result": "PASS",
+   "detail": "POST /tutors/me/courses -> 201"
+  },
+  {
+   "section": "5 Courses",
+   "name": "DB: \"maths\" stored as DRAFT (tutors cannot self-publish)",
+   "result": "PASS",
+   "detail": "DRAFT"
+  },
+  {
+   "section": "5 Courses",
+   "name": "other tutor cannot submit \"maths\" (403)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27/submit -> 403"
+  },
+  {
+   "section": "5 Courses",
+   "name": "tutor submits \"maths\" for review",
+   "result": "PASS",
+   "detail": "POST /tutors/me/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27/submit -> 200"
+  },
+  {
+   "section": "5 Courses",
+   "name": "tutor cannot approve own \"maths\" (403)",
+   "result": "PASS",
+   "detail": "POST /content/f923621f-8344-4279-9203-d5fdf3da89f3/approve -> 403"
+  },
+  {
+   "section": "5 Courses",
+   "name": "publishing before approval is refused (409)",
+   "result": "PASS",
+   "detail": "POST /admin/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27/publish -> 409"
+  },
+  {
+   "section": "5 Courses",
+   "name": "admin approves \"maths\"",
+   "result": "PASS",
+   "detail": "POST /content/f923621f-8344-4279-9203-d5fdf3da89f3/approve -> 201"
+  },
+  {
+   "section": "5 Courses",
+   "name": "admin publishes \"maths\"",
+   "result": "PASS",
+   "detail": "POST /admin/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27/publish -> 200"
+  },
+  {
+   "section": "5 Courses",
+   "name": "DB: \"maths\" PUBLISHED with a published version",
+   "result": "PASS",
+   "detail": "PUBLISHED/PUBLISHED"
+  },
+  {
+   "section": "5 Courses",
+   "name": "tutor creates draft \"physics\" with modules and lessons",
+   "result": "PASS",
+   "detail": "POST /tutors/me/courses -> 201"
+  },
+  {
+   "section": "5 Courses",
+   "name": "DB: \"physics\" stored as DRAFT (tutors cannot self-publish)",
+   "result": "PASS",
+   "detail": "DRAFT"
+  },
+  {
+   "section": "5 Courses",
+   "name": "other tutor cannot submit \"physics\" (403)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/courses/f6f5abe3-f857-49a9-a918-7f271bf5e7b0/submit -> 403"
+  },
+  {
+   "section": "5 Courses",
+   "name": "tutor submits \"physics\" for review",
+   "result": "PASS",
+   "detail": "POST /tutors/me/courses/f6f5abe3-f857-49a9-a918-7f271bf5e7b0/submit -> 200"
+  },
+  {
+   "section": "5 Courses",
+   "name": "tutor cannot approve own \"physics\" (403)",
+   "result": "PASS",
+   "detail": "POST /content/b940a5b2-2ee2-40d1-8c7e-5193e3734651/approve -> 403"
+  },
+  {
+   "section": "5 Courses",
+   "name": "publishing before approval is refused (409)",
+   "result": "PASS",
+   "detail": "POST /admin/courses/f6f5abe3-f857-49a9-a918-7f271bf5e7b0/publish -> 409"
+  },
+  {
+   "section": "5 Courses",
+   "name": "admin approves \"physics\"",
+   "result": "PASS",
+   "detail": "POST /content/b940a5b2-2ee2-40d1-8c7e-5193e3734651/approve -> 201"
+  },
+  {
+   "section": "5 Courses",
+   "name": "admin publishes \"physics\"",
+   "result": "PASS",
+   "detail": "POST /admin/courses/f6f5abe3-f857-49a9-a918-7f271bf5e7b0/publish -> 200"
+  },
+  {
+   "section": "5 Courses",
+   "name": "DB: \"physics\" PUBLISHED with a published version",
+   "result": "PASS",
+   "detail": "PUBLISHED/PUBLISHED"
+  },
+  {
+   "section": "5 Courses",
+   "name": "tutor sees review status",
+   "result": "PASS",
+   "detail": "GET /tutors/me/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27/review-status -> 200"
+  },
+  {
+   "section": "5 Courses",
+   "name": "review status reports PUBLISHED",
+   "result": "PASS",
+   "detail": "PUBLISHED"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "student1 enrols in maths",
+   "result": "PASS",
+   "detail": "POST /enrolments/courses -> 201"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "student1 enrols in physics",
+   "result": "PASS",
+   "detail": "POST /enrolments/courses -> 201"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "student2 enrols in maths",
+   "result": "PASS",
+   "detail": "POST /enrolments/courses -> 201"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "student2 enrols in physics",
+   "result": "PASS",
+   "detail": "POST /enrolments/courses -> 201"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "student3 enrols in maths",
+   "result": "PASS",
+   "detail": "POST /enrolments/courses -> 201"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "student4 enrols in maths",
+   "result": "PASS",
+   "detail": "POST /enrolments/courses -> 201"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "duplicate enrolment is refused (409)",
+   "result": "PASS",
+   "detail": "POST /enrolments/courses -> 409"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "a PARENT cannot self-enrol as a learner (403)",
+   "result": "PASS",
+   "detail": "POST /enrolments/courses -> 403"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "tutor roster lists enrolled students",
+   "result": "PASS",
+   "detail": "GET /tutors/me/students -> 200"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "roster contains students 1-4 and not student 5",
+   "result": "PASS"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "other tutor roster request",
+   "result": "PASS",
+   "detail": "GET /tutors/me/students -> 200"
+  },
+  {
+   "section": "6 Enrolment",
+   "name": "other tutor sees none of tutor1 students",
+   "result": "PASS"
+  },
+  {
+   "section": "7 Learning",
+   "name": "student1 reads own Algebra progress",
+   "result": "PASS",
+   "detail": "GET /learning/progress/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27 -> 200"
+  },
+  {
+   "section": "7 Learning",
+   "name": "student1 progress = 100% (from completed lessons)",
+   "result": "PASS",
+   "detail": 100
+  },
+  {
+   "section": "7 Learning",
+   "name": "student2 reads own Algebra progress",
+   "result": "PASS",
+   "detail": "GET /learning/progress/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27 -> 200"
+  },
+  {
+   "section": "7 Learning",
+   "name": "student2 progress = 75% (from completed lessons)",
+   "result": "PASS",
+   "detail": 75
+  },
+  {
+   "section": "7 Learning",
+   "name": "student3 reads own Algebra progress",
+   "result": "PASS",
+   "detail": "GET /learning/progress/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27 -> 200"
+  },
+  {
+   "section": "7 Learning",
+   "name": "student3 progress = 50% (from completed lessons)",
+   "result": "PASS",
+   "detail": 50
+  },
+  {
+   "section": "7 Learning",
+   "name": "student4 reads own Algebra progress",
+   "result": "PASS",
+   "detail": "GET /learning/progress/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27 -> 200"
+  },
+  {
+   "section": "7 Learning",
+   "name": "student4 progress = 25% (from completed lessons)",
+   "result": "PASS",
+   "detail": 25
+  },
+  {
+   "section": "7 Learning",
+   "name": "outsider (student5) cannot open an Algebra lesson (403/404)",
+   "result": "PASS",
+   "detail": "GET /learning/lessons/73124da9-fae1-4269-b8d1-b15a2cf55447 -> 403"
+  },
+  {
+   "section": "7 Learning",
+   "name": "tutor reads course progress",
+   "result": "PASS",
+   "detail": "GET /learning/tutor/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27/progress -> 200"
+  },
+  {
+   "section": "7 Learning",
+   "name": "DB: completed lesson counts are 4,3,2,1",
+   "result": "PASS",
+   "detail": [
+    {
+     "student_id": "4edaba6a-c18f-468a-b961-2b0fbe889b94",
+     "n": 4
+    },
+    {
+     "student_id": "315e781d-4473-47f7-a78b-1149d2ea856c",
+     "n": 2
+    },
+    {
+     "student_id": "1f8a7170-d056-4a04-8548-3b71f0a3628d",
+     "n": 3
+    },
+    {
+     "student_id": "d4437205-f718-4f1a-90a5-eb2a18ed7380",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "section": "7 Learning",
+   "name": "tutor progress view returns data for the course",
+   "result": "PASS"
+  },
+  {
+   "section": "7 Learning",
+   "name": "other tutor cannot read tutor1 course progress (403/404)",
+   "result": "PASS",
+   "detail": "GET /learning/tutor/courses/0b892f48-9f22-4cd5-9600-8380dbdccd27/progress -> 403"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "tutor creates Algebra assignment for students 1-4",
+   "result": "PASS",
+   "detail": "POST /assignments -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "tutor cannot target a student outside the course (400/403)",
+   "result": "PASS",
+   "detail": "POST /assignments -> 403"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "other tutor cannot publish it (403/404)",
+   "result": "PASS",
+   "detail": "POST /assignments/ee58e91f-67fc-4079-ba5c-9d0be8725af4/publish -> 403"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "tutor publishes assignment",
+   "result": "PASS",
+   "detail": "POST /assignments/ee58e91f-67fc-4079-ba5c-9d0be8725af4/publish -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student1 drafts submission",
+   "result": "PASS",
+   "detail": "POST /assignments/ee58e91f-67fc-4079-ba5c-9d0be8725af4/submissions -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student1 submits",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/ec9de86f-1882-47ab-a4c5-f7a73b151c4f/submit -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student2 drafts submission",
+   "result": "PASS",
+   "detail": "POST /assignments/ee58e91f-67fc-4079-ba5c-9d0be8725af4/submissions -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student2 submits",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/d48bcade-f9f5-4ba9-bcb4-c7d9fd4841a4/submit -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student3 drafts submission",
+   "result": "PASS",
+   "detail": "POST /assignments/ee58e91f-67fc-4079-ba5c-9d0be8725af4/submissions -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student3 submits",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/5ec0d901-7811-4618-931b-30ada31b4450/submit -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student4 drafts submission",
+   "result": "PASS",
+   "detail": "POST /assignments/ee58e91f-67fc-4079-ba5c-9d0be8725af4/submissions -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student4 submits",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/052e1c63-b032-4dcf-97fc-a4d3d2f00bf0/submit -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student2 cannot read student1 submission (403/404)",
+   "result": "PASS",
+   "detail": "GET /assignments/submissions/ec9de86f-1882-47ab-a4c5-f7a73b151c4f/status -> 403"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "outsider student5 cannot submit (403/404)",
+   "result": "PASS",
+   "detail": "POST /assignments/ee58e91f-67fc-4079-ba5c-9d0be8725af4/submissions -> 403"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "other tutor cannot grade (403/404)",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/ec9de86f-1882-47ab-a4c5-f7a73b151c4f/evaluate -> 403"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "marks above maximum are refused (400)",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/ec9de86f-1882-47ab-a4c5-f7a73b151c4f/evaluate -> 400"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "tutor grades student1 = 92",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/ec9de86f-1882-47ab-a4c5-f7a73b151c4f/evaluate -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student1 sees own published mark",
+   "result": "PASS",
+   "detail": "GET /assignments/submissions/ec9de86f-1882-47ab-a4c5-f7a73b151c4f/status -> 200"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student1 mark = 92 and private notes hidden",
+   "result": "PASS",
+   "detail": 92
+  },
+  {
+   "section": "8 Assignments",
+   "name": "tutor grades student2 = 74",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/d48bcade-f9f5-4ba9-bcb4-c7d9fd4841a4/evaluate -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student2 sees own published mark",
+   "result": "PASS",
+   "detail": "GET /assignments/submissions/d48bcade-f9f5-4ba9-bcb4-c7d9fd4841a4/status -> 200"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student2 mark = 74 and private notes hidden",
+   "result": "PASS",
+   "detail": 74
+  },
+  {
+   "section": "8 Assignments",
+   "name": "tutor grades student3 = 58",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/5ec0d901-7811-4618-931b-30ada31b4450/evaluate -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student3 sees own published mark",
+   "result": "PASS",
+   "detail": "GET /assignments/submissions/5ec0d901-7811-4618-931b-30ada31b4450/status -> 200"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student3 mark = 58 and private notes hidden",
+   "result": "PASS",
+   "detail": 58
+  },
+  {
+   "section": "8 Assignments",
+   "name": "tutor grades student4 = 35",
+   "result": "PASS",
+   "detail": "POST /assignments/submissions/052e1c63-b032-4dcf-97fc-a4d3d2f00bf0/evaluate -> 201"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student4 sees own published mark",
+   "result": "PASS",
+   "detail": "GET /assignments/submissions/052e1c63-b032-4dcf-97fc-a4d3d2f00bf0/status -> 200"
+  },
+  {
+   "section": "8 Assignments",
+   "name": "student4 mark = 35 and private notes hidden",
+   "result": "PASS",
+   "detail": 35
+  },
+  {
+   "section": "8 Assignments",
+   "name": "DB: 4 evaluations persisted with entered marks",
+   "result": "PASS",
+   "detail": [
+    {
+     "student_id": "4edaba6a-c18f-468a-b961-2b0fbe889b94",
+     "m": 92,
+     "p": 92,
+     "evaluation_status": "PUBLISHED"
+    },
+    {
+     "student_id": "1f8a7170-d056-4a04-8548-3b71f0a3628d",
+     "m": 74,
+     "p": 74,
+     "evaluation_status": "PUBLISHED"
+    },
+    {
+     "student_id": "315e781d-4473-47f7-a78b-1149d2ea856c",
+     "m": 58,
+     "p": 58,
+     "evaluation_status": "PUBLISHED"
+    },
+    {
+     "student_id": "d4437205-f718-4f1a-90a5-eb2a18ed7380",
+     "m": 35,
+     "p": 35,
+     "evaluation_status": "PUBLISHED"
+    }
+   ]
+  },
+  {
+   "section": "9 Parent",
+   "name": "parent invites student1",
+   "result": "PASS",
+   "detail": "POST /parents/me/invitations -> 201"
+  },
+  {
+   "section": "9 Parent",
+   "name": "student1 accepts",
+   "result": "PASS",
+   "detail": "POST /parents/invitations/accept -> 201"
+  },
+  {
+   "section": "9 Parent",
+   "name": "student1 verifies link with consent",
+   "result": "PASS",
+   "detail": "POST /parents/relationships/94ad211d-7ca8-4ff1-94ec-fcc299f89544/verify -> 201"
+  },
+  {
+   "section": "9 Parent",
+   "name": "parent cannot read unlinked student2 assignment (403/404)",
+   "result": "PASS",
+   "detail": "GET /parents/me/children/1f8a7170-d056-4a04-8548-3b71f0a3628d/assignments/ee58e91f-67fc-4079-ba5c-9d0be8725af4 -> 403"
+  },
+  {
+   "section": "10 Classes",
+   "name": "tutor sets scheduling preferences",
+   "result": "PASS",
+   "detail": "PUT /tutors/me/scheduling-preferences -> 200"
+  },
+  {
+   "section": "10 Classes",
+   "name": "tutor publishes weekly availability",
+   "result": "PASS",
+   "detail": "POST /tutors/me/availability/rules -> 201"
+  },
+  {
+   "section": "10 Classes",
+   "name": "tutor gets free slots for a private class",
+   "result": "PASS",
+   "detail": "200 125 slots \"\""
+  },
+  {
+   "section": "10 Classes",
+   "name": "tutor gets free slots for a GROUP class (no student chosen)",
+   "result": "PASS",
+   "detail": "200 125 slots \"\""
+  },
+  {
+   "section": "10 Classes",
+   "name": "tutor books PRIVATE ONLINE class with student1",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 201"
+  },
+  {
+   "section": "10 Classes",
+   "name": "cannot book student5 (not enrolled) (403)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 403"
+  },
+  {
+   "section": "10 Classes",
+   "name": "double-booking the same slot is refused (409)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 409"
+  },
+  {
+   "section": "10 Classes",
+   "name": "unapproved tutor2 cannot create classes (403)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 403"
+  },
+  {
+   "section": "10 Classes",
+   "name": "student2 cannot open student1 private class (404)",
+   "result": "PASS",
+   "detail": "GET /students/me/classes/05a8106e-29e2-4447-bf8c-4ff50a63fc6d -> 404"
+  },
+  {
+   "section": "10 Classes",
+   "name": "tutor creates GROUP ONLINE class, 2 seats",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 201"
+  },
+  {
+   "section": "10 Classes",
+   "name": "group class with 1 seat is refused (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 400"
+  },
+  {
+   "section": "10 Classes",
+   "name": "student3 discovers group classes for enrolled courses",
+   "result": "PASS",
+   "detail": "GET /students/me/classes/group-sessions -> 200"
+  },
+  {
+   "section": "10 Classes",
+   "name": "discovery lists the group class with 2 free seats",
+   "result": "PASS"
+  },
+  {
+   "section": "10 Classes",
+   "name": "outsider student5 discovery",
+   "result": "PASS",
+   "detail": "GET /students/me/classes/group-sessions -> 200"
+  },
+  {
+   "section": "10 Classes",
+   "name": "outsider sees no group classes",
+   "result": "PASS"
+  },
+  {
+   "section": "10 Classes",
+   "name": "outsider student5 cannot take a seat (403)",
+   "result": "PASS",
+   "detail": "POST /students/me/classes/group-sessions/787cbb07-c786-4d4b-9d9f-0e59b0d10773/join -> 403"
+  },
+  {
+   "section": "10 Classes",
+   "name": "class tutor cannot take a seat in own class (403)",
+   "result": "PASS",
+   "detail": "POST /students/me/classes/group-sessions/787cbb07-c786-4d4b-9d9f-0e59b0d10773/join -> 403"
+  },
+  {
+   "section": "10 Classes",
+   "name": "CONCURRENCY: 4 simultaneous joins for 2 seats -> exactly 2 succeed, 2 get 409",
+   "result": "PASS",
+   "detail": [
+    201,
+    201,
+    409,
+    409
+   ]
+  },
+  {
+   "section": "10 Classes",
+   "name": "DB: exactly 2 student seats stored",
+   "result": "PASS",
+   "detail": 2
+  },
+  {
+   "section": "10 Classes",
+   "name": "seated student reads group class",
+   "result": "PASS",
+   "detail": "GET /students/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773 -> 200"
+  },
+  {
+   "section": "10 Classes",
+   "name": "group view hides other seat holders and offers Leave, not Cancel/Reschedule",
+   "result": "PASS",
+   "detail": {
+    "student": {
+     "id": null,
+     "name": "2/2 seats"
+    },
+    "canLeave": true,
+    "canCancel": false
+   }
+  },
+  {
+   "section": "10 Classes",
+   "name": "SECURITY: a seat holder cannot cancel the whole group class (403)",
+   "result": "PASS",
+   "detail": "POST /students/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/cancel -> 403"
+  },
+  {
+   "section": "10 Classes",
+   "name": "SECURITY: a seat holder cannot rename the group class (403)",
+   "result": "PASS",
+   "detail": "PUT /students/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773 -> 403"
+  },
+  {
+   "section": "10 Classes",
+   "name": "SECURITY: a student cannot set a meeting link on a private class (403)",
+   "result": "PASS",
+   "detail": "PUT /students/me/classes/05a8106e-29e2-4447-bf8c-4ff50a63fc6d -> 403"
+  },
+  {
+   "section": "10 Classes",
+   "name": "DB: group class still SCHEDULED with its title",
+   "result": "PASS",
+   "detail": "SCHEDULED Group revision: quadratics"
+  },
+  {
+   "section": "10 Classes",
+   "name": "seated student leaves the group class",
+   "result": "PASS",
+   "detail": "POST /students/me/classes/group-sessions/787cbb07-c786-4d4b-9d9f-0e59b0d10773/leave -> 201"
+  },
+  {
+   "section": "10 Classes",
+   "name": "a freed seat can be taken by a waiting student",
+   "result": "PASS",
+   "detail": "POST /students/me/classes/group-sessions/787cbb07-c786-4d4b-9d9f-0e59b0d10773/join -> 201"
+  },
+  {
+   "section": "10 Classes",
+   "name": "OFFLINE class without a venue is refused (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 400"
+  },
+  {
+   "section": "10 Classes",
+   "name": "tutor books PRIVATE OFFLINE class with venue for student2",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 201"
+  },
+  {
+   "section": "10 Classes",
+   "name": "DB: offline class has venue, IN_PERSON provider and no meeting link",
+   "result": "PASS",
+   "detail": {
+    "f": "OFFLINE",
+    "v": "Room 204, Central Learning Hub",
+    "p": "IN_PERSON",
+    "m": null
+   }
+  },
+  {
+   "section": "10 Classes",
+   "name": "student2 sees the venue of the offline class",
+   "result": "PASS",
+   "detail": "GET /students/me/classes/2b3b48af-21e2-4341-a785-685302f32aa4 -> 200"
+  },
+  {
+   "section": "10 Classes",
+   "name": "offline view shows venue and offers no join link",
+   "result": "PASS"
+  },
+  {
+   "section": "10 Classes",
+   "name": "tutor creates GROUP OFFLINE workshop, 3 seats",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes -> 201"
+  },
+  {
+   "section": "10 Classes",
+   "name": "student1 joins offline workshop",
+   "result": "PASS",
+   "detail": "POST /students/me/classes/group-sessions/a59769b4-0724-4746-885b-9429f3727235/join -> 201"
+  },
+  {
+   "section": "10 Classes",
+   "name": "student3 joins offline workshop",
+   "result": "PASS",
+   "detail": "POST /students/me/classes/group-sessions/a59769b4-0724-4746-885b-9429f3727235/join -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "CLOCK-SIMULATION: 4 booked classes moved into the past, 2 hours apart (direct SQL, throwaway DB)",
+   "result": "PASS"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor opens group-class register",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 200"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "register lists only the 2 seat holders (never the tutor)",
+   "result": "PASS",
+   "detail": [
+    "student1 mxsrrvit",
+    "student3 mxsrrvit"
+   ]
+  },
+  {
+   "section": "11 Attendance",
+   "name": "other tutor cannot open the register (404)",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 404"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "student cannot open the tutor register (403)",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 403"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor cannot mark self as a student (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 400"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor cannot mark a non-participant (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 400"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "duplicate entries in one register are refused (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 400"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor marks group register (1 PRESENT, 1 LATE)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor marks private online register (student1 PRESENT)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/05a8106e-29e2-4447-bf8c-4ff50a63fc6d/attendance -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor marks PHYSICAL attendance for offline class (student2 ABSENT)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/2b3b48af-21e2-4341-a785-685302f32aa4/attendance -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor marks offline workshop (student1 PRESENT, student3 EXCUSED)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/a59769b4-0724-4746-885b-9429f3727235/attendance -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor completes class",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/05a8106e-29e2-4447-bf8c-4ff50a63fc6d/complete -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor completes class",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/complete -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor completes class",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/2b3b48af-21e2-4341-a785-685302f32aa4/complete -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "tutor completes class",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/a59769b4-0724-4746-885b-9429f3727235/complete -> 201"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "DB: 6 attendance records, none for the tutor, recorded_by = tutor",
+   "result": "PASS",
+   "detail": [
+    "PRESENT",
+    "LATE",
+    "PRESENT",
+    "ABSENT",
+    "PRESENT",
+    "EXCUSED"
+   ]
+  },
+  {
+   "section": "11 Attendance",
+   "name": "admin attendance register shows the tutor by name",
+   "result": "PASS",
+   "detail": "GET /admin/attendance/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773 -> 200"
+  },
+  {
+   "section": "11 Attendance",
+   "name": "admin register tutorName is the tutor (was always \"Tutor\")",
+   "result": "PASS",
+   "detail": "Dr Tutor mxsrrvit"
+  },
+  {
+   "section": "12 Report card",
+   "name": "student1 reads own report card",
+   "result": "PASS",
+   "detail": "GET /analytics/students/me/report-card -> 200"
+  },
+  {
+   "section": "12 Report card",
+   "name": "assignment average matches DB (92)",
+   "result": "PASS",
+   "detail": 92
+  },
+  {
+   "section": "12 Report card",
+   "name": "attendance matches DB (3 present of 3, 100%)",
+   "result": "PASS",
+   "detail": {
+    "totalSessions": 3,
+    "present": 3,
+    "late": 0,
+    "excused": 0,
+    "absent": 0,
+    "attendanceRate": 100
+   }
+  },
+  {
+   "section": "12 Report card",
+   "name": "completion figure present and non-null",
+   "result": "PASS",
+   "detail": "100 (db algebra [{\"completed_lessons\":4,\"total_required_lessons\":4}])"
+  },
+  {
+   "section": "12 Report card",
+   "name": "grade derived from score, not stored",
+   "result": "PASS",
+   "detail": "A"
+  },
+  {
+   "section": "12 Report card",
+   "name": "PDF: 200, application/pdf, starts with %PDF",
+   "result": "PASS",
+   "detail": "200 application/pdf 1745 bytes"
+  },
+  {
+   "section": "12 Report card",
+   "name": "tutor reads student1 report card",
+   "result": "PASS",
+   "detail": "GET /analytics/tutors/me/students/4edaba6a-c18f-468a-b961-2b0fbe889b94/report-card -> 200"
+  },
+  {
+   "section": "12 Report card",
+   "name": "tutor card assignment average equals student card",
+   "result": "PASS",
+   "detail": 92
+  },
+  {
+   "section": "12 Report card",
+   "name": "tutor card carries no student contact details",
+   "result": "PASS",
+   "detail": "tutor=null student=present"
+  },
+  {
+   "section": "12 Report card",
+   "name": "tutor cannot read outsider student5 card (403)",
+   "result": "PASS",
+   "detail": "GET /analytics/tutors/me/students/f8bcc430-5684-468d-816a-8aba6c656d08/report-card -> 403"
+  },
+  {
+   "section": "12 Report card",
+   "name": "other tutor cannot read student1 card (403)",
+   "result": "PASS",
+   "detail": "GET /analytics/tutors/me/students/4edaba6a-c18f-468a-b961-2b0fbe889b94/report-card -> 403"
+  },
+  {
+   "section": "12 Report card",
+   "name": "student cannot read the admin card route (403)",
+   "result": "PASS",
+   "detail": "GET /analytics/admin/students/1f8a7170-d056-4a04-8548-3b71f0a3628d/report-card -> 403"
+  },
+  {
+   "section": "12 Report card",
+   "name": "parent cannot read unlinked student2 card (403)",
+   "result": "PASS",
+   "detail": "GET /analytics/parents/me/children/1f8a7170-d056-4a04-8548-3b71f0a3628d/report-card -> 403"
+  },
+  {
+   "section": "12 Report card",
+   "name": "linked parent reads child card (progress shared by default)",
+   "result": "PASS",
+   "detail": "GET /analytics/parents/me/children/4edaba6a-c18f-468a-b961-2b0fbe889b94/report-card -> 200"
+  },
+  {
+   "section": "12 Report card",
+   "name": "default link: parent card hides marks and attendance",
+   "result": "PASS",
+   "detail": {
+    "avg": null,
+    "att": null
+   }
+  },
+  {
+   "section": "12 Report card",
+   "name": "SECURITY: parent cannot grant itself results access (403)",
+   "result": "PASS",
+   "detail": "PUT /parents/me/children/4edaba6a-c18f-468a-b961-2b0fbe889b94/permissions -> 403"
+  },
+  {
+   "section": "12 Report card",
+   "name": "student1 shares results, assignments and attendance with the parent",
+   "result": "PASS",
+   "detail": "PUT /parents/me/children/4edaba6a-c18f-468a-b961-2b0fbe889b94/permissions -> 200"
+  },
+  {
+   "section": "12 Report card",
+   "name": "DB: the three permissions are GRANTED on the link",
+   "result": "PASS",
+   "detail": [
+    "VIEW_PROFILE",
+    "VIEW_ENROLMENT",
+    "VIEW_PROGRESS",
+    "RECEIVE_NOTIFICATIONS",
+    "VIEW_RESULTS",
+    "VIEW_ASSIGNMENTS",
+    "VIEW_ATTENDANCE"
+   ]
+  },
+  {
+   "section": "12 Report card",
+   "name": "parent re-reads child card",
+   "result": "PASS",
+   "detail": "GET /analytics/parents/me/children/4edaba6a-c18f-468a-b961-2b0fbe889b94/report-card -> 200"
+  },
+  {
+   "section": "12 Report card",
+   "name": "after sharing: parent sees the same marks and attendance as the student",
+   "result": "PASS",
+   "detail": {
+    "parent": 92,
+    "student": 92
+   }
+  },
+  {
+   "section": "12 Report card",
+   "name": "parent PDF download works",
+   "result": "PASS",
+   "detail": "200 1745 bytes"
+  },
+  {
+   "section": "12 Report card",
+   "name": "admin reads student3 card",
+   "result": "PASS",
+   "detail": "GET /analytics/admin/students/315e781d-4473-47f7-a78b-1149d2ea856c/report-card -> 200"
+  },
+  {
+   "section": "12 Report card",
+   "name": "student3 card: assignment 58 % and attendance equal to the DB rows",
+   "result": "PASS",
+   "detail": {
+    "card": {
+     "totalSessions": 2,
+     "present": 0,
+     "late": 1,
+     "excused": 1,
+     "absent": 0,
+     "attendanceRate": 50
+    },
+    "db": {
+     "totalSessions": 2,
+     "present": 0,
+     "late": 1,
+     "excused": 1,
+     "absent": 0,
+     "attendanceRate": 50
+    }
+   }
+  },
+  {
+   "section": "13 Security",
+   "name": "unauthenticated GET /tutors/me/classes -> 401",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes -> 401"
+  },
+  {
+   "section": "13 Security",
+   "name": "unauthenticated GET /tutors/me/students -> 401",
+   "result": "PASS",
+   "detail": "GET /tutors/me/students -> 401"
+  },
+  {
+   "section": "13 Security",
+   "name": "unauthenticated POST /assignments -> 401",
+   "result": "PASS",
+   "detail": "POST /assignments -> 401"
+  },
+  {
+   "section": "13 Security",
+   "name": "unauthenticated GET /analytics/students/me/report-card -> 401",
+   "result": "PASS",
+   "detail": "GET /analytics/students/me/report-card -> 401"
+  },
+  {
+   "section": "13 Security",
+   "name": "unauthenticated GET /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 401",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 401"
+  },
+  {
+   "section": "13 Security",
+   "name": "forged token -> 401",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes -> 401"
+  },
+  {
+   "section": "13 Security",
+   "name": "student cannot call tutor class API (403)",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes -> 403"
+  },
+  {
+   "section": "13 Security",
+   "name": "tutor cannot call admin tutor approval (403)",
+   "result": "PASS",
+   "detail": "POST /admin/tutors/c134e00f-1a97-4066-b707-5a21ec46638b/approve -> 403"
+  },
+  {
+   "section": "13 Security",
+   "name": "tutor cannot call admin attendance (403)",
+   "result": "PASS",
+   "detail": "GET /admin/attendance/summary -> 403"
+  },
+  {
+   "section": "13 Security",
+   "name": "non-UUID id is rejected (400)",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes/1'%20OR%20'1'='1 -> 400"
+  },
+  {
+   "section": "13 Security",
+   "name": "SQL-like search text is treated as text (200)",
+   "result": "PASS",
+   "detail": "GET /tutors/me/classes -> 200"
+  },
+  {
+   "section": "13 Security",
+   "name": "unknown body fields are rejected (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 400"
+  },
+  {
+   "section": "13 Security",
+   "name": "invalid attendance status is rejected (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 400"
+  },
+  {
+   "section": "13 Security",
+   "name": "oversized register (501 entries) is rejected (400)",
+   "result": "PASS",
+   "detail": "POST /tutors/me/classes/787cbb07-c786-4d4b-9d9f-0e59b0d10773/attendance -> 400"
+  },
+  {
+   "section": "13 Security",
+   "name": "error responses carry no stack trace or SQL",
+   "result": "PASS",
+   "detail": "{\"data\":null,\"meta\":{\"requestId\":null,\"timestamp\":\"2026-12-18T09:12:19.776Z\"},\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Class not found\"}}"
+  },
+  {
+   "section": "13 Security",
+   "name": "Helmet headers present (nosniff, frame protection)",
+   "result": "PASS",
+   "detail": "nosniff SAMEORIGIN"
+  },
+  {
+   "section": "14 Performance",
+   "name": "tutor class list: p95 37.42 ms < 500 ms, 10-way burst all 200",
+   "result": "PASS",
+   "detail": {
+    "label": "tutor class list",
+    "p50": 18.44,
+    "p95": 37.42,
+    "max": 49.41,
+    "burstOk": true,
+    "burstMax": 65.84
+   }
+  },
+  {
+   "section": "14 Performance",
+   "name": "tutor class summary: p95 33.41 ms < 500 ms, 10-way burst all 200",
+   "result": "PASS",
+   "detail": {
+    "label": "tutor class summary",
+    "p50": 16.74,
+    "p95": 33.41,
+    "max": 47.72,
+    "burstOk": true,
+    "burstMax": 80.36
+   }
+  },
+  {
+   "section": "14 Performance",
+   "name": "tutor roster: p95 37.57 ms < 500 ms, 10-way burst all 200",
+   "result": "PASS",
+   "detail": {
+    "label": "tutor roster",
+    "p50": 28.49,
+    "p95": 37.57,
+    "max": 40.52,
+    "burstOk": true,
+    "burstMax": 71.43
+   }
+  },
+  {
+   "section": "14 Performance",
+   "name": "tutor register: p95 47.42 ms < 500 ms, 10-way burst all 200",
+   "result": "PASS",
+   "detail": {
+    "label": "tutor register",
+    "p50": 29.96,
+    "p95": 47.42,
+    "max": 56.12,
+    "burstOk": true,
+    "burstMax": 88.69
+   }
+  },
+  {
+   "section": "14 Performance",
+   "name": "tutor report card: p95 51.77 ms < 500 ms, 10-way burst all 200",
+   "result": "PASS",
+   "detail": {
+    "label": "tutor report card",
+    "p50": 35.09,
+    "p95": 51.77,
+    "max": 62.86,
+    "burstOk": true,
+    "burstMax": 65.19
+   }
+  },
+  {
+   "section": "14 Performance",
+   "name": "student group discovery: p95 35.79 ms < 500 ms, 10-way burst all 200",
+   "result": "PASS",
+   "detail": {
+    "label": "student group discovery",
+    "p50": 22.72,
+    "p95": 35.79,
+    "max": 47.64,
+    "burstOk": true,
+    "burstMax": 77.32
+   }
+  },
+  {
+   "section": "14 Performance",
+   "name": "student report card: p95 44.64 ms < 500 ms, 10-way burst all 200",
+   "result": "PASS",
+   "detail": {
+    "label": "student report card",
+    "p50": 19.63,
+    "p95": 44.64,
+    "max": 48.44,
+    "burstOk": true,
+    "burstMax": 117.98
+   }
+  }
+ ],
+ "perf": [
+  {
+   "label": "tutor class list",
+   "p50": 18.44,
+   "p95": 37.42,
+   "max": 49.41,
+   "burstOk": true,
+   "burstMax": 65.84
+  },
+  {
+   "label": "tutor class summary",
+   "p50": 16.74,
+   "p95": 33.41,
+   "max": 47.72,
+   "burstOk": true,
+   "burstMax": 80.36
+  },
+  {
+   "label": "tutor roster",
+   "p50": 28.49,
+   "p95": 37.57,
+   "max": 40.52,
+   "burstOk": true,
+   "burstMax": 71.43
+  },
+  {
+   "label": "tutor register",
+   "p50": 29.96,
+   "p95": 47.42,
+   "max": 56.12,
+   "burstOk": true,
+   "burstMax": 88.69
+  },
+  {
+   "label": "tutor report card",
+   "p50": 35.09,
+   "p95": 51.77,
+   "max": 62.86,
+   "burstOk": true,
+   "burstMax": 65.19
+  },
+  {
+   "label": "student group discovery",
+   "p50": 22.72,
+   "p95": 35.79,
+   "max": 47.64,
+   "burstOk": true,
+   "burstMax": 77.32
+  },
+  {
+   "label": "student report card",
+   "p50": 19.63,
+   "p95": 44.64,
+   "max": 48.44,
+   "burstOk": true,
+   "burstMax": 117.98
+  }
+ ],
+ "requests": 469
+}

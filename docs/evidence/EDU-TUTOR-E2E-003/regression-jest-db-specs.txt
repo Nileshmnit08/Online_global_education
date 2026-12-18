@@ -1,0 +1,20 @@
+API real-database jest specs, all suites in ONE fresh throwaway DB (e2e003_regress, migrations 0001-0038 + seed-rbac-roles.sql)
+suites 114/131 passed; tests 608/829 passed; 221 failed
+
+modules\tutors\tests\tutor-verification.db.spec.ts  failed 2  first: Error: expect(received).toContain(expected) // indexOf
+modules\tutors\tests\tutor-expertise.db.spec.ts  failed 18  first: Error: 409 {"code":"CONFLICT","message":"This application is draft, so that decision cannot be made. Refresh the list to see its current status."}
+modules\classes\tests\classes-access.db.spec.ts  failed 11  first: Error: An administrator already exists. This command only creates the first one.
+modules\notifications\tests\class-notifications.db.spec.ts  failed 17  first: Error: An administrator already exists. This command only creates the first one.
+modules\course-admin\tests\course-lifecycle.db.spec.ts  failed 25  first: Error: 409 {"code":"CONFLICT","message":"This application is draft, so that decision cannot be made. Refresh the list to see its current status."}
+modules\learning-content\tests\course-content.db.spec.ts  failed 29  first: Error: 409 {"code":"CONFLICT","message":"This application is draft, so that decision cannot be made. Refresh the list to see its current status."}
+modules\assignments\tests\academic-integrity.db.spec.ts  failed 13  first: Error: 409 {"code":"CONFLICT","message":"This application is draft, so that decision cannot be made. Refresh the list to see its current status."}
+modules\assignments\tests\tutor-assignments.db.spec.ts  failed 25  first: Error: 409 {"code":"CONFLICT","message":"This application is draft, so that decision cannot be made. Refresh the list to see its current status."}
+modules\course-ai\tests\course-ai.db.spec.ts  failed 25  first: Error: 409 {"code":"CONFLICT","message":"This application is draft, so that decision cannot be made. Refresh the list to see its current status."}
+modules\course-admin\tests\course-management.db.spec.ts  failed 7  first: Error: An administrator already exists. This command only creates the first one.
+modules\parents\tests\parent-assignments.db.spec.ts  failed 10  first: Error: An administrator already exists. This command only creates the first one.
+modules\parents\tests\parent-classes.db.spec.ts  failed 12  first: Error: An administrator already exists. This command only creates the first one.
+cli\tests\admin-access.db.spec.ts  failed 5  first: Error: An administrator already exists. This command only creates the first one.
+modules\account-admin\tests\account-admin.db.spec.ts  failed 9  first: Error: An administrator already exists. This command only creates the first one.
+modules\learning-content\tests\course-discovery.db.spec.ts  failed 7  first: Error: An administrator already exists. This command only creates the first one.
+modules\learning-content\tests\catalogue-listing.db.spec.ts  failed 2  first: Error: An administrator already exists. This command only creates the first one.
+modules\course-admin\tests\course-visibility.db.spec.ts  failed 4  first: Error: An administrator already exists. This command only creates the first one.

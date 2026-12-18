@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
-import { CancelClassDto, ClassListQueryDto, CreateClassDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto, TimeZoneQueryDto, UpdateClassDto } from './classes.dto';
+import { CancelClassDto, ClassListQueryDto, CreateClassDto, GroupSessionsQueryDto, MeetingLinkDto, RescheduleClassDto, SlotQueryDto, SlotRangeQueryDto, TimeZoneQueryDto, UpdateClassDto } from './classes.dto';
 import { ClassesService } from './classes.service';
 
 const WRITES = { default: { limit: 30, ttl: 60000 } };
@@ -42,6 +42,26 @@ export class StudentClassesController {
   @Get('slots')
   async slots(@CurrentUser() user: AuthenticatedUser, @Query() query: SlotQueryDto) {
     return this.classes.slots(await this.scope(user), query);
+  }
+
+  @Get('group-sessions')
+  @ApiOperation({ summary: 'Discover published scheduled group classes for enrolled courses' })
+  async groupSessions(@CurrentUser() user: AuthenticatedUser, @Query() query: GroupSessionsQueryDto) {
+    return this.classes.groupSessions(await this.scope(user), query);
+  }
+
+  @Post('group-sessions/:id/join')
+  @Throttle(WRITES)
+  @ApiOperation({ summary: 'Reserve a seat in a scheduled group class' })
+  async joinGroupSession(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.classes.joinGroupSession(await this.scope(user), id);
+  }
+
+  @Post('group-sessions/:id/leave')
+  @Throttle(WRITES)
+  @ApiOperation({ summary: 'Leave a scheduled group class before it starts' })
+  async leaveGroupSession(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.classes.leaveGroupSession(await this.scope(user), id);
   }
 
   @Post()
@@ -119,6 +139,9 @@ export class TutorClassesController {
   async slots(@CurrentUser() user: AuthenticatedUser, @Query() query: SlotQueryDto) {
     return this.classes.slots(await this.scope(user), query);
   }
+
+  // Group seats are taken through /students/me/classes/group-sessions (tutors learning in Learn Mode included);
+  // a tutor never takes a seat in the tutor's own scope.
 
   @Post()
   @Throttle(WRITES)

@@ -3,13 +3,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Circle } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { CertificateStatus, DownloadButton } from '@/components/certificates/parts';
 import { Query, useApi } from '@/components/query';
 import { Button, buttonClass, Card, EmptyState } from '@/components/ui';
 import { api } from '@/lib/api';
 import { certificateDate, type Certificate, type CertificateOverview, type CourseRequirements } from '@/lib/certificates';
+import { learningPaths } from '@/lib/course';
 
 function Held({ certificates }: { certificates: Certificate[] }) {
+  // A tutor in Learn Mode stays in the tutor portal.
+  const base = learningPaths(usePathname()).certificatesHref;
   if (!certificates.length) return <EmptyState title="No certificates yet">A certificate appears here once you have earned and collected it.</EmptyState>;
   return (
     <ul className="divide-y divide-slate-100">
@@ -25,7 +29,7 @@ function Held({ certificates }: { certificates: Certificate[] }) {
             <p className="break-all font-mono text-xs text-slate-500">{c.certificateNumber}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/student/certificates/${c.id}`} className={buttonClass('outline')} aria-label={`View certificate for ${c.courseTitle}`}>View</Link>
+            <Link href={`${base}/${c.id}`} className={buttonClass('outline')} aria-label={`View certificate for ${c.courseTitle}`}>View</Link>
             {c.status === 'ISSUED' && <DownloadButton certificate={c} />}
           </div>
         </li>

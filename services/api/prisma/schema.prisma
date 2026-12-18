@@ -1751,6 +1751,9 @@ model TutorService {
   educationLevelId   String?  @map("education_level_id") @db.Uuid
   serviceStatus      String   @default("DRAFT") @map("service_status") @db.VarChar(24)
   publicationStatus  String   @default("DRAFT") @map("publication_status") @db.VarChar(24)
+  venueName          String?  @map("venue_name") @db.VarChar(200)
+  venueAddress       String?  @map("venue_address")
+  venueInstructions  String?  @map("venue_instructions")
   createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -2998,6 +3001,13 @@ model LiveClass {
   startAt            DateTime @map("scheduled_start_at") @db.Timestamptz
   endAt              DateTime @map("scheduled_end_at") @db.Timestamptz
   timezone           String   @default("UTC") @db.VarChar(64)
+  bookingType        String   @default("PRIVATE") @map("booking_type") @db.VarChar(24)
+  deliveryFormat     String   @default("ONLINE") @map("delivery_format") @db.VarChar(24)
+  maxCapacity        Int      @default(1) @map("max_capacity")
+  tutorServiceId     String?  @map("tutor_service_id") @db.Uuid
+  venueName          String?  @map("venue_name") @db.VarChar(200)
+  venueAddress       String?  @map("venue_address")
+  venueInstructions  String?  @map("venue_instructions")
   providerCode       String   @map("provider_code") @db.VarChar(32)
   meetingUrl         String?  @map("meeting_url")
   status             String   @default("SCHEDULED") @db.VarChar(32)
@@ -3010,6 +3020,7 @@ model LiveClass {
   events            LiveClassEvent[]
   attendanceRecords AttendanceRecord[]
 
+  @@index([bookingType, deliveryFormat, status, startAt], map: "idx_live_classes_group_discovery")
   @@map("live_classes")
 }
 

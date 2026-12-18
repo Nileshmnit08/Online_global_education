@@ -160,6 +160,9 @@ export function learningPaths(pathname: string | null | undefined) {
     assignmentsBase: tutorLearn ? '/tutor/learn/assignments' : '/student/assignments',
     progressHref: tutorLearn ? '/tutor/learn/progress' : '/student/analytics',
     certificatesHref: tutorLearn ? '/tutor/learn/certificates' : '/student/certificates',
+    /** The progress view opened on one course: the analytics filters read `courseId` from the address. */
+    courseProgressHref: (courseId: string) =>
+      `${tutorLearn ? '/tutor/learn/progress' : '/student/analytics'}?courseId=${encodeURIComponent(courseId)}`,
     courseHref: (courseId: string) =>
       tutorLearn ? `/tutor/learn/courses/${courseId}` : `/student/courses/${courseId}`,
     curriculumHref: (courseId: string) =>

@@ -8,8 +8,10 @@ import {
   Post,
   Put,
   Query,
+  Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import {
@@ -18,7 +20,7 @@ import {
   RecalculateAnalyticsDto,
   TutorProgressQueryDto,
 } from './dto/learning-analytics.dto';
-import { LearningAnalyticsService } from './learning-analytics.service';
+import { LearningAnalyticsService, type ReportCard } from './learning-analytics.service';
 
 @ApiTags('Learning Analytics & Progress Intelligence')
 @ApiBearerAuth()
@@ -159,6 +161,78 @@ export class LearningAnalyticsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.analyticsService.getTutorStudentDetail(studentId, user);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Report cards: JSON, and the same card as a PDF at .../report-card/pdf.
+  // Figures come from the same analytics source as the overview; nothing on a
+  // card is stored or typed in.
+  // ---------------------------------------------------------------------------
+
+  private async sendPdf(card: ReportCard, res: Response) {
+    const pdf = await this.analyticsService.renderReportCardPdf(card);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="report-card.pdf"');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(pdf);
+  }
+
+  @Get('students/me/report-card')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'The signed-in student’s report card' })
+  getMyReportCard(@CurrentUser() user: AuthenticatedUser) {
+    return this.analyticsService.getMyReportCard(user);
+  }
+
+  @Get('students/me/report-card/pdf')
+  @ApiOperation({ summary: 'The signed-in student’s report card as a PDF' })
+  async getMyReportCardPdf(@CurrentUser() user: AuthenticatedUser, @Res() res: Response) {
+    await this.sendPdf(await this.analyticsService.getMyReportCard(user), res);
+  }
+
+  @Get('parents/me/children/:studentId/report-card')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles('PARENT')
+  @ApiOperation({ summary: 'A linked child’s report card, limited to what the link shares' })
+  getParentChildReportCard(@Param('studentId', ParseUUIDPipe) studentId: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.analyticsService.getParentChildReportCard(studentId, user);
+  }
+
+  @Get('parents/me/children/:studentId/report-card/pdf')
+  @Roles('PARENT')
+  @ApiOperation({ summary: 'A linked child’s report card as a PDF' })
+  async getParentChildReportCardPdf(@Param('studentId', ParseUUIDPipe) studentId: string, @CurrentUser() user: AuthenticatedUser, @Res() res: Response) {
+    await this.sendPdf(await this.analyticsService.getParentChildReportCard(studentId, user), res);
+  }
+
+  @Get('tutors/me/students/:studentId/report-card')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Report card of one of the tutor’s students, limited to the tutor’s courses' })
+  getTutorStudentReportCard(@Param('studentId', ParseUUIDPipe) studentId: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.analyticsService.getTutorStudentReportCard(studentId, user);
+  }
+
+  @Get('tutors/me/students/:studentId/report-card/pdf')
+  @Roles('TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Report card of one of the tutor’s students as a PDF' })
+  async getTutorStudentReportCardPdf(@Param('studentId', ParseUUIDPipe) studentId: string, @CurrentUser() user: AuthenticatedUser, @Res() res: Response) {
+    await this.sendPdf(await this.analyticsService.getTutorStudentReportCard(studentId, user), res);
+  }
+
+  @Get('admin/students/:studentId/report-card')
+  @Header('Cache-Control', 'private, no-store')
+  @Roles('ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Any student’s full report card (administrators)' })
+  getAdminStudentReportCard(@Param('studentId', ParseUUIDPipe) studentId: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.analyticsService.getAdminStudentReportCard(studentId, user);
+  }
+
+  @Get('admin/students/:studentId/report-card/pdf')
+  @Roles('ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
+  @ApiOperation({ summary: 'Any student’s report card as a PDF (administrators)' })
+  async getAdminStudentReportCardPdf(@Param('studentId', ParseUUIDPipe) studentId: string, @CurrentUser() user: AuthenticatedUser, @Res() res: Response) {
+    await this.sendPdf(await this.analyticsService.getAdminStudentReportCard(studentId, user), res);
   }
 
   // ---------------------------------------------------------------------------

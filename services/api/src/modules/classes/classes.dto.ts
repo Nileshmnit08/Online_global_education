@@ -45,11 +45,25 @@ export class CreateClassDto {
   @IsOptional() @IsUUID() studentId?: string;
   @IsOptional() @IsIn(['PRIVATE', 'GROUP']) bookingType?: 'PRIVATE' | 'GROUP';
   @IsOptional() @IsIn(['ONLINE', 'OFFLINE']) deliveryFormat?: 'ONLINE' | 'OFFLINE';
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(500) maxCapacity?: number;
+  @IsOptional() @IsUUID() tutorServiceId?: string;
+  @IsOptional() @IsString() @MaxLength(200) venueName?: string;
+  @IsOptional() @IsString() @MaxLength(1000) venueAddress?: string;
+  @IsOptional() @IsString() @MaxLength(1000) venueInstructions?: string;
   @IsISO8601() startAt!: string;
   @IsInt() @Min(15) @Max(480) durationMinutes!: number;
   @IsOptional() @IsString() @MaxLength(200) @Matches(/\S/, { message: 'title must not be blank' }) title?: string;
   @IsOptional() @IsString() @MaxLength(2000) description?: string;
   @IsOptional() @IsString() @MaxLength(500) meetingUrl?: string;
+}
+
+export class GroupSessionsQueryDto {
+  @IsOptional() @IsUUID() courseId?: string;
+  @IsOptional() @IsIn(['ONLINE', 'OFFLINE']) deliveryFormat?: 'ONLINE' | 'OFFLINE';
+  @IsOptional() @Matches(DATE) from?: string;
+  @IsOptional() @Matches(DATE) to?: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit?: number;
 }
 
 export class RescheduleClassDto {

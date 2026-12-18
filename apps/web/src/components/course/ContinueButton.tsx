@@ -47,7 +47,7 @@ export function ContinueButton({ courseId, label, variant = 'accent' }: { course
                 Review Lessons
               </Link>
             )}
-            <Link href={paths.progressHref} className={buttonClass('outline')}>View Course Progress</Link>
+            <Link href={paths.courseProgressHref(courseId)} className={buttonClass('outline')}>View Course Progress</Link>
             <Link href={paths.certificatesHref} className={buttonClass('outline')}>View Certificate</Link>
           </div>
         </div>
