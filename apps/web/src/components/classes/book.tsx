@@ -2,22 +2,26 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Problem } from '@/components/admin-courses/shared';
 import { field } from '@/components/tutor/course/shared';
 import { useApi } from '@/components/query';
 import { Button, Card, EmptyState, ErrorState, LoadingState } from '@/components/ui';
 import { api } from '@/lib/api';
-import { API_BASE, type ClassDetailItem, dateTimeRange, type StudentOptions, type TutorOptions } from '@/lib/classes';
+import { API_BASE, classBasePath, type ClassDetailItem, dateTimeRange, type StudentOptions, type TutorOptions } from '@/lib/classes';
 import { SlotPicker } from './slot-picker';
 
 /** A student books a free slot with a tutor; a tutor places a class for one of their students in their own free time. */
 export function BookClass({ audience }: { audience: 'student' | 'tutor' }) {
+  const pathname = usePathname();
+  const basePath = classBasePath(audience, pathname);
   const base = API_BASE[audience];
   const options = useApi<StudentOptions & TutorOptions>(`${base}/options`);
   const router = useRouter();
   const client = useQueryClient();
+  const [bookingType, setBookingType] = useState<'PRIVATE' | 'GROUP'>('PRIVATE');
+  const [deliveryFormat, setDeliveryFormat] = useState<'ONLINE' | 'OFFLINE'>('ONLINE');
   const [courseId, setCourseId] = useState('');
   const [personId, setPersonId] = useState('');
   const [length, setLength] = useState(0);
@@ -28,7 +32,7 @@ export function BookClass({ audience }: { audience: 'student' | 'tutor' }) {
 
   const save = useMutation({
     mutationFn: (body: Record<string, unknown>) => api<ClassDetailItem>(base, { method: 'POST', body: JSON.stringify(body) }),
-    onSuccess: (made) => { void client.invalidateQueries(); router.push(`/${audience}/classes/${made.id}`); },
+    onSuccess: (made) => { void client.invalidateQueries(); router.push(`${basePath}/${made.id}`); },
     onError: () => { setStartAt(''); void client.invalidateQueries(); },
   });
 
@@ -58,13 +62,50 @@ export function BookClass({ audience }: { audience: 'student' | 'tutor' }) {
   }
 
   return (
-    <Card title={heading} action={<Link href={`/${audience}/classes`} className="text-sm font-semibold text-(--accent) underline">Back to my classes</Link>}>
+    <Card title={heading} action={<Link href={basePath} className="text-sm font-semibold text-(--accent) underline">Back to my classes</Link>}>
+      {audience === 'student' && (
+        <div className="mb-5 grid gap-3 sm:grid-cols-2">
+          <fieldset className="space-y-1.5 rounded-xl border border-slate-200 p-3">
+            <legend className="px-1 text-xs font-semibold text-slate-600">Booking type</legend>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant={bookingType === 'PRIVATE' ? 'accent' : 'outline'} onClick={() => setBookingType('PRIVATE')}>
+                Private One-to-One
+              </Button>
+              <Button type="button" variant={bookingType === 'GROUP' ? 'accent' : 'outline'} onClick={() => setBookingType('GROUP')}>
+                Scheduled Group Class
+              </Button>
+            </div>
+            {bookingType === 'GROUP' && (
+              <p role="status" className="text-xs text-amber-800">
+                Scheduled group class booking is not yet supported by the class booking schema. Select Private One-to-One to book an available tutor slot.
+              </p>
+            )}
+          </fieldset>
+          <fieldset className="space-y-1.5 rounded-xl border border-slate-200 p-3">
+            <legend className="px-1 text-xs font-semibold text-slate-600">Delivery format</legend>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant={deliveryFormat === 'ONLINE' ? 'accent' : 'outline'} onClick={() => setDeliveryFormat('ONLINE')}>
+                Online
+              </Button>
+              <Button type="button" variant={deliveryFormat === 'OFFLINE' ? 'accent' : 'outline'} onClick={() => setDeliveryFormat('OFFLINE')}>
+                Offline
+              </Button>
+            </div>
+            {deliveryFormat === 'OFFLINE' && (
+              <p role="status" className="text-xs text-amber-800">
+                Offline venue booking requires a configured teaching venue and is not yet available. Select Online to book a virtual classroom slot.
+              </p>
+            )}
+          </fieldset>
+        </div>
+      )}
+      {audience === 'student' && (bookingType !== 'PRIVATE' || deliveryFormat !== 'ONLINE') ? null : (
       <form
         aria-label={heading}
         className="max-w-2xl space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!ready) return;
+          if (!ready || save.isPending) return;
           save.mutate({
             courseId, [personKey]: personId, startAt, durationMinutes: duration,
             ...(title.trim() ? { title: title.trim() } : {}), ...(description.trim() ? { description: description.trim() } : {}),
@@ -119,8 +160,9 @@ export function BookClass({ audience }: { audience: 'student' | 'tutor' }) {
           </p>
         )}
         <Problem error={save.error} />
-        <Button type="submit" busy={save.isPending} disabled={!ready}>{audience === 'student' ? 'Confirm booking' : 'Create class'}</Button>
+        <Button type="submit" busy={save.isPending} disabled={!ready || save.isPending}>{audience === 'student' ? 'Confirm booking' : 'Create class'}</Button>
       </form>
+      )}
     </Card>
   );
 }

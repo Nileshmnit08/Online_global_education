@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Video } from 'lucide-react';
 import { buttonClass, cx } from '@/components/ui';
-import { type Audience, type ClassItem, dateTimeRange, durationOf, statusLabel } from '@/lib/classes';
+import { type Audience, classBasePath, type ClassItem, dateTimeRange, durationOf, statusLabel } from '@/lib/classes';
 
 const TONE: Record<string, string> = {
   Scheduled: 'bg-blue-50 text-blue-800', 'In progress': 'bg-emerald-50 text-emerald-800', Completed: 'bg-slate-100 text-slate-700',
@@ -29,7 +30,8 @@ export const withWho = (audience: Audience, c: ClassItem) =>
   audience === 'student' ? `Tutor: ${c.tutor.name}` : audience === 'tutor' ? `Student: ${c.student.name}` : `${c.student.name} with ${c.tutor.name}`;
 
 export function ClassCard({ audience, item, compact }: { audience: Audience; item: ClassItem; compact?: boolean }) {
-  const href = `/${audience}/classes/${item.id}`;
+  const pathname = usePathname();
+  const href = `${classBasePath(audience, pathname)}/${item.id}`;
   return (
     <li className="rounded-xl border border-slate-200 p-3">
       <div className="flex flex-wrap items-center gap-2">

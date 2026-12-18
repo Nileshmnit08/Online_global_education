@@ -2,12 +2,12 @@
 
 import { CalendarCheck, CalendarClock, CalendarRange, CalendarX, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { field } from '@/components/tutor/course/shared';
 import { figure, useApi } from '@/components/query';
 import { Button, buttonClass, Card, cx, EmptyState, ErrorState, LoadingState, StatCard } from '@/components/ui';
-import { type AdminFilters, API_BASE, type Audience, type ClassPage, type ClassSummary, historyError, viewerZone } from '@/lib/classes';
+import { type AdminFilters, API_BASE, type Audience, classBasePath, type ClassPage, type ClassSummary, historyError, viewerZone } from '@/lib/classes';
 import { useDebounced } from '@/lib/useDebounced';
 import { ClassCalendar } from './calendar';
 import { ClassCard } from './shared';
@@ -21,6 +21,8 @@ const EMPTY: Record<Tab, string> = {
 };
 
 export function MyClasses({ audience, initial, nav }: { audience: Audience; initial?: Tab; nav?: ReactNode }) {
+  const pathname = usePathname();
+  const basePath = classBasePath(audience, pathname);
   const asked = useSearchParams().get('tab') as Tab | null;
   const first: Tab = initial ?? (audience === 'admin' ? 'all' : 'upcoming');
   const [tab, setTab] = useState<Tab>(asked && asked in LABEL ? asked : first);
@@ -50,7 +52,11 @@ export function MyClasses({ audience, initial, nav }: { audience: Audience; init
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold">{audience === 'admin' ? 'Class management' : 'My classes'}</h1>
         <div className="flex flex-wrap gap-2">
-          {audience === 'student' && <Link href="/student/classes/book" className={buttonClass('accent')}>Book a class</Link>}
+          {audience === 'student' && (
+            <Link href={`${basePath}/book`} className={buttonClass('accent')}>
+              {pathname?.startsWith('/tutor/learn') ? 'Book My Class' : 'Book a class'}
+            </Link>
+          )}
           {audience === 'tutor' && <Link href="/tutor/classes/create" className={buttonClass('accent')}>Create class</Link>}
         </div>
       </div>
@@ -131,7 +137,15 @@ export function MyClasses({ audience, initial, nav }: { audience: Audience; init
           {view === 'calendar' ? <ClassCalendar audience={audience} filters={query.replace(/&(from|to)=[^&]*/g, '')} />
             : list.isError ? <ErrorState message={historyError(list.error)} onRetry={() => void list.refetch()} />
             : !list.data ? <div><LoadingState label="Loading your class history" /><p aria-hidden className="text-sm text-slate-600">Loading your class history...</p></div>
-            : !list.data.items.length ? <EmptyState title={query ? 'No classes match these filters' : EMPTY[tab]} />
+            : !list.data.items.length ? (
+              <EmptyState title={query ? 'No classes match these filters' : audience === 'student' ? 'No classes booked yet. Explore available tutors and book your first learning session.' : EMPTY[tab]}>
+                {!query && audience === 'student' && (
+                  <Link href={`${basePath}/book`} className={buttonClass('accent')}>
+                    {pathname?.startsWith('/tutor/learn') ? 'Book My Class' : 'Book a class'}
+                  </Link>
+                )}
+              </EmptyState>
+            )
             : (
               <>
                 <ul aria-label={LABEL[tab]} className="space-y-2">{list.data.items.map((c) => <ClassCard key={c.id} audience={audience} item={c} />)}</ul>

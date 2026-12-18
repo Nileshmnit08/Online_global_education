@@ -2,14 +2,14 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ConfirmButton, Problem } from '@/components/admin-courses/shared';
 import { field } from '@/components/tutor/course/shared';
 import { useApi } from '@/components/query';
 import { Button, buttonClass, Card, ErrorState, LoadingState } from '@/components/ui';
 import { api } from '@/lib/api';
-import { API_BASE, type Audience, calendarFile, type ClassDetailItem, dateTimeRange, durationOf } from '@/lib/classes';
+import { API_BASE, type Audience, calendarFile, classBasePath, type ClassDetailItem, dateTimeRange, durationOf } from '@/lib/classes';
 import { ClassStatus, JoinLink, withWho } from './shared';
 import { SlotPicker } from './slot-picker';
 
@@ -18,6 +18,8 @@ const EVENT: Record<string, string> = {
 };
 
 export function ClassDetail({ audience, id }: { audience: Audience; id: string }) {
+  const pathname = usePathname();
+  const basePath = classBasePath(audience, pathname);
   const base = API_BASE[audience];
   const item = useApi<ClassDetailItem>(`${base}/${id}`, { refetchOnMount: 'always', refetchInterval: 60_000 });
   const action = useSearchParams().get('do');
@@ -36,7 +38,7 @@ export function ClassDetail({ audience, id }: { audience: Audience; id: string }
     onError: () => { setStartAt(''); void client.invalidateQueries(); },
   });
 
-  const back = <Link href={`/${audience}/classes`} className="inline-block font-semibold text-(--accent) underline">Back to classes</Link>;
+  const back = <Link href={basePath} className="inline-block font-semibold text-(--accent) underline">Back to classes</Link>;
   const heading = <h1 className="text-xl font-bold">Class details</h1>;
   if (item.isError) return <div className="space-y-3">{heading}<ErrorState message={item.error.message} onRetry={() => void item.refetch()} />{back}</div>;
   if (!item.data) return <div className="space-y-3">{heading}<LoadingState /></div>;

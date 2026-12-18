@@ -88,3 +88,11 @@ export const addMonths = (month: string, by: number) => {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
 };
+
+/** Resolves the base classes route for Student vs Tutor Learn Mode vs Tutor Teaching vs Admin. */
+export function classBasePath(audience: Audience, pathname: string | null | undefined): string {
+  if (audience === 'student' && pathname?.startsWith('/tutor/learn')) {
+    return '/tutor/learn/classes';
+  }
+  return `/${audience}/classes`;
+}

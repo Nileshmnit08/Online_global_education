@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { canAccess } from '@/lib/access';
+import { classBasePath } from '@/lib/classes';
 import { learningPaths } from '@/lib/course';
 import { NAV } from '@/lib/nav';
 
@@ -77,5 +78,26 @@ describe('Tutor Learn Mode Navigation & Dual-Role Access (EDU-TUTOR-LEARN-MODE-0
     expect(playerSrc).toContain('Mark as Complete');
     expect(continueSrc).toContain('You have completed all available lessons in this course.');
     expect(continueSrc).toContain('This course does not have any published lessons available yet. Please check back later.');
+  });
+
+  it('routes Tutor Learn Book My Class and class details within /tutor/learn/classes', () => {
+    expect(classBasePath('student', '/tutor/learn/classes')).toBe('/tutor/learn/classes');
+    expect(classBasePath('student', '/student/classes')).toBe('/student/classes');
+    expect(classBasePath('tutor', '/tutor/classes')).toBe('/tutor/classes');
+
+    const bookSrc = readFileSync(
+      resolve(__dirname, '../src/components/classes/book.tsx'),
+      'utf8',
+    );
+    const listSrc = readFileSync(
+      resolve(__dirname, '../src/components/classes/list.tsx'),
+      'utf8',
+    );
+    expect(bookSrc).toContain('Private One-to-One');
+    expect(bookSrc).toContain('Scheduled Group Class');
+    expect(bookSrc).toContain('Online');
+    expect(bookSrc).toContain('Offline');
+    expect(listSrc).toContain('Book My Class');
+    expect(listSrc).toContain('classBasePath');
   });
 });
