@@ -19,12 +19,12 @@ function setup() {
 }
 
 describe('course registration', () => {
-  it('is limited to students and the staff who could already override prerequisites', () => {
+  it('is limited to students, tutors in learn mode, and staff who could already override prerequisites', () => {
     for (const route of [EnrolmentController.prototype.registerCourse, EnrolmentController.prototype.cancelCourse]) {
       const roles = Reflect.getMetadata(ROLES_KEY, route) as string[];
       expect(roles).toContain('STUDENT');
+      expect(roles).toContain('TUTOR');
       expect(roles).not.toContain('PARENT');
-      expect(roles).not.toContain('TUTOR');
     }
   });
 

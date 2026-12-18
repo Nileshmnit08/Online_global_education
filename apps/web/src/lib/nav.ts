@@ -17,14 +17,17 @@ export interface NavEntry {
   preview?: boolean;
   /** Optional RBAC permission required to view this entry in the admin portal. */
   permission?: string;
+  /** Optional sidebar section group (e.g. 'teach' vs 'learn' in the Tutor portal). */
+  group?: 'teach' | 'learn';
 }
 
-const n = (slug: string, label: string, labelKey: MessageKey, icon: LucideIcon, soon?: boolean): NavEntry => ({
+const n = (slug: string, label: string, labelKey: MessageKey, icon: LucideIcon, soon?: boolean, group?: 'teach' | 'learn'): NavEntry => ({
   slug,
   label,
   labelKey,
   icon,
   soon,
+  group,
 });
 const dashboard = n('dashboard', 'Dashboard', 'portal.nav.dashboard', LayoutDashboard);
 const settings = n('settings', 'Profile & Settings', 'portal.nav.profileSettings', Settings);
@@ -70,6 +73,12 @@ export const NAV: Record<Portal, NavEntry[]> = {
     n('messages', 'Messages', 'portal.nav.messages', MessageSquare),
     n('notifications', 'Notifications', 'portal.nav.notifications', Bell),
     n('profile', 'Profile & Settings', 'portal.nav.profileSettings', UserCircle),
+    n('learn/explore', 'Explore Courses', 'portal.nav.explore', Compass, false, 'learn'),
+    n('learn/courses', 'My Learning', 'portal.nav.courses', BookOpen, false, 'learn'),
+    n('learn/classes', 'My Classes', 'portal.nav.classes', Video, false, 'learn'),
+    n('learn/assignments', 'My Assignments', 'portal.nav.assignments', ClipboardList, false, 'learn'),
+    n('learn/exams', 'My Exams', 'portal.nav.examinations', FileText, false, 'learn'),
+    n('learn/progress', 'Progress & Certificates', 'portal.nav.certificates', Award, false, 'learn'),
   ],
   parent: [
     dashboard,

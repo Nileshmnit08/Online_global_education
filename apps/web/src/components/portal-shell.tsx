@@ -101,8 +101,15 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawer, menu]);
 
-  // Lesson and submission pages live outside their sidebar entry's path but belong to it.
-  const section = pathname.replace(/^\/student\/learning\//, '/student/courses/').replace(/^\/student\/submissions/, '/student/assignments').replace(/^\/tutor\/settings/, '/tutor/profile').replace(/^\/tutor\/(submissions|evaluations)/, '/tutor/assignments').replace(/^\/tutor\/availability/, '/tutor/classes').replace(/^\/tutor\/performance/, '/tutor/progress');
+    // Lesson and submission pages live outside their sidebar entry's path but belong to it.
+  const section = pathname
+    .replace(/^\/student\/learning\//, '/student/courses/')
+    .replace(/^\/student\/submissions/, '/student/assignments')
+    .replace(/^\/tutor\/settings/, '/tutor/profile')
+    .replace(/^\/tutor\/(submissions|evaluations)/, '/tutor/assignments')
+    .replace(/^\/tutor\/availability/, '/tutor/classes')
+    .replace(/^\/tutor\/performance/, '/tutor/progress')
+    .replace(/^\/tutor\/learn\/certificates/, '/tutor/learn/progress');
   const visibleNav = portal === 'admin'
     ? NAV.admin.filter((entry) => hasAdminPermission(user!.roles, entry.permission, accessProfile.data?.permissions))
     : NAV[portal];
@@ -125,23 +132,41 @@ function PortalShell({ portal, children }: { portal: Portal; children: ReactNode
       <div className={cx('px-1 py-2', mini && 'flex justify-center [&_span]:hidden')}><Brand light href={portal === 'tutor' ? '/tutor/dashboard' : '/'} /></div>
       {!mini && <div className="rounded-lg bg-(--accent) px-3 py-2 text-sm font-bold text-white">{portalName} {t('portal.titleSuffix')}</div>}
       <nav aria-label={`${portalName} ${t('nav.main')}`} className="space-y-1">
-        {visibleNav.map(({ slug, labelKey, icon: Icon, soon, preview }) => {
+        {portal === 'tutor' && !mini && (
+          <div className="px-3 pt-1 text-[10px] font-bold tracking-wider uppercase text-slate-400">TEACH</div>
+        )}
+        {visibleNav.map((entry, idx) => {
+          const { slug, labelKey, icon: Icon, soon, preview, group } = entry;
+          const prevGroup = idx > 0 ? visibleNav[idx - 1].group : undefined;
+          const showLearnDivider = portal === 'tutor' && group === 'learn' && prevGroup !== 'learn';
           const active = current?.slug === slug;
-          const label = t(labelKey);
-          if (soon) return (
+          const label = group === 'learn' ? entry.label : t(labelKey);
+          const item = soon ? (
             <span key={slug} aria-disabled="true" title={t('portal.unavailableTitle', { label })} className={cx('flex min-h-11 cursor-not-allowed items-center gap-3 rounded-lg px-3 text-sm text-slate-400', mini && 'justify-center')}>
               <Icon className="size-4 shrink-0" aria-hidden />
               <span className={cx(mini && 'sr-only')}>{label}</span>
               {!mini && <span className="ms-auto rounded bg-white/10 px-1.5 text-[10px] font-semibold uppercase">{t('portal.soonBadge')}</span>}
             </span>
-          );
-          return (
+          ) : (
             <Link key={slug} href={`/${portal}/${slug}`} aria-current={active ? 'page' : undefined} title={preview ? t('portal.comingSoonTitle', { label }) : label} onClick={() => setDrawer(false)}
-              className={cx('flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm', active ? 'bg-white/15 font-semibold text-white' : 'hover:bg-white/10', mini && 'justify-center')}>
+              className={cx('flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm', active ? 'bg-(--accent) font-semibold text-white' : 'hover:bg-white/10', mini && 'justify-center')}>
               <Icon className="size-4 shrink-0" aria-hidden />
               <span className={cx(mini && 'sr-only')}>{label}</span>
               {preview && <span className={cx('ms-auto whitespace-nowrap rounded bg-white/10 px-1.5 text-[10px] font-semibold', mini && 'sr-only')}>{t('portal.comingSoonBadge')}</span>}
             </Link>
+          );
+          if (!showLearnDivider) return item;
+          return (
+            <div key={`group-${slug}`} className="pt-2">
+              <div className={cx('mb-1 border-t border-white/10 pt-3', !mini && 'px-3')}>
+                {!mini && (
+                  <span className="inline-block rounded border border-emerald-400/50 px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase text-emerald-300">
+                    LEARN
+                  </span>
+                )}
+              </div>
+              {item}
+            </div>
           );
         })}
       </nav>

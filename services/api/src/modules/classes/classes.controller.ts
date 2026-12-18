@@ -10,7 +10,7 @@ const WRITES = { default: { limit: 30, ttl: 60000 } };
 
 @ApiTags('Student Classes')
 @ApiBearerAuth()
-@Roles('STUDENT')
+@Roles('STUDENT', 'TUTOR', 'TEACHER')
 @Controller('api/v1/students/me/classes')
 export class StudentClassesController {
   constructor(private readonly classes: ClassesService) {}

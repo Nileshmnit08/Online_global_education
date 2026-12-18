@@ -19,8 +19,8 @@ import {
 } from './dto/enrolment.dto';
 import { EnrolmentService } from './enrolment.service';
 
-/** Who may register for a course. The last three keep the existing staff prerequisite override. */
-const COURSE_REGISTRANTS = ['STUDENT', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN'];
+/** Who may register for a course. Tutors learn on their own account; staff keep prerequisite overrides. */
+const COURSE_REGISTRANTS = ['STUDENT', 'TUTOR', 'TEACHER', 'ACADEMIC_MANAGER', 'PLATFORM_ADMIN', 'SUPER_ADMIN'];
 
 @ApiTags('Student Enrolments')
 @Controller('api/v1')
