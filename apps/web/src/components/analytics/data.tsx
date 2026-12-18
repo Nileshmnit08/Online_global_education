@@ -16,6 +16,7 @@ export interface AnalyticsValue {
   setFilters: (f: Filters) => void;
   period: Period;
   sources: SourceState[];
+  retryFailed: () => void;
   /** Raw, unfiltered records. */
   raw: { courses?: LearningCourse[]; enrolments?: CourseEnrolment[]; assignments?: Assignment[]; events?: LearningEvent[]; exam?: ExamAnalytics };
   subjectOf: (courseId: string) => string | null | undefined;
@@ -71,6 +72,11 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
         source('history', 'Learning history', history),
         source('exams', 'Examination results', exam),
       ],
+      retryFailed: () => {
+        for (const q of [courses, enrolments, assignments, history, exam]) {
+          if (q.isError) void q.refetch();
+        }
+      },
       raw: { courses: courses.data, enrolments: enrolments.data, assignments: assignments.data, events: history.data, exam: exam.data },
       subjectOf, subjectNames,
       courseOptions: cs.map((c) => ({ id: c.courseId, name: c.courseName })),

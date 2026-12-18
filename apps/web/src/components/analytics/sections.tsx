@@ -21,13 +21,18 @@ export function PerformanceMetricCard({ label, value, note, icon, loading }: { l
 
 /** Lists, honestly, every part of the analytics that could not be built or loaded. */
 export function AvailabilityNotice() {
-  const { sources } = useAnalytics();
+  const { sources, retryFailed } = useAnalytics();
   const failed = sources.filter((s) => s.state === 'error');
   return (
     <Card title="What these figures cover">
       {failed.length > 0 && (
-        <div role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          Some data could not be loaded, so the sections that depend on it are incomplete: {failed.map((s) => `${s.label}${s.message ? ` (${s.message})` : ''}`).join('; ')}.
+        <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+          <span>
+            Some data could not be loaded, so the sections that depend on it are incomplete: {failed.map((s) => `${s.label}${s.message ? ` (${s.message})` : ''}`).join('; ')}.
+          </span>
+          <button type="button" onClick={retryFailed} className="font-semibold underline">
+            Try again
+          </button>
         </div>
       )}
       <ul className="list-disc space-y-1 pl-5 text-xs text-slate-600">

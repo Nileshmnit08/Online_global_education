@@ -40,4 +40,20 @@ describe('Tutor Learn Mode Navigation & Dual-Role Access (EDU-TUTOR-LEARN-MODE-0
     expect(enrolmentCtrl).toContain("'TUTOR'");
     expect(classesCtrl).toContain("@Roles('STUDENT', 'TUTOR', 'TEACHER')");
   });
+
+  it('mounts AnalyticsProvider in /tutor/learn/progress and isolates /tutor/learn/certificates', () => {
+    const progressPage = readFileSync(
+      resolve(__dirname, '../src/app/tutor/learn/progress/page.tsx'),
+      'utf8',
+    );
+    const certPage = readFileSync(
+      resolve(__dirname, '../src/app/tutor/learn/certificates/page.tsx'),
+      'utf8',
+    );
+    expect(progressPage).toContain('AnalyticsProvider');
+    expect(progressPage).toContain('<AnalyticsProvider>');
+    expect(progressPage).toContain('CertificatesPage');
+    expect(certPage).toContain('CertificatesPage');
+    expect(certPage).not.toContain('useAnalytics');
+  });
 });
