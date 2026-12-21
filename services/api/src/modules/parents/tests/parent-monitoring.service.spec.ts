@@ -217,4 +217,26 @@ describe('EDU-021: ParentMonitoringService Unit Tests', () => {
       'NOT_INTEGRATED',
     );
   });
+
+  it('EDU-PAR-PERF-001: builds only the requested sections and keeps guardian checks', async () => {
+    const all = await monitoringService.getParentDashboardHome(parentId, { studentId }, 'req-all');
+    const some = await monitoringService.getParentDashboardHome(
+      parentId,
+      { studentId, sections: 'overview,attendance' },
+      'req-some',
+    );
+    expect(some.selectedChildId).toBe(studentId);
+    expect(some.summary?.overview).toEqual(all.summary?.overview);
+    // Permission filtering still applies to a requested section.
+    expect(some.summary?.attendance).toEqual({ status: 'RESTRICTED', requiredPermission: 'VIEW_ATTENDANCE' });
+    expect(some.summary?.assignments).toBeNull();
+    expect(some.summary?.results).toBeNull();
+    expect(some.summary?.learningProgress).toBeNull();
+    expect(some.summary?.upcomingActivities).toBeNull();
+
+    // A foreign parent is still refused whatever sections are asked for.
+    await expect(
+      monitoringService.getParentDashboardHome(otherParentId, { studentId, sections: 'overview' }, 'req-x'),
+    ).rejects.toThrow(ForbiddenException);
+  });
 });

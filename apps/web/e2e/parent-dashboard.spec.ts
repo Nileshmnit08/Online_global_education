@@ -265,7 +265,9 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
     await expect(main(page).getByText('Parent of Asha Iyer and Rohan Iyer')).toBeVisible();
     await main(page).getByRole('combobox', { name: 'Child' }).selectOption({ label: 'Rohan Iyer' });
     await expect(main(page).getByRole('heading', { name: 'Rohan Iyer', level: 3 })).toBeVisible();
-    expect(seen).toContain(`/parents/me/dashboard?studentId=${ROHAN}`);
+    // EDU-PAR-PERF-001: the page asks only for the two sections it shows.
+    expect(seen).toContain(`/parents/me/dashboard?sections=overview,upcoming&studentId=${ROHAN}`);
+    expect(seen.filter((p) => p.startsWith('/parents/me/dashboard')).every((p) => p.includes('sections=overview,upcoming'))).toBe(true);
     expect(seen.some((p) => p.includes(`/children/${ROHAN}/report-card`))).toBe(true);
   });
 

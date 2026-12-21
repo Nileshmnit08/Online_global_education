@@ -2,6 +2,8 @@
 // Nothing here invents a figure: a section the link does not share, or the platform does not hold, says so.
 
 export const PARENT_DASHBOARD_PATH = '/parents/me/dashboard';
+/** EDU-PAR-PERF-001: the dashboard page reads only these sections of the summary; the API skips the others. */
+export const DASHBOARD_PAGE_SECTIONS = 'overview,upcoming';
 
 export interface LinkedChild {
   studentId: string;

@@ -10,6 +10,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -209,6 +210,20 @@ export class MonitoringQueryDto {
   @IsOptional()
   @IsUUID()
   studentId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, '
+      + 'assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.',
+    example: 'overview,upcoming',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  @Matches(/^(overview|attendance|assignments|results|progress|upcoming)(,(overview|attendance|assignments|results|progress|upcoming))*$/, {
+    message: 'sections must be a comma-separated list of: overview, attendance, assignments, results, progress, upcoming',
+  })
+  sections?: string;
 
   @ApiPropertyOptional({ example: '2026-01-01' })
   @IsOptional()

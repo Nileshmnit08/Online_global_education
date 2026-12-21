@@ -29,6 +29,9 @@ import {
   LearningProgressProvider,
 } from './monitoring-providers.interfaces';
 
+/** The sections /parents/me/dashboard can build; all of them when the caller does not choose (`sections`). */
+export const DASHBOARD_SECTIONS = ['overview', 'attendance', 'assignments', 'results', 'progress', 'upcoming'] as const;
+
 @Injectable()
 export class ParentMonitoringService {
   constructor(
@@ -83,28 +86,46 @@ export class ParentMonitoringService {
     const { granted } = await this.requireActiveGuardian(requestedStudentId, parentUserId);
     await this.validateAcademicContext(requestedStudentId, enrolmentId);
 
-    const studentTimezone = await this.getStudentTimezone(requestedStudentId);
-    const filter = { ...query, enrolmentId };
+    const { sections, ...rest } = query;
+    const filter = { ...rest, enrolmentId };
+    // EDU-PAR-PERF-001: build only the sections the caller asked for. Each one costs many database round trips, and
+    // the web dashboard reads only the overview and the upcoming activities (it has its own endpoints for the rest).
+    // Permission checks are unchanged: a requested section the link does not share is still RESTRICTED.
+    const wanted = new Set<string>(sections ? sections.split(',') : DASHBOARD_SECTIONS);
+    const skip = Promise.resolve(null);
+    const studentTimezone = wanted.has('upcoming') ? await this.getStudentTimezone(requestedStudentId) : null;
 
     const [overview, attendance, assignments, results, progress, calendar] = await Promise.all([
-      granted.has('VIEW_PROFILE') || granted.has('VIEW_ENROLMENT')
-        ? this.buildOverviewPayload(requestedStudentId, enrolmentId, granted)
-        : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_PROFILE' }),
-      granted.has('VIEW_ATTENDANCE')
-        ? this.attendanceProvider.getAttendanceSummary(requestedStudentId, filter)
-        : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_ATTENDANCE' }),
-      granted.has('VIEW_ASSIGNMENTS')
-        ? this.assignmentProvider.getAssignmentSummary(requestedStudentId, filter)
-        : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_ASSIGNMENTS' }),
-      granted.has('VIEW_RESULTS')
-        ? this.getPublishedResultsFiltered(requestedStudentId, filter)
-        : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_RESULTS' }),
-      granted.has('VIEW_PROGRESS')
-        ? this.progressProvider.getLearningProgress(requestedStudentId, filter)
-        : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_PROGRESS' }),
-      granted.has('VIEW_ENROLMENT')
-        ? this.calendarProvider.getUpcomingActivities(requestedStudentId, studentTimezone, filter)
-        : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_ENROLMENT' }),
+      !wanted.has('overview')
+        ? skip
+        : granted.has('VIEW_PROFILE') || granted.has('VIEW_ENROLMENT')
+          ? this.buildOverviewPayload(requestedStudentId, enrolmentId, granted)
+          : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_PROFILE' }),
+      !wanted.has('attendance')
+        ? skip
+        : granted.has('VIEW_ATTENDANCE')
+          ? this.attendanceProvider.getAttendanceSummary(requestedStudentId, filter)
+          : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_ATTENDANCE' }),
+      !wanted.has('assignments')
+        ? skip
+        : granted.has('VIEW_ASSIGNMENTS')
+          ? this.assignmentProvider.getAssignmentSummary(requestedStudentId, filter)
+          : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_ASSIGNMENTS' }),
+      !wanted.has('results')
+        ? skip
+        : granted.has('VIEW_RESULTS')
+          ? this.getPublishedResultsFiltered(requestedStudentId, filter)
+          : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_RESULTS' }),
+      !wanted.has('progress')
+        ? skip
+        : granted.has('VIEW_PROGRESS')
+          ? this.progressProvider.getLearningProgress(requestedStudentId, filter)
+          : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_PROGRESS' }),
+      !wanted.has('upcoming')
+        ? skip
+        : granted.has('VIEW_ENROLMENT')
+          ? this.calendarProvider.getUpcomingActivities(requestedStudentId, studentTimezone!, filter)
+          : Promise.resolve({ status: 'RESTRICTED', requiredPermission: 'VIEW_ENROLMENT' }),
     ]);
 
     await this.parentsRepo.recordDashboardAccessLog({

@@ -18,7 +18,7 @@ import { Query, useApi } from '@/components/query';
 import { cx } from '@/components/ui';
 import type { ParentAssignments } from '@/lib/parentAssignments';
 import {
-  activeChildren, can, greetingName, type LinkedChild, linkState, PARENT_DASHBOARD_PATH, type ParentDashboardData, parentOfLine,
+  activeChildren, can, DASHBOARD_PAGE_SECTIONS, greetingName, type LinkedChild, linkState, PARENT_DASHBOARD_PATH, type ParentDashboardData, parentOfLine,
 } from '@/lib/parentDashboard';
 import { useSession } from '@/lib/session';
 
@@ -30,7 +30,8 @@ export default function ParentDashboard() {
   const { name } = useSession();
   const [selected, setSelected] = useState('');
   // The API rejects a studentId that is not an active, verified child of this parent.
-  const dashboard = useApi<ParentDashboardData>(`${PARENT_DASHBOARD_PATH}${selected ? `?studentId=${encodeURIComponent(selected)}` : ''}`, { keepPrevious: true });
+  // EDU-PAR-PERF-001: only the sections this page reads (overview, upcoming); the rest have their own endpoints below.
+  const dashboard = useApi<ParentDashboardData>(`${PARENT_DASHBOARD_PATH}?sections=${DASHBOARD_PAGE_SECTIONS}${selected ? `&studentId=${encodeURIComponent(selected)}` : ''}`, { keepPrevious: true });
   const unread = useUnreadCount();
 
   return (
