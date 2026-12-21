@@ -8,13 +8,13 @@ import { type ReportCardData, reportCardPath } from '@/components/analytics/repo
 import { AssignmentOverview } from '@/components/parent/assignment-overview';
 import { ClassOverview } from '@/components/parent/class-overview';
 import { useApi } from '@/components/query';
-import { cx, EmptyState, ErrorState, LoadingState, Progress, Unavailable } from '@/components/ui';
+import { Brand, cx, EmptyState, ErrorState, LoadingState, Progress, Unavailable } from '@/components/ui';
 import { UNREAD_COUNT_PATH, useNotifications } from '@/hooks/account';
 import { viewerZone } from '@/lib/classes';
 import { countAssignments, type ParentAssignments } from '@/lib/parentAssignments';
 import { summaryPath, type ParentClassSummary } from '@/lib/parentClasses';
 import {
-  attendanceShares, can, canSeeMarks, type CalendarSection, isNotIntegrated, isRestricted, type LinkedChild, type Overview, pct, tutorsFor,
+  attendanceShares, monthGrid, can, canSeeMarks, type CalendarSection, isNotIntegrated, isRestricted, type LinkedChild, type Overview, pct, tutorsFor,
 } from '@/lib/parentDashboard';
 import { formatDay } from '@/lib/student';
 
@@ -49,25 +49,40 @@ function MoreLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 /** The header: who is signed in, whose parent they are, the child picker and the four quick links. */
-export function ParentHeader({ greeting, parentOf, name, picker, unread }: { greeting: string; parentOf: string; name: string; picker: ReactNode; unread: number | null }) {
+export function ParentHeader({ greeting, parentOf, name, picker, unread, className }: { greeting: string; parentOf: string; name: string; picker: ReactNode; unread: number | null; className?: string }) {
   const links: { href: string; label: string; icon: LucideIcon; current?: boolean; badge?: number | null }[] = [
     { href: '/parent/dashboard', label: 'Overview', icon: House, current: true },
     { href: '/parent/children', label: 'Child profile', icon: UserRound },
-    { href: '/parent/notifications', label: 'Notifications', icon: Bell, badge: unread },
+    { href: '/parent/notifications', label: 'Notifications', icon: Bell },
     { href: '/parent/settings', label: 'Settings', icon: Settings },
   ];
   return (
-    <section aria-label="Welcome" className="rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-sky-100 p-4 shadow-[0_12px_32px_-16px_rgba(37,99,235,0.35)] sm:p-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
+    <section aria-label="Welcome" className={cx('rounded-3xl border border-blue-100 bg-white p-4 shadow-[0_16px_40px_-18px_rgba(37,99,235,0.45)] sm:p-5', className)}>
+      {/* EDU-PAR-003: the reference's top card: the platform's own brand, the dashboard name and the bell. */}
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Brand href="/parent/dashboard" />
+          <p className="mt-0.5 ps-10 text-xs font-semibold text-slate-600">Parent dashboard</p>
+        </div>
+        <Link
+          href="/parent/notifications"
+          aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+          className="relative flex size-11 shrink-0 items-center justify-center rounded-xl text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600"
+        >
+          <Bell className="size-6" aria-hidden />
+          {!!unread && <span className="absolute end-1 top-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{unread > 99 ? '99+' : unread}</span>}
+        </Link>
+      </div>
+      <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 items-center gap-3 rounded-2xl bg-gradient-to-br from-blue-50 to-sky-50 p-3">
           <Avatar name={name} />
           <div className="min-w-0">
-            <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">{greeting}</h2>
-            {parentOf && <p className="truncate text-sm text-blue-800">{parentOf}</p>}
+            <h2 className="text-lg font-bold text-slate-900 sm:text-xl">{greeting}</h2>
+            {parentOf && <p className="text-sm text-blue-800">{parentOf}</p>}
             {picker}
           </div>
         </div>
-        <nav aria-label="Quick navigation" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-[30rem]">
+        <nav aria-label="Quick navigation" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {links.map(({ href, label, icon: Icon, current, badge }) => (
             <Link
               key={href}
@@ -237,13 +252,43 @@ export function AttendanceCard({ child, report }: { child: LinkedChild; report: 
                   <li>{a.excused} excused</li>
                   <li>{a.absent} absent</li>
                 </ul>
-                <p className="text-xs text-slate-500">Present and late count as attended. A day-by-day calendar is not available yet.</p>
+                <MonthCalendar />
+                <p className="text-xs text-slate-500">Totals cover every marked class so far; present and late count as attended. Days are not marked on the calendar: attendance by day is not available to parents yet.</p>
               </div>
             );
           }}
         </CardBody>
       )}
     </DashCard>
+  );
+}
+
+/**
+ * The current month, today ringed (EDU-PAR-003, as in the reference). It marks no attendance: the platform gives parents
+ * totals, not days, so no day is ever shown as present or absent.
+ */
+export function MonthCalendar({ today = new Date() }: { today?: Date }) {
+  const { label, cells } = monthGrid(today);
+  return (
+    <figure className="rounded-xl border border-blue-100 bg-blue-50/40 p-2">
+      <figcaption className="mb-1 text-center text-xs font-bold text-slate-700">{label}</figcaption>
+      <table className="w-full table-fixed text-center text-[11px]" aria-label={`${label} calendar, no days marked`}>
+        <thead>
+          <tr>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <th key={i} scope="col" className="font-semibold text-slate-500">{d}</th>)}</tr>
+        </thead>
+        <tbody>
+          {cells.map((week, w) => (
+            <tr key={w}>
+              {week.map((day, i) => (
+                <td key={i} className="py-0.5">
+                  {day && <span className={cx('inline-flex size-6 items-center justify-center rounded-full', day.today ? 'bg-blue-600 font-bold text-white' : 'text-slate-700')} aria-current={day.today ? 'date' : undefined}>{day.n}</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
   );
 }
 

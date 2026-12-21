@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attendanceShares, can, canSeeMarks, greetingName, linkState, parentOfLine, pct, tutorsFor } from '@/lib/parentDashboard';
+import { attendanceShares, can, canSeeMarks, greetingName, linkState, monthGrid, parentOfLine, pct, tutorsFor } from '@/lib/parentDashboard';
 
 // EDU-PAR-002: the parent dashboard's rules, apart from the page.
 const kid = (accessStatus: string, grantedPermissions: string[] = []) => ({ studentId: 's', studentName: 'A', accessStatus, enrolmentCount: 0, grantedPermissions });
@@ -62,5 +62,23 @@ describe('figures', () => {
     };
     expect(tutorsFor('a', summary)).toEqual(['T1', 'T2']);
     expect(tutorsFor('a', undefined)).toEqual([]);
+  });
+});
+
+// EDU-PAR-003: the attendance card's month grid.
+describe('monthGrid', () => {
+  it('starts weeks on Monday, pads with blanks, and marks only today', () => {
+    const g = monthGrid(new Date(2026, 11, 21)); // December 2026 starts on a Tuesday
+    expect(g.cells[0][0]).toBeNull();
+    expect(g.cells[0][1]).toEqual({ n: 1, today: false });
+    expect(g.cells.every((w) => w.length === 7)).toBe(true);
+    const days = g.cells.flat().filter((d) => d !== null);
+    expect(days).toHaveLength(31);
+    expect(days.filter((d) => d!.today).map((d) => d!.n)).toEqual([21]);
+  });
+  it('handles a February that fits in four weeks', () => {
+    const g = monthGrid(new Date(2027, 1, 1)); // February 2027 starts on a Monday, 28 days
+    expect(g.cells).toHaveLength(4);
+    expect(g.cells[0][0]).toEqual({ n: 1, today: true });
   });
 });

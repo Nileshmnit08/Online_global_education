@@ -1,0 +1,119 @@
+/*
+ * EDU-PAR-003: the parent dashboard's family-centred composition.
+ * Container queries, so the layout follows the space the dashboard actually has (the sidebar can be open or closed).
+ *   narrow  (< 640px):  one column, the family picture near the top
+ *   medium  (640-1079): two columns, the picture full width and prominent; no connectors, nothing overlaps
+ *   wide    (>= 1080px): the radial composition, with cards around the family and connectors to the centre
+ */
+.stage {
+  container-type: inline-size;
+}
+
+.radial {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.family {
+  display: flex;
+  justify-content: center;
+}
+.familyArt {
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+}
+
+/* Decorations only exist in the radial layout. */
+.disc,
+.connectors,
+.node {
+  display: none;
+}
+
+@container (min-width: 640px) {
+  .radial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .header,
+  .family {
+    grid-column: 1 / -1;
+  }
+  .familyArt {
+    max-width: 30rem;
+  }
+}
+
+@container (min-width: 1080px) {
+  .radial {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'progress header info'
+      'notes family attend'
+      'fees family messages';
+    column-gap: 2.75rem;
+    row-gap: 1.75rem;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+  .header { grid-area: header; grid-column: auto; z-index: 2; }
+  .progress { grid-area: progress; margin-top: 3.5rem; }
+  .info { grid-area: info; margin-top: 3.5rem; }
+  .notes { grid-area: notes; }
+  .attend { grid-area: attend; }
+  .fees { grid-area: fees; align-self: end; }
+  .messages { grid-area: messages; align-self: end; }
+  .family {
+    grid-area: family;
+    grid-column: auto;
+    align-items: center;
+    /* Above the platform and the connector lines, which are positioned layers. */
+    position: relative;
+    z-index: 2;
+  }
+  .notes { align-self: center; }
+  .familyArt {
+    max-width: none;
+    /* The picture is the centre of the page: wider than its column, into the gaps (its edges are empty floor). */
+    width: 132%;
+    margin-inline: -16%;
+  }
+  .progress, .info, .notes, .attend, .fees, .messages { position: relative; z-index: 2; }
+
+  /* The round platform the whole composition sits on, as in the reference. */
+  .disc {
+    display: block;
+    position: absolute;
+    inset: 12% 1% 0 1%;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.95) 0%, rgba(239, 246, 255, 0.9) 45%, rgba(219, 234, 254, 0.85) 72%, rgba(191, 219, 254, 0.75) 100%);
+    box-shadow: 0 30px 60px -30px rgba(37, 99, 235, 0.35), inset 0 -18px 40px -20px rgba(59, 130, 246, 0.35);
+    border: 1px solid rgba(191, 219, 254, 0.9);
+    z-index: 0;
+  }
+  .connectors {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .node {
+    display: block;
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 3px solid #93c5fd;
+    box-shadow: 0 0 0 4px rgba(147, 197, 253, 0.25);
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+}

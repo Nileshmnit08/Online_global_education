@@ -97,3 +97,18 @@ export function attendanceShares(a: { totalSessions: number; present: number; la
     .filter(([, n]) => n > 0)
     .map(([label, n, tone]) => ({ label, count: n, tone, width: (n / a.totalSessions) * 100 }));
 }
+
+/** The month around `today` as Monday-first weeks; blank cells before the 1st and after the last day. */
+export function monthGrid(today: Date) {
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const days = new Date(year, month + 1, 0).getDate();
+  const lead = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
+  const flat: ({ n: number; today: boolean } | null)[] = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: days }, (_, i) => ({ n: i + 1, today: i + 1 === today.getDate() })),
+  ];
+  while (flat.length % 7) flat.push(null);
+  const cells = Array.from({ length: flat.length / 7 }, (_, w) => flat.slice(w * 7, w * 7 + 7));
+  return { label: today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }), cells };
+}

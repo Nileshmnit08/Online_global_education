@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // EDU-PAR-002: the parent dashboard, against a mocked API that answers the way the real one does
 // (NOT_INTEGRATED sections, RESTRICTED sections, 403 for a report card the link does not share).
-const EVIDENCE = '../../docs/evidence/EDU-PAR-002';
+const EVIDENCE = '../../docs/evidence/EDU-PAR-003';
 
 const ASHA = '11111111-1111-4111-8111-111111111111';
 const ROHAN = '22222222-2222-4222-8222-222222222222';
@@ -264,6 +264,64 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
       await expect(card(page, 'Academic progress')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       await page.screenshot({ path: `${EVIDENCE}/after-${name}.png`, fullPage: true });
+    });
+  }
+
+  // EDU-PAR-003: the family-centred composition.
+  const box = async (page: Page, title: string) => (await card(page, title).boundingBox())!;
+  const centre = (b: { x: number; y: number; width: number; height: number }) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+
+  test('desktop: the cards sit around the family picture, joined to it, not in a plain grid', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page, { children: [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])] });
+    const art = main(page).getByTestId('family-illustration');
+    await expect(art).toBeVisible();
+    await expect(card(page, 'Academic progress')).toBeVisible();
+    const fam = centre((await art.boundingBox())!);
+    const header = centre((await main(page).getByRole('navigation', { name: 'Quick navigation' }).boundingBox())!);
+    const at = async (t: string) => centre(await box(page, t));
+    const [progress, info, notes, attend, fees, messages] = await Promise.all(
+      ['Academic progress', 'Learning information', 'Notifications', 'Attendance', 'Fees & payments', 'Messages'].map(at));
+    // Welcome card above the family, roughly in the middle.
+    expect(header.y).toBeLessThan(fam.y);
+    expect(Math.abs(header.x - fam.x)).toBeLessThan(60);
+    // Left of the family: progress, notifications, fees; right: information, attendance, messages.
+    for (const l of [progress, notes, fees]) expect(l.x).toBeLessThan(fam.x - 200);
+    for (const r of [info, attend, messages]) expect(r.x).toBeGreaterThan(fam.x + 200);
+    // Top to bottom on each side.
+    expect(progress.y).toBeLessThan(notes.y);
+    expect(notes.y).toBeLessThan(fees.y);
+    expect(info.y).toBeLessThan(attend.y);
+    expect(attend.y).toBeLessThan(messages.y);
+    // The connector lines and platform are drawn.
+    await expect(main(page).getByTestId('family-connectors').locator('path')).toHaveCount(7);
+    await page.screenshot({ path: `${EVIDENCE}/after-desktop-fees.png`, fullPage: true });
+  });
+
+  test('the attendance calendar shows the month without marking any day', async ({ page }) => {
+    await open(page);
+    const cal = card(page, 'Attendance').getByRole('table');
+    await expect(cal).toHaveAttribute('aria-label', /calendar, no days marked/);
+    await expect(cal.locator('[aria-current="date"]')).toHaveCount(1);
+    await expect(card(page, 'Attendance')).toContainText('attendance by day is not available');
+  });
+
+  for (const [w, h] of [[820, 1100], [390, 900]] as const) {
+    test(`${w}px: the family picture comes before the cards, and no two cards overlap`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, { children: [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])] });
+      await expect(card(page, 'Academic progress')).toBeVisible();
+      const art = (await main(page).getByTestId('family-illustration').boundingBox())!;
+      expect(art.width).toBeGreaterThan(Math.min(300, w * 0.7));
+      const titles = ['Academic progress', 'Learning information', 'Notifications', 'Attendance', 'Fees & payments', 'Messages'];
+      const boxes = await Promise.all(titles.map((t) => box(page, t)));
+      for (const b of boxes) expect(b.y).toBeGreaterThanOrEqual(art.y + art.height - 1);
+      for (let i = 0; i < boxes.length; i++)
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i], b = boxes[j];
+          const overlap = a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+          expect(overlap, `${titles[i]} overlaps ${titles[j]}`).toBe(false);
+        }
     });
   }
 
