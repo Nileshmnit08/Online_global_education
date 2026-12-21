@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { ASSIGNMENTS_PATH } from '@/components/parent/assignments';
 import {
   AcademicProgressCard, AssignmentOverview, AttendanceCard, ChildSummary, ClassOverview, DASHBOARD_THEME, FeesCard, LearningInfoCard,
-  MessagesCard, NO_CHILD_ICONS, NoChildCard, NotificationsCard, ParentHeader, UpcomingCard, useChildReportCard, useUnreadCount,
+  MessagesCard, NO_CHILD_ICONS, NoChildCard, noChildOpen, NotificationsCard, ParentHeader, UpcomingCard, useChildReportCard, useUnreadCount,
 } from '@/components/parent/dashboard';
 import styles from '@/components/parent/family-dashboard.module.css';
 import { FamilyIllustration } from '@/components/parent/family-illustration';
@@ -62,7 +62,7 @@ export default function ParentDashboard() {
           );
           // EDU-PAR-003 remediation: the family composition is the page, with or without a linked child. Without one, the
           // cards say what would appear there and the welcome card offers the way to link a child.
-          if (!child) return <NoChildView header={header(styles.header)} />;
+          if (!child) return <NoChildView state={linkState(d.children)} header={header(styles.header)} />;
           return <ChildView key={child.studentId} child={child} data={d} header={header(styles.header)} />;
         }}
       </Query>
@@ -71,13 +71,15 @@ export default function ParentDashboard() {
 }
 
 /** Why no child's records show, and the one action that fixes it (the parent's children page, where links are made). */
+const LINK_TEXT = {
+  none: { title: 'No child linked yet', link: 'Link a child' },
+  pending: { title: 'Waiting for a link to be verified', link: 'Check link status' },
+  ended: { title: 'Access to your linked child has ended', link: 'Review your links' },
+  active: { title: 'Choose a child', link: 'My children' },
+};
+
 function LinkAction({ state }: { state: ReturnType<typeof linkState> }) {
-  const text = {
-    none: { title: 'No child linked yet', link: 'Link a child' },
-    pending: { title: 'Waiting for a link to be verified', link: 'Check link status' },
-    ended: { title: 'Access to your linked child has ended', link: 'Review your links' },
-    active: { title: 'Choose a child', link: 'My children' },
-  }[state];
+  const text = LINK_TEXT[state];
   return (
     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
       <p className="text-sm font-semibold text-slate-800">{text.title}</p>
@@ -92,14 +94,15 @@ function LinkAction({ state }: { state: ReturnType<typeof linkState> }) {
   );
 }
 
-function NoChildView({ header }: { header: ReactNode }) {
+function NoChildView({ state, header }: { state: ReturnType<typeof linkState>; header: ReactNode }) {
+  const link = { label: LINK_TEXT[state].link, status: LINK_TEXT[state].title };
   return (
     <Composition
       header={header}
-      progress={<NoChildCard title="Academic progress" icon={NO_CHILD_ICONS.progress} empty="No progress to show">Subject progress appears here once a linked child shares it with you.</NoChildCard>}
-      info={<NoChildCard title="Learning information" icon={NO_CHILD_ICONS.info} empty="No enrolment to show">Programme, courses and tutors appear here once a child is linked.</NoChildCard>}
+      progress={<NoChildCard title="Academic progress" icon={NO_CHILD_ICONS.progress} empty="No progress to show" open={noChildOpen('progress', link)}>Subject progress appears here once a linked child shares it with you.</NoChildCard>}
+      info={<NoChildCard title="Learning information" icon={NO_CHILD_ICONS.info} empty="No enrolment to show" open={noChildOpen('info', link)}>Programme, courses and tutors appear here once a child is linked.</NoChildCard>}
       notes={<NotificationsCard />}
-      attend={<NoChildCard title="Attendance" icon={NO_CHILD_ICONS.attendance} empty="No attendance to show">Attendance appears here once a linked child shares it with you.</NoChildCard>}
+      attend={<NoChildCard title="Attendance" icon={NO_CHILD_ICONS.attendance} empty="No attendance to show" open={noChildOpen('attendance', link)}>Attendance appears here once a linked child shares it with you.</NoChildCard>}
       fees={<FeesCard noChild />}
       messages={<MessagesCard />}
     />

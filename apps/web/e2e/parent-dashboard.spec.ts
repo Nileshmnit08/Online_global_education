@@ -368,3 +368,201 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
     expect(reached.some((t) => t.includes('Child profile'))).toBe(true);
   });
 });
+
+// EDU-PAR-003-FIX-01: every card does something real. Pages open where the parent section router has them; modules
+// with no page open an honest explanation, never a dead link.
+const FIX = '../../docs/evidence/EDU-PAR-003-FIX-01';
+const FEES = [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])];
+/** A spot inside the card but away from its own links: the lower right padding. */
+const corner = async (page: Page, title: string) => {
+  const b = (await card(page, title).boundingBox())!;
+  return { x: b.x + b.width - 10, y: b.y + b.height - 10 };
+};
+const clickCard = async (page: Page, title: string) => {
+  await card(page, title).scrollIntoViewIfNeeded();
+  const p = await corner(page, title);
+  await page.mouse.click(p.x, p.y);
+};
+
+test.describe('EDU-PAR-003-FIX-01 card interactions', () => {
+  for (const [title, url] of [
+    ['Academic progress', '/parent/progress'],
+    ['Learning information', '/parent/children'],
+    ['Notifications', '/parent/notifications'],
+    ['Attendance', '/parent/reports'],
+  ] as const) {
+    test(`with a child, clicking anywhere on ${title} opens ${url}; back and forward work`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await open(page, { children: FEES });
+      await expect(card(page, 'Academic progress')).toContainText('Mathematics');
+      await clickCard(page, title);
+      await expect(page).toHaveURL(url);
+      await page.goBack();
+      await expect(page).toHaveURL('/parent/dashboard');
+      await expect(main(page).getByTestId('family-illustration')).toBeVisible();
+      await page.goForward();
+      await expect(page).toHaveURL(url);
+    });
+  }
+
+  test('the card’s own links still go where they say, not where the card goes', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page, { children: FEES });
+    await card(page, 'Academic progress').getByRole('link', { name: /Report card/ }).click();
+    await expect(page).toHaveURL('/parent/reports');
+    await page.goBack();
+    await card(page, 'Notifications').getByRole('link', { name: /View all/ }).click();
+    await expect(page).toHaveURL('/parent/notifications');
+  });
+
+  for (const [title, heading, onward] of [
+    ['Fees & payments', 'Fee records are not connected yet', null],
+    ['Messages', 'Messaging is not available for parents yet', ['Open notifications', '/parent/notifications']],
+  ] as const) {
+    test(`${title} opens an honest explanation, with nothing invented`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await open(page, { children: FEES });
+      await clickCard(page, title);
+      const drawer = page.getByRole('dialog', { name: heading });
+      await expect(drawer).toBeVisible();
+      await expect(drawer).not.toContainText(/₹|\$|Paid|Pending|Ms\.|Mr\./);
+      if (title === 'Fees & payments') await page.screenshot({ path: `${FIX}/fees-drawer-desktop.png` });
+      await drawer.getByRole('button', { name: 'Close' }).click();
+      await expect(drawer).toHaveCount(0);
+      await expect(page).toHaveURL('/parent/dashboard');
+      if (onward) {
+        await clickCard(page, title);
+        await page.getByRole('dialog').getByRole('link', { name: onward[0] }).click();
+        await expect(page).toHaveURL(onward[1]);
+      }
+    });
+  }
+
+  test('no linked child: every card does something, and the child cards lead to linking a child', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const { errors } = await open(page, { children: [] });
+    await expect(card(page, 'Academic progress')).toContainText('No progress to show');
+    for (const [title, heading] of [
+      ['Academic progress', 'Academic progress needs a linked child'],
+      ['Learning information', 'Learning information needs a linked child'],
+      ['Attendance', 'Attendance needs a linked child'],
+      ['Fees & payments', 'Fee records are not connected yet'],
+      ['Messages', 'Messaging is not available for parents yet'],
+    ] as const) {
+      await clickCard(page, title);
+      const drawer = page.getByRole('dialog', { name: heading });
+      await expect(drawer).toBeVisible();
+      if (title === 'Academic progress') {
+        await expect(drawer).toContainText('No child linked yet');
+        await page.screenshot({ path: `${FIX}/no-child-progress-drawer.png` });
+      }
+      await page.keyboard.press('Escape');
+      await expect(drawer).toHaveCount(0);
+    }
+    await clickCard(page, 'Attendance');
+    await page.getByRole('dialog').getByRole('link', { name: 'Link a child' }).click();
+    await expect(page).toHaveURL('/parent/children');
+    await page.goBack();
+    await clickCard(page, 'Notifications');
+    await expect(page).toHaveURL('/parent/notifications');
+    await page.goBack();
+    await main(page).getByRole('link', { name: /Link a child/ }).click();
+    await expect(page).toHaveURL('/parent/children');
+    expect(errors).toEqual([]);
+  });
+
+  test('a pending link: the child cards say so and offer to check the link', async ({ page }) => {
+    await open(page, { children: [child(ASHA, 'Asha Iyer', ALL, 'PENDING_VERIFICATION')] });
+    await clickCard(page, 'Academic progress');
+    const drawer = page.getByRole('dialog', { name: 'Academic progress needs a linked child' });
+    await expect(drawer).toContainText('Waiting for a link to be verified');
+    await expect(drawer.getByRole('link', { name: 'Check link status' })).toHaveAttribute('href', '/parent/children');
+  });
+
+  test('quick navigation: Child profile, Settings and Overview open their pages', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page, { children: FEES });
+    const quick = () => main(page).getByRole('navigation', { name: 'Quick navigation' });
+    await quick().getByRole('link', { name: 'Child profile' }).click();
+    await expect(page).toHaveURL('/parent/children');
+    await page.goBack();
+    await quick().getByRole('link', { name: 'Settings' }).click();
+    await expect(page).toHaveURL('/parent/settings');
+    await page.goBack();
+    await expect(quick().getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+    await quick().getByRole('link', { name: 'Overview' }).click();
+    await expect(page).toHaveURL('/parent/dashboard');
+    await expect(main(page).getByTestId('family-illustration')).toBeVisible();
+  });
+
+  test('keyboard: Enter follows a card, Enter and Space open an explanation, Escape returns focus to the card', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page, { children: FEES });
+    const feesButton = card(page, 'Fees & payments').getByRole('button', { name: 'Fees & payments' });
+    await feesButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Fee records are not connected yet' })).toBeVisible();
+    // Focus is inside the drawer while it is open.
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(feesButton).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('dialog', { name: 'Fee records are not connected yet' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    // Cards are links and buttons with a description of what they do.
+    const progress = card(page, 'Academic progress').getByRole('link', { name: 'Academic progress' });
+    await expect(progress).toHaveAccessibleDescription('Opens academic progress.');
+    await progress.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/parent/progress');
+  });
+
+  test('no decorative layer covers a card or a control (connectors, platform, picture)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    for (const kids of [FEES, []]) {
+      await open(page, { children: [...kids] });
+      await expect(card(page, 'Messages')).toBeVisible();
+      const covered = await page.evaluate(() => {
+        const bad: string[] = [];
+        const targets = [...document.querySelectorAll('main section, main section a, main section button')];
+        for (const el of targets) {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight || !r.width) continue;
+          for (const [x, y] of [[r.x + r.width / 2, r.y + r.height / 2], [r.right - 8, r.bottom - 8]]) {
+            if (y > innerHeight) continue;
+            const top = document.elementFromPoint(x, y);
+            const owner = el.tagName === 'SECTION' ? el : el;
+            if (!top || !owner.contains(top)) {
+              // A card's spot may be its own overlay link/button (the stretched title) or one of its controls.
+              const sec = el.closest('section');
+              if (!(el.tagName === 'SECTION' && sec?.contains(top))) bad.push(`${el.tagName} ${(el.textContent ?? '').trim().slice(0, 30)} -> ${top?.tagName}.${String(top?.getAttribute('class')).slice(0, 30)}`);
+            }
+          }
+        }
+        return bad;
+      });
+      expect(covered).toEqual([]);
+    }
+  });
+});
+
+test.describe('EDU-PAR-003-FIX-01 touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('mobile: tapping cards opens pages and explanations, with no sideways scroll', async ({ page }) => {
+    await open(page, { children: FEES });
+    await expect(card(page, 'Academic progress')).toContainText('Mathematics');
+    await card(page, 'Messages').scrollIntoViewIfNeeded();
+    let p = await corner(page, 'Messages');
+    await page.touchscreen.tap(p.x, p.y);
+    await expect(page.getByRole('dialog', { name: 'Messaging is not available for parents yet' })).toBeVisible();
+    await page.screenshot({ path: `${FIX}/messages-drawer-mobile.png` });
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).tap();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await card(page, 'Attendance').scrollIntoViewIfNeeded();
+    p = await corner(page, 'Attendance');
+    await page.touchscreen.tap(p.x, p.y);
+    await expect(page).toHaveURL('/parent/reports');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+});

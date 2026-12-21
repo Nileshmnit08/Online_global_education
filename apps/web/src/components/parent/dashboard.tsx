@@ -2,7 +2,7 @@
 
 import { BarChart3, BookOpen, Bell, CalendarCheck, CalendarDays, CreditCard, GraduationCap, House, Info, MessageSquare, Settings, UserRound, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '@/components/account/StudentProfileCard';
 import { type ReportCardData, reportCardPath } from '@/components/analytics/report-card';
 import { AssignmentOverview } from '@/components/parent/assignment-overview';
@@ -24,19 +24,170 @@ import { formatDay } from '@/lib/student';
  */
 export const DASHBOARD_THEME = { '--accent': '#2563eb', '--accent-soft': '#eff6ff' } as CSSProperties;
 
-/** A dashboard card: a titled white panel with a soft blue edge. Its title is the section's heading. */
-export function DashCard({ title, icon: Icon, action, children, className }: { title: string; icon: LucideIcon; action?: ReactNode; children: ReactNode; className?: string }) {
+/**
+ * Where each card goes (EDU-PAR-003-FIX-01). Only routes the parent section router serves
+ * (`app/parent/[section]/page.tsx`): children, progress, reports, live-classes, notifications. Modules with no page
+ * (fees, messages) open an explanation instead of a dead link.
+ */
+export const OPEN = {
+  progress: { href: '/parent/progress', hint: 'Opens academic progress.' },
+  info: { href: '/parent/children', hint: 'Opens your children’s profiles and enrolment.' },
+  notifications: { href: '/parent/notifications', hint: 'Opens all your notifications.' },
+  // The report card is where a parent sees attendance totals; there is no separate parent attendance page.
+  attendance: { href: '/parent/reports', hint: 'Opens the report card, which includes attendance.' },
+  upcoming: { href: '/parent/live-classes', hint: 'Opens your children’s class schedule.' },
+  fees: {
+    hint: 'Explains why fee records are not shown.',
+    explain: {
+      title: 'Fee records are not connected yet',
+      body: (
+        <>
+          <p>The platform does not hold fee or payment records yet, so there is nothing to review or pay here.</p>
+          <p>No amounts are shown or estimated. When fee records are connected, the fees your child’s link shares with you will appear on this card.</p>
+        </>
+      ),
+    },
+  },
+  messages: {
+    hint: 'Explains why messaging is not available.',
+    explain: {
+      title: 'Messaging is not available for parents yet',
+      body: (
+        <>
+          <p>The platform has no parent inbox yet, so there are no conversations to open.</p>
+          <p>Updates from the platform about your children reach you as notifications.</p>
+        </>
+      ),
+      actions: [{ href: '/parent/notifications', label: 'Open notifications' }],
+    },
+  },
+} satisfies Record<string, CardOpen>;
+
+/** With no active child, the child cards explain why they are empty and offer the way to link one. */
+export function noChildOpen(kind: 'progress' | 'info' | 'attendance', link: { label: string; status: string }): CardOpen {
+  const what = { progress: 'Academic progress', info: 'Learning information', attendance: 'Attendance' }[kind];
+  const shows = {
+    progress: 'subject progress, completed lessons and, where shared, marks',
+    info: 'the programme, courses, groups and tutors',
+    attendance: 'attendance totals from marked class registers',
+  }[kind];
+  return {
+    hint: `Explains why ${what.toLowerCase()} is empty.`,
+    explain: {
+      title: `${what} needs a linked child`,
+      body: (
+        <>
+          <p>{link.status}.</p>
+          <p>Once a child is linked and their guardian link is verified, this card shows {shows} that the link shares with you. Nothing is shown before then.</p>
+        </>
+      ),
+      actions: [{ href: '/parent/children', label: link.label }],
+    },
+  };
+}
+
+/**
+ * What a whole card does when clicked (EDU-PAR-003-FIX-01): open an existing page, or open an explanation when the
+ * feature does not exist yet. `hint` says what happens, for screen readers.
+ */
+export type CardOpen = { href: string; hint: string } | { explain: Explanation; hint: string };
+
+/**
+ * A dashboard card: a titled white panel with a soft blue edge. Its title is the section's heading.
+ * With `open`, the whole card is clickable: the title is the one link or button, and its overlay stretches over the
+ * card (no nested clickable elements); the card's own links and buttons sit above that overlay and keep working.
+ */
+export function DashCard({ title, icon: Icon, action, children, className, open }: { title: string; icon: LucideIcon; action?: ReactNode; children: ReactNode; className?: string; open?: CardOpen }) {
+  const hintId = useId();
+  const [explaining, setExplaining] = useState(false);
+  const overlay =
+    'outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[""] focus-visible:after:ring-2 focus-visible:after:ring-blue-600 focus-visible:after:ring-offset-2';
+  const label = (
+    <>
+      <Icon className="size-4" aria-hidden />
+      {title}
+    </>
+  );
   return (
-    <section className={cx('flex min-w-0 flex-col rounded-2xl border border-blue-100 bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(37,99,235,0.25)] sm:p-5', className)}>
+    <section
+      className={cx(
+        'relative flex min-w-0 flex-col rounded-2xl border border-blue-100 bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(37,99,235,0.25)] sm:p-5',
+        open && 'cursor-pointer transition duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-[0_14px_30px_-12px_rgba(37,99,235,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+        className,
+      )}
+    >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-3 py-1 text-sm font-semibold text-white">
-          <Icon className="size-4" aria-hidden />
-          {title}
+          {!open ? (
+            label
+          ) : 'href' in open ? (
+            <Link href={open.href} aria-describedby={hintId} className={cx('inline-flex items-center gap-2', overlay)}>{label}</Link>
+          ) : (
+            <button type="button" aria-haspopup="dialog" aria-describedby={hintId} onClick={() => setExplaining(true)} className={cx('inline-flex cursor-pointer items-center gap-2', overlay)}>{label}</button>
+          )}
         </h2>
-        {action}
+        {action && <div className="relative z-10">{action}</div>}
       </div>
-      <div className="flex-1">{children}</div>
+      {open && <span id={hintId} className="sr-only">{open.hint}</span>}
+      {/* The card's own controls stay clickable above the overlay. */}
+      <div className="flex-1 [&_a]:relative [&_a]:z-10 [&_button]:relative [&_button]:z-10 [&_select]:relative [&_select]:z-10">{children}</div>
+      {open && 'explain' in open && explaining && <ExplainDrawer {...open.explain} onClose={() => setExplaining(false)} />}
     </section>
+  );
+}
+
+/** An honest explanation of a module that has no page yet, with only real onward links. */
+export type Explanation = { title: string; body: ReactNode; actions?: { href: string; label: string }[] };
+
+/**
+ * A side drawer on the native modal dialog: focus moves into it and stays there, Escape and the Close button close
+ * it, and focus returns to the card. It is mounted only while open, so it holds no listeners otherwise.
+ */
+function ExplainDrawer({ title, body, actions = [], onClose }: Explanation & { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const d = dialog.current;
+    if (d && !d.open) d.showModal();
+    return () => {
+      if (d?.open) d.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+      aria-labelledby={titleId}
+      className="m-0 ms-auto h-dvh max-h-none w-[min(26rem,100vw)] max-w-none cursor-auto bg-white p-0 text-start shadow-2xl backdrop:bg-slate-900/40"
+    >
+      <div className="flex h-full flex-col gap-4 p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h2 id={titleId} className="text-lg font-bold text-slate-900">{title}</h2>
+          <button
+            type="button"
+            onClick={() => dialog.current?.close()}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600"
+          >
+            Close
+          </button>
+        </div>
+        <div className="space-y-3 text-sm leading-relaxed text-slate-700">{body}</div>
+        {!!actions.length && (
+          <div className="flex flex-wrap gap-2">
+            {actions.map((a) => (
+              <Link
+                key={a.href}
+                href={a.href}
+                className="inline-flex min-h-11 items-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                {a.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+    </dialog>
   );
 }
 
@@ -188,7 +339,7 @@ function CardBody({ query, children }: { query: CardQuery; children: (data: Repo
 
 export function AcademicProgressCard({ child, report }: { child: LinkedChild; report: CardQuery }) {
   return (
-    <DashCard title="Academic progress" icon={BarChart3} action={<MoreLink href="/parent/progress">Details</MoreLink>}>
+    <DashCard title="Academic progress" icon={BarChart3} open={OPEN.progress} action={<MoreLink href="/parent/progress">Details</MoreLink>}>
       {!can(child, 'VIEW_PROGRESS') ? (
         <Unavailable title="Progress is not shared with you">{child.studentName}’s link does not share learning progress.</Unavailable>
       ) : (
@@ -228,7 +379,7 @@ export function AcademicProgressCard({ child, report }: { child: LinkedChild; re
 
 export function AttendanceCard({ child, report }: { child: LinkedChild; report: CardQuery }) {
   return (
-    <DashCard title="Attendance" icon={CalendarCheck} action={<MoreLink href="/parent/reports">Details</MoreLink>}>
+    <DashCard title="Attendance" icon={CalendarCheck} open={OPEN.attendance} action={<MoreLink href="/parent/reports">Details</MoreLink>}>
       {!can(child, 'VIEW_ATTENDANCE') ? (
         <Unavailable title="Attendance is not shared with you" />
       ) : !can(child, 'VIEW_PROGRESS') ? (
@@ -297,7 +448,7 @@ export function LearningInfoCard({ child, overview }: { child: LinkedChild; over
   const tutors = tutorsFor(child.studentId, classes.data);
   const ctx = overview && !isRestricted(overview) ? overview : undefined;
   return (
-    <DashCard title="Learning information" icon={Info} action={<MoreLink href="/parent/children">Profile</MoreLink>}>
+    <DashCard title="Learning information" icon={Info} open={OPEN.info} action={<MoreLink href="/parent/children">Profile</MoreLink>}>
       {!ctx ? (
         <Unavailable title="Enrolment details are not shared with you" />
       ) : (
@@ -324,7 +475,7 @@ function Row({ term, detail }: { term: string; detail: string }) {
 export function UpcomingCard({ section }: { section?: CalendarSection }) {
   const events = section && !isRestricted(section) && !isNotIntegrated(section) ? (section.events ?? []) : null;
   return (
-    <DashCard title="Upcoming activities" icon={CalendarDays} action={<MoreLink href="/parent/live-classes">Classes</MoreLink>}>
+    <DashCard title="Upcoming activities" icon={CalendarDays} open={OPEN.upcoming} action={<MoreLink href="/parent/live-classes">Classes</MoreLink>}>
       {isRestricted(section) ? (
         <Unavailable title="Not shared with you" />
       ) : !events ? (
@@ -350,7 +501,7 @@ export function NotificationsCard() {
   // A response without a list is treated as empty, never allowed to break the whole dashboard.
   const items = Array.isArray(inbox.data?.notifications) ? inbox.data.notifications : [];
   return (
-    <DashCard title="Notifications" icon={Bell} action={<MoreLink href="/parent/notifications">View all</MoreLink>}>
+    <DashCard title="Notifications" icon={Bell} open={OPEN.notifications} action={<MoreLink href="/parent/notifications">View all</MoreLink>}>
       {inbox.isError ? (
         <ErrorState message={inbox.error.message} onRetry={() => void inbox.refetch()} />
       ) : !inbox.data ? (
@@ -380,7 +531,7 @@ export function NotificationsCard() {
 
 export function FeesCard({ noChild = false }: { noChild?: boolean }) {
   return (
-    <DashCard title="Fees & payments" icon={CreditCard}>
+    <DashCard title="Fees & payments" icon={CreditCard} open={OPEN.fees}>
       <Unavailable title="Fee records are not connected yet">
         {noChild ? 'The platform does not hold fee or payment records yet.' : 'You may see fees for this child, but the platform does not hold fee or payment records yet.'}
       </Unavailable>
@@ -392,9 +543,9 @@ export function FeesCard({ noChild = false }: { noChild?: boolean }) {
  * EDU-PAR-003 remediation: a composition card when no child is linked (or none is active). It names what would appear
  * here and shows nothing else: no sample subjects, figures or days.
  */
-export function NoChildCard({ title, icon, empty, children, action }: { title: string; icon: LucideIcon; empty: string; children: ReactNode; action?: ReactNode }) {
+export function NoChildCard({ title, icon, empty, children, action, open }: { title: string; icon: LucideIcon; empty: string; children: ReactNode; action?: ReactNode; open?: CardOpen }) {
   return (
-    <DashCard title={title} icon={icon} action={action}>
+    <DashCard title={title} icon={icon} action={action} open={open}>
       <EmptyState title={empty}>{children}</EmptyState>
     </DashCard>
   );
@@ -404,7 +555,7 @@ export const NO_CHILD_ICONS = { progress: BarChart3, info: Info, attendance: Cal
 
 export function MessagesCard() {
   return (
-    <DashCard title="Messages" icon={MessageSquare}>
+    <DashCard title="Messages" icon={MessageSquare} open={OPEN.messages}>
       <Unavailable title="Messaging is not available for parents yet">The platform has no parent inbox yet, so there are no conversations to show.</Unavailable>
     </DashCard>
   );
