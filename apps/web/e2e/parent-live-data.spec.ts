@@ -26,7 +26,7 @@ const main = (page: Page) => page.getByRole('main');
 const section = (page: Page, title: string) => main(page).locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 
 async function signIn(browser: Browser, email: string, password: string, viewport = { width: 1440, height: 1000 }): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ viewport, baseURL: 'http://localhost:3001' });
+  const context = await browser.newContext({ viewport, baseURL: env('PAR004_BASE_URL') || 'http://localhost:3001' });
   const page = await context.newPage();
   await page.goto('/login');
   await page.getByLabel('Email or Mobile').fill(email);
@@ -286,6 +286,19 @@ test('20 what the page shows is what the API (the database) holds', async () => 
   }
   const card = (await (await api(page, 'get', `/analytics/parents/me/children/${STUDENT_ID}/report-card`)).json()).data;
   await expect(section(page, 'Attendance')).toContainText(`of ${card.attendance.totalSessions} marked classes attended`);
+});
+
+test('21 existing class features still work for the student (migration 0037 regression)', async ({ browser }) => {
+  const s = await signIn(browser, env('PAR004_STUDENT_EMAIL'), env('PAR004_STUDENT_PASSWORD'));
+  const statuses: Record<string, number> = {};
+  for (const path of ['/students/me/classes', '/students/me/classes/summary', '/students/me/attendance']) {
+    statuses[path] = (await api(s.page, 'get', path)).status();
+  }
+  await s.page.goto('/student/live-classes');
+  await s.page.waitForLoadState('networkidle');
+  await s.page.screenshot({ path: `${shots}/21-student-live-classes.png`, fullPage: true });
+  await s.context.close();
+  expect(statuses).toEqual({ '/students/me/classes': 200, '/students/me/classes/summary': 200, '/students/me/attendance': 200 });
 });
 
 
