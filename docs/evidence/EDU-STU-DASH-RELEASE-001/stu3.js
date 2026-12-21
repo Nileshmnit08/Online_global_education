@@ -1,0 +1,10 @@
+const {Client}=require('C:/Users/dell/AppData/Local/Temp/claude/s/562241578325/scratchpad/validate/node_modules/pg');
+const {U}=require('./ids.json');const base='http://localhost:3002/api/v1';
+const g=async(t,p,m='GET',b)=>{const r=await fetch(base+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:b&&JSON.stringify(b)});return r.status+' '+(await r.text()).slice(0,110)};
+(async()=>{const db=new Client({connectionString:'postgresql://postgres:postgres@127.0.0.1:55440/postgres'});await db.connect();
+ const id=(await db.query("select id from assignments where title='B-PRIVATE-ASSIGNMENT'")).rows[0].id;
+ console.log('B submit own via /assignments/:id/submissions:',await g(U.kidB.token,'/assignments/'+id+'/submissions','POST',{writtenAnswer:'my answer'}));
+ console.log('A submit to B assignment via same route:',await g(U.kidA.token,'/assignments/'+id+'/submissions','POST',{writtenAnswer:'x'}));
+ console.log('B start own:',await g(U.kidB.token,'/assignments/'+id+'/start','POST',{}));
+ console.log('A start B assignment:',await g(U.kidA.token,'/assignments/'+id+'/start','POST',{}));
+ await db.end();process.exit(0)})();

@@ -1,37 +1,14 @@
-import { ContinueLearning } from '@/components/student/ContinueLearning';
-import { EnrolledCourses } from '@/components/student/EnrolledCourses';
-import { LearningProgress } from '@/components/student/LearningProgress';
-import { QuickLinks } from '@/components/student/QuickLinks';
-import { RecentActivity } from '@/components/student/RecentActivity';
-import { StudentOverviewCards } from '@/components/student/StudentOverviewCards';
-import { StudentWelcome } from '@/components/student/StudentWelcome';
-import { UpcomingAssignments } from '@/components/student/UpcomingAssignments';
-import { UpcomingClasses } from '@/components/student/UpcomingClasses';
-import { UpcomingExams } from '@/components/student/UpcomingExams';
-import { WorkSummary } from '@/components/student/WorkSummary';
+import type { CSSProperties } from 'react';
+import { StudentComposition } from '@/components/student/dashboard/StudentComposition';
+
+// EDU-STUDENT-DASHBOARD-UI-001: the student dashboard, redesigned in place. Every card reads the student's own "me"
+// endpoints (the API takes the student from the token) and shows its own loading, empty and error state.
+const THEME = { '--accent': '#2563eb', '--accent-soft': '#eff6ff' } as CSSProperties;
 
 export default function StudentDashboard() {
   return (
-    <>
-      <StudentWelcome />
-      <StudentOverviewCards />
-      <WorkSummary />
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-4">
-          <ContinueLearning />
-          <EnrolledCourses />
-        </div>
-        <div className="min-w-0 space-y-4">
-          <RecentActivity />
-          <QuickLinks />
-        </div>
-      </div>
-      <div className="grid items-start gap-4 md:grid-cols-2">
-        <UpcomingAssignments />
-        <UpcomingExams />
-        <UpcomingClasses />
-        <LearningProgress />
-      </div>
-    </>
+    <div style={THEME} className="-m-3 bg-gradient-to-b from-blue-50 via-sky-50/50 to-white p-3 sm:-m-5 sm:p-5">
+      <StudentComposition />
+    </div>
   );
 }

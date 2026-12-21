@@ -174,39 +174,43 @@ test.describe('loading, empty and error states', () => {
     await mockApi(page, 'STUDENT', { '/learning/courses': { data: [], delay: 1500 } });
     await page.goto('/student/dashboard');
     await expect(page.getByRole('status').first()).toBeVisible();
-    for (const message of ['No courses enrolled yet', 'No assignments pending', 'No upcoming examinations', 'No activity yet', 'No subject progress yet', 'No classes today']) {
+    for (const message of ['No courses enrolled yet', 'Nothing pending', 'No activity yet', 'No subject progress yet', 'No upcoming classes', 'No classes marked yet']) {
       await expect(page.getByText(message).first()).toBeVisible();
     }
   });
 
-  // Each failing source must show an error in its own section and leave the rest working.
+  // Each failing source must show an error in its own card and leave the rest working (EDU-STUDENT-DASHBOARD-UI-001).
   for (const [path, card] of [
-    ['/enrolments/me/courses', 'Enrolled Courses'],
-    ['/learning/courses', 'Overall Progress'],
-    ['/students/me/assignments', 'Pending Assignments'],
-    ['/students/me/examinations', 'Upcoming Exams'],
+    ['/enrolments/me/courses', 'Recent Activity'],
+    ['/learning/courses', 'Academic Progress'],
+    ['/learning/courses', 'Learning Information'],
+    ['/students/me/assignments', 'Assignments & Exams'],
+    ['/students/me/examinations', 'Assignments & Exams'],
+    ['/students/me/classes', 'Upcoming Classes'],
+    ['/students/me/attendance', 'Attendance'],
   ]) {
-    test(`a failing ${path} shows no invented number`, async ({ page }) => {
+    test(`a failing ${path} shows an error in ${card} and no invented number`, async ({ page }) => {
       await mockApi(page, 'STUDENT', { [path]: { status: 500 } });
       await page.goto('/student/dashboard');
-      await expect(page.getByRole('link', { name: new RegExp(card) }).first()).toContainText('—', { timeout: 15_000 });
-      await expect(page.getByRole('heading', { name: 'My classes' })).toBeVisible();
+      const section = page.locator('section', { has: page.getByRole('heading', { name: card, exact: true }) });
+      await expect(section.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole('heading', { name: 'Welcome, ', exact: false })).toBeVisible();
+      for (const other of ['Academic Progress', 'Upcoming Classes', 'Attendance'].filter((h) => h !== card)) await expect(page.getByRole('heading', { name: other, exact: true })).toBeVisible();
     });
   }
-
   for (const path of ['/students/me/dashboard', '/learning/history', '/students/me/learning-activity']) {
     test(`a failing ${path} leaves the dashboard usable`, async ({ page }) => {
       await mockApi(page, 'STUDENT', { [path]: { status: 500 } });
       await page.goto('/student/dashboard');
       await expect(page.getByText(/could not be loaded|service is unavailable/).first()).toBeVisible({ timeout: 15_000 });
-      await expect(page.getByText('No assignments pending')).toBeVisible();
+      await expect(page.getByText('Nothing pending')).toBeVisible();
     });
   }
 
   test('a session that expires while on the dashboard returns to login', async ({ page }) => {
     await mockApi(page, 'STUDENT');
     await page.goto('/student/dashboard');
-    await expect(page.getByText('No assignments pending')).toBeVisible();
+    await expect(page.getByText('Nothing pending')).toBeVisible();
     await page.unroute('**/api/v1/**');
     await mockApi(page, null, { '/students/me/examinations': { status: 401 } });
     await page.getByRole('navigation', { name: 'Student navigation' }).getByRole('link', { name: 'Examinations' }).click();

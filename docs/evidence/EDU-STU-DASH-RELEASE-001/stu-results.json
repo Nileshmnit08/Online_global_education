@@ -1,0 +1,187 @@
+[
+ {
+  "n": "/users/me/profile: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/users/me/profile: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/users/me/profile: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/dashboard: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/students/me/dashboard: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/dashboard: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/enrolments/me/courses: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/enrolments/me/courses: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/enrolments/me/courses: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/learning/courses: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/learning/courses: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/learning/courses: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/assignments: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/students/me/assignments: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/assignments: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/examinations: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/students/me/examinations: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/examinations: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/classes?tab=upcoming&limit=3: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/students/me/classes?tab=upcoming&limit=3: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/classes?tab=upcoming&limit=3: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/notifications: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/students/me/notifications: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/notifications: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/notifications/unread-count: A 200 / no token 401",
+  "ok": true,
+  "d": "A=200 B=200 none=401"
+ },
+ {
+  "n": "/students/me/notifications/unread-count: A body has no B markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "/students/me/notifications/unread-count: B body has no A markers",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "A sees own course",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "B sees own course + own assignment",
+  "ok": true,
+  "d": ""
+ },
+ {
+  "n": "A + ?studentId=37bb3ad9-8420-4500-9907-34ad393f681d still only own",
+  "ok": true,
+  "d": 200
+ },
+ {
+  "n": "A + ?userId=37bb3ad9-8420-4500-9907-34ad393f681d still only own",
+  "ok": true,
+  "d": 200
+ },
+ {
+  "n": "A reads B-only assignment by id denied",
+  "ok": true,
+  "d": 403
+ },
+ {
+  "n": "B reads own assignment by id",
+  "ok": false,
+  "d": 403
+ },
+ {
+  "n": "A submits to B-only assignment denied",
+  "ok": true,
+  "d": 403
+ },
+ {
+  "n": "A lists submissions of B assignment denied",
+  "ok": true,
+  "d": 403
+ },
+ {
+  "n": "parent on student assignments: no student data",
+  "ok": true,
+  "d": 200
+ },
+ {
+  "n": "garbage token 401",
+  "ok": true,
+  "d": ""
+ }
+]
