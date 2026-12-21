@@ -4,8 +4,11 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
+import { PrismaService } from '../../database/prisma.service';
+import { tutorCourseIds } from '../learning-content/tutor-course-access';
 import {
   ACADEMIC_REPOSITORY,
   IAcademicRepository,
@@ -39,7 +42,19 @@ export class EnrolmentService {
     @Inject(AUTHORIZATION_REPOSITORY)
     private readonly authzRepo: IAuthorizationRepository,
     private readonly validator: EnrolmentValidationService,
+    @Optional() private readonly prisma?: PrismaService,
   ) {}
+
+  /**
+   * EDU-TUTOR-E2E-004: Learn Mode lets a tutor learn on their own account, but not on a course they teach: they would
+   * appear as their own student (roster, report card, register), which the class rules already refuse.
+   */
+  private async assertNotTeachingCourse(authUser: AuthenticatedUser, courseId: string) {
+    if (!this.prisma || !(authUser.roles.includes('TUTOR') || authUser.roles.includes('TEACHER'))) return;
+    if ((await tutorCourseIds(this.prisma, authUser.userId)).includes(courseId)) {
+      throw new ForbiddenException('You teach this course, so you cannot enrol in it as a learner');
+    }
+  }
 
   private isPlatformAdmin(user: AuthenticatedUser): boolean {
     return user.roles.includes('SUPER_ADMIN') || user.roles.includes('PLATFORM_ADMIN');
@@ -288,6 +303,7 @@ export class EnrolmentService {
       Boolean(dto.prerequisiteOverride) &&
       (this.isPlatformAdmin(authUser) || authUser.roles.includes('ACADEMIC_MANAGER'));
 
+    await this.assertNotTeachingCourse(authUser, dto.courseId);
     const validated = await this.validator.validateCourseRegistration({
       studentId: authUser.userId,
       courseId: dto.courseId,

@@ -104,7 +104,9 @@ test('examinations, attendance and activity are honest about what exists', async
   await expect(main(page).getByRole('table')).toHaveCount(0);
   await both(page, 'student-examinations');
   await ready(page, `/tutor/students/${ids.a}/attendance`);
-  await expect(main(page)).toContainText('Attendance is not recorded yet');
+  // EDU-TUTOR-E2E-003/004: attendance is read from the tutor's class registers, through the report card.
+  await expect(main(page)).toContainText(/No classes marked yet|% \(\d+ present, \d+ late, \d+ excused, \d+ absent of \d+\)/);
+  await expect(main(page)).not.toContainText('Attendance is not recorded yet');
   await expect(main(page).getByRole('button', { name: /record|present|absent|save/i })).toHaveCount(0);
   await both(page, 'student-attendance');
   await ready(page, `/tutor/students/${ids.a}/activity`);

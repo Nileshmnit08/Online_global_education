@@ -103,6 +103,8 @@ interface User {
     for (const t of [tutor, otherTutor]) {
       await ok(as(t).post('/tutors/me/onboarding'));
       const profile = await prisma.tutorProfile.findUniqueOrThrow({ where: { userId: t.id } });
+      // SETUP: an application is approved only once submitted (EDU-TUTOR-VERIFY-001 / ADMIN-USERS-002).
+      await prisma.tutorProfile.update({ where: { id: profile.id }, data: { verificationStatus: 'SUBMITTED', submittedAt: new Date() } });
       await ok(as(admin).post(`/admin/tutors/${profile.id}/approve`, { reviewNotes: 'db test' }));
       await relogin(t);
     }

@@ -93,6 +93,8 @@ type M = 'get' | 'post' | 'patch' | 'put' | 'delete';
       const u = await register(n, 'TUTOR'); set(u);
       await ok(call(u, 'post', '/tutors/me/onboarding'));
       const p = await prisma.tutorProfile.findUniqueOrThrow({ where: { userId: u.id } });
+      // SETUP: an application is approved only once submitted (EDU-TUTOR-VERIFY-001 / ADMIN-USERS-002).
+      await prisma.tutorProfile.update({ where: { id: p.id }, data: { verificationStatus: 'SUBMITTED', submittedAt: new Date() } });
       await ok(call(admin, 'post', `/admin/tutors/${p.id}/approve`, { reviewNotes: 'db test' }));
       await relogin(u);
     }

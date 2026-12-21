@@ -19,9 +19,6 @@ export interface ReportCardData {
   studentName: string;
   studentEmail: string | null;
   generatedAt: string;
-  overallPerformanceScore: number | null;
-  overallGrade: string;
-  overallCategory: string;
   courseCompletionPercentage: number | null;
   assignmentAverage: number | null;
   examinationAverage: number | null;
@@ -35,6 +32,8 @@ export interface ReportCardData {
     grade: string;
     performanceCategory: string;
   }[];
+  /** Courses counted in the summary whose course has no subject set, so they are in no subject row. */
+  coursesWithoutSubject?: number;
 }
 
 /** The API path of each audience's report card. The PDF is the same path with /pdf on the end. */
@@ -94,9 +93,8 @@ export function ReportCard({ path, note }: { path: string; note?: string }) {
       <p className="text-sm font-semibold">{c.studentName}</p>
       <p className="text-xs text-slate-500">Generated {new Date(c.generatedAt).toLocaleString()}</p>
       <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Report card summary">
+        {/* No blended overall score or grade: subjects are graded on their own, in the table below. */}
         {([
-          ['Overall', c.overallPerformanceScore === null ? 'Not available' : `${c.overallPerformanceScore}% (${c.overallGrade})`],
-          ['Standing', CATEGORY[c.overallCategory] ?? c.overallCategory],
           ['Course completion', percent(c.courseCompletionPercentage)],
           ['Assignment average', percent(c.assignmentAverage)],
           ['Examination average', percent(c.examinationAverage)],
@@ -108,7 +106,12 @@ export function ReportCard({ path, note }: { path: string; note?: string }) {
       <div className="mt-4">
         {c.subjects.length
           ? <Table head={['Subject', 'Completion', 'Assessment average', 'Grade', 'Standing']} rows={c.subjects.map((s) => [s.subjectName, percent(s.completionPercentage), percent(s.assessmentAverage), s.grade, CATEGORY[s.performanceCategory] ?? s.performanceCategory])} />
-          : <p className="text-sm text-slate-600">Results by subject are not available yet: the platform does not yet split lessons and marks by subject. The figures above cover every course counted on this card.</p>}
+          : <p className="text-sm text-slate-600">No subject has lessons, set work or published results on this card yet.</p>}
+        {!!c.coursesWithoutSubject && (
+          <p className="mt-2 text-xs text-slate-500">
+            {c.coursesWithoutSubject === 1 ? '1 course has' : `${c.coursesWithoutSubject} courses have`} no subject set, so {c.coursesWithoutSubject === 1 ? 'it is' : 'they are'} counted in the summary above only.
+          </p>
+        )}
       </div>
       {note && <p className="mt-3 text-xs text-slate-500">{note}</p>}
     </Card>

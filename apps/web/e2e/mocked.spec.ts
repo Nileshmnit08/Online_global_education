@@ -42,6 +42,7 @@ const DATA: Record<string, unknown> = {
   '/learning/history': [],
   '/students/me/dashboard': { activeContext: null },
   '/students/me/examinations': [],
+  '/students/me/attendance': { summary: { present: 0, late: 0, excused: 0, absent: 0, totalSessions: 0, attendanceRate: null }, byCourse: [], items: [], total: 0, page: 1, limit: 20 },
   '/students/me/learning-activity': { events: [] },
   '/students/me/notifications': { unreadCount: 0, notifications: [] },
   '/analytics/tutors/me/students': [],
@@ -1259,6 +1260,16 @@ test.describe('student analytics', () => {
     '/courses/B': { data: { courseName: 'Course B', subjectName: 'Maths', educationLevelName: null, estimatedHours: 1 } },
     '/courses/C': { data: { courseName: 'Course C', subjectName: 'Biology', educationLevelName: null, estimatedHours: 1 } },
     '/courses/D': { data: { courseName: 'Course D', subjectName: 'Chemistry', educationLevelName: null, estimatedHours: 1 } },
+    // EDU-TUTOR-E2E-004: attendance as the tutors' registers recorded it.
+    '/students/me/attendance': { data: {
+      summary: { present: 2, late: 1, excused: 0, absent: 1, totalSessions: 4, attendanceRate: 75 },
+      byCourse: [{ courseId: 'A', courseTitle: 'Course A', present: 2, late: 1, excused: 0, absent: 1, totalSessions: 4, attendanceRate: 75 }],
+      items: [
+        { id: 'r1', status: 'LATE', classTitle: 'Quadratics workshop', startAt: '2026-06-10T09:00:00Z', courseTitle: 'Course A', bookingType: 'GROUP', deliveryFormat: 'OFFLINE' },
+        { id: 'r2', status: 'ABSENT', classTitle: 'Linear equations', startAt: '2026-06-03T09:00:00Z', courseTitle: 'Course A', bookingType: 'PRIVATE', deliveryFormat: 'ONLINE' },
+      ],
+      total: 4, page: 1, limit: 20,
+    } },
   };
   const open = async (page: Page, path: string, override: Record<string, Reply> = {}) => {
     await mockApi(page, 'STUDENT', { ...FIXTURE, ...override });
@@ -1276,8 +1287,9 @@ test.describe('student analytics', () => {
     await expect(card(page, 'Assignments evaluated')).toContainText('3');
     await expect(card(page, 'Assignments evaluated')).toContainText('of 6');
     await expect(card(page, 'Average exam score')).toContainText('71.5%');
-    await expect(card(page, 'Attendance rate')).toContainText('—');
-    await expect(card(page, 'Attendance rate')).toContainText('not recorded');
+    // EDU-TUTOR-E2E-004: attendance is recorded by the class registers now, so the card shows it.
+    await expect(card(page, 'Attendance rate')).toContainText('75%');
+    await expect(card(page, 'Attendance rate')).toContainText('3 of 4 marked classes attended');
   });
 
   test('missing data is shown as unavailable, never as zero', async ({ page }) => {
@@ -1361,10 +1373,44 @@ test.describe('student analytics', () => {
     await expect(page).toHaveURL(/\/student\/courses\/A$/);
   });
 
-  test('attendance is reported as not recorded, without numbers', async ({ page }) => {
+  // EDU-TUTOR-E2E-004 replaced "attendance is reported as not recorded": the registers tutors keep are now shown.
+  test('attendance shows what the class registers recorded, read through a "me" endpoint', async ({ page }) => {
+    const seen: string[] = [];
+    // API calls only: the page's own address (/student/analytics/attendance) also contains "/attendance".
+    page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/api/v1/') && u.pathname.includes('/attendance')) seen.push(u.pathname + u.search); });
     await open(page, '/student/analytics/attendance');
-    await expect(page.getByText('Attendance is not recorded yet', { exact: true })).toBeVisible();
-    await expect(page.getByRole('main')).not.toContainText('%');
+    const main = page.getByRole('main');
+    await expect(card(page, 'Marked classes')).toContainText('4');
+    await expect(card(page, 'Attended')).toContainText('2 present, 1 late');
+    await expect(card(page, 'Attendance rate')).toContainText('75%');
+    await expect(main.locator('table:not(.sr-only)').getByRole('row', { name: /Linear equations/ })).toContainText('Absent');
+    await expect(main.locator('table:not(.sr-only)').getByRole('row', { name: /^Course A/ })).toContainText('75%');
+    const late = main.locator('table:not(.sr-only)').getByRole('row', { name: /Quadratics workshop/ });
+    await expect(late).toContainText('Late');
+    await expect(late).toContainText('In person, group');
+    await expect(main).not.toContainText('Attendance is not recorded yet');
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((p) => p.startsWith('/api/v1/students/me/attendance?'))).toBe(true);
+    expect(seen.some((p) => /studentId|userId/i.test(p))).toBe(false);
+  });
+
+  test('attendance with no marked class says so, and shows no rate rather than 0%', async ({ page }) => {
+    await open(page, '/student/analytics/attendance', {
+      '/students/me/attendance': { data: { summary: { present: 0, late: 0, excused: 0, absent: 0, totalSessions: 0, attendanceRate: null }, byCourse: [], items: [], total: 0, page: 1, limit: 20 } },
+    });
+    await expect(page.getByText('No classes marked yet', { exact: true }).first()).toBeVisible();
+    await expect(card(page, 'Attendance rate')).toContainText('—');
+    await expect(card(page, 'Attendance rate')).not.toContainText('0%');
+  });
+
+  test('attendance that fails to load says so, with a retry', async ({ page }) => {
+    await open(page, '/student/analytics/attendance', { '/students/me/attendance': { status: 500, message: 'Attendance is unavailable' } });
+    // A 5xx is shown with the platform's own plain wording (as on every page), not the server's text.
+    const alert = page.getByRole('main').getByRole('alert');
+    await expect(alert).toContainText('Could not load this');
+    await expect(alert.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(card(page, 'Attendance rate')).toHaveCount(0);
+    await expect(page.getByRole('main')).not.toContainText('0%');
   });
 
   test('learning activity does not invent study time', async ({ page }) => {

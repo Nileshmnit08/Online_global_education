@@ -18,6 +18,7 @@ import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import {
   AttendanceFilterDto,
   CorrectAttendanceDto,
+  MyAttendanceQueryDto,
   SubmitClassAttendanceDto,
 } from './attendance.dto';
 import { AttendanceService } from './attendance.service';
@@ -150,5 +151,23 @@ export class TutorAttendanceController {
     @Body() dto: SubmitClassAttendanceDto,
   ) {
     return this.attendance.submitTutorClassAttendance(actor, liveClassId, dto);
+  }
+}
+
+/**
+ * EDU-TUTOR-E2E-004: a learner reads their own attendance. The route takes no student id, so it cannot be pointed at
+ * anyone else. Tutors and teachers learn in Learn Mode too, as on the student class routes.
+ */
+@ApiTags('Student Attendance')
+@ApiBearerAuth()
+@Roles('STUDENT', 'TUTOR', 'TEACHER')
+@Controller('api/v1/students/me/attendance')
+export class StudentAttendanceController {
+  constructor(private readonly attendance: AttendanceService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'My attendance, as the class registers recorded it: totals, by course, and a page of classes' })
+  mine(@CurrentUser() actor: AuthenticatedUser, @Query() query: MyAttendanceQueryDto) {
+    return this.attendance.getMyAttendance(actor, query);
   }
 }

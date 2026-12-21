@@ -64,16 +64,12 @@ export class StudentClassesController {
     return this.classes.leaveGroupSession(await this.scope(user), id);
   }
 
+  // EDU-TUTOR-E2E-004: bf17ab2 added this handler above an identical @Post() `create`; Express only ever ran the first,
+  // and the second gave the OpenAPI document a duplicate operation. One handler remains; behaviour is unchanged.
   @Post()
   @Throttle(WRITES)
   @ApiOperation({ summary: 'Book an available slot' })
   async book(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateClassDto) {
-    return this.classes.create(await this.scope(user), dto);
-  }
-
-  @Post()
-  @Throttle(WRITES)
-  async create(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateClassDto) {
     return this.classes.create(await this.scope(user), dto);
   }
 

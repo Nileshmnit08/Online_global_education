@@ -85,4 +85,20 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
     const [{ n }] = await prisma.$queryRawUnsafe<{ n: number }[]>(`select count(*)::int n from student_profiles where user_id = $1::uuid`, u.id);
     expect(n).toBe(1);
   });
+
+  // EDU-TUTOR-E2E-004: a student's first GET /students/me/profile asks for this twice at once and answered 500.
+  it('creating a student profile from many requests at once keeps one profile and fails none', async () => {
+    // The race is narrow, so it is run for many fresh students, each asked for by several requests at once.
+    const users = await Promise.all(Array.from({ length: 15 }, (_, i) => newUser(`race${i}`, true)));
+    const failures: unknown[] = [];
+    for (const u of users) {
+      const results = await Promise.allSettled(Array.from({ length: 8 }, () => repo.getOrCreateStudentProfile(u.id)));
+      failures.push(...results.filter((r) => r.status === 'rejected').map((r) => String((r as PromiseRejectedResult).reason).slice(0, 120)));
+      const codes = new Set(results.filter((r) => r.status === 'fulfilled').map((r) => (r as PromiseFulfilledResult<{ studentCode: string }>).value.studentCode));
+      expect(codes.size).toBe(1);
+      const [{ n }] = await prisma.$queryRawUnsafe<{ n: number }[]>(`select count(*)::int n from student_profiles where user_id = $1::uuid`, u.id);
+      expect(n).toBe(1);
+    }
+    expect(failures).toEqual([]);
+  });
 });

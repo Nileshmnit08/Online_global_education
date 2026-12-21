@@ -570,7 +570,9 @@ export class ClassesService {
     const { refused } = await classEligibility(this.prisma, target.tutorId, scope.userId, target.courseId);
     if (refused === 'student') throw new ForbiddenException('You must be enrolled in this course to join this group class');
     if (refused) throw new ForbiddenException('This group class cannot be booked');
-    const eventId = await this.locked([id], async (tx) => {
+    // Locked on the class (seats) and on the student (their timetable), in the same key order every booking uses, so
+    // a private booking and a group seat for one student at one time cannot both get through.
+    const eventId = await this.locked([id, scope.userId], async (tx) => {
       // Read again under the lock, so seats are counted one request at a time.
       const row = await tx.liveClass.findUnique({ where: { id }, include: withPeople });
       if (!row || row.bookingType !== 'GROUP') throw new NotFoundException('Group class not found');
@@ -582,6 +584,12 @@ export class ClassesService {
       }
       if (students.length >= row.maxCapacity) {
         throw new ConflictException('This group class is full');
+      }
+      // EDU-TUTOR-E2E-004: the same clash rule as a private booking. Any class the student is in (not cancelled) that
+      // overlaps this one refuses the seat; classes that only touch end to start do not overlap.
+      const clashes = await this.busy(tx, scope.userId, row.startAt.getTime(), row.endAt.getTime(), id);
+      if (clashes.length > 0) {
+        throw new ConflictException('You already have a class at this time');
       }
       await tx.liveClassParticipant.create({
         data: { liveClassId: id, userId: scope.userId, participantRole: 'STUDENT', status: 'INVITED' },

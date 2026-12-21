@@ -133,6 +133,19 @@ async function setupAuth(page: Page, role: 'TUTOR' | 'STUDENT' | 'SUPER_ADMIN', 
       classes[0] = { ...classes[0], status: 'COMPLETED', inProgress: false, canJoin: false, canComplete: false, meetingUrl: null };
       return route.fulfill({ json: { data: classes[0], meta: {}, error: null } });
     }
+    // EDU-TUTOR-E2E-004: a started class's details page now shows the tutor's attendance register (EDU-TUTOR-E2E-003),
+    // so it is answered with the register the API returns, not the notification catch-all below.
+    const register = /\/classes\/([0-9a-f-]+)\/attendance$/.exec(path);
+    if (register) {
+      const found = classes.find((c) => c.id === register[1]) ?? classes[0];
+      return route.fulfill({
+        json: {
+          data: { id: found.id, deliveryFormat: 'ONLINE', bookingType: 'PRIVATE', venueName: null, participants: [{ studentId: found.student.id, studentName: found.student.name, studentCode: 'STU-0000AAAA', attendanceStatus: 'PENDING', notes: null }] },
+          meta: {},
+          error: null,
+        },
+      });
+    }
     if (/\/classes\/[0-9a-f-]+$/.test(path)) {
       const id = path.split('/').pop();
       const found = classes.find((c) => c.id === id) ?? classes[0];
@@ -202,6 +215,8 @@ test('tutor live-classes replaces Coming Soon with real dashboard, filters, clas
   // Class details
   await page.goto('/tutor/classes/11111111-1111-4111-8111-111111111111');
   await expect(main.getByRole('heading', { name: 'Class details', level: 1 })).toBeVisible();
+  await expect(main.getByText('Attendance register')).toBeVisible();
+  await expect(main.getByText('Aarav Patel').first()).toBeVisible();
   await page.screenshot({ path: `${EVIDENCE}/tutor-class-details.png`, fullPage: true });
   expect(errors).toEqual([]);
 });

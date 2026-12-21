@@ -29,7 +29,7 @@ const SUBS: Record<string, unknown[]> = {
   a3: [sub('p6', 'a3', S.one, 'RETURNED_FOR_REVISION', { revisionRequests: [{ id: 'rv1', submissionId: 'p6', evaluatorId: ME, revisionInstructions: 'Add working', requestedAt: '2026-06-03T10:00:00Z', resolvedAt: null, status: 'OPEN' }] })],
 };
 const DETAIL: Record<string, unknown> = {
-  [S.one]: { overview: LEARNERS[0], subjects: [], assignments: { assignedCount: 3, submittedCount: 1, pendingCount: 2, lateCount: 0, evaluatedCount: 0, submissionRate: 33.33, averageMarksPercentage: null }, examinations: { attemptedCount: 2, averageScorePercentage: 71.5, highestScorePercentage: 80, lowestScorePercentage: 63, passPercentage: 100 } },
+  [S.one]: { student: { name: 'Asha Rao', academicId: 'STU-1A2B3C4D' }, overview: LEARNERS[0], subjects: [], assignments: { assignedCount: 3, submittedCount: 1, pendingCount: 2, lateCount: 0, evaluatedCount: 0, submissionRate: 33.33, averageMarksPercentage: null }, examinations: { attemptedCount: 2, averageScorePercentage: 71.5, highestScorePercentage: 80, lowestScorePercentage: 63, passPercentage: 100 } },
   [S.two]: { overview: LEARNERS[1], subjects: [], assignments: { assignedCount: 2, submittedCount: 2, pendingCount: 0, lateCount: 0, evaluatedCount: 1, submissionRate: 100, averageMarksPercentage: 80 }, examinations: { attemptedCount: 0, averageScorePercentage: null, highestScorePercentage: null, lowestScorePercentage: null, passPercentage: null } },
   [S.three]: { overview: LEARNERS[2] }, [S.four]: { overview: LEARNERS[3] },
 };
@@ -83,7 +83,7 @@ async function start(page: Page, opts: Opts = {}) {
     if (path === '/analytics/tutors/me/course-learners') return send(200, { courses: [{ courseId: 'c1', learnerCount: 3, studentIds: [S.one, S.two, S.three] }, { courseId: 'c2', learnerCount: 2, studentIds: [S.one, S.four] }] });
     if ((m = path.match(/^\/analytics\/tutors\/me\/courses\/(c\d)$/))) { const ids = m[1] === 'c1' ? [S.one, S.two, S.three] : [S.one, S.four]; return send(200, { courseId: m[1], learnerCount: ids.length, learners: LEARNERS.filter((l) => ids.includes(l.studentId)) }); }
     // EDU-TUTOR-E2E-003: attendance and the report card come from the class registers through this one read.
-    if ((m = path.match(/^\/analytics\/tutors\/me\/students\/([^/]+)\/report-card$/))) return send(200, { studentId: m[1], studentName: 'Student s1000000', studentEmail: null, generatedAt: '2026-06-10T12:00:00Z', overallPerformanceScore: 72, overallGrade: 'B', overallCategory: 'GOOD', courseCompletionPercentage: 40, assignmentAverage: 70, examinationAverage: null, attendance: { totalSessions: 4, present: 2, late: 1, excused: 0, absent: 1, attendanceRate: 75 }, subjects: [] });
+    if ((m = path.match(/^\/analytics\/tutors\/me\/students\/([^/]+)\/report-card$/))) return send(200, { studentId: m[1], studentName: 'Student s1000000', studentEmail: null, generatedAt: '2026-06-10T12:00:00Z', courseCompletionPercentage: 40, assignmentAverage: 70, examinationAverage: null, attendance: { totalSessions: 4, present: 2, late: 1, excused: 0, absent: 1, attendanceRate: 75 }, subjects: [{ subjectId: 'sub-math', subjectName: 'Mathematics', completionPercentage: 40, assessmentAverage: 70, grade: 'B', performanceCategory: 'GOOD' }], coursesWithoutSubject: 1 });
     if ((m = path.match(/^\/analytics\/tutors\/me\/students\/([^/]+)$/))) {
       if (m[1] === 'other') return send(403, undefined, 'Student is outside your assigned academic scope.');
       if (m[1] === 'ghost') return send(404, undefined, 'Student not found.');
@@ -253,11 +253,28 @@ test.describe('students dashboard', () => {
 });
 
 test.describe('student profile and pages', () => {
+  test('EDU-TUTOR-E2E-004: the report card grades subjects, with no blended overall score', async ({ page }) => {
+    await start(page);
+    await settle(page, `/tutor/students/${S.one}`);
+    const rc = main(page).getByRole('heading', { name: 'Report card' }).locator('xpath=ancestor::section[1]');
+    const summary = rc.getByLabel('Report card summary');
+    await expect(summary).toContainText('Assignment average');
+    await expect(summary).not.toContainText(/Overall|Standing/);
+    const row = rc.getByRole('row', { name: /Mathematics/ });
+    await expect(row).toContainText('40%');
+    await expect(row).toContainText('70%');
+    await expect(row).toContainText('B');
+    await expect(rc).toContainText('1 course has no subject set, so it is counted in the summary above only.');
+  });
+
   test('the profile shows only permitted facts, with the evidence behind each indicator', async ({ page }) => {
     await start(page);
     await settle(page, `/tutor/students/${S.one}`);
-    await expect(main(page).getByRole('heading', { name: 'Student s1000000' })).toBeVisible();
-    await expect(main(page)).toContainText('Not shown to tutors');
+    // EDU-TUTOR-E2E-004 (management decision): the assigned tutor sees the name and academic id, never contact details.
+    await expect(main(page).getByRole('heading', { name: 'Asha Rao' })).toBeVisible();
+    await expect(main(page)).toContainText('STU-1A2B3C4D');
+    await expect(main(page)).toContainText('Not shown to tutors (email, phone and parent details)');
+    await expect(main(page)).not.toContainText(/@[a-z0-9-]+\.[a-z]/i);
     await expect(main(page)).toContainText('Algebra Basics, Cell Biology');
     await expect(main(page)).toContainText('40%');
     await expect(main(page)).toContainText('2 started, not handed in');

@@ -106,6 +106,8 @@ export interface StudentAnalyticsSourceData {
     totalRequiredLessons: number;
     learningMinutes: number;
   }>;
+  /** Courses counted in the totals whose course has no subject set, so they appear in no subject row. */
+  coursesWithoutSubject?: number;
   topicAssessments: Array<{
     topicId: string;
     scorePercentage: number;

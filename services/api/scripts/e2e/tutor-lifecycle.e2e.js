@@ -190,6 +190,9 @@ async function login(email, password) {
   }
   await expectStatus('6 Enrolment', 'duplicate enrolment is refused (409)', 'POST', '/enrolments/courses', { token: students[0].token, body: { courseId: S.courses.maths.id } }, 409);
   await expectStatus('6 Enrolment', 'a PARENT cannot self-enrol as a learner (403)', 'POST', '/enrolments/courses', { token: parent.token, body: { courseId: S.courses.maths.id } }, 403);
+  // EDU-TUTOR-E2E-004: Learn Mode lets a tutor learn, but not on a course they teach (they would be their own student).
+  await expectStatus('6 Enrolment', 'a TUTOR cannot enrol as a learner on a course they teach (403)', 'POST', '/enrolments/courses', { token: tutor.token, body: { courseId: S.courses.maths.id } }, 403);
+  check('6 Enrolment', 'DB: no enrolment of the tutor on their own course', (await prisma.studentCourseEnrolment.count({ where: { studentId: tutor.userId, courseId: S.courses.maths.id } })) === 0);
   const roster = await expectStatus('6 Enrolment', 'tutor roster lists enrolled students', 'GET', '/tutors/me/students', { token: tutor.token }, 200);
   const rosterIds = JSON.stringify(roster.data ?? '');
   check('6 Enrolment', 'roster contains students 1-4 and not student 5', [0, 1, 2, 3].every((i) => rosterIds.includes(students[i].userId)) && !rosterIds.includes(students[4].userId));
@@ -321,6 +324,26 @@ async function login(email, password) {
   const gOff = (await expectStatus('10 Classes', 'tutor creates GROUP OFFLINE workshop, 3 seats', 'POST', '/tutors/me/classes', { token: tutor.token, body: { courseId: S.courses.maths.id, bookingType: 'GROUP', deliveryFormat: 'OFFLINE', maxCapacity: 3, venueName: 'Hall A', venueAddress: '1 Station Road, Pune', startAt: slotD, durationMinutes: 60, title: 'Weekend problem-solving workshop' } }, 201)).data;
   S.groupOffline = gOff?.id;
   for (const i of [0, 2]) await expectStatus('10 Classes', `student${i + 1} joins offline workshop`, 'POST', `/students/me/classes/group-sessions/${S.groupOffline}/join`, { token: students[i].token }, 201);
+  // EDU-TUTOR-E2E-004: a seat is refused when the student already has a class at that time. SETUP (throwaway DB): a class
+  // for student4 with the other tutor, overlapping the workshop by 30 minutes.
+  {
+    const gw = await prisma.liveClass.findUnique({ where: { id: S.groupOffline } });
+    const like = await prisma.liveClass.findUnique({ where: { id: S.privateClass }, select: { providerCode: true } });
+    const clash = await prisma.liveClass.create({ data: {
+      tutorId: S.otherTutorProfileId, courseId: S.courses.maths.id, title: `Clash setup ${RUN}`, providerCode: like.providerCode,
+      startAt: new Date(gw.startAt.getTime() + 30 * 60000), endAt: new Date(gw.endAt.getTime() + 30 * 60000),
+      participants: { create: [{ userId: students[3].userId, participantRole: 'STUDENT', status: 'INVITED' }] },
+    } });
+    record('10 Classes', 'SETUP: an overlapping class for student4 inserted directly (throwaway DB)', true);
+    const refused = await expectStatus('10 Classes', 'CLASH: student4 cannot take a workshop seat that overlaps another class (409)', 'POST', `/students/me/classes/group-sessions/${S.groupOffline}/join`, { token: students[3].token }, 409);
+    check('10 Classes', 'CLASH: refused for the clash, not for a full class', /already have a class at this time/.test(refused.error?.message ?? ''), refused.error?.message);
+    const seatsAfter = await prisma.liveClassParticipant.count({ where: { liveClassId: S.groupOffline, participantRole: 'STUDENT' } });
+    check('10 Classes', 'DB: workshop seats unchanged after the refused join (2)', seatsAfter === 2, seatsAfter);
+    await prisma.liveClass.update({ where: { id: clash.id }, data: { startAt: new Date(gw.startAt.getTime() - 60 * 60000), endAt: gw.startAt } });
+    await expectStatus('10 Classes', 'CLASH: a class ending exactly when the workshop starts does not clash (201)', 'POST', `/students/me/classes/group-sessions/${S.groupOffline}/join`, { token: students[3].token }, 201);
+    await expectStatus('10 Classes', 'student4 leaves the workshop again', 'POST', `/students/me/classes/group-sessions/${S.groupOffline}/leave`, { token: students[3].token }, 200, 201);
+    await prisma.liveClass.delete({ where: { id: clash.id } });
+  }
 
   // 11. Attendance (register) ------------------------------------------------------------------------------------------
   // CLOCK-SIMULATION: move the three classes into the past so a register can be taken today.
@@ -332,6 +355,26 @@ async function login(email, password) {
   record('11 Attendance', 'CLOCK-SIMULATION: 4 booked classes moved into the past, 2 hours apart (direct SQL, throwaway DB)', true);
   const reg = await expectStatus('11 Attendance', 'tutor opens group-class register', 'GET', `/tutors/me/classes/${S.groupClass}/attendance`, { token: tutor.token }, 200);
   check('11 Attendance', 'register lists only the 2 seat holders (never the tutor)', reg.data?.participants?.length === 2 && !reg.data.participants.some((p) => p.studentId === tutor.userId), reg.data?.participants?.map((p) => p.studentName));
+  // EDU-TUTOR-E2E-004: a seat holder with no name on their profile used to be listed by email. Blank one name
+  // (throwaway DB), read the register, then put the name back.
+  {
+    const seat = students[S.groupSeats[1]];
+    const saved = await prisma.userProfile.findUnique({ where: { userId: seat.userId }, select: { firstName: true, lastName: true, displayName: true } });
+    await prisma.userProfile.update({ where: { userId: seat.userId }, data: { firstName: '', lastName: null, displayName: null } });
+    // Academic ids are created the first time a student opens their profile, so first there is none.
+    const noCode = await prisma.studentProfile.findUnique({ where: { userId: seat.userId } });
+    const blank = await expectStatus('11 Attendance', 'tutor re-opens the register with one nameless seat holder', 'GET', `/tutors/me/classes/${S.groupClass}/attendance`, { token: tutor.token }, 200);
+    const row = blank.data?.participants?.find((p) => p.studentId === seat.userId);
+    check('11 Attendance', 'PRIVACY: a nameless student with no academic id yet is "Student", never their email',
+      noCode === null && row?.studentName === 'Student' && !JSON.stringify(blank.data).includes('@'), { name: row?.studentName, hadCode: !!noCode });
+    await expectStatus('11 Attendance', 'the student opens their profile (creates the academic id)', 'GET', '/students/me/profile', { token: seat.token }, 200);
+    const code = (await prisma.studentProfile.findUnique({ where: { userId: seat.userId } }))?.studentCode;
+    const again = await expectStatus('11 Attendance', 'tutor re-opens the register', 'GET', `/tutors/me/classes/${S.groupClass}/attendance`, { token: tutor.token }, 200);
+    const row2 = again.data?.participants?.find((p) => p.studentId === seat.userId);
+    check('11 Attendance', 'PRIVACY: a nameless student is shown to the tutor by academic id, never by email',
+      !!code && row2?.studentName === code && row2?.studentCode === code && !JSON.stringify(again.data).includes('@'), row2?.studentName);
+    await prisma.userProfile.update({ where: { userId: seat.userId }, data: saved });
+  }
   await expectStatus('11 Attendance', 'other tutor cannot open the register (404)', 'GET', `/tutors/me/classes/${S.groupClass}/attendance`, { token: otherTutor.token }, 403, 404);
   await expectStatus('11 Attendance', 'student cannot open the tutor register (403)', 'GET', `/tutors/me/classes/${S.groupClass}/attendance`, { token: students[0].token }, 403);
   await expectStatus('11 Attendance', 'tutor cannot mark self as a student (400)', 'POST', `/tutors/me/classes/${S.groupClass}/attendance`, { token: tutor.token, body: { entries: [{ studentId: tutor.userId, status: 'PRESENT' }] } }, 400);
@@ -347,6 +390,24 @@ async function login(email, password) {
   const adminView = await expectStatus('11 Attendance', 'admin attendance register shows the tutor by name', 'GET', `/admin/attendance/classes/${S.groupClass}`, { token: admin.token }, 200);
   check('11 Attendance', 'admin register tutorName is the tutor (was always "Tutor")', adminView.data?.tutorName === `Dr Tutor ${RUN}`, adminView.data?.tutorName);
 
+  // 11b. A learner's own attendance page (EDU-TUTOR-E2E-004) -----------------------------------------------------------
+  {
+    const mine = await expectStatus('11 Attendance', 'student1 reads own attendance', 'GET', '/students/me/attendance?page=1&limit=20', { token: students[0].token }, 200);
+    const rows = await prisma.attendanceRecord.groupBy({ by: ['status'], where: { studentId: students[0].userId }, _count: { _all: true } });
+    const k = (s) => rows.find((r) => r.status === s)?._count._all ?? 0;
+    const tot = k('PRESENT') + k('LATE') + k('EXCUSED') + k('ABSENT');
+    check('11 Attendance', `student attendance totals equal the DB rows (${tot} marked)`,
+      tot > 0 && mine.data?.summary?.totalSessions === tot && mine.data.summary.present === k('PRESENT') && mine.data.summary.absent === k('ABSENT')
+      && mine.data.summary.attendanceRate === round2(((k('PRESENT') + k('LATE')) / tot) * 100) && mine.data.items.length === tot, mine.data?.summary);
+    check('11 Attendance', 'student attendance lists only student1\'s own classes, with no tutor notes',
+      mine.data.items.every((i) => [S.privateClass, S.groupClass, S.offlineClass, S.groupOffline].includes(i.classId)) && !JSON.stringify(mine.data).includes('Arrived 10 minutes late'), mine.data.items.map((i) => i.classTitle));
+    await expectStatus('11 Attendance', 'student attendance refuses a student id in the query (400)', 'GET', `/students/me/attendance?studentId=${students[1].userId}`, { token: students[0].token }, 400);
+    await expectStatus('11 Attendance', 'student attendance refuses a page size over 50 (400)', 'GET', '/students/me/attendance?limit=500', { token: students[0].token }, 400);
+    await expectStatus('11 Attendance', 'parent cannot use the student attendance route (403)', 'GET', '/students/me/attendance', { token: parent.token }, 403);
+    const s5 = await expectStatus('11 Attendance', 'student5 (no classes) reads own attendance', 'GET', '/students/me/attendance', { token: students[4].token }, 200);
+    check('11 Attendance', 'no marked class: rate is null, not 0', s5.data?.summary?.totalSessions === 0 && s5.data.summary.attendanceRate === null, s5.data?.summary);
+  }
+
   // 12. Report cards -----------------------------------------------------------------------------------------------------
   const card1 = await expectStatus('12 Report card', 'student1 reads own report card', 'GET', '/analytics/students/me/report-card', { token: students[0].token }, 200);
   const c = card1.data ?? {};
@@ -361,12 +422,27 @@ async function login(email, password) {
   check('12 Report card', `attendance matches DB (${n('PRESENT')} present of ${tot}, ${rate}%)`, c.attendance?.present === n('PRESENT') && c.attendance?.totalSessions === tot && c.attendance?.attendanceRate === rate, c.attendance);
   const sp = await prisma.$queryRawUnsafe(`select completed_lessons, total_required_lessons from student_course_progress where student_id=$1::uuid and course_id=$2::uuid`, students[0].userId, S.courses.maths.id);
   check('12 Report card', 'completion figure present and non-null', typeof c.courseCompletionPercentage === 'number', `${c.courseCompletionPercentage} (db algebra ${JSON.stringify(sp)})`);
-  check('12 Report card', 'grade derived from score, not stored', typeof c.overallGrade === 'string' && c.overallGrade.length <= 3, c.overallGrade);
+  // EDU-TUTOR-E2E-004: no blended overall score or grade; the subject table is filled from the subject of each course.
+  check('12 Report card', 'no blended overall score or grade on the card', !('overallPerformanceScore' in c) && !('overallGrade' in c) && !('overallCategory' in c), Object.keys(c));
+  const subjProgress = await prisma.$queryRawUnsafe(`select s.id::text id, s.name, sum(p.completed_lessons)::int done, sum(p.total_required_lessons)::int total
+    from student_course_progress p join courses c on c.id=p.course_id join subjects s on s.id=c.subject_id where p.student_id=$1::uuid group by s.id, s.name`, students[0].userId);
+  const subjMarks = await prisma.$queryRawUnsafe(`select c.subject_id::text id, avg(e.percentage)::float p from assignment_evaluations e join assignment_submissions sb on sb.id=e.submission_id
+    join assignments a on a.id=sb.assignment_id join courses c on c.id=a.course_id where sb.student_id=$1::uuid and e.evaluation_status='PUBLISHED' and c.subject_id is not null group by c.subject_id`, students[0].userId);
+  check('12 Report card', `subject table is not empty and lists every subject student1 studies (${subjProgress.map((r) => r.name).join(', ')})`,
+    Array.isArray(c.subjects) && subjProgress.length > 0 && subjProgress.every((r) => c.subjects.some((s) => s.subjectId === r.id && s.subjectName === r.name)), c.subjects?.map((s) => s.subjectName));
+  check('12 Report card', 'each subject completion equals its courses\' lessons in the DB',
+    subjProgress.every((r) => c.subjects.find((s) => s.subjectId === r.id)?.completionPercentage === (r.total > 0 ? round2((r.done / r.total) * 100) : null)), { card: c.subjects, db: subjProgress });
+  check('12 Report card', 'each subject mark average equals its published evaluations in the DB',
+    c.subjects.every((s) => s.assessmentAverage === (subjMarks.find((r) => r.id === s.subjectId) ? round2(subjMarks.find((r) => r.id === s.subjectId).p) : null)), { card: c.subjects.map((s) => [s.subjectName, s.assessmentAverage]), db: subjMarks });
   const pdf = await call('GET', '/analytics/students/me/report-card/pdf', { token: students[0].token, raw: true });
   check('12 Report card', 'PDF: 200, application/pdf, starts with %PDF', pdf.status === 200 && pdf.headers.get('content-type')?.includes('application/pdf') && pdf.buf.subarray(0, 4).toString() === '%PDF', `${pdf.status} ${pdf.headers.get('content-type')} ${pdf.buf.length} bytes`);
   if (process.argv[3]) fs.writeFileSync(process.argv[3], pdf.buf);
   const tCard = await expectStatus('12 Report card', 'tutor reads student1 report card', 'GET', `/analytics/tutors/me/students/${students[0].userId}/report-card`, { token: tutor.token }, 200);
   check('12 Report card', 'tutor card assignment average equals student card', tCard.data?.assignmentAverage === c.assignmentAverage, tCard.data?.assignmentAverage);
+  // The tutor teaches the run's Mathematics and Physics courses only.
+  const tutorSubjects = [S.mathsId, S.physicsId].map((id) => ({ id }));
+  check('12 Report card', 'tutor card lists only subjects of the tutor\'s own courses, and no blended grade',
+    (tCard.data?.subjects ?? []).length > 0 && tCard.data.subjects.every((s) => tutorSubjects.some((r) => r.id === s.subjectId)) && !('overallGrade' in (tCard.data ?? {})), { card: tCard.data?.subjects?.map((s) => s.subjectName), tutor: tutorSubjects });
   check('12 Report card', 'tutor card carries no student contact details', tCard.data?.studentEmail === null && c.studentEmail !== null, `tutor=${tCard.data?.studentEmail} student=${c.studentEmail ? 'present' : 'missing'}`);
   await expectStatus('12 Report card', 'tutor cannot read outsider student5 card (403)', 'GET', `/analytics/tutors/me/students/${students[4].userId}/report-card`, { token: tutor.token }, 403);
   await expectStatus('12 Report card', 'other tutor cannot read student1 card (403)', 'GET', `/analytics/tutors/me/students/${students[0].userId}/report-card`, { token: otherTutor.token }, 403);
@@ -374,7 +450,7 @@ async function login(email, password) {
   await expectStatus('12 Report card', 'parent cannot read unlinked student2 card (403)', 'GET', `/analytics/parents/me/children/${students[1].userId}/report-card`, { token: parent.token }, 403);
   // Default link: profile, enrolment, progress and notifications only -> marks and attendance hidden.
   const pCard = await expectStatus('12 Report card', 'linked parent reads child card (progress shared by default)', 'GET', `/analytics/parents/me/children/${students[0].userId}/report-card`, { token: parent.token }, 200);
-  check('12 Report card', 'default link: parent card hides marks and attendance', pCard.data?.assignmentAverage === null && pCard.data?.overallGrade === 'N/A' && pCard.data?.attendance === null, { avg: pCard.data?.assignmentAverage, att: pCard.data?.attendance });
+  check('12 Report card', 'default link: parent card hides marks and attendance', pCard.data?.assignmentAverage === null && (pCard.data?.subjects ?? []).length > 0 && pCard.data.subjects.every((s) => s.assessmentAverage === null && s.grade === 'N/A') && pCard.data?.attendance === null, { avg: pCard.data?.assignmentAverage, att: pCard.data?.attendance, subjects: pCard.data?.subjects });
   const grant = ['VIEW_RESULTS', 'VIEW_ASSIGNMENTS', 'VIEW_ATTENDANCE'].map((permissionCode) => ({ permissionCode, permissionStatus: 'GRANTED' }));
   await expectStatus('12 Report card', 'SECURITY: parent cannot grant itself results access (403)', 'PUT', `/parents/me/children/${students[0].userId}/permissions`, { token: parent.token, body: { permissions: grant } }, 403);
   await expectStatus('12 Report card', 'student1 shares results, assignments and attendance with the parent', 'PUT', `/parents/me/children/${students[0].userId}/permissions`, { token: students[0].token, body: { guardianUserId: parent.userId, permissions: grant } }, 200);

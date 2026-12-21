@@ -419,13 +419,34 @@ export class LearningAnalyticsService {
     }
     // The four sections are figured from the same source data, which used to be read four times over.
     const source = await this.repo.getStudentSourceData(studentId, courseIds);
-    const [overview, subjects, assignments, examinations] = await Promise.all([
+    const [overview, subjects, assignments, examinations, student] = await Promise.all([
       this.getStudentOverview(studentId, undefined, courseIds, source),
       this.getStudentSubjectAnalytics(studentId, courseIds, source),
       this.getStudentAssignmentAnalytics(studentId, courseIds, source),
       this.getStudentExaminationAnalytics(studentId, 'ALL', courseIds, source),
+      this.studentIdentity(studentId),
     ]);
-    return { overview, subjects, assignments, examinations };
+    return { overview, subjects, assignments, examinations, student };
+  }
+
+  /**
+   * EDU-TUTOR-E2E-004 (management decision): inside an authorised academic view a tutor may see the student's name
+   * and academic id. Only those two are read, so email, phone and guardian details cannot leak through here.
+   * Callers check access first.
+   */
+  private async studentIdentity(studentId: string): Promise<{ name: string | null; academicId: string | null }> {
+    if (!this.prisma) return { name: null, academicId: null };
+    const u = await this.prisma.user.findUnique({
+      where: { id: studentId },
+      select: {
+        profile: { select: { firstName: true, lastName: true, displayName: true } },
+        studentProfile: { select: { studentCode: true } },
+      },
+    });
+    const name = u?.profile?.displayName?.trim()
+      || [u?.profile?.firstName, u?.profile?.lastName].filter(Boolean).join(' ').trim()
+      || null;
+    return { name, academicId: u?.studentProfile?.studentCode ?? null };
   }
 
   // Admin endpoints
@@ -602,14 +623,12 @@ export class LearningAnalyticsService {
       [profile?.profile?.firstName, profile?.profile?.lastName].filter(Boolean).join(' ').trim() ||
       'Student';
 
+    // No blended overall score or grade: by decision, a report card grades subjects, not the student as a whole.
     return {
       studentId,
       studentName,
       studentEmail: profile?.email ?? null,
       generatedAt: new Date().toISOString(),
-      overallPerformanceScore: overview.overallPerformanceScore,
-      overallGrade: this.letterGrade(overview.overallPerformanceScore),
-      overallCategory: overview.overallCategory,
       courseCompletionPercentage: overview.courseCompletionPercentage,
       assignmentAverage: overview.assignmentAveragePercentage,
       examinationAverage: overview.examinationAveragePercentage,
@@ -630,6 +649,7 @@ export class LearningAnalyticsService {
         grade: this.letterGrade(s.assessmentAverage),
         performanceCategory: s.performanceCategory,
       })),
+      coursesWithoutSubject: source.coursesWithoutSubject ?? 0,
     };
   }
 
@@ -646,8 +666,6 @@ export class LearningAnalyticsService {
     if (canSeeMarks) return shared;
     return {
       ...shared,
-      overallPerformanceScore: null,
-      overallGrade: 'N/A',
       assignmentAverage: null,
       examinationAverage: null,
       subjects: card.subjects.map((s) => ({
@@ -691,11 +709,8 @@ export class LearningAnalyticsService {
       doc.fontSize(11).text(`Student: ${card.studentName}${card.studentEmail ? ` (${card.studentEmail})` : ''}`);
       doc.text(`Generated: ${card.generatedAt.slice(0, 10)}`);
       doc.moveDown(0.75);
-      doc.fontSize(13).text('Overall Summary');
+      doc.fontSize(13).text('Summary');
       doc.fontSize(10).text(
-        `Overall Score: ${card.overallPerformanceScore ?? 'N/A'}% (${card.overallGrade}) | Category: ${card.overallCategory}`,
-      );
-      doc.text(
         `Completion: ${card.courseCompletionPercentage ?? 'N/A'}% | Assignments Avg: ${card.assignmentAverage ?? 'N/A'}% | Exams Avg: ${card.examinationAverage ?? 'N/A'}%`,
       );
       doc.text(
@@ -707,7 +722,7 @@ export class LearningAnalyticsService {
       doc.fontSize(13).text('Subject Performance');
       doc.moveDown(0.25);
       if (card.subjects.length === 0) {
-        doc.fontSize(10).text('Results by subject are not available yet. The summary above covers every course counted on this card.');
+        doc.fontSize(10).text('No subject has lessons, set work or published results on this card yet.');
       } else {
         for (const subj of card.subjects) {
           doc
@@ -716,6 +731,11 @@ export class LearningAnalyticsService {
               `• ${subj.subjectName}: Score ${subj.assessmentAverage ?? 'N/A'}% (${subj.grade}) | Completion ${subj.completionPercentage ?? 'N/A'}% | ${subj.performanceCategory}`,
             );
         }
+      }
+      if (card.coursesWithoutSubject > 0) {
+        doc.moveDown(0.25).fontSize(9).text(
+          `${card.coursesWithoutSubject} course${card.coursesWithoutSubject === 1 ? ' has' : 's have'} no subject set, so ${card.coursesWithoutSubject === 1 ? 'it is' : 'they are'} counted in the summary only.`,
+        );
       }
       doc.end();
     });

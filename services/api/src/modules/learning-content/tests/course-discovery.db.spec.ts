@@ -188,6 +188,7 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
 
   it('enrols once, only into open courses, and keeps each student’s records their own', async () => {
     await call(null, 'post', '/enrolments/courses', { courseId: course.open }).expect(401);
+    // Learn Mode lets tutors enrol as learners, but never on a course they teach (EDU-TUTOR-E2E-004): this tutor teaches it.
     await call('tutor', 'post', '/enrolments/courses', { courseId: course.open }).expect(403);
     for (const gone of [course.draft, course.archived]) await call('studentA', 'post', '/enrolments/courses', { courseId: gone }).expect(400);
 

@@ -88,6 +88,25 @@ export class AttendanceFilterDto {
   sortOrder?: 'asc' | 'desc';
 }
 
+/** A page of the caller's own attendance. There is deliberately no student id: it is always the caller. */
+export class MyAttendanceQueryDto {
+  @ApiPropertyOptional({ default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(10000)
+  page?: number = 1;
+
+  @ApiPropertyOptional({ default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit?: number = 20;
+}
+
 export class AttendanceEntryDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

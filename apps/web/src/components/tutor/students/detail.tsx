@@ -44,7 +44,7 @@ export function StudentFrame({ studentId, title, children }: { studentId: string
       {back}
       <div className="flex items-center gap-3">
         <span className="flex size-12 items-center justify-center rounded-full bg-(--accent-soft) text-(--accent)" aria-hidden><UserRound className="size-6" /></span>
-        <div><h1 className="text-xl font-bold">{records.find((r) => r.name)?.name ?? studentLabel(studentId)}</h1><p className="text-xs text-slate-500">{title}</p></div>
+        <div><h1 className="text-xl font-bold">{d.data.student?.name ?? records.find((r) => r.name)?.name ?? studentLabel(studentId)}</h1><p className="text-xs text-slate-500">{title}</p></div>
       </div>
       {!!records.length && (
         <ul aria-label="Enrolments on your courses" className="grid gap-2 sm:grid-cols-2">
@@ -135,7 +135,9 @@ export function TutorStudentProfile({ studentId }: { studentId: string }) {
         <>
           <Card title="Student information">
             <dl className="grid gap-4 sm:grid-cols-2">
-              <Fact label="Name">Not shown to tutors</Fact>
+              <Fact label="Name">{d.student?.name ?? 'Not recorded'}</Fact>
+              <Fact label="Academic ID">{d.student?.academicId ?? 'Not assigned'}</Fact>
+              <Fact label="Contact details">Not shown to tutors (email, phone and parent details)</Fact>
               <Fact label="Profile photograph">Not shown to tutors</Fact>
               <Fact label="Academic level">Not shown to tutors</Fact>
               <Fact label="Enrolment status">Enrolled (active, in progress or completed)</Fact>

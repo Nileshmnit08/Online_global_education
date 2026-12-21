@@ -8,6 +8,7 @@ import { HISTORY_LIMIT } from '@/lib/analytics';
 import { formatWhen } from '@/lib/student';
 import { BarList, Caveat, ColumnChart, SplitBar } from './charts';
 import { useAnalytics } from './data';
+import { MyAttendanceSection, rateNote, rateText, useMyAttendance } from './my-attendance';
 
 const pct = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `${n}%`);
 const MONTHS = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
@@ -36,7 +37,7 @@ export function AvailabilityNotice() {
         </div>
       )}
       <ul className="list-disc space-y-1 pl-5 text-xs text-slate-600">
-        <li><b>Not available from the platform yet:</b> attendance, examination score history and per-subject exam scores, study time, and an academic-year calendar.</li>
+        <li><b>Not available from the platform yet:</b> attendance by subject or month, examination score history and per-subject exam scores, study time, and an academic-year calendar.</li>
         <li>Examination figures are platform totals for released formal results and do not change with the filters.</li>
         <li>Learning activity uses the newest {HISTORY_LIMIT} recorded events only.</li>
       </ul>
@@ -61,7 +62,7 @@ export function StudentAnalyticsOverview() {
       <PerformanceMetricCard icon={BookCheck} label="Average exam score" loading={loading('exams')}
         value={examReady ? pct(a.exam!.averageScorePercentage) : '—'}
         note={a.exam ? (examReady ? `${a.exam.attemptedCount} released ${a.exam.attemptedCount === 1 ? 'result' : 'results'}` : 'No results released yet') : undefined} />
-      <PerformanceMetricCard icon={CalendarCheck} label="Attendance rate" value="—" note="Attendance is not recorded yet" />
+      <AttendanceRateCard />
     </div>
   );
 }
@@ -86,7 +87,7 @@ export function SubjectPerformanceChart() {
           s.subject, s.courses,
           s.progress === null ? '—' : `${s.progress}% (${s.lessonsCompleted}/${s.lessonsTotal})`,
           s.assignmentAverage === null ? 'No released marks' : `${s.assignmentAverage}% (${s.assignmentsMarked} marked)`,
-          'Not available by subject', 'Not recorded',
+          'Not available by subject', 'By course, on the Attendance page',
         ])} />
       <Caveat>Lesson progress and assignment marks are shown separately. They are not combined into one subject score because the platform holds no assessment weights to combine them fairly.</Caveat>
     </div>
@@ -174,17 +175,15 @@ export function ExamPerformanceChart() {
   );
 }
 
+/** EDU-TUTOR-E2E-004: attendance is recorded by tutors' class registers, so it is shown, not reported missing. */
 export function AttendanceAnalytics() {
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {['Scheduled sessions', 'Attended', 'Absent', 'Attendance rate'].map((l) => <StatCard key={l} icon={CalendarCheck} label={l} value="—" />)}
-      </div>
-      <Unavailable title="Attendance is not recorded yet">
-        The platform has no attendance records for students, so no attendance rate, monthly trend, course-wise breakdown or history can be shown. This is unavailable, not zero.
-      </Unavailable>
-    </div>
-  );
+  return <MyAttendanceSection />;
+}
+
+function AttendanceRateCard() {
+  const q = useMyAttendance(1);
+  if (q.isError) return <PerformanceMetricCard icon={CalendarCheck} label="Attendance rate" value="—" note="Could not be loaded" />;
+  return <PerformanceMetricCard icon={CalendarCheck} label="Attendance rate" loading={!q.data} value={rateText(q.data?.summary)} note={rateNote(q.data?.summary)} />;
 }
 
 export function LearningActivityTimeline() {
@@ -209,7 +208,7 @@ export function LearningActivityTimeline() {
       ) : <EmptyState title="No learning activity in this view">Completed lessons and submitted assignments appear here by date.</EmptyState>}
       <Caveat>
         {truncated ? `Only the newest ${HISTORY_LIMIT} recorded events are available, so older activity can be missing. ` : ''}
-        Study time is not shown: the platform does not record a reliable study duration, and it is never guessed from page visits. Classes attended are not recorded yet.
+        Study time is not shown: the platform does not record a reliable study duration, and it is never guessed from page visits. Classes attended are on the Attendance page.
       </Caveat>
     </div>
   );

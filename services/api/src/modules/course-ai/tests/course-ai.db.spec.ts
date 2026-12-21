@@ -131,6 +131,8 @@ class SwitchableProvider implements CourseAiProvider {
     for (const t of [tutorA, tutorB]) {
       await ok(call(t, 'post', '/tutors/me/onboarding'));
       const p = await prisma.tutorProfile.findUniqueOrThrow({ where: { userId: t.id } });
+      // SETUP: an application is approved only once submitted (EDU-TUTOR-VERIFY-001 / ADMIN-USERS-002).
+      await prisma.tutorProfile.update({ where: { id: p.id }, data: { verificationStatus: 'SUBMITTED', submittedAt: new Date() } });
       await ok(call(admin, 'post', `/admin/tutors/${p.id}/approve`, { reviewNotes: 'db test' }));
       await relogin(t);
     }

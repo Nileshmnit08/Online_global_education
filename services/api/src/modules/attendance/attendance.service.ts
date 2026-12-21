@@ -632,7 +632,7 @@ export class AttendanceService {
   /** A tutor's register for one of the tutor's own classes. */
   async getTutorClassAttendance(actor: AuthenticatedUser, liveClassId: string) {
     await this.assertTutorOwnsClass(actor, liveClassId);
-    return this.classRoster(liveClassId);
+    return this.classRoster(liveClassId, { forTutor: true });
   }
 
   /** The tutor marks the register (online or in-person) for one of the tutor's own classes. */
@@ -641,7 +641,11 @@ export class AttendanceService {
     return this.recordAttendance(actor, liveClassId, dto);
   }
 
-  private async classRoster(liveClassId: string) {
+  /**
+   * The register of one class. For a tutor (EDU-TUTOR-E2E-004) a student with no name on their profile is shown by
+   * academic id, never by email: tutors are not given students' contact details, and email is not even read.
+   */
+  private async classRoster(liveClassId: string, opts: { forTutor?: boolean } = {}) {
     const liveClass = await this.prisma.liveClass.findUnique({
       where: { id: liveClassId },
       include: {
@@ -658,12 +662,14 @@ export class AttendanceService {
       where: { id: { in: userIds } },
       select: {
         id: true,
-        email: true,
+        email: !opts.forTutor,
         profile: { select: { firstName: true, lastName: true, displayName: true } },
         studentProfile: { select: { studentCode: true, institutionId: true } },
       },
     });
     const userMap = new Map(users.map((u) => [u.id, u]));
+    const fallbackName = (u: (typeof users)[number] | undefined) =>
+      opts.forTutor ? u?.studentProfile?.studentCode ?? 'Student' : u?.email ?? 'Student';
     const recordMap = new Map(liveClass.attendanceRecords.map((r) => [r.studentId, r]));
     const rosterTutorName = (await this.tutorNames([liveClass.tutorId])).get(liveClass.tutorId) ?? 'Tutor';
 
@@ -686,7 +692,7 @@ export class AttendanceService {
           return {
             studentId: p.userId,
             studentCode: u?.studentProfile?.studentCode ?? null,
-            studentName: displayName(u?.profile, u?.email ?? 'Student'),
+            studentName: displayName(u?.profile, fallbackName(u)),
             recordId: rec?.id ?? null,
             attendanceStatus: rec?.status ?? 'PENDING',
             recordedAt: rec?.recordedAt ?? null,
@@ -906,5 +912,78 @@ export class AttendanceService {
       ),
     ];
     return lines.join('\n');
+  }
+
+  /**
+   * EDU-TUTOR-E2E-004: the caller's own attendance, as the tutors' registers recorded it. The totals use the same rule
+   * as the report card (present or late, over all marked classes); a class nobody marked is not counted at all, so an
+   * unmarked class is never shown as an absence. Tutor notes on a record are not returned: they are the tutor's.
+   */
+  async getMyAttendance(actor: AuthenticatedUser, query: { page?: number; limit?: number }) {
+    const studentId = actor.userId;
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 20, 50);
+    const [counts, byCourse, rows] = await Promise.all([
+      this.prisma.attendanceRecord.groupBy({ by: ['status'], where: { studentId }, _count: { _all: true } }),
+      this.prisma.$queryRaw<{ course_id: string | null; course_title: string | null; status: string; n: number }[]>(Prisma.sql`
+        select l.course_id::text as course_id, c.title as course_title, a.status::text as status, count(*)::int as n
+          from attendance_records a
+          join live_classes l on l.id = a.live_class_id
+          left join courses c on c.id = l.course_id
+         where a.student_id = ${studentId}::uuid
+         group by l.course_id, c.title, a.status`),
+      this.prisma.attendanceRecord.findMany({
+        where: { studentId },
+        orderBy: [{ liveClass: { startAt: 'desc' } }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+        select: {
+          id: true, status: true, recordedAt: true,
+          liveClass: { select: { id: true, title: true, startAt: true, endAt: true, courseId: true, bookingType: true, deliveryFormat: true } },
+        },
+      }),
+    ]);
+
+    const tally = () => ({ present: 0, late: 0, excused: 0, absent: 0 });
+    const add = (t: ReturnType<typeof tally>, status: string, n: number) => {
+      const key = status.toLowerCase() as keyof typeof t;
+      if (key in t) t[key] += n;
+    };
+    const finish = (t: ReturnType<typeof tally>) => {
+      const totalSessions = t.present + t.late + t.excused + t.absent;
+      return { ...t, totalSessions, attendanceRate: totalSessions > 0 ? Number((((t.present + t.late) / totalSessions) * 100).toFixed(2)) : null };
+    };
+    const total = tally();
+    for (const r of counts) add(total, r.status, r._count._all);
+    const courses = new Map<string, { courseId: string | null; courseTitle: string | null; t: ReturnType<typeof tally> }>();
+    for (const r of byCourse) {
+      const key = r.course_id ?? '';
+      const c = courses.get(key) ?? courses.set(key, { courseId: r.course_id, courseTitle: r.course_title, t: tally() }).get(key)!;
+      add(c.t, r.status, r.n);
+    }
+    const courseTitles = new Map([...courses.values()].map((c) => [c.courseId, c.courseTitle]));
+    const summary = finish(total);
+    return {
+      summary,
+      byCourse: [...courses.values()]
+        .map((c) => ({ courseId: c.courseId, courseTitle: c.courseTitle, ...finish(c.t) }))
+        .sort((a, b) => (a.courseTitle ?? '').localeCompare(b.courseTitle ?? '')),
+      items: rows.map((r) => ({
+        id: r.id,
+        status: r.status,
+        recordedAt: r.recordedAt,
+        classId: r.liveClass.id,
+        classTitle: r.liveClass.title,
+        startAt: r.liveClass.startAt,
+        endAt: r.liveClass.endAt,
+        courseId: r.liveClass.courseId,
+        courseTitle: r.liveClass.courseId ? courseTitles.get(r.liveClass.courseId) ?? null : null,
+        bookingType: r.liveClass.bookingType,
+        deliveryFormat: r.liveClass.deliveryFormat,
+      })),
+      total: summary.totalSessions,
+      page,
+      limit,
+    };
   }
 }

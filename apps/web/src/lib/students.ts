@@ -1,6 +1,7 @@
 // Pure rules for the tutor's student pages (EDU-WEB-012, EDU-WEB-021). The platform tells a tutor little about a
-// student: their name and, for each of the tutor's courses, the enrolment date and lesson progress. No email, photo
-// or grade level, no attendance, no per-exam results and no activity feed. Everything else here is built from the
+// student: their name and academic id and, for each of the tutor's courses, the enrolment date and lesson progress;
+// attendance comes from the tutor's own class registers. No email, phone, guardian details, photo or grade level, no
+// per-exam results and no activity feed. Everything else here is built from the
 // analytics overview and the submissions of the tutor's own assignments. A value the API does not supply stays null
 // and the screens say it is unavailable.
 import { studentLabel, type Learner, type SubmissionEvaluation, type SubmissionRow, type TutorStudentRecord, type TutorSubmission } from '@/lib/tutor';
@@ -12,7 +13,9 @@ export interface StudentOverview extends Learner {
 export interface AssignmentStats { assignedCount: number; submittedCount: number; pendingCount: number; lateCount: number; evaluatedCount: number; submissionRate: number | null; averageMarksPercentage: number | null }
 export interface ExamStats { attemptedCount: number; averageScorePercentage: number | null; highestScorePercentage: number | null; lowestScorePercentage: number | null; passPercentage: number | null }
 export interface SubjectProgress { subjectId: string; subjectName: string; assessmentAverage: number | null; completedLessons: number; totalRequiredLessons: number; learningMinutes: number; performanceCategory?: string }
-export interface StudentDetail { overview: StudentOverview; subjects?: SubjectProgress[]; assignments?: AssignmentStats; examinations?: ExamStats }
+/** Name and academic id only: tutors are never sent a student's email, phone or guardian details (EDU-TUTOR-E2E-004). */
+export interface StudentIdentity { name: string | null; academicId: string | null }
+export interface StudentDetail { overview: StudentOverview; subjects?: SubjectProgress[]; assignments?: AssignmentStats; examinations?: ExamStats; student?: StudentIdentity }
 
 export const pct = (v: number | null | undefined) => (v === null || v === undefined ? 'Not available' : `${Number(v.toFixed(1))}%`);
 export const dateTime = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Not recorded');

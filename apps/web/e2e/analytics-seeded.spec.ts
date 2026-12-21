@@ -66,7 +66,9 @@ test('analytics show this student’s own recorded figures', async ({ page }) =>
   await page.screenshot({ path: `${shots}/edu-web-006-courses-desktop.png`, fullPage: true });
 
   await ready(page, '/student/analytics/attendance');
-  await expect(main.getByText('Attendance is not recorded yet', { exact: true })).toBeVisible();
+  // EDU-TUTOR-E2E-004: attendance comes from the class registers; with none marked it says so rather than showing 0%.
+  await expect(main.getByText('Attendance rate', { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]')).toContainText(/No classes marked yet|\d+ of \d+ marked classes attended/);
+  await expect(main).not.toContainText('Attendance is not recorded yet');
   await page.screenshot({ path: `${shots}/edu-web-006-attendance-desktop.png`, fullPage: true });
 
   await ready(page, '/student/analytics/reports');

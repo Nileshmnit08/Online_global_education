@@ -12,12 +12,63 @@ import {
 
 /** What the figures of one student are built from. */
 interface SourceRows {
-  courseProgress: { totalRequiredLessons: number; completedLessons: number }[];
-  lessonProgress: { watchedSeconds: number }[];
+  courseProgress: { courseId: string; totalRequiredLessons: number; completedLessons: number }[];
+  lessonProgress: { lessonId: string; watchedSeconds: number }[];
   submissions: Prisma.AssignmentSubmissionGetPayload<{ include: { assignment: true; evaluations: true } }>[];
   examResults: Prisma.ExaminationResultGetPayload<{ include: { attempt: { include: { examination: true } } } }>[];
   learningEvents: { occurredAt: Date }[];
-  setWork: { id: string; status: string; dueAt: Date }[];
+  setWork: { id: string; status: string; dueAt: Date; courseId: string }[];
+}
+
+/**
+ * Which subject each course teaches, which course each lesson belongs to, and what each subject is called.
+ * A course with no subject set is absent from `courseSubject`.
+ */
+export interface SubjectLookup {
+  courseSubject: Map<string, string>;
+  lessonCourse: Map<string, string>;
+  subjectName: Map<string, string>;
+}
+
+/**
+ * The per-subject rows of one student, from the same rows the overview counts: lessons from course progress,
+ * minutes from lesson progress, all through the subject of the course they belong to. A subject is listed once the
+ * student has progress, set work or a published result in it. Nothing is estimated: a course with no subject is not
+ * spread over subjects, it is counted in `coursesWithoutSubject`.
+ */
+export function subjectBreakdownOf(
+  rows: Pick<SourceRows, 'courseProgress' | 'lessonProgress'>,
+  assessed: { subjectIds: Array<string | null> },
+  lookup: SubjectLookup,
+): { subjectBreakdown: StudentAnalyticsSourceData['subjectBreakdown']; coursesWithoutSubject: number } {
+  const by = new Map<string, { completedLessons: number; totalRequiredLessons: number; watchedSeconds: number }>();
+  const entry = (subjectId: string) =>
+    by.get(subjectId) ?? by.set(subjectId, { completedLessons: 0, totalRequiredLessons: 0, watchedSeconds: 0 }).get(subjectId)!;
+  const without = new Set<string>();
+  for (const c of rows.courseProgress) {
+    const subjectId = lookup.courseSubject.get(c.courseId);
+    if (!subjectId) { without.add(c.courseId); continue; }
+    const e = entry(subjectId);
+    e.completedLessons += c.completedLessons;
+    e.totalRequiredLessons += c.totalRequiredLessons;
+  }
+  for (const l of rows.lessonProgress) {
+    const courseId = lookup.lessonCourse.get(l.lessonId);
+    const subjectId = courseId && lookup.courseSubject.get(courseId);
+    if (subjectId) entry(subjectId).watchedSeconds += l.watchedSeconds;
+  }
+  for (const subjectId of assessed.subjectIds) if (subjectId) entry(subjectId);
+  const subjectBreakdown = [...by.entries()]
+    .filter(([subjectId]) => lookup.subjectName.has(subjectId))
+    .map(([subjectId, e]) => ({
+      subjectId,
+      subjectName: lookup.subjectName.get(subjectId)!,
+      completedLessons: e.completedLessons,
+      totalRequiredLessons: e.totalRequiredLessons,
+      learningMinutes: Math.round(e.watchedSeconds / 60),
+    }))
+    .sort((a, b) => a.subjectName.localeCompare(b.subjectName) || a.subjectId.localeCompare(b.subjectId));
+  return { subjectBreakdown, coursesWithoutSubject: without.size };
 }
 
 @Injectable()
@@ -59,7 +110,8 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
         this.listAssignmentsSetForStudent(studentId, courseIds),
       ]);
 
-    return this.build({ courseProgress, lessonProgress, submissions, examResults, learningEvents, setWork });
+    const rows = { courseProgress, lessonProgress, submissions, examResults, learningEvents, setWork };
+    return this.build(rows, await this.subjectLookup([rows]));
   }
 
   /**
@@ -80,7 +132,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
       this.prisma.studentCourseProgress.findMany({ where: { studentId: inStudents, courseId: inCourses } }),
       this.prisma.studentLessonProgress.findMany({
         where: { studentId: inStudents, lessonId: lessonIds && { in: lessonIds } },
-        select: { studentId: true, watchedSeconds: true },
+        select: { studentId: true, lessonId: true, watchedSeconds: true },
       }),
       this.prisma.assignmentSubmission.findMany({
         where: { studentId: inStudents, assignment: courseIds && { courseId: inCourses } },
@@ -134,6 +186,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
     const eventsBy = new Map<string, { occurredAt: Date }[]>();
     for (const r of events) (eventsBy.get(r.student_id) ?? eventsBy.set(r.student_id, []).get(r.student_id)!).push({ occurredAt: r.occurred_at });
 
+    const perStudent = new Map<string, SourceRows>();
     for (const studentId of studentIds) {
       const enrolled = enrolledBy.get(studentId) ?? new Set<string>();
       const groups = groupsBy.get(studentId) ?? new Set<string>();
@@ -142,17 +195,54 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
           (t.targetType === 'STUDENT' && t.targetId === studentId)
           || (t.targetType === 'COURSE_ENROLMENT' && enrolled.has(t.targetId))
           || ((t.targetType === 'ACADEMIC_GROUP' || t.targetType === 'CLASS') && groups.has(t.targetId))))
-        .map((a) => ({ id: a.id, status: a.status, dueAt: a.dueAt }));
-      result.set(studentId, this.build({
+        .map((a) => ({ id: a.id, status: a.status, dueAt: a.dueAt, courseId: a.courseId }));
+      perStudent.set(studentId, {
         courseProgress: progressBy.get(studentId) ?? [],
         lessonProgress: lessonsBy.get(studentId) ?? [],
         submissions: subsBy.get(studentId) ?? [],
         examResults: examsBy.get(studentId) ?? [],
         learningEvents: eventsBy.get(studentId) ?? [],
         setWork,
-      }));
+      });
     }
+    // One subject lookup for every student, so the query count stays fixed however many students there are.
+    const lookup = await this.subjectLookup([...perStudent.values()]);
+    for (const [studentId, rows] of perStudent) result.set(studentId, this.build(rows, lookup));
     return result;
+  }
+
+  /** The subject of every course, and the course of every lesson, that these rows mention. Three statements at most. */
+  private async subjectLookup(all: SourceRows[]): Promise<SubjectLookup> {
+    const lessonIds = new Set<string>(), courseIds = new Set<string>(), examSubjects = new Set<string>();
+    for (const r of all) {
+      for (const c of r.courseProgress) courseIds.add(c.courseId);
+      for (const l of r.lessonProgress) lessonIds.add(l.lessonId);
+      for (const s of r.submissions) courseIds.add(s.assignment.courseId);
+      for (const w of r.setWork) courseIds.add(w.courseId);
+      for (const e of r.examResults) {
+        if (e.attempt.examination.courseId) courseIds.add(e.attempt.examination.courseId);
+        if (e.attempt.examination.subjectId) examSubjects.add(e.attempt.examination.subjectId);
+      }
+    }
+    const lookup: SubjectLookup = { courseSubject: new Map(), lessonCourse: new Map(), subjectName: new Map() };
+    if (lessonIds.size > 0) {
+      const lessons = await this.prisma.$queryRaw<{ lesson_id: string; course_id: string }[]>(Prisma.sql`
+        select l.id::text as lesson_id, m.course_id::text as course_id
+        from course_lessons l join course_modules m on m.id = l.module_id
+        where l.id = any(${[...lessonIds]}::uuid[])`);
+      for (const l of lessons) { lookup.lessonCourse.set(l.lesson_id, l.course_id); courseIds.add(l.course_id); }
+    }
+    const [courses, subjects] = await Promise.all([
+      courseIds.size === 0 ? [] : this.prisma.$queryRaw<{ course_id: string; subject_id: string; name: string }[]>(Prisma.sql`
+        select c.id::text as course_id, s.id::text as subject_id, s.name
+        from courses c join subjects s on s.id = c.subject_id
+        where c.id = any(${[...courseIds]}::uuid[])`),
+      examSubjects.size === 0 ? [] : this.prisma.$queryRaw<{ subject_id: string; name: string }[]>(Prisma.sql`
+        select id::text as subject_id, name from subjects where id = any(${[...examSubjects]}::uuid[])`),
+    ]);
+    for (const c of courses) { lookup.courseSubject.set(c.course_id, c.subject_id); lookup.subjectName.set(c.subject_id, c.name); }
+    for (const s of subjects) lookup.subjectName.set(s.subject_id, s.name);
+    return lookup;
   }
 
   /**
@@ -322,7 +412,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
     };
   }
 
-  private build(rows: SourceRows): StudentAnalyticsSourceData {
+  private build(rows: SourceRows, lookup: SubjectLookup): StudentAnalyticsSourceData {
     const { courseProgress, lessonProgress, submissions, examResults, learningEvents, setWork } = rows;
     const totalRequiredLessons = courseProgress.reduce((s, c) => s + c.totalRequiredLessons, 0);
     const completedRequiredLessons = courseProgress.reduce((s, c) => s + c.completedLessons, 0);
@@ -346,7 +436,8 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
         const a = attempts[0].assignment;
         return {
           assignmentId: a.id,
-          subjectId: null,
+          // Assignments carry no subject of their own: they are in the subject of their course.
+          subjectId: lookup.courseSubject.get(a.courseId) ?? null,
           status: a.status,
           dueAt: a.dueAt,
           isSubmitted: handedIn !== undefined,
@@ -358,7 +449,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
         .filter((a) => !byAssignment.has(a.id) && a.dueAt <= now)
         .map((a) => ({
           assignmentId: a.id,
-          subjectId: null,
+          subjectId: lookup.courseSubject.get(a.courseId) ?? null,
           status: a.status,
           dueAt: a.dueAt,
           isSubmitted: false,
@@ -370,7 +461,9 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
     const examinations = examResults.map((r) => ({
       examinationId: r.attempt.examinationId,
       attemptId: r.attemptId,
-      subjectId: r.attempt.examination.subjectId,
+      // An exam set for a subject keeps it; otherwise it is in the subject of its course.
+      subjectId: r.attempt.examination.subjectId
+        ?? (r.attempt.examination.courseId ? lookup.courseSubject.get(r.attempt.examination.courseId) ?? null : null),
       assessmentType: 'FORMAL_EXAM' as const,
       percentage: Number(r.percentage),
       passStatus: r.passStatus as 'PASS' | 'FAIL',
@@ -386,7 +479,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
       lastActivityAt: learningEvents[0]?.occurredAt ?? null,
       assignments,
       examinations,
-      subjectBreakdown: [],
+      ...subjectBreakdownOf(rows, { subjectIds: [...assignments, ...examinations].map((x) => x.subjectId) }, lookup),
       topicAssessments: [],
     };
   }
@@ -421,7 +514,7 @@ export class PrismaLearningAnalyticsRepository implements LearningAnalyticsRepos
           },
         },
       },
-      select: { id: true, status: true, dueAt: true },
+      select: { id: true, status: true, dueAt: true, courseId: true },
     });
   }
 

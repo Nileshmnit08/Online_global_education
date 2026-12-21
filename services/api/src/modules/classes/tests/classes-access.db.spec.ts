@@ -210,7 +210,9 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
   it('answers 403 to the wrong role and 404 to someone else’s class, without the link', async () => {
     const answers = [
       await get(asha, `${tutor()}/${classId}`).expect(403),
-      await get(meera, `${student()}/${classId}`).expect(403),
+      // Learn Mode (33242e3) opened the student routes to tutors as learners, so the wrong-role 403 became the same 404
+      // any non-seat-holder gets. Still refused, and still without the link (checked below).
+      await get(meera, `${student()}/${classId}`).expect(404),
       await get(asha, `admin/classes/${classId}`).expect(403),
       await putLink(asha, LINK).expect(403),
       await get(vikram, `${student()}/${classId}`).expect(404),

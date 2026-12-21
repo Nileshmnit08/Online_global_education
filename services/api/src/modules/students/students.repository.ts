@@ -53,15 +53,26 @@ export class StudentsRepository implements IStudentsRepository {
     // Nearly every call finds the profile: one plain read, not an upsert (which Prisma runs as a transaction of several round trips).
     const existing = await this.prisma.studentProfile.findUnique({ where: { userId } });
     if (existing) return existing as StudentProfileDetails;
-    const profile = await this.prisma.studentProfile.upsert({
-      where: { userId },
-      create: {
-        userId,
-        studentCode: `STU-${randomUUID().slice(0, 8).toUpperCase()}`,
-      },
-      update: {},
-    });
-    return profile as StudentProfileDetails;
+    try {
+      const profile = await this.prisma.studentProfile.upsert({
+        where: { userId },
+        create: {
+          userId,
+          studentCode: `STU-${randomUUID().slice(0, 8).toUpperCase()}`,
+        },
+        update: {},
+      });
+      return profile as StudentProfileDetails;
+    } catch (e) {
+      // EDU-TUTOR-E2E-004: a student's first profile page asks for this twice at once (the profile and its completion),
+      // and Prisma's upsert is not atomic, so the second insert lost on uq user_id and the page answered 500. The row
+      // the other request created is the one to return.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        const winner = await this.prisma.studentProfile.findUnique({ where: { userId } });
+        if (winner) return winner as StudentProfileDetails;
+      }
+      throw e;
+    }
   }
 
   async updateStudentProfile(
