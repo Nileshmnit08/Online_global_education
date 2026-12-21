@@ -1,100 +1,103 @@
 'use client';
 
-import { BarChart3, BookOpen, CalendarClock, ClipboardList } from 'lucide-react';
 import { useState } from 'react';
-import { AssignmentOverview } from '@/components/parent/assignment-overview';
 import { ASSIGNMENTS_PATH } from '@/components/parent/assignments';
-import { ClassOverview } from '@/components/parent/class-overview';
+import {
+  AcademicProgressCard, AssignmentOverview, AttendanceCard, ChildSummary, ClassOverview, DASHBOARD_THEME, FeesCard, LearningInfoCard,
+  MessagesCard, NotificationsCard, ParentHeader, UpcomingCard, useChildReportCard, useUnreadCount,
+} from '@/components/parent/dashboard';
 import { Query, useApi } from '@/components/query';
-import { Card, CardLink, EmptyState, StatCard, Unavailable } from '@/components/ui';
-import { countAssignments, type ParentAssignments } from '@/lib/parentAssignments';
+import { Card, CardLink, EmptyState } from '@/components/ui';
+import type { ParentAssignments } from '@/lib/parentAssignments';
+import {
+  activeChildren, can, greetingName, type LinkedChild, linkState, PARENT_DASHBOARD_PATH, type ParentDashboardData, parentOfLine,
+} from '@/lib/parentDashboard';
 import { useSession } from '@/lib/session';
 
-type Section = { integrationStatus?: string; status?: string } & Record<string, unknown>;
-interface Dashboard {
-  children: { studentId: string; studentName: string; accessStatus: string; enrolmentCount: number }[];
-  selectedChildId?: string;
-  summary: { learningProgress: Section } | null;
-}
-
-/** The API says when a section is restricted or has no data source; show that, never a zero. */
-function sectionValue(section: Section | undefined, pick: (s: Section) => unknown): { value: string; note?: string } {
-  if (!section) return { value: '—' };
-  if (section.status === 'RESTRICTED') return { value: '—', note: 'Not shared with you' };
-  const v = section.integrationStatus === 'NOT_INTEGRATED' ? null : pick(section);
-  return v === null || v === undefined ? { value: '—', note: 'Not connected yet' } : { value: String(v) };
-}
-
-/** Pending work across every child who shares assignments; never a zero when nothing is shared. */
-function pendingValue(data: ParentAssignments | undefined, failed: boolean): { value: string; note?: string } {
-  if (failed) return { value: '—', note: 'Could not load' };
-  if (!data) return { value: '…' };
-  if (!data.children.some((c) => c.shared)) return { value: '—', note: 'Not shared with you' };
-  return { value: String(countAssignments(data.items).pending), note: 'All children' };
-}
-
-function averageCompletion(courses: unknown) {
-  const known = (courses as { courseCompletionPercentage: number | null }[] | undefined)?.flatMap((c) => c.courseCompletionPercentage ?? []) ?? [];
-  return known.length ? `${Math.round(known.reduce((a, b) => a + b, 0) / known.length)}%` : null;
-}
-
+// EDU-PAR-002: the redesigned parent dashboard. Same sources as before (EDU-020/021 parent APIs, the parent
+// assignments and classes endpoints, the parent report card and the user's own notifications); no new endpoint.
 export default function ParentDashboard() {
   const { name } = useSession();
   const [selected, setSelected] = useState('');
   // The API rejects a studentId that is not an active, verified child of this parent.
-  const dashboard = useApi<Dashboard>(`/parents/me/dashboard${selected ? `?studentId=${selected}` : ''}`);
-  const assignments = useApi<ParentAssignments>(ASSIGNMENTS_PATH, { refetchOnMount: 'always' });
+  const dashboard = useApi<ParentDashboardData>(`${PARENT_DASHBOARD_PATH}${selected ? `?studentId=${encodeURIComponent(selected)}` : ''}`, { keepPrevious: true });
+  const unread = useUnreadCount();
 
   return (
-    <>
-      <div>
-        <h2 className="text-xl font-bold">Hello, {name.split(' ')[0]}! 👋</h2>
-        <p className="text-sm text-slate-600">Track your child’s learning and progress.</p>
-      </div>
+    <div style={DASHBOARD_THEME} className="-m-3 space-y-4 rounded-none bg-gradient-to-b from-blue-50 via-sky-50/40 to-white p-3 sm:-m-5 sm:p-5">
       <Query query={dashboard}>
         {(d) => {
-          const active = d.children.filter((c) => c.accessStatus === 'ACTIVE');
-          const child = active.find((c) => c.studentId === d.selectedChildId);
-          if (!child) {
-            return (
-              <Card title="My Children">
-                <EmptyState title={d.children.length ? 'Waiting for a link to be verified' : 'No child linked yet'}>
-                  <CardLink href="/parent/children">{d.children.length ? 'Check link status' : 'Link a child'}</CardLink>
-                </EmptyState>
-              </Card>
-            );
-          }
-          const s = d.summary;
-          return (
-            <>
-              {active.length > 1 && (
-                <label className="flex items-center gap-2 text-sm font-semibold">
-                  Child:
-                  <select value={child.studentId} onChange={(e) => setSelected(e.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3">
-                    {active.map((c) => <option key={c.studentId} value={c.studentId}>{c.studentName}</option>)}
-                  </select>
-                </label>
-              )}
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard icon={BarChart3} label="Overall Progress" href="/parent/progress" {...sectionValue(s?.learningProgress, (p) => averageCompletion(p.courses))} />
-                <StatCard icon={ClipboardList} label="Pending Assignments" href="/parent/assignments" {...pendingValue(assignments.data, assignments.isError)} />
-                <StatCard icon={CalendarClock} label="Upcoming Examinations" href="/parent/examinations" value="—" note="Not connected yet" />
-                <StatCard icon={BookOpen} label="Active Courses" href="/parent/progress" value={child.enrolmentCount} />
-              </div>
-              {assignments.data && <AssignmentOverview data={assignments.data} />}
-              <ClassOverview />
-              <div className="grid gap-4 xl:grid-cols-2">
-                <Card title={`${child.studentName}’s subject progress`} action={<CardLink href="/parent/progress">View details</CardLink>}>
-                  <Unavailable>Subject-wise progress is not connected yet.</Unavailable>
-                </Card>
-                <Card title="Recent Activity">
-                  <Unavailable>There is no activity feed for parents yet.</Unavailable>
-                </Card>
-              </div>
-            </>
+          const active = activeChildren(d.children);
+          const child = active.find((c) => c.studentId === d.selectedChildId) ?? null;
+          const first = greetingName(d.parentProfile, name);
+          const header = (
+            <ParentHeader
+              greeting={first ? `Welcome, ${first}` : 'Welcome'}
+              parentOf={parentOfLine(active.map((c) => c.studentName))}
+              name={first ?? name}
+              unread={unread.data?.unreadCount ?? null}
+              picker={
+                active.length > 1 && child ? (
+                  <label className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    Child
+                    <select
+                      value={child.studentId}
+                      onChange={(e) => setSelected(e.target.value)}
+                      className="min-h-11 rounded-lg border border-blue-200 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-blue-600"
+                    >
+                      {active.map((c) => <option key={c.studentId} value={c.studentId}>{c.studentName}</option>)}
+                    </select>
+                  </label>
+                ) : null
+              }
+            />
           );
+          if (!child) return <>{header}<NoChild state={linkState(d.children)} /></>;
+          return <>{header}<ChildView key={child.studentId} child={child} data={d} /></>;
         }}
       </Query>
+    </div>
+  );
+}
+
+function NoChild({ state }: { state: ReturnType<typeof linkState> }) {
+  const text = {
+    none: { title: 'No child linked yet', link: 'Link a child' },
+    pending: { title: 'Waiting for a link to be verified', link: 'Check link status' },
+    ended: { title: 'Access to your linked child has ended', link: 'Review your links' },
+    active: { title: 'Choose a child', link: 'My children' },
+  }[state];
+  return (
+    <Card title="My children">
+      <EmptyState title={text.title}>
+        <CardLink href="/parent/children">{text.link}</CardLink>
+      </EmptyState>
+    </Card>
+  );
+}
+
+/** Everything about one child. Keyed by child, so switching starts each card fresh rather than showing the last child. */
+function ChildView({ child, data }: { child: LinkedChild; data: ParentDashboardData }) {
+  const report = useChildReportCard(child);
+  const assignments = useApi<ParentAssignments>(ASSIGNMENTS_PATH, { refetchOnMount: 'always' });
+  const overview = data.summary?.overview;
+  return (
+    <>
+      <ChildSummary child={child} overview={overview} report={report} assignments={assignments} />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <AcademicProgressCard child={child} report={report} />
+        <AttendanceCard child={child} report={report} />
+        <LearningInfoCard child={child} overview={overview} />
+        <NotificationsCard />
+        <UpcomingCard section={data.summary?.upcomingActivities} />
+        {/* Fees only with an explicit VIEW_FEES grant: never inferred from academic access. */}
+        {can(child, 'VIEW_FEES') && <FeesCard />}
+        <MessagesCard />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">{assignments.data && <AssignmentOverview data={assignments.data} />}</div>
+        <ClassOverview />
+      </div>
     </>
   );
 }

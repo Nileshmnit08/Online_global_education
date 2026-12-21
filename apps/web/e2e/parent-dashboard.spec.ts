@@ -1,0 +1,280 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// EDU-PAR-002: the parent dashboard, against a mocked API that answers the way the real one does
+// (NOT_INTEGRATED sections, RESTRICTED sections, 403 for a report card the link does not share).
+const EVIDENCE = '../../docs/evidence/EDU-PAR-002';
+
+const ASHA = '11111111-1111-4111-8111-111111111111';
+const ROHAN = '22222222-2222-4222-8222-222222222222';
+const ALL = ['VIEW_PROFILE', 'VIEW_ENROLMENT', 'VIEW_PROGRESS', 'VIEW_ATTENDANCE', 'VIEW_ASSIGNMENTS', 'VIEW_RESULTS', 'RECEIVE_NOTIFICATIONS'];
+
+type Child = { studentId: string; studentName: string; accessStatus: string; enrolmentCount: number; grantedPermissions: string[] };
+const child = (studentId: string, studentName: string, grantedPermissions = ALL, accessStatus = 'ACTIVE'): Child =>
+  ({ studentId, studentName: accessStatus === 'ACTIVE' ? studentName : 'Pending Verification', accessStatus, enrolmentCount: 1, grantedPermissions: accessStatus === 'ACTIVE' ? grantedPermissions : [] });
+
+const NOT_INTEGRATED = { integrationStatus: 'NOT_INTEGRATED' };
+const restricted = (p: string) => ({ status: 'RESTRICTED', requiredPermission: p });
+
+function summary(c: Child) {
+  const has = (p: string) => c.grantedPermissions.includes(p);
+  return {
+    overview: has('VIEW_PROFILE') || has('VIEW_ENROLMENT')
+      ? {
+          studentProfile: { studentId: c.studentId, displayName: c.studentName, profilePhotoId: null, timezone: 'Asia/Kolkata', academicStatus: 'ACTIVE' },
+          academicContexts: [{ enrolmentId: 'e1', pathwayName: 'CBSE Grade 8', pathwayType: 'SCHOOL', status: 'ACTIVE' }],
+          selectedContext: { enrolmentId: 'e1', pathwayName: 'CBSE Grade 8', status: 'ACTIVE' },
+          activeCourses: [{ id: 'ce1', courseId: 'c1', status: 'ACTIVE' }, { id: 'ce2', courseId: 'c2', status: 'ACTIVE' }],
+          groups: [{ groupId: 'g1', groupName: 'Section B', groupType: 'SECTION' }],
+        }
+      : restricted('VIEW_PROFILE'),
+    attendance: has('VIEW_ATTENDANCE') ? { ...NOT_INTEGRATED, attendancePercentage: null } : restricted('VIEW_ATTENDANCE'),
+    assignments: has('VIEW_ASSIGNMENTS') ? { integrationStatus: 'AVAILABLE' } : restricted('VIEW_ASSIGNMENTS'),
+    results: has('VIEW_RESULTS') ? { ...NOT_INTEGRATED, items: [] } : restricted('VIEW_RESULTS'),
+    learningProgress: has('VIEW_PROGRESS') ? { ...NOT_INTEGRATED, courses: [] } : restricted('VIEW_PROGRESS'),
+    upcomingActivities: has('VIEW_ENROLMENT')
+      ? { integrationStatus: 'AVAILABLE', events: [{ id: 'ev1', title: 'Term 2 begins', eventType: 'TERM', startDatetime: '2027-01-04T03:30:00.000Z', endDatetime: '2027-01-04T11:30:00.000Z', timezone: 'Asia/Kolkata' }] }
+      : restricted('VIEW_ENROLMENT'),
+    notifications: has('RECEIVE_NOTIFICATIONS') ? { ...NOT_INTEGRATED, items: [] } : restricted('RECEIVE_NOTIFICATIONS'),
+  };
+}
+
+function reportCard(c: Child, empty = false) {
+  const marks = c.grantedPermissions.includes('VIEW_RESULTS') && c.grantedPermissions.includes('VIEW_ASSIGNMENTS');
+  return {
+    studentId: c.studentId, studentName: c.studentName, studentEmail: null, generatedAt: '2026-12-21T06:00:00.000Z',
+    courseCompletionPercentage: empty ? null : 64, assignmentAverage: marks && !empty ? 81 : null, examinationAverage: marks && !empty ? 77 : null,
+    attendance: c.grantedPermissions.includes('VIEW_ATTENDANCE')
+      ? (empty ? { totalSessions: 0, present: 0, late: 0, excused: 0, absent: 0, attendanceRate: null } : { totalSessions: 8, present: 5, late: 1, excused: 1, absent: 1, attendanceRate: 75 })
+      : null,
+    subjects: empty ? [] : [
+      { subjectId: 's1', subjectName: 'Mathematics', completionPercentage: 70, assessmentAverage: marks ? 84 : null, grade: marks ? 'A' : 'N/A', performanceCategory: marks ? 'STRONG' : 'INSUFFICIENT_DATA' },
+      { subjectId: 's2', subjectName: 'Physics', completionPercentage: 40, assessmentAverage: null, grade: 'N/A', performanceCategory: 'INSUFFICIENT_DATA' },
+    ],
+    coursesWithoutSubject: 0,
+  };
+}
+
+const NOTES = [
+  { id: 'n1', category: 'ASSIGNMENT', title: 'New assignment set', message: 'Linear equations practice is due on Friday.', priority: 'NORMAL', readAt: null, createdAt: '2026-12-20T09:00:00.000Z', deepLinkType: null, deepLinkReference: null },
+  { id: 'n2', category: 'LIVE_CLASS', title: 'Class rescheduled', message: 'Physics moved to Tuesday 5 pm.', priority: 'NORMAL', readAt: '2026-12-19T10:00:00.000Z', createdAt: '2026-12-19T08:00:00.000Z', deepLinkType: null, deepLinkReference: null },
+];
+
+interface Scenario {
+  children?: Child[];
+  failDashboard?: boolean;
+  failReportCard?: boolean;
+  emptyReportCard?: boolean;
+  notifications?: typeof NOTES;
+}
+
+async function open(page: Page, s: Scenario = {}) {
+  const children = s.children ?? [child(ASHA, 'Asha Iyer')];
+  const seen: string[] = [];
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('edu.session', '1'));
+  await page.route('**/api/v1/**', (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace('/api/v1', '');
+    seen.push(path + url.search);
+    const ok = (data: unknown) => route.fulfill({ json: { data, meta: {}, error: null } });
+    const fail = (status: number, message: string) => route.fulfill({ status, json: { data: null, error: { code: 'X', message } } });
+    if (path === '/identity/refresh') return ok({ accessToken: 't', expiresInSeconds: 900, user: { id: 'p1', email: 'parent@example.test', roles: ['PARENT'], fullName: 'Meera Iyer' } });
+    if (path === '/users/me/profile') return ok({ profile: { preferredLanguage: null } });
+    if (path === '/students/me/notifications/unread-count') return ok({ unreadCount: (s.notifications ?? NOTES).filter((n) => !n.readAt).length });
+    if (path === '/students/me/notifications') return ok({ notifications: s.notifications ?? NOTES, unreadCount: (s.notifications ?? NOTES).filter((n) => !n.readAt).length, total: (s.notifications ?? NOTES).length });
+    if (path === '/parents/me/dashboard') {
+      if (s.failDashboard) return fail(503, 'Service unavailable');
+      const asked = url.searchParams.get('studentId');
+      const active = children.filter((c) => c.accessStatus === 'ACTIVE');
+      if (asked && !active.some((c) => c.studentId === asked)) return fail(403, 'Active verified guardian relationship required');
+      const picked = active.find((c) => c.studentId === asked) ?? active[0];
+      return ok({ parentProfile: { firstName: 'Meera', lastName: 'Iyer', displayName: 'Meera Iyer' }, children, selectedChildId: picked?.studentId, summary: picked ? summary(picked) : null });
+    }
+    const card = /^\/analytics\/parents\/me\/children\/([^/]+)\/report-card$/.exec(path);
+    if (card) {
+      const c = children.find((x) => x.studentId === card[1] && x.accessStatus === 'ACTIVE');
+      if (!c || !c.grantedPermissions.includes('VIEW_PROGRESS')) return fail(403, 'An active guardian link with progress sharing is required for child analytics.');
+      if (s.failReportCard) return fail(500, 'Internal error');
+      return ok(reportCard(c, s.emptyReportCard));
+    }
+    if (path === '/parents/me/children/assignments') {
+      const shared = children.filter((c) => c.accessStatus === 'ACTIVE');
+      return ok({
+        children: shared.map((c) => ({ studentId: c.studentId, studentName: c.studentName, shared: c.grantedPermissions.includes('VIEW_ASSIGNMENTS'), summary: null })),
+        courses: [],
+        items: shared.some((c) => c.grantedPermissions.includes('VIEW_ASSIGNMENTS'))
+          ? [{ studentId: shared[0].studentId, studentName: shared[0].studentName, assignmentId: 'a1', title: 'Linear equations practice', courseId: 'c1', courseName: 'Mathematics 8', moduleTitle: null, lessonTitle: null, dueAt: '2027-01-08T12:00:00.000Z', status: 'NOT_STARTED', submittedAt: null, gradedAt: null, marksAwarded: null, maximumMarks: 20, gradeReleased: false }]
+          : [],
+      });
+    }
+    if (path === '/parents/me/children/classes/summary') {
+      return ok({
+        children: children.filter((c) => c.accessStatus === 'ACTIVE').map((c) => ({ studentId: c.studentId, studentName: c.studentName, shared: true, counts: { today: 0, upcoming: 1, completed: 2, cancelled: 0, total: 3 }, next: null })),
+        courses: [], recentCompleted: [], recentCancelled: [],
+      });
+    }
+    return ok({});
+  });
+  await page.goto('/parent/dashboard');
+  return { seen, errors };
+}
+
+const main = (page: Page) => page.getByRole('main');
+const card = (page: Page, title: string) => main(page).locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+
+test('before: the dashboard as it was (evidence only)', async ({ page }) => {
+  test.skip(!process.env.PAR002_BEFORE, 'Only for the before screenshots');
+  for (const [w, h, name] of [[1440, 1000, 'desktop'], [820, 1100, 'tablet'], [390, 900, 'mobile']] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await open(page, { children: [child(ASHA, 'Asha Iyer'), child(ROHAN, 'Rohan Iyer')] });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${EVIDENCE}/before-${name}.png`, fullPage: true });
+  }
+});
+
+test.describe('EDU-PAR-002 parent dashboard', () => {
+  test('one child with everything shared: every section shows the records, and nothing invented', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const { seen, errors } = await open(page);
+    await expect(main(page).getByRole('heading', { name: /Welcome, Meera/ })).toBeVisible();
+    await expect(main(page).getByText('Parent of Asha Iyer')).toBeVisible();
+
+    const progress = card(page, 'Academic progress');
+    await expect(progress.getByRole('progressbar', { name: 'Mathematics course completion' })).toHaveAttribute('aria-valuenow', '70');
+    await expect(progress.getByRole('progressbar', { name: 'Physics course completion' })).toHaveAttribute('aria-valuenow', '40');
+    await expect(progress).toContainText('84%');
+
+    const attendance = card(page, 'Attendance');
+    await expect(attendance).toContainText('75%');
+    await expect(attendance).toContainText('5 present');
+    await expect(attendance).toContainText('1 absent');
+
+    const learning = card(page, 'Learning information');
+    await expect(learning).toContainText('CBSE Grade 8');
+    await expect(learning).toContainText('Section B');
+
+    await expect(card(page, 'Upcoming activities')).toContainText('Term 2 begins');
+    const updates = card(page, 'Notifications');
+    await expect(updates).toContainText('New assignment set');
+    await expect(updates.getByText('Unread', { exact: true })).toHaveCount(1);
+
+    // Fees and messages: no permission for fees, and parent messaging has no data source; nothing is made up.
+    await expect(card(page, 'Fees & payments')).toHaveCount(0);
+    await expect(card(page, 'Messages')).toContainText('not available');
+    await expect(main(page)).not.toContainText('₹');
+
+    // Quick navigation reuses the portal's routes.
+    const quick = main(page).getByRole('navigation', { name: 'Quick navigation' });
+    await expect(quick.getByRole('link', { name: 'Child profile' })).toHaveAttribute('href', '/parent/children');
+    await expect(quick.getByRole('link', { name: /Notifications/ })).toHaveAttribute('href', '/parent/notifications');
+    await expect(quick.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/parent/settings');
+
+    await page.screenshot({ path: `${EVIDENCE}/after-desktop.png`, fullPage: true });
+    // Each source is asked once; the browser never sends another child's id on its own.
+    expect(seen.filter((p) => p.startsWith('/parents/me/dashboard')).length).toBe(1);
+    expect(seen.filter((p) => p.includes('/report-card')).length).toBe(1);
+    expect(seen.filter((p) => p === '/students/me/notifications/unread-count').length).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('several children: switching asks for the chosen child, and the cards follow', async ({ page }) => {
+    const { seen } = await open(page, { children: [child(ASHA, 'Asha Iyer'), child(ROHAN, 'Rohan Iyer')] });
+    await expect(main(page).getByText('Parent of Asha Iyer and Rohan Iyer')).toBeVisible();
+    await main(page).getByRole('combobox', { name: 'Child' }).selectOption({ label: 'Rohan Iyer' });
+    await expect(main(page).getByRole('heading', { name: 'Rohan Iyer', level: 3 })).toBeVisible();
+    expect(seen).toContain(`/parents/me/dashboard?studentId=${ROHAN}`);
+    expect(seen.some((p) => p.includes(`/children/${ROHAN}/report-card`))).toBe(true);
+  });
+
+  test('no linked child: a way to link one, and no child sections', async ({ page }) => {
+    await open(page, { children: [] });
+    await expect(main(page).getByText('No child linked yet')).toBeVisible();
+    await expect(main(page).getByRole('link', { name: /Link a child/ })).toHaveAttribute('href', '/parent/children');
+    await expect(card(page, 'Academic progress')).toHaveCount(0);
+  });
+
+  test('a link waiting for verification is named as such, and no data is asked for', async ({ page }) => {
+    const { seen } = await open(page, { children: [child(ASHA, 'Asha Iyer', ALL, 'PENDING_VERIFICATION')] });
+    await expect(main(page).getByText('Waiting for a link to be verified')).toBeVisible();
+    expect(seen.some((p) => p.includes('/report-card'))).toBe(false);
+  });
+
+  test('a revoked link says access has ended', async ({ page }) => {
+    await open(page, { children: [child(ASHA, 'Asha Iyer', ALL, 'REVOKED')] });
+    await expect(main(page).getByText('Access to your linked child has ended')).toBeVisible();
+  });
+
+  test('fees appear only with VIEW_FEES, and say there are no fee records rather than invent any', async ({ page }) => {
+    await open(page, { children: [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])] });
+    const fees = card(page, 'Fees & payments');
+    await expect(fees).toBeVisible();
+    await expect(fees).toContainText('not connected');
+    await expect(fees).not.toContainText(/₹|\$|Paid|Pending/);
+  });
+
+  test('marks not shared: completion is shown, marks are not, and the reason is given', async ({ page }) => {
+    await open(page, { children: [child(ASHA, 'Asha Iyer', ALL.filter((p) => p !== 'VIEW_RESULTS'))] });
+    const progress = card(page, 'Academic progress');
+    await expect(progress.getByRole('progressbar', { name: 'Mathematics course completion' })).toBeVisible();
+    await expect(progress).not.toContainText('84%');
+    await expect(progress).toContainText('Marks are not shared with you');
+  });
+
+  test('progress not shared: no report card is asked for, and the cards say why', async ({ page }) => {
+    const { seen } = await open(page, { children: [child(ASHA, 'Asha Iyer', ['VIEW_PROFILE', 'VIEW_ENROLMENT'])] });
+    await expect(card(page, 'Academic progress')).toContainText('Progress is not shared with you');
+    await expect(card(page, 'Attendance')).toContainText('not shared with you');
+    expect(seen.some((p) => p.includes('/report-card'))).toBe(false);
+  });
+
+  test('nothing recorded yet: dashes and plain words, never 0%', async ({ page }) => {
+    await open(page, { emptyReportCard: true, notifications: [] });
+    await expect(card(page, 'Academic progress')).toContainText('No subject has lessons');
+    await expect(card(page, 'Attendance')).toContainText('No classes marked yet');
+    await expect(card(page, 'Notifications')).toContainText('No notifications yet');
+    await expect(main(page)).not.toContainText('0%');
+  });
+
+  test('a failed source is named with a retry, and the rest still shows', async ({ page }) => {
+    await open(page, { failReportCard: true });
+    await expect(card(page, 'Academic progress').getByRole('alert')).toBeVisible();
+    await expect(card(page, 'Academic progress').getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(card(page, 'Learning information')).toContainText('CBSE Grade 8');
+  });
+
+  test('the dashboard itself failing shows an error with a retry, not empty cards', async ({ page }) => {
+    await open(page, { failDashboard: true });
+    await expect(main(page).getByRole('alert').first()).toBeVisible();
+    await expect(card(page, 'Academic progress')).toHaveCount(0);
+  });
+
+  test('the notification bell and the quick link open a working notifications page', async ({ page }) => {
+    await open(page);
+    await main(page).getByRole('navigation', { name: 'Quick navigation' }).getByRole('link', { name: /Notifications/ }).click();
+    await expect(page).toHaveURL('/parent/notifications');
+    await expect(main(page)).toContainText('New assignment set');
+    await expect(main(page)).not.toContainText(/could not be found|404/i);
+  });
+
+  for (const [w, h, name] of [[820, 1100, 'tablet'], [390, 900, 'mobile'], [360, 800, 'mobile-360']] as const) {
+    test(`fits ${w}px with no sideways scrolling`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, { children: [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES']), child(ROHAN, 'Rohan Iyer')] });
+      await expect(card(page, 'Academic progress')).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      await page.screenshot({ path: `${EVIDENCE}/after-${name}.png`, fullPage: true });
+    });
+  }
+
+  test('keyboard: the child picker and quick links are reachable with Tab', async ({ page }) => {
+    await open(page, { children: [child(ASHA, 'Asha Iyer'), child(ROHAN, 'Rohan Iyer')] });
+    await expect(main(page).getByRole('combobox', { name: 'Child' })).toBeVisible();
+    const reached: string[] = [];
+    for (let i = 0; i < 40 && reached.length < 60; i++) {
+      await page.keyboard.press('Tab');
+      reached.push(await page.evaluate(() => (document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '').trim()));
+    }
+    expect(reached.some((t) => t.includes('Child profile'))).toBe(true);
+  });
+});

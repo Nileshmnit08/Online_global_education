@@ -1,0 +1,350 @@
+'use client';
+
+import { BarChart3, BookOpen, Bell, CalendarCheck, CalendarDays, CreditCard, GraduationCap, House, Info, MessageSquare, Settings, UserRound, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import type { CSSProperties, ReactNode } from 'react';
+import { Avatar } from '@/components/account/StudentProfileCard';
+import { type ReportCardData, reportCardPath } from '@/components/analytics/report-card';
+import { AssignmentOverview } from '@/components/parent/assignment-overview';
+import { ClassOverview } from '@/components/parent/class-overview';
+import { useApi } from '@/components/query';
+import { cx, EmptyState, ErrorState, LoadingState, Progress, Unavailable } from '@/components/ui';
+import { UNREAD_COUNT_PATH, useNotifications } from '@/hooks/account';
+import { viewerZone } from '@/lib/classes';
+import { countAssignments, type ParentAssignments } from '@/lib/parentAssignments';
+import { summaryPath, type ParentClassSummary } from '@/lib/parentClasses';
+import {
+  attendanceShares, can, canSeeMarks, type CalendarSection, isNotIntegrated, isRestricted, type LinkedChild, type Overview, pct, tutorsFor,
+} from '@/lib/parentDashboard';
+import { formatDay } from '@/lib/student';
+
+/**
+ * The dashboard's own look: light blue and white, with the platform's blue for actions. Set on this page only, so the
+ * rest of the parent portal keeps its accent (EDU-PAR-002; whether the whole portal turns blue is the owner's call).
+ */
+export const DASHBOARD_THEME = { '--accent': '#2563eb', '--accent-soft': '#eff6ff' } as CSSProperties;
+
+/** A dashboard card: a titled white panel with a soft blue edge. Its title is the section's heading. */
+export function DashCard({ title, icon: Icon, action, children, className }: { title: string; icon: LucideIcon; action?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={cx('flex min-w-0 flex-col rounded-2xl border border-blue-100 bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(37,99,235,0.25)] sm:p-5', className)}>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-3 py-1 text-sm font-semibold text-white">
+          <Icon className="size-4" aria-hidden />
+          {title}
+        </h2>
+        {action}
+      </div>
+      <div className="flex-1">{children}</div>
+    </section>
+  );
+}
+
+function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline">
+      {children} <span aria-hidden className="ms-1">→</span>
+    </Link>
+  );
+}
+
+/** The header: who is signed in, whose parent they are, the child picker and the four quick links. */
+export function ParentHeader({ greeting, parentOf, name, picker, unread }: { greeting: string; parentOf: string; name: string; picker: ReactNode; unread: number | null }) {
+  const links: { href: string; label: string; icon: LucideIcon; current?: boolean; badge?: number | null }[] = [
+    { href: '/parent/dashboard', label: 'Overview', icon: House, current: true },
+    { href: '/parent/children', label: 'Child profile', icon: UserRound },
+    { href: '/parent/notifications', label: 'Notifications', icon: Bell, badge: unread },
+    { href: '/parent/settings', label: 'Settings', icon: Settings },
+  ];
+  return (
+    <section aria-label="Welcome" className="rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-sky-100 p-4 shadow-[0_12px_32px_-16px_rgba(37,99,235,0.35)] sm:p-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar name={name} />
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">{greeting}</h2>
+            {parentOf && <p className="truncate text-sm text-blue-800">{parentOf}</p>}
+            {picker}
+          </div>
+        </div>
+        <nav aria-label="Quick navigation" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-[30rem]">
+          {links.map(({ href, label, icon: Icon, current, badge }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={current ? 'page' : undefined}
+              className={cx(
+                'relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600',
+                current ? 'border-blue-600 bg-blue-600 text-white shadow-md' : 'border-blue-100 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50',
+              )}
+            >
+              <Icon className="size-5" aria-hidden />
+              {label}
+              {!!badge && (
+                <span className="absolute end-2 top-1.5 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">
+                  {badge > 99 ? '99+' : badge}
+                  <span className="sr-only"> unread</span>
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </section>
+  );
+}
+
+/** Shared queries: the same keys the shell and the other parent pages use, so nothing is asked twice. */
+export function useUnreadCount() {
+  return useApi<{ unreadCount: number }>(UNREAD_COUNT_PATH);
+}
+
+export function useChildReportCard(child: LinkedChild) {
+  // The API refuses a report card without VIEW_PROGRESS, so it is not asked for.
+  return useApi<ReportCardData>(can(child, 'VIEW_PROGRESS') ? reportCardPath.parent(child.studentId) : null, { refetchOnMount: 'always' });
+}
+
+type CardQuery = ReturnType<typeof useChildReportCard>;
+
+function Stat({ icon: Icon, label, value, note, href }: { icon: LucideIcon; label: string; value: ReactNode; note?: string; href: string }) {
+  return (
+    <Link href={href} className="flex min-w-0 items-center gap-3 rounded-2xl border border-blue-100 bg-white p-3 shadow-sm hover:border-blue-300 hover:shadow-md">
+      <span className="rounded-xl bg-blue-50 p-2.5 text-blue-700"><Icon className="size-5" aria-hidden /></span>
+      <span className="min-w-0">
+        <span className="block text-xl font-bold text-slate-900">{value}</span>
+        <span className="block text-xs text-slate-600">{label}</span>
+        <span className="block min-h-[16px] truncate text-[11px] text-slate-500">{note}</span>
+      </span>
+    </Link>
+  );
+}
+
+/** The selected child at a glance: who they are, and four figures from the records. */
+export function ChildSummary({ child, overview, report, assignments }: { child: LinkedChild; overview?: Overview; report: CardQuery; assignments: { data?: ParentAssignments; isError: boolean } }) {
+  const ctx = overview && !isRestricted(overview) ? overview : undefined;
+  const fromCard = (pick: (c: ReportCardData) => number | null | undefined, unshared: string): { value: string; note?: string } => {
+    if (!can(child, 'VIEW_PROGRESS')) return { value: '—', note: unshared };
+    if (report.isError) return { value: '—', note: 'Could not load' };
+    if (!report.data) return { value: '…' };
+    const v = pick(report.data);
+    return v === null || v === undefined ? { value: '—', note: 'Not recorded yet' } : { value: pct(v) };
+  };
+  const completion = fromCard((c) => c.courseCompletionPercentage, 'Progress not shared');
+  const attendance = !can(child, 'VIEW_ATTENDANCE')
+    ? { value: '—', note: 'Not shared with you' }
+    : fromCard((c) => (c.attendance && c.attendance.totalSessions ? c.attendance.attendanceRate : null), 'Needs progress sharing');
+  const childAssignments = assignments.data?.items.filter((a) => a.studentId === child.studentId) ?? [];
+  const pending = !can(child, 'VIEW_ASSIGNMENTS')
+    ? { value: '—', note: 'Not shared with you' }
+    : assignments.isError
+      ? { value: '—', note: 'Could not load' }
+      : !assignments.data
+        ? { value: '…' }
+        : { value: String(countAssignments(childAssignments).pending), note: countAssignments(childAssignments).overdue ? `${countAssignments(childAssignments).overdue} overdue` : undefined };
+  const courses = ctx?.activeCourses ? { value: String(ctx.activeCourses.length) } : { value: '—', note: 'Not shared with you' };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <section aria-label="Selected child" className="flex items-center gap-4 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-sky-400 text-white">
+          <GraduationCap className="size-7" aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h3 className="truncate text-lg font-bold text-slate-900">{child.studentName}</h3>
+          <p className="truncate text-sm text-slate-600">{ctx?.selectedContext?.pathwayName ?? 'No active programme shared'}</p>
+          <MoreLink href="/parent/children">Child profile</MoreLink>
+        </div>
+      </section>
+      <div className="grid grid-cols-2 gap-3 lg:col-span-2 xl:grid-cols-4">
+        <Stat icon={BarChart3} label="Course completion" href="/parent/progress" {...completion} />
+        <Stat icon={CalendarCheck} label="Attendance rate" href="/parent/reports" {...attendance} />
+        <Stat icon={BookOpen} label="Pending assignments" href="/parent/assignments" {...pending} />
+        <Stat icon={GraduationCap} label="Active courses" href="/parent/children" {...courses} />
+      </div>
+    </div>
+  );
+}
+
+function CardBody({ query, children }: { query: CardQuery; children: (data: ReportCardData) => ReactNode }) {
+  if (query.isError) return <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />;
+  if (!query.data) return <LoadingState />;
+  return <>{children(query.data)}</>;
+}
+
+export function AcademicProgressCard({ child, report }: { child: LinkedChild; report: CardQuery }) {
+  return (
+    <DashCard title="Academic progress" icon={BarChart3} action={<MoreLink href="/parent/progress">Details</MoreLink>}>
+      {!can(child, 'VIEW_PROGRESS') ? (
+        <Unavailable title="Progress is not shared with you">{child.studentName}’s link does not share learning progress.</Unavailable>
+      ) : (
+        <CardBody query={report}>
+          {(card) =>
+            !card.subjects.length ? (
+              <EmptyState title="No subject progress yet">No subject has lessons, set work or published results on this card yet.</EmptyState>
+            ) : (
+              <div className="space-y-3">
+                <ul className="space-y-3">
+                  {card.subjects.map((s) => (
+                    <li key={s.subjectId}>
+                      <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
+                        <span className="truncate font-semibold text-slate-800">{s.subjectName}</span>
+                        {s.assessmentAverage !== null && <span className="shrink-0 text-xs text-slate-600">Marks {pct(s.assessmentAverage)}</span>}
+                      </div>
+                      {s.completionPercentage === null ? (
+                        <p className="text-xs text-slate-500">No lessons recorded yet</p>
+                      ) : (
+                        <Progress value={s.completionPercentage} label={`${s.subjectName} course completion`} />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {card.examinationAverage !== null && <p className="text-xs text-slate-600">Published examination average: <strong>{pct(card.examinationAverage)}</strong></p>}
+                {!canSeeMarks(child) && <p className="text-xs text-slate-500">Marks are not shared with you, so only lesson completion is shown.</p>}
+                {!!card.coursesWithoutSubject && <p className="text-xs text-slate-500">{card.coursesWithoutSubject} course{card.coursesWithoutSubject === 1 ? ' has' : 's have'} no subject set and {card.coursesWithoutSubject === 1 ? 'is' : 'are'} not listed here.</p>}
+                <MoreLink href="/parent/reports">Report card</MoreLink>
+              </div>
+            )
+          }
+        </CardBody>
+      )}
+    </DashCard>
+  );
+}
+
+export function AttendanceCard({ child, report }: { child: LinkedChild; report: CardQuery }) {
+  return (
+    <DashCard title="Attendance" icon={CalendarCheck} action={<MoreLink href="/parent/reports">Details</MoreLink>}>
+      {!can(child, 'VIEW_ATTENDANCE') ? (
+        <Unavailable title="Attendance is not shared with you" />
+      ) : !can(child, 'VIEW_PROGRESS') ? (
+        <Unavailable title="Attendance is shown once progress is shared too">The attendance summary comes with the report card, which needs progress sharing.</Unavailable>
+      ) : (
+        <CardBody query={report}>
+          {(card) => {
+            const a = card.attendance;
+            if (!a) return <Unavailable title="Attendance is not shared with you" />;
+            if (!a.totalSessions) return <EmptyState title="No classes marked yet">Attendance appears once a tutor marks a class register.</EmptyState>;
+            const shares = attendanceShares(a);
+            return (
+              <div className="space-y-3">
+                <p className="text-3xl font-bold text-slate-900">{pct(a.attendanceRate)}<span className="ms-2 text-sm font-normal text-slate-600">of {a.totalSessions} marked classes attended</span></p>
+                <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${a.present} present, ${a.late} late, ${a.excused} excused, ${a.absent} absent`}>
+                  {shares.map((s) => <span key={s.label} className={s.tone} style={{ width: `${s.width}%` }} />)}
+                </div>
+                <ul className="grid grid-cols-2 gap-1 text-xs text-slate-700">
+                  <li>{a.present} present</li>
+                  <li>{a.late} late</li>
+                  <li>{a.excused} excused</li>
+                  <li>{a.absent} absent</li>
+                </ul>
+                <p className="text-xs text-slate-500">Present and late count as attended. A day-by-day calendar is not available yet.</p>
+              </div>
+            );
+          }}
+        </CardBody>
+      )}
+    </DashCard>
+  );
+}
+
+export function LearningInfoCard({ child, overview }: { child: LinkedChild; overview?: Overview }) {
+  const classes = useApi<ParentClassSummary>(summaryPath(viewerZone()), { refetchOnMount: 'always' });
+  const tutors = tutorsFor(child.studentId, classes.data);
+  const ctx = overview && !isRestricted(overview) ? overview : undefined;
+  return (
+    <DashCard title="Learning information" icon={Info} action={<MoreLink href="/parent/children">Profile</MoreLink>}>
+      {!ctx ? (
+        <Unavailable title="Enrolment details are not shared with you" />
+      ) : (
+        <dl className="grid gap-2 text-sm">
+          <Row term="Programme" detail={ctx.selectedContext?.pathwayName ?? 'No active programme'} />
+          <Row term="Active courses" detail={String(ctx.activeCourses?.length ?? 0)} />
+          {!!ctx.groups?.length && <Row term="Groups" detail={ctx.groups.map((g) => g.groupName).join(', ')} />}
+          <Row term="Tutors" detail={classes.isError ? 'Could not load' : !classes.data ? '…' : tutors.length ? tutors.join(', ') : 'None on recent or upcoming classes'} />
+        </dl>
+      )}
+    </DashCard>
+  );
+}
+
+function Row({ term, detail }: { term: string; detail: string }) {
+  return (
+    <div className="flex justify-between gap-3 border-b border-slate-100 pb-2 last:border-0">
+      <dt className="text-slate-500">{term}</dt>
+      <dd className="min-w-0 text-end font-semibold text-slate-800 break-words">{detail}</dd>
+    </div>
+  );
+}
+
+export function UpcomingCard({ section }: { section?: CalendarSection }) {
+  const events = section && !isRestricted(section) && !isNotIntegrated(section) ? (section.events ?? []) : null;
+  return (
+    <DashCard title="Upcoming activities" icon={CalendarDays} action={<MoreLink href="/parent/live-classes">Classes</MoreLink>}>
+      {isRestricted(section) ? (
+        <Unavailable title="Not shared with you" />
+      ) : !events ? (
+        <Unavailable />
+      ) : !events.length ? (
+        <EmptyState title="No upcoming activities" />
+      ) : (
+        <ul className="space-y-2">
+          {events.slice(0, 4).map((e) => (
+            <li key={e.id} className="flex items-center gap-3 rounded-xl bg-blue-50/60 p-2 text-sm">
+              <span className="rounded-lg bg-white px-2 py-1 text-xs font-bold text-blue-700 shadow-sm">{formatDay(e.startDatetime)}</span>
+              <span className="min-w-0 truncate font-medium text-slate-800">{e.title}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </DashCard>
+  );
+}
+
+export function NotificationsCard() {
+  const inbox = useNotifications();
+  return (
+    <DashCard title="Notifications" icon={Bell} action={<MoreLink href="/parent/notifications">View all</MoreLink>}>
+      {inbox.isError ? (
+        <ErrorState message={inbox.error.message} onRetry={() => void inbox.refetch()} />
+      ) : !inbox.data ? (
+        <LoadingState />
+      ) : !inbox.data.notifications.length ? (
+        <EmptyState title="No notifications yet" />
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {inbox.data.notifications.slice(0, 4).map((n) => (
+            <li key={n.id} className="flex gap-3 py-2">
+              <span aria-hidden className={cx('mt-1.5 size-2 shrink-0 rounded-full', n.readAt ? 'bg-slate-200' : 'bg-blue-600')} />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                  <span className="truncate">{n.title}</span>
+                  {!n.readAt && <span className="shrink-0 rounded-full bg-blue-100 px-2 text-[10px] font-bold text-blue-700">Unread</span>}
+                </p>
+                <p className="line-clamp-2 text-xs text-slate-600">{n.message}</p>
+                <p className="text-[11px] text-slate-500">{formatDay(n.createdAt)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </DashCard>
+  );
+}
+
+export function FeesCard() {
+  return (
+    <DashCard title="Fees & payments" icon={CreditCard}>
+      <Unavailable title="Fee records are not connected yet">You may see fees for this child, but the platform does not hold fee or payment records yet.</Unavailable>
+    </DashCard>
+  );
+}
+
+export function MessagesCard() {
+  return (
+    <DashCard title="Messages" icon={MessageSquare}>
+      <Unavailable title="Messaging is not available for parents yet">The platform has no parent inbox yet, so there are no conversations to show.</Unavailable>
+    </DashCard>
+  );
+}
+
+export { AssignmentOverview, ClassOverview };
