@@ -33,13 +33,32 @@
   display: none;
 }
 
+/*
+ * Tablet: a simplified radial arrangement. The family sits in the middle of the cards on its own glowing platform,
+ * with two cards above it and four below, and nothing overlapping.
+ */
 @container (min-width: 640px) {
   .radial {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'header header'
+      'progress info'
+      'family family'
+      'notes attend'
+      'fees messages';
   }
-  .header,
+  .header { grid-area: header; }
+  .progress { grid-area: progress; }
+  .info { grid-area: info; }
+  .notes { grid-area: notes; }
+  .attend { grid-area: attend; }
+  .fees { grid-area: fees; }
+  .messages { grid-area: messages; }
   .family {
-    grid-column: 1 / -1;
+    grid-area: family;
+    padding-block: 0.5rem;
+    border-radius: 9999px;
+    background: radial-gradient(ellipse at 50% 55%, rgba(219, 234, 254, 0.9) 0%, rgba(239, 246, 255, 0.6) 45%, rgba(255, 255, 255, 0) 70%);
   }
   .familyArt {
     max-width: 30rem;
@@ -69,6 +88,8 @@
     grid-area: family;
     grid-column: auto;
     align-items: center;
+    padding-block: 0;
+    background: none; /* the round platform (.disc) takes over */
     /* Above the platform and the connector lines, which are positioned layers. */
     position: relative;
     z-index: 2;

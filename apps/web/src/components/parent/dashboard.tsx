@@ -347,17 +347,19 @@ export function UpcomingCard({ section }: { section?: CalendarSection }) {
 
 export function NotificationsCard() {
   const inbox = useNotifications();
+  // A response without a list is treated as empty, never allowed to break the whole dashboard.
+  const items = Array.isArray(inbox.data?.notifications) ? inbox.data.notifications : [];
   return (
     <DashCard title="Notifications" icon={Bell} action={<MoreLink href="/parent/notifications">View all</MoreLink>}>
       {inbox.isError ? (
         <ErrorState message={inbox.error.message} onRetry={() => void inbox.refetch()} />
       ) : !inbox.data ? (
         <LoadingState />
-      ) : !inbox.data.notifications.length ? (
+      ) : !items.length ? (
         <EmptyState title="No notifications yet" />
       ) : (
         <ul className="divide-y divide-slate-100">
-          {inbox.data.notifications.slice(0, 4).map((n) => (
+          {items.slice(0, 4).map((n) => (
             <li key={n.id} className="flex gap-3 py-2">
               <span aria-hidden className={cx('mt-1.5 size-2 shrink-0 rounded-full', n.readAt ? 'bg-slate-200' : 'bg-blue-600')} />
               <div className="min-w-0 flex-1">
@@ -376,13 +378,29 @@ export function NotificationsCard() {
   );
 }
 
-export function FeesCard() {
+export function FeesCard({ noChild = false }: { noChild?: boolean }) {
   return (
     <DashCard title="Fees & payments" icon={CreditCard}>
-      <Unavailable title="Fee records are not connected yet">You may see fees for this child, but the platform does not hold fee or payment records yet.</Unavailable>
+      <Unavailable title="Fee records are not connected yet">
+        {noChild ? 'The platform does not hold fee or payment records yet.' : 'You may see fees for this child, but the platform does not hold fee or payment records yet.'}
+      </Unavailable>
     </DashCard>
   );
 }
+
+/**
+ * EDU-PAR-003 remediation: a composition card when no child is linked (or none is active). It names what would appear
+ * here and shows nothing else: no sample subjects, figures or days.
+ */
+export function NoChildCard({ title, icon, empty, children, action }: { title: string; icon: LucideIcon; empty: string; children: ReactNode; action?: ReactNode }) {
+  return (
+    <DashCard title={title} icon={icon} action={action}>
+      <EmptyState title={empty}>{children}</EmptyState>
+    </DashCard>
+  );
+}
+
+export const NO_CHILD_ICONS = { progress: BarChart3, info: Info, attendance: CalendarCheck };
 
 export function MessagesCard() {
   return (

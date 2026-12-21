@@ -1,15 +1,17 @@
 'use client';
 
+import { UserPlus } from 'lucide-react';
+import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { ASSIGNMENTS_PATH } from '@/components/parent/assignments';
 import {
   AcademicProgressCard, AssignmentOverview, AttendanceCard, ChildSummary, ClassOverview, DASHBOARD_THEME, FeesCard, LearningInfoCard,
-  MessagesCard, NotificationsCard, ParentHeader, UpcomingCard, useChildReportCard, useUnreadCount,
+  MessagesCard, NO_CHILD_ICONS, NoChildCard, NotificationsCard, ParentHeader, UpcomingCard, useChildReportCard, useUnreadCount,
 } from '@/components/parent/dashboard';
 import styles from '@/components/parent/family-dashboard.module.css';
 import { FamilyIllustration } from '@/components/parent/family-illustration';
 import { Query, useApi } from '@/components/query';
-import { Card, CardLink, cx, EmptyState } from '@/components/ui';
+import { cx } from '@/components/ui';
 import type { ParentAssignments } from '@/lib/parentAssignments';
 import {
   activeChildren, can, greetingName, type LinkedChild, linkState, PARENT_DASHBOARD_PATH, type ParentDashboardData, parentOfLine,
@@ -41,7 +43,9 @@ export default function ParentDashboard() {
               name={first ?? name}
               unread={unread.data?.unreadCount ?? null}
               picker={
-                active.length > 1 && child ? (
+                !child ? (
+                  <LinkAction state={linkState(d.children)} />
+                ) : active.length > 1 ? (
                   <label className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-700">
                     Child
                     <select
@@ -56,14 +60,9 @@ export default function ParentDashboard() {
               }
             />
           );
-          if (!child) {
-            return (
-              <div className="mx-auto max-w-2xl space-y-5">
-                {header()}
-                <NoChild state={linkState(d.children)} />
-              </div>
-            );
-          }
+          // EDU-PAR-003 remediation: the family composition is the page, with or without a linked child. Without one, the
+          // cards say what would appear there and the welcome card offers the way to link a child.
+          if (!child) return <NoChildView header={header(styles.header)} />;
           return <ChildView key={child.studentId} child={child} data={d} header={header(styles.header)} />;
         }}
       </Query>
@@ -71,7 +70,8 @@ export default function ParentDashboard() {
   );
 }
 
-function NoChild({ state }: { state: ReturnType<typeof linkState> }) {
+/** Why no child's records show, and the one action that fixes it (the parent's children page, where links are made). */
+function LinkAction({ state }: { state: ReturnType<typeof linkState> }) {
   const text = {
     none: { title: 'No child linked yet', link: 'Link a child' },
     pending: { title: 'Waiting for a link to be verified', link: 'Check link status' },
@@ -79,11 +79,30 @@ function NoChild({ state }: { state: ReturnType<typeof linkState> }) {
     active: { title: 'Choose a child', link: 'My children' },
   }[state];
   return (
-    <Card title="My children">
-      <EmptyState title={text.title}>
-        <CardLink href="/parent/children">{text.link}</CardLink>
-      </EmptyState>
-    </Card>
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <p className="text-sm font-semibold text-slate-800">{text.title}</p>
+      <Link
+        href="/parent/children"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+      >
+        <UserPlus className="size-4" aria-hidden />
+        {text.link}
+      </Link>
+    </div>
+  );
+}
+
+function NoChildView({ header }: { header: ReactNode }) {
+  return (
+    <Composition
+      header={header}
+      progress={<NoChildCard title="Academic progress" icon={NO_CHILD_ICONS.progress} empty="No progress to show">Subject progress appears here once a linked child shares it with you.</NoChildCard>}
+      info={<NoChildCard title="Learning information" icon={NO_CHILD_ICONS.info} empty="No enrolment to show">Programme, courses and tutors appear here once a child is linked.</NoChildCard>}
+      notes={<NotificationsCard />}
+      attend={<NoChildCard title="Attendance" icon={NO_CHILD_ICONS.attendance} empty="No attendance to show">Attendance appears here once a linked child shares it with you.</NoChildCard>}
+      fees={<FeesCard noChild />}
+      messages={<MessagesCard />}
+    />
   );
 }
 
@@ -139,6 +158,28 @@ function Slot({ area, children }: { area: string; children: ReactNode }) {
   return <div className={cx('min-w-0', area)}>{children}</div>;
 }
 
+/** The family on its platform, the welcome card above it and six cards around it, joined by lines on a wide screen. */
+function Composition({ header, progress, info, notes, attend, fees, messages }: Record<'header' | 'progress' | 'info' | 'notes' | 'attend' | 'fees' | 'messages', ReactNode>) {
+  return (
+    <div className={styles.stage}>
+      <div className={styles.radial} data-testid="family-composition">
+        <div className={styles.disc} aria-hidden />
+        <Connectors />
+        {header}
+        <div className={styles.family}>
+          <FamilyIllustration className={styles.familyArt} />
+        </div>
+        <Slot area={styles.progress}>{progress}</Slot>
+        <Slot area={styles.info}>{info}</Slot>
+        <Slot area={styles.notes}>{notes}</Slot>
+        <Slot area={styles.attend}>{attend}</Slot>
+        <Slot area={styles.fees}>{fees}</Slot>
+        <Slot area={styles.messages}>{messages}</Slot>
+      </div>
+    </div>
+  );
+}
+
 /** Everything about one child. Keyed by child, so switching starts each card fresh rather than showing the last child. */
 function ChildView({ child, data, header }: { child: LinkedChild; data: ParentDashboardData; header: ReactNode }) {
   const report = useChildReportCard(child);
@@ -150,22 +191,15 @@ function ChildView({ child, data, header }: { child: LinkedChild; data: ParentDa
   const upcoming = <UpcomingCard section={data.summary?.upcomingActivities} />;
   return (
     <>
-      <div className={styles.stage}>
-        <div className={styles.radial} data-testid="family-composition">
-          <div className={styles.disc} aria-hidden />
-          <Connectors />
-          {header}
-          <div className={styles.family}>
-            <FamilyIllustration className={styles.familyArt} />
-          </div>
-          <Slot area={styles.progress}><AcademicProgressCard child={child} report={report} /></Slot>
-          <Slot area={styles.info}><LearningInfoCard child={child} overview={overview} /></Slot>
-          <Slot area={styles.notes}><NotificationsCard /></Slot>
-          <Slot area={styles.attend}><AttendanceCard child={child} report={report} /></Slot>
-          <Slot area={styles.fees}>{fees ? <FeesCard /> : upcoming}</Slot>
-          <Slot area={styles.messages}><MessagesCard /></Slot>
-        </div>
-      </div>
+      <Composition
+        header={header}
+        progress={<AcademicProgressCard child={child} report={report} />}
+        info={<LearningInfoCard child={child} overview={overview} />}
+        notes={<NotificationsCard />}
+        attend={<AttendanceCard child={child} report={report} />}
+        fees={fees ? <FeesCard /> : upcoming}
+        messages={<MessagesCard />}
+      />
       <ChildSummary child={child} overview={overview} report={report} assignments={assignments} />
       <div className="grid gap-4 xl:grid-cols-3">
         {fees && <div className="min-w-0">{upcoming}</div>}

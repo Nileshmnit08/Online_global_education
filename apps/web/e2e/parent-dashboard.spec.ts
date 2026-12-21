@@ -62,6 +62,7 @@ const NOTES = [
 interface Scenario {
   children?: Child[];
   failDashboard?: boolean;
+  refuseDashboard?: boolean;
   failReportCard?: boolean;
   emptyReportCard?: boolean;
   notifications?: typeof NOTES;
@@ -85,6 +86,7 @@ async function open(page: Page, s: Scenario = {}) {
     if (path === '/students/me/notifications') return ok({ notifications: s.notifications ?? NOTES, unreadCount: (s.notifications ?? NOTES).filter((n) => !n.readAt).length, total: (s.notifications ?? NOTES).length });
     if (path === '/parents/me/dashboard') {
       if (s.failDashboard) return fail(503, 'Service unavailable');
+      if (s.refuseDashboard) return fail(403, 'Active verified guardian relationship required');
       const asked = url.searchParams.get('studentId');
       const active = children.filter((c) => c.accessStatus === 'ACTIVE');
       if (asked && !active.some((c) => c.studentId === asked)) return fail(403, 'Active verified guardian relationship required');
@@ -187,11 +189,29 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
     expect(seen.some((p) => p.includes(`/children/${ROHAN}/report-card`))).toBe(true);
   });
 
-  test('no linked child: a way to link one, and no child sections', async ({ page }) => {
-    await open(page, { children: [] });
+  test('no linked child: the family composition stays, with honest empty cards and a way to link one', async ({ page }) => {
+    const { seen, errors } = await open(page, { children: [] });
     await expect(main(page).getByText('No child linked yet')).toBeVisible();
     await expect(main(page).getByRole('link', { name: /Link a child/ })).toHaveAttribute('href', '/parent/children');
-    await expect(card(page, 'Academic progress')).toHaveCount(0);
+    await expect(main(page).getByTestId('family-illustration')).toBeVisible();
+    await expect(card(page, 'Academic progress')).toContainText('No progress to show');
+    await expect(card(page, 'Learning information')).toContainText('No enrolment to show');
+    await expect(card(page, 'Attendance')).toContainText('No attendance to show');
+    await expect(card(page, 'Fees & payments')).toContainText('not connected');
+    await expect(card(page, 'Messages')).toContainText('not available');
+    // The parent's own notifications are theirs, child or not.
+    await expect(card(page, 'Notifications')).toContainText('New assignment set');
+    // Nothing about any child is invented or asked for.
+    await expect(main(page)).not.toContainText(/Asha|Mathematics|%|₹/);
+    await expect(main(page).getByRole('table')).toHaveCount(0);
+    expect(seen.some((p) => p.includes('/report-card') || p.includes('/children/assignments'))).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('a guardian refused by the API sees the error, not another child', async ({ page }) => {
+    await open(page, { refuseDashboard: true });
+    await expect(main(page).getByRole('alert').first()).toContainText(/guardian/i);
+    await expect(main(page).getByTestId('family-illustration')).toHaveCount(0);
   });
 
   test('a link waiting for verification is named as such, and no data is asked for', async ({ page }) => {
@@ -271,9 +291,10 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
   const box = async (page: Page, title: string) => (await card(page, title).boundingBox())!;
   const centre = (b: { x: number; y: number; width: number; height: number }) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
 
-  test('desktop: the cards sit around the family picture, joined to it, not in a plain grid', async ({ page }) => {
+  for (const [label, kids, shot] of [['a child with fees shared', [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])], 'after-desktop-fees'], ['no linked child', [], 'after-desktop-no-child']] as const) {
+  test(`desktop, ${label}: the cards sit around the family picture, joined to it, not in a plain grid`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await open(page, { children: [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])] });
+    await open(page, { children: [...kids] });
     const art = main(page).getByTestId('family-illustration');
     await expect(art).toBeVisible();
     await expect(card(page, 'Academic progress')).toBeVisible();
@@ -295,8 +316,9 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
     expect(attend.y).toBeLessThan(messages.y);
     // The connector lines and platform are drawn.
     await expect(main(page).getByTestId('family-connectors').locator('path')).toHaveCount(7);
-    await page.screenshot({ path: `${EVIDENCE}/after-desktop-fees.png`, fullPage: true });
+    await page.screenshot({ path: `${EVIDENCE}/${shot}.png`, fullPage: true });
   });
+  }
 
   test('the attendance calendar shows the month without marking any day', async ({ page }) => {
     await open(page);
@@ -306,22 +328,32 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
     await expect(card(page, 'Attendance')).toContainText('attendance by day is not available');
   });
 
-  for (const [w, h] of [[820, 1100], [390, 900]] as const) {
-    test(`${w}px: the family picture comes before the cards, and no two cards overlap`, async ({ page }) => {
+  for (const [w, h, kids, name] of [[820, 1100, 1, 'tablet'], [390, 900, 1, 'mobile'], [820, 1100, 0, 'tablet-no-child'], [390, 900, 0, 'mobile-no-child']] as const) {
+    test(`${w}px${kids ? '' : ', no linked child'}: the family picture is prominent and placed for the width, and no two cards overlap`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      await open(page, { children: [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])] });
+      await open(page, { children: kids ? [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])] : [] });
       await expect(card(page, 'Academic progress')).toBeVisible();
       const art = (await main(page).getByTestId('family-illustration').boundingBox())!;
       expect(art.width).toBeGreaterThan(Math.min(300, w * 0.7));
       const titles = ['Academic progress', 'Learning information', 'Notifications', 'Attendance', 'Fees & payments', 'Messages'];
       const boxes = await Promise.all(titles.map((t) => box(page, t)));
-      for (const b of boxes) expect(b.y).toBeGreaterThanOrEqual(art.y + art.height - 1);
+      const bottom = art.y + art.height - 1;
+      if (w < 640) {
+        // Mobile: the picture near the top, before every card.
+        for (const b of boxes) expect(b.y).toBeGreaterThanOrEqual(bottom);
+      } else {
+        // Tablet: progress and information above the family, the other four cards below it.
+        for (const b of boxes.slice(0, 2)) expect(b.y + b.height).toBeLessThanOrEqual(art.y + 1);
+        for (const b of boxes.slice(2)) expect(b.y).toBeGreaterThanOrEqual(bottom);
+      }
       for (let i = 0; i < boxes.length; i++)
         for (let j = i + 1; j < boxes.length; j++) {
           const a = boxes[i], b = boxes[j];
           const overlap = a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
           expect(overlap, `${titles[i]} overlaps ${titles[j]}`).toBe(false);
         }
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      if (!kids) await page.screenshot({ path: `${EVIDENCE}/after-${name}.png`, fullPage: true });
     });
   }
 
