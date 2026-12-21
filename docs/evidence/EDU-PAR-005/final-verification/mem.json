@@ -1,0 +1,104 @@
+{
+ "out": [
+  {
+   "label": "baseline (collapsed)",
+   "heapMB": 6.23,
+   "nodes": 541,
+   "listeners": 375,
+   "documents": 2,
+   "io": 3,
+   "ioLive": 2,
+   "ivLive": 0,
+   "dom": 444
+  },
+  {
+   "label": "after 5 warm-up rounds (30 toggles)",
+   "heapMB": 7.22,
+   "nodes": 996,
+   "listeners": 386,
+   "documents": 2,
+   "io": 3,
+   "ioLive": 1,
+   "ivLive": 0,
+   "dom": 753
+  },
+  {
+   "label": "after +30 rounds x6 panels (round set 1, 180 more toggles)",
+   "heapMB": 7.76,
+   "nodes": 996,
+   "listeners": 386,
+   "documents": 2,
+   "io": 3,
+   "ioLive": 1,
+   "ivLive": 0,
+   "dom": 753
+  },
+  {
+   "label": "after +30 rounds x6 panels (round set 2, 360 more toggles)",
+   "heapMB": 7.88,
+   "nodes": 996,
+   "listeners": 386,
+   "documents": 2,
+   "io": 3,
+   "ioLive": 1,
+   "ivLive": 0,
+   "dom": 753
+  },
+  {
+   "label": "after +30 rounds x6 panels (round set 3, 540 more toggles)",
+   "heapMB": 8.14,
+   "nodes": 996,
+   "listeners": 386,
+   "documents": 2,
+   "io": 3,
+   "ioLive": 1,
+   "ivLive": 0,
+   "dom": 753
+  },
+  {
+   "label": "after 20 child switches with open progress",
+   "heapMB": 7.98,
+   "nodes": 570,
+   "listeners": 377,
+   "documents": 2,
+   "io": 23,
+   "ioLive": 2,
+   "ivLive": 0,
+   "dom": 459
+  },
+  {
+   "label": "after 25 route round trips dashboard<->children",
+   "heapMB": 8.43,
+   "nodes": 547,
+   "listeners": 378,
+   "documents": 2,
+   "io": 48,
+   "ioLive": 2,
+   "ivLive": 0,
+   "dom": 446
+  },
+  {
+   "label": "after 10 scroll in/out of lazy details",
+   "heapMB": 8.52,
+   "nodes": 789,
+   "listeners": 387,
+   "documents": 2,
+   "io": 48,
+   "ioLive": 1,
+   "ivLive": 0,
+   "dom": 635
+  },
+  {
+   "label": "after 125 s idle",
+   "heapMB": 8.52,
+   "nodes": 789,
+   "listeners": 387,
+   "documents": 2,
+   "io": 48,
+   "ioLive": 1,
+   "ivLive": 0,
+   "dom": 635
+  }
+ ],
+ "idleRequests": 4
+}

@@ -5,7 +5,8 @@ import { type ReactNode, useState } from 'react';
 import { CATEGORY, type ReportCardData } from '@/components/analytics/report-card';
 import { useApi } from '@/components/query';
 import { cx, EmptyState, ErrorState, LoadingState, Progress, Unavailable } from '@/components/ui';
-import { useNotifications } from '@/hooks/account';
+import { NOTIFICATIONS_PATH } from '@/hooks/account';
+import type { AppNotification } from '@/lib/account';
 import { viewerZone } from '@/lib/classes';
 import {
   academicRecordPath, type AttendanceDay, improvementOf, isTestText, MARK_LABEL, MARK_TONE, monthKey, monthLabel, monthlyAttendancePath, type ParentAcademicRecord,
@@ -356,9 +357,14 @@ export function TutorFeedbackSection({ child, query }: { child: LinkedChild; que
   );
 }
 
+/** The parent's inbox, asked for only when nabled, and reused for two minutes by every reader (EDU-PAR-005). */
+export function useParentInbox(enabled = true) {
+  return useApi<{ notifications: AppNotification[]; unreadCount: number; total?: number }>(enabled ? NOTIFICATIONS_PATH : null, { staleTime: 120_000 });
+}
+
 /** School announcements reach a parent as notifications in the Announcements (INSTITUTION) category. */
 export function AnnouncementsSection() {
-  const inbox = useNotifications();
+  const inbox = useParentInbox();
   const items = (Array.isArray(inbox.data?.notifications) ? inbox.data.notifications : []).filter((n) => n.category === 'INSTITUTION');
   return (
     <Section id="announcements" title="Announcements" icon={Megaphone}>

@@ -5,23 +5,30 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import {
   AnnouncementsSection, ExamResultsSection, MonthlyAttendanceSection, SubjectSummarySection, TestDataBanner, TutorFeedbackSection, useAcademicRecord,
-  useMonthlyAttendance, useMonthState,
+  useMonthlyAttendance, useMonthState, useParentInbox,
 } from '@/components/parent/academic-record';
 import { ASSIGNMENTS_PATH } from '@/components/parent/assignments';
 import {
-  AcademicProgressCard, AssignmentOverview, AttendanceCard, ChildSummary, ClassOverview, DASHBOARD_THEME, FeesCard, LearningInfoCard,
-  MessagesCard, NO_CHILD_ICONS, NoChildCard, noChildOpen, NotificationsCard, ParentHeader, UpcomingCard, useChildReportCard, useUnreadCount,
+  AssignmentOverview, ClassOverview, ChildSummary, DASHBOARD_THEME, ParentHeader, UpcomingCard, useChildReportCard, useUnreadCount,
 } from '@/components/parent/dashboard';
 import styles from '@/components/parent/family-dashboard.module.css';
 import { FamilyIllustration } from '@/components/parent/family-illustration';
+import { usePanels } from '@/components/parent/panel-card';
+import {
+  AttendancePanel, FeesPanel, InfoPanel, MessagesPanel, type NoChildLink, NotificationsPanel, ProgressPanel,
+} from '@/components/parent/panels';
+import { LazyWhenVisible } from '@/components/lazy';
 import { Query, useApi } from '@/components/query';
 import { cx } from '@/components/ui';
 import type { ParentAssignments } from '@/lib/parentAssignments';
 import {
-  activeChildren, can, DASHBOARD_PAGE_SECTIONS, greetingName, type LinkedChild, linkState, PARENT_DASHBOARD_PATH, type ParentDashboardData, parentOfLine,
+  activeChildren, greetingName, type LinkedChild, linkState, type Overview, PARENT_DASHBOARD_PATH, type PanelId, type ParentDashboardData, parentOfLine,
+  DASHBOARD_PAGE_SECTIONS,
 } from '@/lib/parentDashboard';
 import { useSession } from '@/lib/session';
 
+/** A parent with no verified child: the child panels are shown with no child, so none of them can ask for one. */
+const NO_CHILD: LinkedChild = { studentId: '', studentName: '', accessStatus: 'NONE', enrolmentCount: 0 };
 // EDU-PAR-002/003: the parent dashboard. Sources: the EDU-020/021 parent APIs, the parent assignments and classes
 // endpoints, the parent report card and the user's own notifications. EDU-PAR-004 adds the parent monthly attendance
 // and academic record (published results, released feedback) endpoints.
@@ -102,19 +109,9 @@ function LinkAction({ state }: { state: ReturnType<typeof linkState> }) {
 
 function NoChildView({ state, header }: { state: ReturnType<typeof linkState>; header: ReactNode }) {
   const link = { label: LINK_TEXT[state].link, status: LINK_TEXT[state].title };
-  return (
-    <Composition
-      header={header}
-      progress={<NoChildCard title="Academic progress" icon={NO_CHILD_ICONS.progress} empty="No progress to show" open={noChildOpen('progress', link)}>Subject progress appears here once a linked child shares it with you.</NoChildCard>}
-      info={<NoChildCard title="Learning information" icon={NO_CHILD_ICONS.info} empty="No enrolment to show" open={noChildOpen('info', link)}>Programme, courses and tutors appear here once a child is linked.</NoChildCard>}
-      notes={<NotificationsCard />}
-      attend={<NoChildCard title="Attendance" icon={NO_CHILD_ICONS.attendance} empty="No attendance to show" open={noChildOpen('attendance', link)}>Attendance appears here once a linked child shares it with you.</NoChildCard>}
-      fees={<FeesCard noChild />}
-      messages={<MessagesCard />}
-    />
-  );
+  // No child: the three child panels explain why they are empty and offer the link action; none of them asks the API for a child.
+  return <Panels child={null} overview={undefined} link={link} header={header} />;
 }
-
 /**
  * Where each connector meets its card, in percent of the composition (wide layout only). The lines run behind the cards
  * and end at these nodes; the centre is the family on the platform.
@@ -189,35 +186,54 @@ function Composition({ header, progress, info, notes, attend, fees, messages }: 
   );
 }
 
+/** The six panels in the family composition. Every panel starts minimized; opening one starts its request (never before). */
+function Panels({ child, overview, link, header }: { child: LinkedChild | null; overview: Overview | undefined; link: NoChildLink; header: ReactNode }) {
+  const { open, seen, toggle } = usePanels();
+  const report = useChildReportCard(child ?? NO_CHILD, !!child && (seen.has('progress') || seen.has('attend')));
+  const unread = useUnreadCount();
+  const inbox = useParentInbox(seen.has('notes'));
+  const props = (id: PanelId) => ({ expanded: open === id, onToggle: () => toggle(id) });
+  return (
+    <Composition
+      header={header}
+      progress={<ProgressPanel child={child} report={report} link={link} {...props('progress')} />}
+      info={<InfoPanel child={child} overview={overview} link={link} {...props('info')} />}
+      notes={<NotificationsPanel unread={unread.data?.unreadCount} unreadFailed={unread.isError} inbox={inbox} {...props('notes')} />}
+      attend={<AttendancePanel child={child} report={report} link={link} {...props('attend')} />}
+      fees={<FeesPanel child={child} {...props('fees')} />}
+      messages={<MessagesPanel {...props('messages')} />}
+    />
+  );
+}
+
 /** Everything about one child. Keyed by child, so switching starts each card fresh rather than showing the last child. */
 function ChildView({ child, data, header }: { child: LinkedChild; data: ParentDashboardData; header: ReactNode }) {
+  return (
+    <>
+      <Panels child={child} overview={data.summary?.overview} link={{ label: 'My children', status: 'Choose a child' }} header={header} />
+      {/* EDU-PAR-005: the detail sections under the composition read many endpoints; they mount (and fetch) only when scrolled near. */}
+      <LazyWhenVisible>
+        <ChildDetails child={child} data={data} />
+      </LazyWhenVisible>
+    </>
+  );
+}
+
+function ChildDetails({ child, data }: { child: LinkedChild; data: ParentDashboardData }) {
   const report = useChildReportCard(child);
   const assignments = useApi<ParentAssignments>(ASSIGNMENTS_PATH, { refetchOnMount: 'always' });
   const overview = data.summary?.overview;
-  // Fees only with an explicit VIEW_FEES grant: never inferred from academic access. Without it, the fees place in the
-  // composition holds the upcoming activities instead.
-  const fees = can(child, 'VIEW_FEES');
-  const upcoming = <UpcomingCard section={data.summary?.upcomingActivities} />;
   // EDU-PAR-004: the month of attendance, results, feedback and announcements, under the family composition.
   const [month, setMonth] = useMonthState();
   const record = useAcademicRecord(child);
   const attendance = useMonthlyAttendance(child, month);
   const testData = !!record.data?.containsTestData || !!attendance.data?.containsTestData;
   return (
-    <>
+    <div className="space-y-5">
       <TestDataBanner show={testData} />
-      <Composition
-        header={header}
-        progress={<AcademicProgressCard child={child} report={report} />}
-        info={<LearningInfoCard child={child} overview={overview} />}
-        notes={<NotificationsCard />}
-        attend={<AttendanceCard child={child} report={report} />}
-        fees={fees ? <FeesCard /> : upcoming}
-        messages={<MessagesCard />}
-      />
       <ChildSummary child={child} overview={overview} report={report} assignments={assignments} />
       <div className="grid gap-4 xl:grid-cols-3">
-        {fees && <div className="min-w-0">{upcoming}</div>}
+        <div className="min-w-0"><UpcomingCard section={data.summary?.upcomingActivities} /></div>
         <div className="min-w-0 xl:col-span-2">{assignments.data && <AssignmentOverview data={assignments.data} />}</div>
         <ClassOverview />
       </div>
@@ -228,6 +244,6 @@ function ChildView({ child, data, header }: { child: LinkedChild; data: ParentDa
         <TutorFeedbackSection child={child} query={record} />
         <AnnouncementsSection />
       </div>
-    </>
+    </div>
   );
 }

@@ -1,0 +1,74 @@
+{
+  "phase": "after",
+  "latencyMs": 150,
+  "note": "The last two rows reopen Academic progress and Notifications: they must add 0 panel requests.",
+  "rows": [
+    {
+      "opened": "Academic progress",
+      "panelRequests": [
+        "/analytics/parents/me/children/11111111-1111-4111-8111-111111111111/report-card"
+      ],
+      "detailSectionRequestsFromScroll": [],
+      "panelRequestCount": 1,
+      "millisecondsToContent": 330
+    },
+    {
+      "opened": "Learning information",
+      "panelRequests": [
+        "/parents/me/children/classes/summary?timezone=Asia%2FCalcutta"
+      ],
+      "detailSectionRequestsFromScroll": [],
+      "panelRequestCount": 1,
+      "millisecondsToContent": 99
+    },
+    {
+      "opened": "Notifications",
+      "panelRequests": [
+        "/students/me/notifications"
+      ],
+      "detailSectionRequestsFromScroll": [],
+      "panelRequestCount": 1,
+      "millisecondsToContent": 333
+    },
+    {
+      "opened": "Attendance",
+      "panelRequests": [],
+      "detailSectionRequestsFromScroll": [],
+      "panelRequestCount": 0,
+      "millisecondsToContent": 91
+    },
+    {
+      "opened": "Fees & payments",
+      "panelRequests": [],
+      "detailSectionRequestsFromScroll": [
+        "/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+        "/parents/me/children/11111111-1111-4111-8111-111111111111/attendance/monthly?month=2026-12&timezone=Asia%2FCalcutta",
+        "/parents/me/children/assignments",
+        "/parents/me/children/11111111-1111-4111-8111-111111111111/academic-record"
+      ],
+      "panelRequestCount": 0,
+      "millisecondsToContent": 153
+    },
+    {
+      "opened": "Messages",
+      "panelRequests": [],
+      "detailSectionRequestsFromScroll": [],
+      "panelRequestCount": 0,
+      "millisecondsToContent": 64
+    },
+    {
+      "opened": "Academic progress",
+      "panelRequests": [],
+      "detailSectionRequestsFromScroll": [],
+      "panelRequestCount": 0,
+      "millisecondsToContent": 108
+    },
+    {
+      "opened": "Notifications",
+      "panelRequests": [],
+      "detailSectionRequestsFromScroll": [],
+      "panelRequestCount": 0,
+      "millisecondsToContent": 158
+    }
+  ]
+}

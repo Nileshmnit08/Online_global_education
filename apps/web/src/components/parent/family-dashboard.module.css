@@ -77,7 +77,7 @@
     row-gap: 1.75rem;
     padding: 1.5rem 1.25rem 3rem;
   }
-  .header { grid-area: header; grid-column: auto; z-index: 2; }
+  .header { grid-area: header; grid-column: auto; z-index: 2; align-self: start; /* EDU-PAR-005: an opened panel makes its row taller; the welcome card keeps its own height */ }
   .progress { grid-area: progress; margin-top: 3.5rem; }
   .info { grid-area: info; margin-top: 3.5rem; }
   .notes { grid-area: notes; }

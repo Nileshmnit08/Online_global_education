@@ -1,0 +1,241 @@
+{
+ "res": [
+  {
+   "n": "first load: no report-card/attendance/academic-record/inbox request",
+   "ok": true,
+   "d": "3 requests"
+  },
+  {
+   "n": "first load: all non-identity requests 2xx",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "six panels collapsed by default",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Progress expand: exactly one request, report-card for selected child, 200",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "Progress shows real 70% / kidA data text",
+   "ok": true,
+   "d": "Mathematics 70% Details → Report card →"
+  },
+  {
+   "n": "link \"Details\" in Academic progress -> /parent/progress",
+   "ok": true,
+   "d": "href=/parent/progress url=/parent/progress badReqs="
+  },
+  {
+   "n": "link \"Report card\" in Academic progress -> /parent/reports",
+   "ok": true,
+   "d": "href=/parent/reports url=/parent/reports badReqs="
+  },
+  {
+   "n": "link \"Child profile\" in Learning information -> /parent/children",
+   "ok": true,
+   "d": "href=/parent/children url=/parent/children badReqs="
+  },
+  {
+   "n": "link \"View all\" in Notifications -> /parent/notifications",
+   "ok": true,
+   "d": "href=/parent/notifications url=/parent/notifications badReqs="
+  },
+  {
+   "n": "link \"Report card\" in Attendance -> /parent/reports",
+   "ok": true,
+   "d": "href=/parent/reports url=/parent/reports badReqs="
+  },
+  {
+   "n": "link \"Open notifications\" in Messages -> /parent/notifications",
+   "ok": true,
+   "d": "href=/parent/notifications url=/parent/notifications badReqs="
+  },
+  {
+   "n": "child switch to B: requests only name kidB, never D/C/loner",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "kidB attendance (no VIEW_ATTENDANCE): honest not-shared state",
+   "ok": true,
+   "d": "Attendance is not shared with you"
+  },
+  {
+   "n": "kidB page shows no kidA/kidD data",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "no response body ever contained family D / suspended child C data",
+   "ok": true,
+   "d": "0 bodies"
+  },
+  {
+   "n": "no request ever targeted a child outside the family",
+   "ok": true,
+   "d": ""
+  },
+  {
+   "n": "no 4xx/5xx except expected restricted calls",
+   "ok": true,
+   "d": "none"
+  },
+  {
+   "n": "no console/page errors / failed resources",
+   "ok": false,
+   "d": "Failed to load resource: the server responded with a status of 404 (Not Found) @/favicon.ico"
+  }
+ ],
+ "reqs": [
+  {
+   "t": 1797852999179,
+   "path": "/api/v1/identity/login",
+   "status": 200
+  },
+  {
+   "t": 1797852999201,
+   "path": "/api/v1/users/me/profile",
+   "status": 200
+  },
+  {
+   "t": 1797852999259,
+   "path": "/api/v1/students/me/notifications/unread-count",
+   "status": 200
+  },
+  {
+   "t": 1797852999296,
+   "path": "/api/v1/parents/me/dashboard?sections=overview,upcoming",
+   "status": 200
+  },
+  {
+   "t": 1797853001434,
+   "path": "/api/v1/parents/me/dashboard?sections=overview,upcoming&studentId=bf9a8319-7fe8-4140-936e-c480f24a3218",
+   "status": 200
+  },
+  {
+   "t": 1797853002454,
+   "path": "/api/v1/analytics/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/report-card",
+   "status": 200
+  },
+  {
+   "t": 1797853003770,
+   "path": "/api/v1/parents/me/dashboard?",
+   "status": 200
+  },
+  {
+   "t": 1797853006387,
+   "path": "/api/v1/parents/me/children",
+   "status": 200
+  },
+  {
+   "t": 1797853006407,
+   "path": "/api/v1/analytics/parents/me/children/58881585-769a-4ad3-8bf9-78cf48e777cc/report-card",
+   "status": 200
+  },
+  {
+   "t": 1797853009157,
+   "path": "/api/v1/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+   "status": 200
+  },
+  {
+   "t": 1797853010037,
+   "path": "/api/v1/parents/me/children",
+   "status": 200
+  },
+  {
+   "t": 1797853010061,
+   "path": "/api/v1/parents/me/children/58881585-769a-4ad3-8bf9-78cf48e777cc/dashboard",
+   "status": 200
+  },
+  {
+   "t": 1797853012538,
+   "path": "/api/v1/students/me/notifications",
+   "status": 200
+  },
+  {
+   "t": 1797853013613,
+   "path": "/api/v1/students/me/notifications",
+   "status": 200
+  },
+  {
+   "t": 1797853017051,
+   "path": "/api/v1/analytics/parents/me/children/58881585-769a-4ad3-8bf9-78cf48e777cc/report-card",
+   "status": 200
+  },
+  {
+   "t": 1797853017052,
+   "path": "/api/v1/parents/me/children",
+   "status": 200
+  },
+  {
+   "t": 1797853019693,
+   "path": "/api/v1/parents/me/children/assignments",
+   "status": 200
+  },
+  {
+   "t": 1797853019700,
+   "path": "/api/v1/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/academic-record",
+   "status": 200
+  },
+  {
+   "t": 1797853019702,
+   "path": "/api/v1/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/attendance/monthly?month=2026-12&timezone=Asia%2FCalcutta",
+   "status": 200
+  },
+  {
+   "t": 1797853019703,
+   "path": "/api/v1/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+   "status": 200
+  },
+  {
+   "t": 1797853020188,
+   "path": "/api/v1/students/me/notifications",
+   "status": 200
+  },
+  {
+   "t": 1797853020879,
+   "path": "/api/v1/parents/me/children/assignments",
+   "status": 200
+  },
+  {
+   "t": 1797853020883,
+   "path": "/api/v1/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+   "status": 200
+  },
+  {
+   "t": 1797853021396,
+   "path": "/api/v1/parents/me/children/assignments",
+   "status": 200
+  },
+  {
+   "t": 1797853021400,
+   "path": "/api/v1/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/academic-record",
+   "status": 200
+  },
+  {
+   "t": 1797853021401,
+   "path": "/api/v1/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+   "status": 200
+  },
+  {
+   "t": 1797853023556,
+   "path": "/api/v1/parents/me/dashboard?sections=overview,upcoming&studentId=58881585-769a-4ad3-8bf9-78cf48e777cc",
+   "status": 200
+  },
+  {
+   "t": 1797853023621,
+   "path": "/api/v1/parents/me/children/assignments",
+   "status": 200
+  },
+  {
+   "t": 1797853023630,
+   "path": "/api/v1/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+   "status": 200
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+  "phase": "after",
+  "viewport": "390x844",
+  "latencyMs": 150,
+  "runs": [
+    {
+      "apiRequests": 4,
+      "apiRequestsExcludingSessionRefresh": 3,
+      "requests": [
+        "/users/me/profile",
+        "/parents/me/dashboard?sections=overview,upcoming",
+        "/students/me/notifications/unread-count"
+      ],
+      "duplicates": [],
+      "firstMeaningfulRenderMs": 1215,
+      "networkIdleMs": 1374,
+      "js": {
+        "scripts": 13,
+        "transferBytes": 233651,
+        "decodedBytes": 792806
+      },
+      "pageHeightPx": 1588,
+      "consoleErrors": [],
+      "failed": []
+    },
+    {
+      "apiRequests": 4,
+      "apiRequestsExcludingSessionRefresh": 3,
+      "requests": [
+        "/users/me/profile",
+        "/parents/me/dashboard?sections=overview,upcoming",
+        "/students/me/notifications/unread-count"
+      ],
+      "duplicates": [],
+      "firstMeaningfulRenderMs": 1231,
+      "networkIdleMs": 1449,
+      "js": {
+        "scripts": 13,
+        "transferBytes": 233651,
+        "decodedBytes": 792806
+      },
+      "pageHeightPx": 1588,
+      "consoleErrors": [],
+      "failed": []
+    },
+    {
+      "apiRequests": 4,
+      "apiRequestsExcludingSessionRefresh": 3,
+      "requests": [
+        "/users/me/profile",
+        "/parents/me/dashboard?sections=overview,upcoming",
+        "/students/me/notifications/unread-count"
+      ],
+      "duplicates": [],
+      "firstMeaningfulRenderMs": 1232,
+      "networkIdleMs": 1374,
+      "js": {
+        "scripts": 13,
+        "transferBytes": 233651,
+        "decodedBytes": 792806
+      },
+      "pageHeightPx": 1588,
+      "consoleErrors": [],
+      "failed": []
+    }
+  ]
+}

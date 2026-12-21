@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart3, BookOpen, Bell, CalendarCheck, CalendarDays, CreditCard, GraduationCap, House, Info, MessageSquare, Settings, UserRound, type LucideIcon } from 'lucide-react';
+import { BarChart3, BookOpen, Bell, CalendarCheck, CalendarDays, GraduationCap, House, Settings, UserRound, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Avatar } from '@/components/account/StudentProfileCard';
@@ -8,13 +8,11 @@ import { type ReportCardData, reportCardPath } from '@/components/analytics/repo
 import { AssignmentOverview } from '@/components/parent/assignment-overview';
 import { ClassOverview } from '@/components/parent/class-overview';
 import { useApi } from '@/components/query';
-import { Brand, cx, EmptyState, ErrorState, LoadingState, Progress, Unavailable } from '@/components/ui';
-import { UNREAD_COUNT_PATH, useNotifications } from '@/hooks/account';
-import { viewerZone } from '@/lib/classes';
+import { Brand, cx, EmptyState, Unavailable } from '@/components/ui';
+import { UNREAD_COUNT_PATH } from '@/hooks/account';
 import { countAssignments, type ParentAssignments } from '@/lib/parentAssignments';
-import { summaryPath, type ParentClassSummary } from '@/lib/parentClasses';
 import {
-  attendanceShares, monthGrid, can, canSeeMarks, type CalendarSection, isNotIntegrated, isRestricted, type LinkedChild, type Overview, pct, tutorsFor,
+  monthGrid, can, type CalendarSection, isNotIntegrated, isRestricted, type LinkedChild, type Overview, pct,
 } from '@/lib/parentDashboard';
 import { formatDay } from '@/lib/student';
 
@@ -23,68 +21,6 @@ import { formatDay } from '@/lib/student';
  * rest of the parent portal keeps its accent (EDU-PAR-002; whether the whole portal turns blue is the owner's call).
  */
 export const DASHBOARD_THEME = { '--accent': '#2563eb', '--accent-soft': '#eff6ff' } as CSSProperties;
-
-/**
- * Where each card goes (EDU-PAR-003-FIX-01). Only routes the parent section router serves
- * (`app/parent/[section]/page.tsx`): children, progress, reports, live-classes, notifications. Modules with no page
- * (fees, messages) open an explanation instead of a dead link.
- */
-export const OPEN = {
-  progress: { href: '/parent/progress', hint: 'Opens academic progress.' },
-  info: { href: '/parent/children', hint: 'Opens your children’s profiles and enrolment.' },
-  notifications: { href: '/parent/notifications', hint: 'Opens all your notifications.' },
-  // The report card is where a parent sees attendance totals; there is no separate parent attendance page.
-  attendance: { href: '/parent/reports', hint: 'Opens the report card, which includes attendance.' },
-  upcoming: { href: '/parent/live-classes', hint: 'Opens your children’s class schedule.' },
-  fees: {
-    hint: 'Explains why fee records are not shown.',
-    explain: {
-      title: 'Fee records are not connected yet',
-      body: (
-        <>
-          <p>The platform does not hold fee or payment records yet, so there is nothing to review or pay here.</p>
-          <p>No amounts are shown or estimated. When fee records are connected, the fees your child’s link shares with you will appear on this card.</p>
-        </>
-      ),
-    },
-  },
-  messages: {
-    hint: 'Explains why messaging is not available.',
-    explain: {
-      title: 'Messaging is not available for parents yet',
-      body: (
-        <>
-          <p>The platform has no parent inbox yet, so there are no conversations to open.</p>
-          <p>Updates from the platform about your children reach you as notifications.</p>
-        </>
-      ),
-      actions: [{ href: '/parent/notifications', label: 'Open notifications' }],
-    },
-  },
-} satisfies Record<string, CardOpen>;
-
-/** With no active child, the child cards explain why they are empty and offer the way to link one. */
-export function noChildOpen(kind: 'progress' | 'info' | 'attendance', link: { label: string; status: string }): CardOpen {
-  const what = { progress: 'Academic progress', info: 'Learning information', attendance: 'Attendance' }[kind];
-  const shows = {
-    progress: 'subject progress, completed lessons and, where shared, marks',
-    info: 'the programme, courses, groups and tutors',
-    attendance: 'attendance totals from marked class registers',
-  }[kind];
-  return {
-    hint: `Explains why ${what.toLowerCase()} is empty.`,
-    explain: {
-      title: `${what} needs a linked child`,
-      body: (
-        <>
-          <p>{link.status}.</p>
-          <p>Once a child is linked and their guardian link is verified, this card shows {shows} that the link shares with you. Nothing is shown before then.</p>
-        </>
-      ),
-      actions: [{ href: '/parent/children', label: link.label }],
-    },
-  };
-}
 
 /**
  * What a whole card does when clicked (EDU-PAR-003-FIX-01): open an existing page, or open an explanation when the
@@ -265,9 +201,12 @@ export function useUnreadCount() {
   return useApi<{ unreadCount: number }>(UNREAD_COUNT_PATH);
 }
 
-export function useChildReportCard(child: LinkedChild) {
-  // The API refuses a report card without VIEW_PROGRESS, so it is not asked for.
-  return useApi<ReportCardData>(can(child, 'VIEW_PROGRESS') ? reportCardPath.parent(child.studentId) : null, { refetchOnMount: 'always' });
+/** How long a panel's answer is reused (EDU-PAR-005): reopening a panel, or a section that reads the same data, does not ask again. */
+export const PANEL_STALE_MS = 120_000;
+
+export function useChildReportCard(child: LinkedChild, enabled = true) {
+  // The API refuses a report card without VIEW_PROGRESS, so it is not asked for. EDU-PAR-005: nor before it is needed.
+  return useApi<ReportCardData>(enabled && can(child, 'VIEW_PROGRESS') ? reportCardPath.parent(child.studentId) : null, { staleTime: PANEL_STALE_MS });
 }
 
 type CardQuery = ReturnType<typeof useChildReportCard>;
@@ -331,89 +270,6 @@ export function ChildSummary({ child, overview, report, assignments }: { child: 
   );
 }
 
-function CardBody({ query, children }: { query: CardQuery; children: (data: ReportCardData) => ReactNode }) {
-  if (query.isError) return <ErrorState message={query.error.message} onRetry={() => void query.refetch()} />;
-  if (!query.data) return <LoadingState />;
-  return <>{children(query.data)}</>;
-}
-
-export function AcademicProgressCard({ child, report }: { child: LinkedChild; report: CardQuery }) {
-  return (
-    <DashCard title="Academic progress" icon={BarChart3} open={OPEN.progress} action={<MoreLink href="/parent/progress">Details</MoreLink>}>
-      {!can(child, 'VIEW_PROGRESS') ? (
-        <Unavailable title="Progress is not shared with you">{child.studentName}’s link does not share learning progress.</Unavailable>
-      ) : (
-        <CardBody query={report}>
-          {(card) =>
-            !card.subjects.length ? (
-              <EmptyState title="No subject progress yet">No subject has lessons, set work or published results on this card yet.</EmptyState>
-            ) : (
-              <div className="space-y-3">
-                <ul className="space-y-3">
-                  {card.subjects.map((s) => (
-                    <li key={s.subjectId}>
-                      <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
-                        <span className="truncate font-semibold text-slate-800">{s.subjectName}</span>
-                        {s.assessmentAverage !== null && <span className="shrink-0 text-xs text-slate-600">Marks {pct(s.assessmentAverage)}</span>}
-                      </div>
-                      {s.completionPercentage === null ? (
-                        <p className="text-xs text-slate-500">No lessons recorded yet</p>
-                      ) : (
-                        <Progress value={s.completionPercentage} label={`${s.subjectName} course completion`} />
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                {card.examinationAverage !== null && <p className="text-xs text-slate-600">Published examination average: <strong>{pct(card.examinationAverage)}</strong></p>}
-                {!canSeeMarks(child) && <p className="text-xs text-slate-500">Marks are not shared with you, so only lesson completion is shown.</p>}
-                {!!card.coursesWithoutSubject && <p className="text-xs text-slate-500">{card.coursesWithoutSubject} course{card.coursesWithoutSubject === 1 ? ' has' : 's have'} no subject set and {card.coursesWithoutSubject === 1 ? 'is' : 'are'} not listed here.</p>}
-                <MoreLink href="/parent/reports">Report card</MoreLink>
-              </div>
-            )
-          }
-        </CardBody>
-      )}
-    </DashCard>
-  );
-}
-
-export function AttendanceCard({ child, report }: { child: LinkedChild; report: CardQuery }) {
-  return (
-    <DashCard title="Attendance" icon={CalendarCheck} open={OPEN.attendance} action={<MoreLink href="/parent/reports">Details</MoreLink>}>
-      {!can(child, 'VIEW_ATTENDANCE') ? (
-        <Unavailable title="Attendance is not shared with you" />
-      ) : !can(child, 'VIEW_PROGRESS') ? (
-        <Unavailable title="Attendance is shown once progress is shared too">The attendance summary comes with the report card, which needs progress sharing.</Unavailable>
-      ) : (
-        <CardBody query={report}>
-          {(card) => {
-            const a = card.attendance;
-            if (!a) return <Unavailable title="Attendance is not shared with you" />;
-            if (!a.totalSessions) return <EmptyState title="No classes marked yet">Attendance appears once a tutor marks a class register.</EmptyState>;
-            const shares = attendanceShares(a);
-            return (
-              <div className="space-y-3">
-                <p className="text-3xl font-bold text-slate-900">{pct(a.attendanceRate)}<span className="ms-2 text-sm font-normal text-slate-600">of {a.totalSessions} marked classes attended</span></p>
-                <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${a.present} present, ${a.late} late, ${a.excused} excused, ${a.absent} absent`}>
-                  {shares.map((s) => <span key={s.label} className={s.tone} style={{ width: `${s.width}%` }} />)}
-                </div>
-                <ul className="grid grid-cols-2 gap-1 text-xs text-slate-700">
-                  <li>{a.present} present</li>
-                  <li>{a.late} late</li>
-                  <li>{a.excused} excused</li>
-                  <li>{a.absent} absent</li>
-                </ul>
-                <MonthCalendar />
-                <p className="text-xs text-slate-500">Totals cover every marked class so far; present and late count as attended. This calendar marks no days: day-by-day attendance is in <a href="#attendance-month" className="font-semibold text-blue-700 underline">Monthly attendance</a> below.</p>
-              </div>
-            );
-          }}
-        </CardBody>
-      )}
-    </DashCard>
-  );
-}
-
 /**
  * The current month, today ringed (EDU-PAR-003, as in the reference). It marks no attendance: the platform gives parents
  * totals, not days, so no day is ever shown as present or absent.
@@ -443,39 +299,10 @@ export function MonthCalendar({ today = new Date() }: { today?: Date }) {
   );
 }
 
-export function LearningInfoCard({ child, overview }: { child: LinkedChild; overview?: Overview }) {
-  const classes = useApi<ParentClassSummary>(summaryPath(viewerZone()), { refetchOnMount: 'always' });
-  const tutors = tutorsFor(child.studentId, classes.data);
-  const ctx = overview && !isRestricted(overview) ? overview : undefined;
-  return (
-    <DashCard title="Learning information" icon={Info} open={OPEN.info} action={<MoreLink href="/parent/children">Profile</MoreLink>}>
-      {!ctx ? (
-        <Unavailable title="Enrolment details are not shared with you" />
-      ) : (
-        <dl className="grid gap-2 text-sm">
-          <Row term="Programme" detail={ctx.selectedContext?.pathwayName ?? 'No active programme'} />
-          <Row term="Active courses" detail={String(ctx.activeCourses?.length ?? 0)} />
-          {!!ctx.groups?.length && <Row term="Groups" detail={ctx.groups.map((g) => g.groupName).join(', ')} />}
-          <Row term="Tutors" detail={classes.isError ? 'Could not load' : !classes.data ? '…' : tutors.length ? tutors.join(', ') : 'None on recent or upcoming classes'} />
-        </dl>
-      )}
-    </DashCard>
-  );
-}
-
-function Row({ term, detail }: { term: string; detail: string }) {
-  return (
-    <div className="flex justify-between gap-3 border-b border-slate-100 pb-2 last:border-0">
-      <dt className="text-slate-500">{term}</dt>
-      <dd className="min-w-0 text-end font-semibold text-slate-800 break-words">{detail}</dd>
-    </div>
-  );
-}
-
 export function UpcomingCard({ section }: { section?: CalendarSection }) {
   const events = section && !isRestricted(section) && !isNotIntegrated(section) ? (section.events ?? []) : null;
   return (
-    <DashCard title="Upcoming activities" icon={CalendarDays} open={OPEN.upcoming} action={<MoreLink href="/parent/live-classes">Classes</MoreLink>}>
+    <DashCard title="Upcoming activities" icon={CalendarDays} open={{ href: '/parent/live-classes', hint: 'Opens your children’s class schedule.' }} action={<MoreLink href="/parent/live-classes">Classes</MoreLink>}>
       {isRestricted(section) ? (
         <Unavailable title="Not shared with you" />
       ) : !events ? (
@@ -492,71 +319,6 @@ export function UpcomingCard({ section }: { section?: CalendarSection }) {
           ))}
         </ul>
       )}
-    </DashCard>
-  );
-}
-
-export function NotificationsCard() {
-  const inbox = useNotifications();
-  // A response without a list is treated as empty, never allowed to break the whole dashboard.
-  const items = Array.isArray(inbox.data?.notifications) ? inbox.data.notifications : [];
-  return (
-    <DashCard title="Notifications" icon={Bell} open={OPEN.notifications} action={<MoreLink href="/parent/notifications">View all</MoreLink>}>
-      {inbox.isError ? (
-        <ErrorState message={inbox.error.message} onRetry={() => void inbox.refetch()} />
-      ) : !inbox.data ? (
-        <LoadingState />
-      ) : !items.length ? (
-        <EmptyState title="No notifications yet" />
-      ) : (
-        <ul className="divide-y divide-slate-100">
-          {items.slice(0, 4).map((n) => (
-            <li key={n.id} className="flex gap-3 py-2">
-              <span aria-hidden className={cx('mt-1.5 size-2 shrink-0 rounded-full', n.readAt ? 'bg-slate-200' : 'bg-blue-600')} />
-              <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                  <span className="truncate">{n.title}</span>
-                  {!n.readAt && <span className="shrink-0 rounded-full bg-blue-100 px-2 text-[10px] font-bold text-blue-700">Unread</span>}
-                </p>
-                <p className="line-clamp-2 text-xs text-slate-600">{n.message}</p>
-                <p className="text-[11px] text-slate-500">{formatDay(n.createdAt)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </DashCard>
-  );
-}
-
-export function FeesCard({ noChild = false }: { noChild?: boolean }) {
-  return (
-    <DashCard title="Fees & payments" icon={CreditCard} open={OPEN.fees}>
-      <Unavailable title="Fee records are not connected yet">
-        {noChild ? 'The platform does not hold fee or payment records yet.' : 'You may see fees for this child, but the platform does not hold fee or payment records yet.'}
-      </Unavailable>
-    </DashCard>
-  );
-}
-
-/**
- * EDU-PAR-003 remediation: a composition card when no child is linked (or none is active). It names what would appear
- * here and shows nothing else: no sample subjects, figures or days.
- */
-export function NoChildCard({ title, icon, empty, children, action, open }: { title: string; icon: LucideIcon; empty: string; children: ReactNode; action?: ReactNode; open?: CardOpen }) {
-  return (
-    <DashCard title={title} icon={icon} action={action} open={open}>
-      <EmptyState title={empty}>{children}</EmptyState>
-    </DashCard>
-  );
-}
-
-export const NO_CHILD_ICONS = { progress: BarChart3, info: Info, attendance: CalendarCheck };
-
-export function MessagesCard() {
-  return (
-    <DashCard title="Messages" icon={MessageSquare} open={OPEN.messages}>
-      <Unavailable title="Messaging is not available for parents yet">The platform has no parent inbox yet, so there are no conversations to show.</Unavailable>
     </DashCard>
   );
 }

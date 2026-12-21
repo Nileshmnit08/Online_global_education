@@ -114,3 +114,46 @@ export function monthGrid(today: Date) {
   const cells = Array.from({ length: flat.length / 7 }, (_, w) => flat.slice(w * 7, w * 7 + 7));
   return { label: today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }), cells };
 }
+
+// ---------------------------------------------------------------- EDU-PAR-005: collapsed panel summaries
+
+export type PanelId = 'progress' | 'info' | 'notes' | 'attend' | 'fees' | 'messages';
+
+type ReportLike = { examinationAverage?: number | null; subjects?: unknown[]; attendance?: { totalSessions: number; attendanceRate: number | null } | null };
+
+/**
+ * The one-line summary of a collapsed panel. Only what is already known without asking for more: a figure that needs the
+ * panel's own request says what opening will show, and is replaced by the real value once that request has been answered.
+ * Nothing here is a placeholder number.
+ */
+export function progressSummary(child: LinkedChild | null, report?: ReportLike): string {
+  if (!child) return 'Needs a linked child';
+  if (!can(child, 'VIEW_PROGRESS')) return 'Not shared with you';
+  if (!report) return 'Open to see subject progress';
+  const n = report.subjects?.length ?? 0;
+  const parts = [report.examinationAverage != null ? `Exam average ${pct(report.examinationAverage)}` : '', n ? `${n} subject${n === 1 ? '' : 's'}` : ''].filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'No subject progress yet';
+}
+
+export function attendanceSummary(child: LinkedChild | null, report?: ReportLike): string {
+  if (!child) return 'Needs a linked child';
+  if (!can(child, 'VIEW_ATTENDANCE')) return 'Not shared with you';
+  if (!can(child, 'VIEW_PROGRESS')) return 'Needs progress sharing too';
+  if (!report) return 'Open to see attendance';
+  const a = report.attendance;
+  if (!a) return 'Not shared with you';
+  return a.totalSessions && a.attendanceRate != null ? `${pct(a.attendanceRate)} of marked classes attended` : 'No classes marked yet';
+}
+
+export function learningSummary(child: LinkedChild | null, overview: Overview | undefined): string {
+  if (!child) return 'Needs a linked child';
+  if (!overview || isRestricted(overview) || !overview.activeCourses) return 'Not shared with you';
+  const n = overview.activeCourses.length;
+  return `${n} active course${n === 1 ? '' : 's'}`;
+}
+
+export function notificationsSummary(unread: number | null | undefined, failed = false): string {
+  if (failed) return 'Could not load the count';
+  if (unread === null || unread === undefined) return 'Checking…';
+  return unread ? `${unread} unread` : 'No unread notifications';
+}

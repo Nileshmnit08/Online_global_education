@@ -1,0 +1,298 @@
+[
+ {
+  "name": "no token dashboard",
+  "path": "/parents/me/dashboard?sections=overview,upcoming",
+  "status": 401,
+  "expected": "401",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "no token report-card",
+  "path": "/analytics/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/report-card",
+  "status": 401,
+  "expected": "401",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "garbage token",
+  "path": "/parents/me/dashboard",
+  "status": 401,
+  "expected": "401",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A dashboard overview",
+  "path": "/parents/me/dashboard?sections=overview,upcoming",
+  "status": 200,
+  "expected": "200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A dashboard child B",
+  "path": "/parents/me/dashboard?sections=overview,upcoming&studentId=58881585-769a-4ad3-8bf9-78cf48e777cc",
+  "status": 200,
+  "expected": "200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A dashboard child D (not theirs)",
+  "path": "/parents/me/dashboard?sections=overview,upcoming&studentId=5eded37d-7c45-4fa6-af4e-b2f029719dc3",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A dashboard child C (suspended)",
+  "path": "/parents/me/dashboard?sections=overview,upcoming&studentId=882cdeae-e813-41b4-8686-67b4e5ebf67c",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A dashboard unrelated loner",
+  "path": "/parents/me/dashboard?sections=overview,upcoming&studentId=b126d8c5-96a2-4901-a502-eef0c440e56a",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A report-card kidA (VIEW_PROGRESS)",
+  "path": "/analytics/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/report-card",
+  "status": 200,
+  "expected": "200",
+  "ok": false,
+  "notes": "missing A-SECRET-COURSE"
+ },
+ {
+  "name": "A report-card kidB (VIEW_PROGRESS)",
+  "path": "/analytics/parents/me/children/58881585-769a-4ad3-8bf9-78cf48e777cc/report-card",
+  "status": 200,
+  "expected": "200",
+  "ok": false,
+  "notes": "missing B-ONLY-COURSE"
+ },
+ {
+  "name": "A report-card kidD (other family)",
+  "path": "/analytics/parents/me/children/5eded37d-7c45-4fa6-af4e-b2f029719dc3/report-card",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A report-card kidC (suspended)",
+  "path": "/analytics/parents/me/children/882cdeae-e813-41b4-8686-67b4e5ebf67c/report-card",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A report-card loner",
+  "path": "/analytics/parents/me/children/b126d8c5-96a2-4901-a502-eef0c440e56a/report-card",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "B report-card kidA (other family)",
+  "path": "/analytics/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/report-card",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "B report-card kidD",
+  "path": "/analytics/parents/me/children/5eded37d-7c45-4fa6-af4e-b2f029719dc3/report-card",
+  "status": 200,
+  "expected": "200",
+  "ok": false,
+  "notes": "missing D-OTHER-FAMILY-COURSE"
+ },
+ {
+  "name": "C(unlinked parent) report-card kidA",
+  "path": "/analytics/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/report-card",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "C(unlinked parent) dashboard",
+  "path": "/parents/me/dashboard?sections=overview,upcoming",
+  "status": 200,
+  "expected": "200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A attendance kidA (VIEW_ATTENDANCE)",
+  "path": "/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/attendance/monthly",
+  "status": 200,
+  "expected": "200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A attendance kidB (no VIEW_ATTENDANCE)",
+  "path": "/parents/me/children/58881585-769a-4ad3-8bf9-78cf48e777cc/attendance/monthly",
+  "status": 403,
+  "expected": "403",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A attendance kidD",
+  "path": "/parents/me/children/5eded37d-7c45-4fa6-af4e-b2f029719dc3/attendance/monthly",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "B attendance kidD (no perm)",
+  "path": "/parents/me/children/5eded37d-7c45-4fa6-af4e-b2f029719dc3/attendance/monthly",
+  "status": 403,
+  "expected": "403",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A academic-record kidA (RESULTS/ASSIGNMENTS)",
+  "path": "/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/academic-record",
+  "status": 200,
+  "expected": "200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A academic-record kidB (no perm)",
+  "path": "/parents/me/children/58881585-769a-4ad3-8bf9-78cf48e777cc/academic-record",
+  "status": 200,
+  "expected": "403",
+  "ok": false,
+  "notes": ""
+ },
+ {
+  "name": "A academic-record kidD",
+  "path": "/parents/me/children/5eded37d-7c45-4fa6-af4e-b2f029719dc3/academic-record",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A assignments list",
+  "path": "/parents/me/children/assignments",
+  "status": 200,
+  "expected": "200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "A classes summary",
+  "path": "/parents/me/children/classes/summary",
+  "status": 200,
+  "expected": "200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "kidA -> parent dashboard",
+  "path": "/parents/me/dashboard?sections=overview,upcoming",
+  "status": 200,
+  "expected": "403/200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "kidA -> report-card of own guardian child",
+  "path": "/analytics/parents/me/children/58881585-769a-4ad3-8bf9-78cf48e777cc/report-card",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "kidA -> attendance kidA",
+  "path": "/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/attendance/monthly",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "loner -> parent dashboard",
+  "path": "/parents/me/dashboard?sections=overview,upcoming",
+  "status": 200,
+  "expected": "403/200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "loner -> report-card of own guardian child",
+  "path": "/analytics/parents/me/children/58881585-769a-4ad3-8bf9-78cf48e777cc/report-card",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "loner -> attendance kidA",
+  "path": "/parents/me/children/bf9a8319-7fe8-4140-936e-c480f24a3218/attendance/monthly",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "kidA notifications own",
+  "path": "/students/me/notifications",
+  "status": 200,
+  "expected": "200",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "parentA notifications (own inbox, not children)",
+  "path": "/students/me/notifications",
+  "status": 200,
+  "expected": "200/403",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "parentA unread-count",
+  "path": "/students/me/notifications/unread-count",
+  "status": 200,
+  "expected": "200/403",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "malformed id",
+  "path": "/analytics/parents/me/children/not-a-uuid/report-card",
+  "status": 400,
+  "expected": "400/403/404",
+  "ok": true,
+  "notes": ""
+ },
+ {
+  "name": "random uuid",
+  "path": "/analytics/parents/me/children/00000000-0000-4000-8000-000000000000/report-card",
+  "status": 403,
+  "expected": "403/404",
+  "ok": true,
+  "notes": ""
+ }
+]

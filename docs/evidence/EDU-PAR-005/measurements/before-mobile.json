@@ -1,0 +1,85 @@
+{
+  "phase": "before",
+  "viewport": "390x844",
+  "latencyMs": 150,
+  "runs": [
+    {
+      "apiRequests": 10,
+      "apiRequestsExcludingSessionRefresh": 9,
+      "requests": [
+        "/users/me/profile",
+        "/parents/me/dashboard?sections=overview,upcoming",
+        "/students/me/notifications/unread-count",
+        "/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+        "/students/me/notifications",
+        "/parents/me/children/11111111-1111-4111-8111-111111111111/attendance/monthly?month=2026-12&timezone=Asia%2FCalcutta",
+        "/analytics/parents/me/children/11111111-1111-4111-8111-111111111111/report-card",
+        "/parents/me/children/assignments",
+        "/parents/me/children/11111111-1111-4111-8111-111111111111/academic-record"
+      ],
+      "duplicates": [],
+      "firstMeaningfulRenderMs": 1065,
+      "networkIdleMs": 1374,
+      "js": {
+        "scripts": 14,
+        "transferBytes": 234260,
+        "decodedBytes": 789299
+      },
+      "pageHeightPx": 5301,
+      "consoleErrors": [],
+      "failed": []
+    },
+    {
+      "apiRequests": 10,
+      "apiRequestsExcludingSessionRefresh": 9,
+      "requests": [
+        "/users/me/profile",
+        "/parents/me/dashboard?sections=overview,upcoming",
+        "/students/me/notifications/unread-count",
+        "/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+        "/students/me/notifications",
+        "/parents/me/children/11111111-1111-4111-8111-111111111111/attendance/monthly?month=2026-12&timezone=Asia%2FCalcutta",
+        "/analytics/parents/me/children/11111111-1111-4111-8111-111111111111/report-card",
+        "/parents/me/children/assignments",
+        "/parents/me/children/11111111-1111-4111-8111-111111111111/academic-record"
+      ],
+      "duplicates": [],
+      "firstMeaningfulRenderMs": 1151,
+      "networkIdleMs": 1422,
+      "js": {
+        "scripts": 14,
+        "transferBytes": 234260,
+        "decodedBytes": 789299
+      },
+      "pageHeightPx": 5301,
+      "consoleErrors": [],
+      "failed": []
+    },
+    {
+      "apiRequests": 10,
+      "apiRequestsExcludingSessionRefresh": 9,
+      "requests": [
+        "/users/me/profile",
+        "/parents/me/dashboard?sections=overview,upcoming",
+        "/students/me/notifications/unread-count",
+        "/parents/me/children/classes/summary?timezone=Asia%2FCalcutta",
+        "/students/me/notifications",
+        "/parents/me/children/11111111-1111-4111-8111-111111111111/attendance/monthly?month=2026-12&timezone=Asia%2FCalcutta",
+        "/analytics/parents/me/children/11111111-1111-4111-8111-111111111111/report-card",
+        "/parents/me/children/assignments",
+        "/parents/me/children/11111111-1111-4111-8111-111111111111/academic-record"
+      ],
+      "duplicates": [],
+      "firstMeaningfulRenderMs": 1134,
+      "networkIdleMs": 1377,
+      "js": {
+        "scripts": 14,
+        "transferBytes": 234260,
+        "decodedBytes": 789299
+      },
+      "pageHeightPx": 5301,
+      "consoleErrors": [],
+      "failed": []
+    }
+  ]
+}
