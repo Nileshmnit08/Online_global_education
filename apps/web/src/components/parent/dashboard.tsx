@@ -404,7 +404,7 @@ export function AttendanceCard({ child, report }: { child: LinkedChild; report: 
                   <li>{a.absent} absent</li>
                 </ul>
                 <MonthCalendar />
-                <p className="text-xs text-slate-500">Totals cover every marked class so far; present and late count as attended. Days are not marked on the calendar: attendance by day is not available to parents yet.</p>
+                <p className="text-xs text-slate-500">Totals cover every marked class so far; present and late count as attended. This calendar marks no days: day-by-day attendance is in <a href="#attendance-month" className="font-semibold text-blue-700 underline">Monthly attendance</a> below.</p>
               </div>
             );
           }}

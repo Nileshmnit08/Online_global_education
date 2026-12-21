@@ -43,7 +43,7 @@ export const reportCardPath = {
   parent: (studentId: string) => `/analytics/parents/me/children/${studentId}/report-card`,
 };
 
-const CATEGORY: Record<string, string> = {
+export const CATEGORY: Record<string, string> = {
   STRONG: 'Strong', GOOD: 'Good', NEEDS_ATTENTION: 'Needs attention', CRITICAL: 'Critical', INSUFFICIENT_DATA: 'Not enough data',
 };
 export const percent = (v: number | null | undefined) => (v === null || v === undefined ? 'Not available' : `${v}%`);

@@ -3,6 +3,10 @@
 import { UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import {
+  AnnouncementsSection, ExamResultsSection, MonthlyAttendanceSection, SubjectSummarySection, TestDataBanner, TutorFeedbackSection, useAcademicRecord,
+  useMonthlyAttendance, useMonthState,
+} from '@/components/parent/academic-record';
 import { ASSIGNMENTS_PATH } from '@/components/parent/assignments';
 import {
   AcademicProgressCard, AssignmentOverview, AttendanceCard, ChildSummary, ClassOverview, DASHBOARD_THEME, FeesCard, LearningInfoCard,
@@ -18,8 +22,9 @@ import {
 } from '@/lib/parentDashboard';
 import { useSession } from '@/lib/session';
 
-// EDU-PAR-002/003: the parent dashboard. Same sources as before (EDU-020/021 parent APIs, the parent assignments and
-// classes endpoints, the parent report card and the user's own notifications); no new endpoint.
+// EDU-PAR-002/003: the parent dashboard. Sources: the EDU-020/021 parent APIs, the parent assignments and classes
+// endpoints, the parent report card and the user's own notifications. EDU-PAR-004 adds the parent monthly attendance
+// and academic record (published results, released feedback) endpoints.
 // EDU-PAR-003: on a wide screen the cards sit around a family illustration on a round platform, joined to it by lines.
 export default function ParentDashboard() {
   const { name } = useSession();
@@ -192,8 +197,14 @@ function ChildView({ child, data, header }: { child: LinkedChild; data: ParentDa
   // composition holds the upcoming activities instead.
   const fees = can(child, 'VIEW_FEES');
   const upcoming = <UpcomingCard section={data.summary?.upcomingActivities} />;
+  // EDU-PAR-004: the month of attendance, results, feedback and announcements, under the family composition.
+  const [month, setMonth] = useMonthState();
+  const record = useAcademicRecord(child);
+  const attendance = useMonthlyAttendance(child, month);
+  const testData = !!record.data?.containsTestData || !!attendance.data?.containsTestData;
   return (
     <>
+      <TestDataBanner show={testData} />
       <Composition
         header={header}
         progress={<AcademicProgressCard child={child} report={report} />}
@@ -208,6 +219,13 @@ function ChildView({ child, data, header }: { child: LinkedChild; data: ParentDa
         {fees && <div className="min-w-0">{upcoming}</div>}
         <div className="min-w-0 xl:col-span-2">{assignments.data && <AssignmentOverview data={assignments.data} />}</div>
         <ClassOverview />
+      </div>
+      <SubjectSummarySection child={child} report={report} record={record.data} />
+      <MonthlyAttendanceSection child={child} month={month} onMonth={setMonth} />
+      <ExamResultsSection child={child} query={record} />
+      <div className="grid gap-4 xl:grid-cols-2">
+        <TutorFeedbackSection child={child} query={record} />
+        <AnnouncementsSection />
       </div>
     </>
   );

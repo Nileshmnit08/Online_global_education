@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 // EDU-PAR-002: the parent dashboard, against a mocked API that answers the way the real one does
 // (NOT_INTEGRATED sections, RESTRICTED sections, 403 for a report card the link does not share).
-const EVIDENCE = '../../docs/evidence/EDU-PAR-003';
+// Screenshots go to test-results unless a sprint's evidence folder is named, so a routine run never overwrites evidence.
+const EVIDENCE = process.env.PARENT_EVIDENCE ?? 'test-results/parent-evidence';
 
 const ASHA = '11111111-1111-4111-8111-111111111111';
 const ROHAN = '22222222-2222-4222-8222-222222222222';
@@ -59,6 +60,70 @@ const NOTES = [
   { id: 'n2', category: 'LIVE_CLASS', title: 'Class rescheduled', message: 'Physics moved to Tuesday 5 pm.', priority: 'NORMAL', readAt: '2026-12-19T10:00:00.000Z', createdAt: '2026-12-19T08:00:00.000Z', deepLinkType: null, deepLinkReference: null },
 ];
 
+// EDU-PAR-004: a month of attendance as the API returns it. Months up to November 2026 have marked classes on
+// weekdays; later months have none. The 18th is a holiday in October.
+const MARKS: Record<string, string> = { '2026-11-03': 'ABSENT', '2026-11-10': 'LATE', '2026-11-24': 'EXCUSED', '2026-10-14': 'ABSENT' };
+function monthOf(month: string, empty: boolean, test: boolean) {
+  const [y, m] = month.split('-').map(Number);
+  const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const marked = !empty && month <= '2026-11';
+  const tally = { present: 0, late: 0, excused: 0, absent: 0 };
+  let teachingDays = 0;
+  let holidays = 0;
+  const days = Array.from({ length: n }, (_, i) => {
+    const date = `${month}-${String(i + 1).padStart(2, '0')}`;
+    const weekday = new Date(date + 'T00:00:00Z').getUTCDay();
+    const holiday = date === '2026-10-16' ? 'Festival holiday' : null;
+    const teachingDay = weekday > 0 && weekday < 6 && !holiday;
+    if (teachingDay) teachingDays++;
+    if (holiday) holidays++;
+    const status = marked && teachingDay ? (MARKS[date] ?? 'PRESENT') : null;
+    if (status) tally[status.toLowerCase() as keyof typeof tally]++;
+    return {
+      date, weekday, teachingDay, holiday, status, countedInTotals: !holiday,
+      classes: status ? [{ classId: `c-${date}`, title: `${test ? '[TEST] ' : ''}Mathematics class`, courseTitle: 'Mathematics 8', startAt: `${date}T10:00:00.000Z`, endAt: `${date}T11:00:00.000Z`, status, isTest: test }] : [],
+    };
+  });
+  const total = tally.present + tally.late + tally.excused + tally.absent;
+  const summary = { month, ...tally, totalSessions: total, attendanceRate: total ? Math.round(((tally.present + tally.late) / total) * 10000) / 100 : null, teachingDays, holidays, unmarkedTeachingDays: teachingDays - total };
+  return { summary, days, containsTestData: test && total > 0 };
+}
+function monthly(studentId: string, month: string, empty: boolean, test: boolean) {
+  const [y, m] = month.split('-').map(Number);
+  const prev = new Date(Date.UTC(y, m - 2, 1));
+  const previousMonth = `${prev.getUTCFullYear()}-${String(prev.getUTCMonth() + 1).padStart(2, '0')}`;
+  const cur = monthOf(month, empty, test);
+  const before = monthOf(previousMonth, empty, test);
+  return {
+    studentId, studentName: 'Asha Iyer', month, timezone: 'UTC', days: cur.days, summary: cur.summary, previous: before.summary,
+    rateChange: cur.summary.attendanceRate !== null && before.summary.attendanceRate !== null ? Math.round((cur.summary.attendanceRate - before.summary.attendanceRate) * 100) / 100 : null,
+    containsTestData: cur.containsTestData,
+  };
+}
+function academicRecord(c: Child, empty: boolean, test: boolean) {
+  const t = test ? '[TEST] ' : '';
+  const result = (id: string, subject: string, title: string, heldAt: string, marks: number, grade: string) => ({
+    id, examinationId: `e-${id}`, examinationTitle: `${t}${title}`, subjectId: subject, subjectName: subject, courseTitle: `${subject} 8`, maximumMarks: 100,
+    marksObtained: marks, percentage: marks, grade, passStatus: 'PASS', heldAt, publishedAt: heldAt, isTest: test,
+  });
+  const has = (p: string) => c.grantedPermissions.includes(p);
+  return {
+    studentId: c.studentId, studentName: c.studentName,
+    results: has('VIEW_RESULTS') ? (empty ? [] : [
+      result('r2', 'Mathematics', 'Mathematics November Unit Test', '2026-11-23T09:00:00.000Z', 74, 'B'),
+      result('r1', 'Mathematics', 'Mathematics October Unit Test', '2026-10-19T09:00:00.000Z', 68, 'C'),
+      result('r3', 'Physics', 'Physics November Unit Test', '2026-11-24T09:00:00.000Z', 61, 'C'),
+    ]) : null,
+    resultsRestriction: has('VIEW_RESULTS') ? null : 'Missing required guardian permission: VIEW_RESULTS',
+    feedback: has('VIEW_ASSIGNMENTS') ? (empty ? [] : [{
+      id: 'f1', assignmentId: 'a9', assignmentTitle: `${t}Mathematics Worksheet 1`, subjectId: 's1', subjectName: 'Mathematics', courseTitle: 'Mathematics 8', tutorName: 'Ravi Kumar',
+      marksObtained: 39, maximumMarks: 50, percentage: 78, feedback: `${t}Good understanding of basic concepts. Needs additional practice with advanced problem-solving.`, releasedAt: '2026-11-20T09:00:00.000Z', isTest: test,
+    }]) : null,
+    feedbackRestriction: has('VIEW_ASSIGNMENTS') ? null : 'Missing required guardian permission: VIEW_ASSIGNMENTS',
+    containsTestData: test && !empty,
+  };
+}
+
 interface Scenario {
   children?: Child[];
   failDashboard?: boolean;
@@ -66,6 +131,8 @@ interface Scenario {
   failReportCard?: boolean;
   emptyReportCard?: boolean;
   notifications?: typeof NOTES;
+  /** EDU-PAR-004: the child's records carry the [TEST] label. */
+  testData?: boolean;
 }
 
 async function open(page: Page, s: Scenario = {}) {
@@ -109,6 +176,19 @@ async function open(page: Page, s: Scenario = {}) {
           ? [{ studentId: shared[0].studentId, studentName: shared[0].studentName, assignmentId: 'a1', title: 'Linear equations practice', courseId: 'c1', courseName: 'Mathematics 8', moduleTitle: null, lessonTitle: null, dueAt: '2027-01-08T12:00:00.000Z', status: 'NOT_STARTED', submittedAt: null, gradedAt: null, marksAwarded: null, maximumMarks: 20, gradeReleased: false }]
           : [],
       });
+    }
+    const month = /^\/parents\/me\/children\/([^/]+)\/attendance\/monthly$/.exec(path);
+    if (month) {
+      const c = children.find((x) => x.studentId === month[1] && x.accessStatus === 'ACTIVE');
+      if (!c) return fail(403, 'Active verified guardian relationship required');
+      if (!c.grantedPermissions.includes('VIEW_ATTENDANCE')) return fail(403, 'Missing required guardian permission: VIEW_ATTENDANCE');
+      return ok(monthly(c.studentId, url.searchParams.get('month') ?? '2026-12', !!s.emptyReportCard, !!s.testData));
+    }
+    const record = /^\/parents\/me\/children\/([^/]+)\/academic-record$/.exec(path);
+    if (record) {
+      const c = children.find((x) => x.studentId === record[1] && x.accessStatus === 'ACTIVE');
+      if (!c) return fail(403, 'Active verified guardian relationship required');
+      return ok(academicRecord(c, !!s.emptyReportCard, !!s.testData));
     }
     if (path === '/parents/me/children/classes/summary') {
       return ok({
@@ -325,7 +405,7 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
     const cal = card(page, 'Attendance').getByRole('table');
     await expect(cal).toHaveAttribute('aria-label', /calendar, no days marked/);
     await expect(cal.locator('[aria-current="date"]')).toHaveCount(1);
-    await expect(card(page, 'Attendance')).toContainText('attendance by day is not available');
+    await expect(card(page, 'Attendance').getByRole('link', { name: 'Monthly attendance' })).toHaveAttribute('href', '#attendance-month');
   });
 
   for (const [w, h, kids, name] of [[820, 1100, 1, 'tablet'], [390, 900, 1, 'mobile'], [820, 1100, 0, 'tablet-no-child'], [390, 900, 0, 'mobile-no-child']] as const) {
@@ -371,7 +451,7 @@ test.describe('EDU-PAR-002 parent dashboard', () => {
 
 // EDU-PAR-003-FIX-01: every card does something real. Pages open where the parent section router has them; modules
 // with no page open an honest explanation, never a dead link.
-const FIX = '../../docs/evidence/EDU-PAR-003-FIX-01';
+const FIX = process.env.PARENT_FIX_EVIDENCE ?? 'test-results/parent-fix-evidence';
 const FEES = [child(ASHA, 'Asha Iyer', [...ALL, 'VIEW_FEES'])];
 /** A spot inside the card but away from its own links: the lower right padding. */
 const corner = async (page: Page, title: string) => {
@@ -565,4 +645,122 @@ test.describe('EDU-PAR-003-FIX-01 touch', () => {
     await expect(page).toHaveURL('/parent/reports');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
+});
+// EDU-PAR-004: the month of attendance, results, tutor feedback, announcements and the test-data notice.
+test.describe('EDU-PAR-004 parent academic record', () => {
+  const section = (page: Page, title: string) => main(page).locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+  async function goToMonth(page: Page, label: string) {
+    const month = section(page, 'Monthly attendance');
+    // Wait for the section and its first month to load before reading which month is shown.
+    await expect(month.getByTestId('count-present')).toBeVisible();
+    for (let i = 0; i < 36 && !(await month.getByText(label, { exact: true }).isVisible()); i++) {
+      const previous = month.getByRole('button', { name: /^Previous month/ });
+      const target = ((await previous.getAttribute('aria-label')) ?? '').replace('Previous month, ', '');
+      await previous.click();
+      await expect(month.getByText(target, { exact: true })).toBeVisible();
+    }
+    await expect(month.getByText(label, { exact: true })).toBeVisible();
+  }
+
+  test('a month of attendance: counts, a calendar marked by day, and the month before for comparison', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const { seen, errors } = await open(page);
+    await goToMonth(page, 'November 2026');
+    const month = section(page, 'Monthly attendance');
+    await expect(month.getByTestId('count-present')).toHaveText('18');
+    await expect(month.getByTestId('count-late')).toHaveText('1');
+    await expect(month.getByTestId('count-excused')).toHaveText('1');
+    await expect(month.getByTestId('count-absent')).toHaveText('1');
+    await expect(month.getByTestId('month-compare')).toContainText('October 2026');
+    const cal = month.getByRole('table', { name: 'November 2026 attendance calendar' });
+    await expect(cal.locator('[data-status="ABSENT"]')).toHaveCount(1);
+    await expect(cal.getByLabel(/^2026-11-03, Absent/)).toBeVisible();
+    await expect(cal.getByLabel('2026-11-01, Weekend')).toBeVisible();
+    // Leave is the excused status.
+    await expect(month).toContainText('Excused (leave)');
+    // Every month is asked for with the parent's own child, never another.
+    expect(seen.filter((p) => p.includes('/attendance/monthly')).every((p) => p.startsWith(`/parents/me/children/${ASHA}/attendance/monthly?month=`))).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('a holiday is shown as a holiday, never as an absence', async ({ page }) => {
+    await open(page);
+    await goToMonth(page, 'October 2026');
+    const cal = section(page, 'Monthly attendance').getByRole('table');
+    await expect(cal.getByLabel('2026-10-16, Holiday: Festival holiday')).toHaveAttribute('data-status', 'HOLIDAY');
+    await expect(section(page, 'Monthly attendance')).toContainText('1 holiday');
+  });
+
+  test('a month with no marked classes says so, counts no absences and offers the month before', async ({ page }) => {
+    await open(page);
+    await goToMonth(page, 'December 2026');
+    const month = section(page, 'Monthly attendance');
+    await expect(month).toContainText('No classes marked in December 2026');
+    await expect(month.getByTestId('count-absent')).toHaveText('0');
+    await month.getByRole('button', { name: 'Show November 2026' }).click();
+    await expect(month.getByTestId('count-present')).toHaveText('18');
+  });
+
+  test('examination results with grade and trend, tutor feedback and what to work on', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page);
+    const results = section(page, 'Examination results');
+    await expect(results.getByTestId('exam-result')).toHaveCount(3);
+    await expect(results.getByRole('row', { name: /Mathematics November Unit Test/ })).toContainText('74/100');
+    const maths = results.getByTestId('result-trend').filter({ hasText: 'Mathematics' });
+    await expect(maths).toContainText('74%');
+    await expect(maths).toContainText('▲ 6 points');
+    const feedback = section(page, 'Tutor feedback');
+    await expect(feedback.getByTestId('tutor-feedback')).toContainText('Good understanding of basic concepts. Needs additional practice with advanced problem-solving.');
+    const subjects = section(page, 'Academic progress by subject');
+    await expect(subjects.getByTestId('subject-summary').filter({ hasText: 'Mathematics' })).toContainText('To work on: Needs additional practice with advanced problem-solving.');
+    await expect(subjects.getByTestId('subject-summary').filter({ hasText: 'Mathematics' })).toContainText('74/100');
+    // Real records carry no test label and no banner.
+    await expect(main(page).getByTestId('test-data-banner')).toHaveCount(0);
+  });
+
+  test('test records are labelled: a TEST DATA banner, tags on each record and a notice on the results', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page, { testData: true });
+    await expect(main(page).getByTestId('test-data-banner')).toContainText('TEST DATA');
+    await expect(section(page, 'Examination results')).toContainText('not officially released institutional results');
+    await expect(section(page, 'Examination results').getByTestId('exam-result').first()).toContainText('Test');
+    await page.screenshot({ path: `${EVIDENCE}/par004-mocked-test-data.png`, fullPage: true });
+  });
+
+  test('announcements come from the parent’s own notifications', async ({ page }) => {
+    await open(page, {
+      notifications: [...NOTES, { id: 'n3', category: 'INSTITUTION', title: 'Term progress reviews', message: 'Reviews will be arranged in January.', priority: 'MEDIUM', readAt: null, createdAt: '2026-12-10T09:00:00.000Z', deepLinkType: null, deepLinkReference: null }],
+    });
+    const ann = section(page, 'Announcements');
+    await expect(ann.getByTestId('announcement')).toHaveCount(1);
+    await expect(ann).toContainText('Term progress reviews');
+    await expect(ann).toContainText('Unread');
+  });
+
+  test('what the link does not share is neither asked for nor shown', async ({ page }) => {
+    const { seen } = await open(page, { children: [child(ASHA, 'Asha Iyer', ['VIEW_PROFILE', 'VIEW_ENROLMENT', 'VIEW_PROGRESS'])] });
+    await expect(section(page, 'Monthly attendance')).toContainText('Attendance is not shared with you');
+    await expect(section(page, 'Examination results')).toContainText('Results are not shared with you');
+    await expect(section(page, 'Tutor feedback')).toContainText('not shared with you');
+    expect(seen.some((p) => p.includes('/attendance/monthly') || p.includes('/academic-record'))).toBe(false);
+  });
+
+  test('nothing published yet: honest empty sections', async ({ page }) => {
+    await open(page, { emptyReportCard: true, notifications: [] });
+    await expect(section(page, 'Examination results')).toContainText('No published results yet');
+    await expect(section(page, 'Tutor feedback')).toContainText('No released feedback yet');
+    await expect(section(page, 'Announcements')).toContainText('No announcements');
+    await expect(main(page)).not.toContainText('0%');
+  });
+
+  for (const [w, h] of [[390, 900], [360, 800]] as const) {
+    test(`${w}px: the new sections fit with no sideways scrolling`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, { testData: true });
+      await goToMonth(page, 'November 2026');
+      await expect(section(page, 'Examination results').getByTestId('exam-result')).toHaveCount(3);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    });
+  }
 });

@@ -6,6 +6,8 @@ import { EnrolmentModule } from '../enrolments/enrolment.module';
 import { IdentityModule } from '../identity/identity.module';
 import { LearningContentModule } from '../learning-content/learning-content.module';
 import { UsersModule } from '../users/users.module';
+import { ParentAcademicRecordController } from './academic-record/parent-academic-record.controller';
+import { ParentAcademicRecordService } from './academic-record/parent-academic-record.service';
 import { ParentAssignmentsController } from './assignments/parent-assignments.controller';
 import { ParentAssignmentsService } from './assignments/parent-assignments.service';
 import { ParentClassesController } from './classes/parent-classes.controller';
@@ -40,9 +42,10 @@ import { ParentsService } from './parents.service';
     AssignmentsModule,
     LearningContentModule,
   ],
-  controllers: [ParentsController, ParentAssignmentsController, ParentClassesController],
+  controllers: [ParentsController, ParentAssignmentsController, ParentClassesController, ParentAcademicRecordController],
   providers: [
     ParentsService,
+    ParentAcademicRecordService,
     ParentMonitoringService,
     ParentAssignmentsService,
     ParentClassesService,
