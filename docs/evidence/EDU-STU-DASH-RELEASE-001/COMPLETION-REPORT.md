@@ -63,4 +63,9 @@ Neither was edited to get a green result.
 Final status, diff, allowlist and baseline checks are recorded in §9 below.
 
 ## 9. Commit, push, deployment
-(see the end of this file; filled in after the push)
+- Pre-push checks: working tree status reviewed; staged diff = the 21 allowlisted paths above (no Parent, admin, tutor, API or unrelated evidence file); commit started from 755a31; git fetch showed origin/main still 755a31 immediately before the push; no force push.
+- New commit: **547b9f6** eat(student-dashboard): finalize student portal dashboard.
+- Push: 755a31..547b9f6  main -> main confirmed; after a second fetch origin/main = 547b9f6.
+- Working tree afterwards: the other 82 uncommitted entries (admin, tutor, API, evidence, PNGs) are preserved.
+- Deployment: **NOT VERIFIED / NOT INITIATED.** I did not trigger a deployment and did not check whether the push started one; no deployed-site result is claimed.
+- This section was written after the push, so this file differs from the pushed copy and is not committed.

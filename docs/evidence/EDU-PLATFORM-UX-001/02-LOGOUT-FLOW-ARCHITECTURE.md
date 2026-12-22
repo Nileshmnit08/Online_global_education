@@ -1,0 +1,8 @@
+# 02 – Proposed logout flow (design only, not implemented)
+1. Click → set `loggingOut` (ignore further clicks; the button disables).
+2. Synchronously: capture the access token, `applyAuth(null)` equivalent (token null, state `anonymous`, `queryClient.cancelQueries()` then `clear()`, stop the refresh timer, remove the session hint, abort the AbortController shared by in-flight requests, make `refreshSession()` return null while `loggingOut`).
+3. `router.replace(loginPath)` immediately (local response, target well under 500 ms).
+4. In the background: `POST /identity/logout` with the captured token, `keepalive: true`, short timeout (about 5 s), one retry on network failure while the page is still alive; failures are logged without PII and never shown as "still signed in".
+5. Server: keep the session revocation awaited (it is the security step); move `recordAuthEvent` off the critical path (fire and forget with error logging) or run it in parallel with the revoke. Keep clearing the refresh cookie in the same response.
+6. Old token reuse after logout: the strategy already reads the session on every request, so a revoked session returns 401 at once (no cache). This must be proven by test.
+Honest limit: if the background revoke never reaches the server (offline), the server-side session lives until its expiry. The refresh cookie is cleared only when the response arrives, so a browser with a lingering cookie could refresh. Mitigation to evaluate: a server-side `Clear-Site-Data`/cookie-clearing route handler in the Next app that runs even offline is not possible; so the retry (step 4) and the short access-token lifetime are the controls, and this residual risk must be stated to the owner.

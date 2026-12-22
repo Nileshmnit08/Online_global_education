@@ -1,0 +1,6 @@
+# 04 – Theme system design (proposal, not implemented)
+- Registry: `lib/themes.ts` exporting `THEMES = { light, dark }` (+ `system` as a resolver, `high-contrast` later), each a set of CSS variables; Tailwind v4 `@theme` colours mapped to those variables so existing `bg-*`/`text-*` utilities can be moved to semantic tokens (`--surface`, `--surface-muted`, `--text`, `--text-muted`, `--border`, `--accent`).
+- Applied on `<html data-theme data-font-scale data-density data-motion>`; initial values read from a cookie on the server in `app/layout.tsx` (same pattern as the locale), plus a tiny inline script only for `system` (`matchMedia`) to avoid a flash. One `ThemeProvider` mounted once in `Providers`; the `matchMedia` listener is added in an effect and removed in cleanup.
+- Font scale: set `html { font-size: 90|100|110|120% }`; works because Tailwind v4 sizes are `rem`. Fixed pixel sizes in CSS modules and SVG need an audit.
+- Migration path: introduce tokens, then convert portal by portal (shell first, then cards/tables/forms/dialogs/charts), with a contrast check per theme. Estimated as the largest part of the work; not a small change.
+- Not done: no code, no contrast measurements.
