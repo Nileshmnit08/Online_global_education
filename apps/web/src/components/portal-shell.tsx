@@ -24,16 +24,18 @@ const PORTAL_KEY: Record<Portal, MessageKey> = {
 
 /** Renders portal pages only for a signed-in user holding a matching role. */
 export function PortalGuard({ portal, children }: { portal: Portal; children: ReactNode }) {
-  const { status, user, retry } = useSession();
+  const { status, user, retry, loggedOut } = useSession();
   const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const allowed = status === 'authenticated' && canAccess(portal, user?.roles ?? []);
 
   useEffect(() => {
-    if (status === 'anonymous') router.replace(`${portal === 'admin' ? '/admin/login' : '/login'}?next=${encodeURIComponent(pathname)}`);
+    const login = portal === 'admin' ? '/admin/login' : '/login';
+    // After the user chose to sign out, the next sign-in must not jump back to the page they just left.
+    if (status === 'anonymous') router.replace(loggedOut ? login : `${login}?next=${encodeURIComponent(pathname)}`);
     else if (status === 'authenticated' && !allowed) router.replace(homeFor(user!.roles));
-  }, [status, allowed, user, router, pathname, portal]);
+  }, [status, allowed, user, router, pathname, portal, loggedOut]);
 
   if (status === 'error') return <div className="p-6"><ErrorState message={t('portal.sessionError')} onRetry={retry} /></div>;
   if (!allowed) return <div className="mx-auto max-w-md p-10"><LoadingState label={t('portal.checkingAccess')} /></div>;

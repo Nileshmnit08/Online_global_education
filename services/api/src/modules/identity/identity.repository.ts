@@ -227,6 +227,16 @@ export class IdentityRepository implements IIdentityRepository {
     });
   }
 
+  async revokeSessionAndRecordEvent(sessionId: string, event: AuthEventInput): Promise<void> {
+    // One statement: the data-modifying CTE runs whether or not the session was still active (a repeat logout is
+    // idempotent and still audited), and the revoke and the audit row commit together or not at all.
+    await this.prisma.$executeRaw(Prisma.sql`WITH revoked AS (
+      UPDATE user_sessions SET revoked_at = now() WHERE id = ${sessionId}::uuid AND revoked_at IS NULL RETURNING id
+    )
+    INSERT INTO authentication_events (user_id, event_type, ip_address, device_information)
+    VALUES (${event.userId}::uuid, ${event.eventType}, ${event.ipAddress}::inet, ${JSON.stringify(event.deviceInformation)}::jsonb)`);
+  }
+
   async revokeAllUserSessions(userId: string): Promise<void> {
     await this.prisma.userSession.updateMany({
       where: { userId, revokedAt: null },

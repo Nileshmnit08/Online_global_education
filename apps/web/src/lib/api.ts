@@ -36,7 +36,117 @@ export function setAuthListener(listener: (result: AuthResult | null) => void) {
 
 export function applyAuth(result: AuthResult | null) {
   accessToken = result?.accessToken ?? null;
+  // A real sign-in ends any earlier sign-out; nothing else may reopen a session.
+  if (result) loggingOut = false;
   onAuth(result);
+}
+
+// ---- Sign-out -------------------------------------------------------------------------------------------------
+// Signing out has two separate parts that must not be confused:
+//   1. the local part (this tab stops being authenticated): immediate, no network, cannot fail;
+//   2. the server part (the session row is revoked and the refresh cookie cleared): done in the background and
+//      reported honestly as confirmed, already ended, or unconfirmed.
+export type RevocationOutcome = 'confirmed' | 'already-ended' | 'unconfirmed';
+
+/** Bumped by every sign-out; a refresh that started before it must not restore the session. */
+let epoch = 0;
+let loggingOut = false;
+/** Authenticated requests currently in flight; a sign-out aborts them. */
+const inflight = new Set<AbortController>();
+let pendingSignOut: Promise<RevocationOutcome> | null = null;
+export const SIGN_OUT_TIMEOUT_MS = 8_000;
+const SIGN_OUT_RETRY_DELAY_MS = 1_500;
+
+const signedOut = () => new ApiError('You have been signed out.', 0, 'SIGNED_OUT');
+
+/** End this tab's session locally: no token, no pending requests, no listeners notified later than now. */
+function endLocalSession() {
+  epoch += 1;
+  loggingOut = true;
+  for (const controller of inflight) controller.abort();
+  inflight.clear();
+  applyAuth(null);
+}
+
+/** Another tab signed out (the shared session hint was removed): follow it locally, without calling the server. */
+export function dropLocalSession() {
+  endLocalSession();
+}
+
+/** Resolves once a sign-out that is still reaching the server has finished or timed out. */
+export const settleSignOut = (): Promise<void> => (pendingSignOut ? pendingSignOut.then(() => undefined) : Promise.resolve());
+
+async function postLogout(token: string): Promise<Response> {
+  return fetch(`${BASE}/identity/logout`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'same-origin',
+    // Lets the request finish even if the page is already navigating away.
+    keepalive: true,
+    signal: AbortSignal.timeout(SIGN_OUT_TIMEOUT_MS),
+  });
+}
+
+/**
+ * A token for the existing refresh cookie, used only to identify the session to revoke. It is never applied to the
+ * UI. null means the server refused: there is no live session behind the cookie.
+ */
+async function tokenForRevocation(): Promise<string | null> {
+  const run = async () => {
+    const res = await fetch(`${BASE}/identity/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(SIGN_OUT_TIMEOUT_MS),
+    });
+    if (res.status === 401 || res.status === 400 || res.status === 403) return null;
+    if (!res.ok) throw new Error('refresh unavailable');
+    const body = (await res.json().catch(() => null)) as { data?: { accessToken?: string } } | null;
+    return body?.data?.accessToken ?? null;
+  };
+  return typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request('edu-token-refresh', run) : run();
+}
+
+async function revokeOnServer(token: string | null): Promise<RevocationOutcome> {
+  let res = token ? await postLogout(token) : null;
+  // No usable access token (expired, or never loaded): the refresh cookie still identifies the session.
+  if (!res || res.status === 401) {
+    const fresh = await tokenForRevocation();
+    if (!fresh) return 'already-ended';
+    res = await postLogout(fresh);
+  }
+  if (res.ok) return 'confirmed';
+  if (res.status === 401) return 'already-ended';
+  // A server error is retried once by the caller, then reported as unconfirmed.
+  throw new Error('sign-out not accepted');
+}
+
+/**
+ * Sign out. The local session ends before this function returns its promise; the promise then reports what the
+ * server confirmed. Repeated calls share one operation. Never throws.
+ */
+export function signOut(): Promise<RevocationOutcome> {
+  if (pendingSignOut) return pendingSignOut;
+  const token = accessToken;
+  endLocalSession();
+  const attempt = () => revokeOnServer(token);
+  pendingSignOut = (async (): Promise<RevocationOutcome> => {
+    try {
+      return await attempt();
+    } catch {
+      // One bounded retry for a network failure or timeout; the second failure is reported, not hidden.
+      await new Promise((resolve) => setTimeout(resolve, SIGN_OUT_RETRY_DELAY_MS));
+      try {
+        return await attempt();
+      } catch {
+        return 'unconfirmed';
+      }
+    }
+  })().finally(() => {
+    pendingSignOut = null;
+  });
+  return pendingSignOut;
 }
 
 /** Upload a binary File via XHR with progress & abort support using the in-memory access token. */
@@ -88,8 +198,11 @@ export function apiUploadBinary(
   });
 }
 
-async function send(path: string, init: RequestInit): Promise<Response> {
+async function send(path: string, init: RequestInit, tracked = true): Promise<Response> {
   const headers = new Headers(init.headers);
+  // A sign-out aborts every tracked request, so none can answer into a session that has ended.
+  const controller = new AbortController();
+  if (tracked) inflight.add(controller);
   if (init.body) headers.set('Content-Type', 'application/json');
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
   try {
@@ -99,7 +212,7 @@ async function send(path: string, init: RequestInit): Promise<Response> {
       headers,
       credentials: 'same-origin',
       // Whichever comes first: the time limit, or the caller no longer wanting the answer.
-      signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]) : AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS), ...(init.signal ? [init.signal] : [])]),
     });
     const date = Date.parse(res.headers.get('date') ?? '');
     // The header is cut to whole seconds and was written before the response travelled here, so the true
@@ -107,6 +220,7 @@ async function send(path: string, init: RequestInit): Promise<Response> {
     if (!Number.isNaN(date)) clockOffsetMs = date + 999 - Date.now();
     return res;
   } catch (error) {
+    if (controller.signal.aborted) throw signedOut();
     // A request the caller cancelled is not a failure to report.
     if (init.signal?.aborted) throw error;
     const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
@@ -115,6 +229,8 @@ async function send(path: string, init: RequestInit): Promise<Response> {
       0,
       timedOut ? 'TIMEOUT' : 'NETWORK',
     );
+  } finally {
+    inflight.delete(controller);
   }
 }
 
@@ -148,7 +264,7 @@ async function unwrap<T>(res: Response): Promise<T> {
 }
 
 async function doRefresh(): Promise<AuthResult | null> {
-  const res = await send('/identity/refresh', { method: 'POST', body: '{}' });
+  const res = await send('/identity/refresh', { method: 'POST', body: '{}' }, false);
   if (res.status === 401 || res.status === 400 || res.status === 403) return null;
   return unwrap<AuthResult>(res);
 }
@@ -158,9 +274,14 @@ async function doRefresh(): Promise<AuthResult | null> {
  * one promise per tab, and a Web Lock across tabs.
  */
 export function refreshSession(): Promise<AuthResult | null> {
+  // After a sign-out nothing may start a refresh: the cookie is being revoked and a new token would reopen the session.
+  if (loggingOut) return Promise.resolve(null);
   refreshing ??= (async () => {
+    const startedIn = epoch;
     const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
     const result = locks ? await locks.request('edu-token-refresh', doRefresh) : await doRefresh();
+    // A sign-out that happened while this refresh was in flight wins: its result is discarded.
+    if (startedIn !== epoch) return null;
     applyAuth(result);
     return result;
   })().finally(() => {
@@ -170,11 +291,16 @@ export function refreshSession(): Promise<AuthResult | null> {
 }
 
 async function request(path: string, init: RequestInit): Promise<Response> {
+  const startedIn = epoch;
   let res = await send(path, init);
   // A 401 on an authenticated call means the access token expired: refresh once and retry.
   if (res.status === 401 && accessToken && !path.startsWith('/identity/login')) {
-    if (await refreshSession()) res = await send(path, init);
+    if (await refreshSession()) {
+      if (startedIn !== epoch) throw signedOut();
+      res = await send(path, init);
+    }
   }
+  if (startedIn !== epoch) throw signedOut();
   return res;
 }
 

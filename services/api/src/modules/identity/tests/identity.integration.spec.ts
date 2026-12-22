@@ -199,6 +199,36 @@ describe('Identity API Integration & Security Tests', () => {
       .expect(401);
   });
 
+  it('EDU-PLATFORM-UX-002: logout revokes only its own session, audits once, clears the cookie and cannot be replayed', async () => {
+    const signIn = () =>
+      request(app.getHttpServer())
+        .post('/api/v1/identity/login')
+        .send({ identifier: 'learner@example.com', password: 'StrongPassword#2026' })
+        .expect(200);
+    const first = (await signIn()).body.data.accessToken as string;
+    const second = (await signIn()).body.data.accessToken as string;
+    const eventsBefore = repo.events.filter((e) => e.eventType === 'LOGOUT').length;
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/identity/logout')
+      .set('Authorization', `Bearer ${first}`)
+      .expect(200);
+    // The refresh cookie is cleared by the same response.
+    expect(String(res.headers['set-cookie'])).toMatch(/Expires=Thu, 01 Jan 1970|Max-Age=0/);
+    expect(repo.events.filter((e) => e.eventType === 'LOGOUT').length).toBe(eventsBefore + 1);
+
+    // The revoked session is refused at once; the user's other session is untouched.
+    await request(app.getHttpServer()).get('/api/v1/identity/me').set('Authorization', `Bearer ${first}`).expect(401);
+    await request(app.getHttpServer()).get('/api/v1/identity/me').set('Authorization', `Bearer ${second}`).expect(200);
+    // Replaying logout with the revoked token is refused and writes no second audit event.
+    await request(app.getHttpServer()).post('/api/v1/identity/logout').set('Authorization', `Bearer ${first}`).expect(401);
+    expect(repo.events.filter((e) => e.eventType === 'LOGOUT').length).toBe(eventsBefore + 1);
+    // No token at all is refused.
+    await request(app.getHttpServer()).post('/api/v1/identity/logout').expect(401);
+    // The logout reply carries no token or session detail.
+    expect(JSON.stringify(res.body)).not.toMatch(/accessToken|refreshToken|sessionId/);
+  });
+
   it('rejects expired access tokens', async () => {
     const expiredToken = await jwtService.signAsync(
       { sub: repo.users[0].id, sid: repo.sessions[0].id, roles: ['STUDENT'], type: 'access' },

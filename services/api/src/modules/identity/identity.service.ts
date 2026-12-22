@@ -405,8 +405,9 @@ export class IdentityService {
   }
 
   async logout(authUser: AuthenticatedUser, meta: RequestContextMeta): Promise<{ success: true }> {
-    await this.identityRepo.revokeSession(authUser.sessionId);
-    await this.identityRepo.recordAuthEvent({
+    // Revocation and its audit row are written together in one statement: the audit event is durable and cannot be
+    // lost while the session is revoked, and logout costs one database round trip instead of two.
+    await this.identityRepo.revokeSessionAndRecordEvent(authUser.sessionId, {
       userId: authUser.userId,
       eventType: 'LOGOUT',
       ipAddress: meta.ipAddress,

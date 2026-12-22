@@ -108,6 +108,11 @@ export class InMemoryIdentityRepository implements IIdentityRepository {
     }
   }
 
+  async revokeSessionAndRecordEvent(sessionId: string, event: AuthEventInput): Promise<void> {
+    await this.revokeSession(sessionId);
+    await this.recordAuthEvent(event);
+  }
+
   async revokeAllUserSessions(userId: string): Promise<void> {
     for (const s of this.sessions) {
       if (s.userId === userId && !s.revokedAt) {

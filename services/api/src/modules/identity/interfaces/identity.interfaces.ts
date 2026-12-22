@@ -98,6 +98,8 @@ export interface IIdentityRepository {
    */
   rotateRefreshSession(input: RotateRefreshInput): Promise<UserWithRoles | null>;
   revokeSession(sessionId: string): Promise<void>;
+  /** Revokes the session and records the audit event in ONE atomic statement (one database round trip). */
+  revokeSessionAndRecordEvent(sessionId: string, event: AuthEventInput): Promise<void>;
   revokeAllUserSessions(userId: string): Promise<void>;
   recordAuthEvent(event: AuthEventInput): Promise<void>;
 }
