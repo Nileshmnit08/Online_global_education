@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import {
   ITutorsRepository,
+  TutorApplicationListRow,
   TutorCategoryRecord,
   TutorDocumentRecord,
   TutorExperienceRecord,
@@ -90,16 +92,94 @@ export class TutorsRepository implements ITutorsRepository {
     return this.findProfileByUserId(userId);
   }
 
-  async listApplications(filter?: {
+  async listApplicationsPage(filter: {
     verificationStatus?: TutorVerificationStatus;
-  }): Promise<TutorProfileRecord[]> {
-    const rows = await this.prisma.tutorProfile.findMany({
-      where: {
-        ...(filter?.verificationStatus ? { verificationStatus: filter.verificationStatus } : {}),
-      },
-      orderBy: { updatedAt: 'desc' },
+    search?: string;
+    limit: number;
+    offset: number;
+  }): Promise<{ rows: TutorApplicationListRow[]; total: number }> {
+    const where: Prisma.TutorProfileWhereInput = {
+      user: { deletedAt: null },
+      ...(filter.verificationStatus ? { verificationStatus: filter.verificationStatus } : {}),
+      ...(filter.search
+        ? {
+            OR: [
+              { professionalDisplayName: { contains: filter.search, mode: 'insensitive' } },
+              { user: { normalizedEmail: { contains: filter.search.toLowerCase() } } },
+            ],
+          }
+        : {}),
+    };
+    // The page and the total together; the page selects only what the list shows.
+    const [found, total] = await Promise.all([
+      this.prisma.tutorProfile.findMany({
+        where,
+        orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+        skip: filter.offset,
+        take: filter.limit,
+        select: {
+          id: true,
+          userId: true,
+          professionalDisplayName: true,
+          headline: true,
+          verificationStatus: true,
+          submittedAt: true,
+          updatedAt: true,
+          user: { select: { email: true } },
+          _count: { select: { categoryAssignments: true, qualifications: true, experiences: true, subjectExpertise: true, languages: true, documents: true } },
+        },
+      }),
+      this.prisma.tutorProfile.count({ where }),
+    ]);
+    return {
+      total,
+      rows: found.map((r) => ({
+        id: r.id,
+        userId: r.userId,
+        professionalDisplayName: r.professionalDisplayName,
+        headline: r.headline,
+        verificationStatus: r.verificationStatus as TutorVerificationStatus,
+        submittedAt: r.submittedAt,
+        updatedAt: r.updatedAt,
+        tutorEmail: r.user.email,
+        counts: {
+          categories: r._count.categoryAssignments,
+          qualifications: r._count.qualifications,
+          experiences: r._count.experiences,
+          expertise: r._count.subjectExpertise,
+          languages: r._count.languages,
+          documents: r._count.documents,
+        },
+      })),
+    };
+  }
+
+  async countApplicationsByStatus(): Promise<Partial<Record<TutorVerificationStatus, number>>> {
+    const groups = await this.prisma.tutorProfile.groupBy({
+      by: ['verificationStatus'],
+      where: { user: { deletedAt: null } },
+      _count: { _all: true },
     });
-    return rows.map((r) => this.mapProfile(r));
+    return Object.fromEntries(groups.map((g) => [g.verificationStatus, g._count._all]));
+  }
+
+  async decideVerification(input: {
+    tutorId: string;
+    from: readonly TutorVerificationStatus[];
+    data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>;
+    review: Omit<TutorVerificationReviewRecord, 'id' | 'tutorId' | 'reviewedAt' | 'createdAt'>;
+  }): Promise<TutorProfileRecord | null> {
+    return this.prisma.$transaction(async (tx) => {
+      // One conditional UPDATE: only an application still in a `from` state changes, whoever else is deciding.
+      const { count } = await tx.tutorProfile.updateMany({
+        where: { id: input.tutorId, verificationStatus: { in: [...input.from] } },
+        data: input.data,
+      });
+      if (count === 0) return null;
+      await tx.tutorVerificationReview.create({ data: { tutorId: input.tutorId, ...input.review } });
+      const row = await tx.tutorProfile.findUnique({ where: { id: input.tutorId } });
+      return row ? this.mapProfile(row) : null;
+    });
   }
 
   async listCategories(): Promise<TutorCategoryRecord[]> {

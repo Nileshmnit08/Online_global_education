@@ -1,52 +1,28 @@
 /**
- * One-time provisioning of the first administrator.
+ * One-time provisioning of the first PLATFORM_ADMIN administrator.
  *
  *   npm run build && npm run admin:bootstrap
  *
- * Reads BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD, or asks for them (the password is not echoed).
- * It creates one new SUPER_ADMIN account. It never changes an existing account and refuses to run once a
- * SUPER_ADMIN exists. The password is never printed or logged.
+ * Prompts for email and password via secure hidden terminal input (or reads
+ * BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD in non-interactive CI/CD).
+ * Validates PLATFORM_ADMIN role and role_permissions authorization config before
+ * creating one active PLATFORM_ADMIN account. Refuses to run once a PLATFORM_ADMIN
+ * or SUPER_ADMIN exists, never grants SUPER_ADMIN, and never prints passwords or hashes.
  */
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { Prisma, PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
-import { randomInt } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { normalizeEmail } from '../common/validators/identifier.normalizer';
 import { DatabaseModule } from '../database/database.module';
 import { PrismaService } from '../database/prisma.service';
+import { ADMIN_ROLE_DEFAULT_PERMISSIONS } from '../modules/authorization/admin-roles';
 
 export const ADMIN_PASSWORD_MIN_LENGTH = 12;
-export const GENERATED_ADMIN_PASSWORD_LENGTH = 24;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-const LOWER = 'abcdefghijkmnopqrstuvwxyz';
-const DIGITS = '23456789';
-const SYMBOLS = '!@#$%^&*-_=+?';
-const ALL_CHARS = UPPER + LOWER + DIGITS + SYMBOLS;
-
-/** Generates a cryptographically strong, unbiased >= 20-char password with all 4 character classes. */
-export function generateStrongAdminPassword(length = GENERATED_ADMIN_PASSWORD_LENGTH): string {
-  const targetLen = Math.max(20, Math.min(128, length));
-  const chars = [
-    UPPER[randomInt(UPPER.length)],
-    LOWER[randomInt(LOWER.length)],
-    DIGITS[randomInt(DIGITS.length)],
-    SYMBOLS[randomInt(SYMBOLS.length)],
-  ];
-  while (chars.length < targetLen) {
-    chars.push(ALL_CHARS[randomInt(ALL_CHARS.length)]);
-  }
-  for (let i = chars.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [chars[i], chars[j]] = [chars[j], chars[i]];
-  }
-  return chars.join('');
-}
 
 export class BootstrapRefused extends Error {}
 
@@ -83,11 +59,32 @@ export async function bootstrapAdmin(
       // Two simultaneous runs must not both see "no administrator yet".
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('bootstrap-admin'))`;
 
-      const role = await tx.role.findFirst({ where: { code: 'SUPER_ADMIN' } });
-      if (!role) {
-        throw new BootstrapRefused('The SUPER_ADMIN role is missing. Apply the database migrations first.');
+      const role = await tx.role.findFirst({
+        where: { code: 'PLATFORM_ADMIN' },
+        include: {
+          rolePermissions: {
+            include: { permission: { select: { code: true } } },
+          },
+        },
+      });
+      if (!role || !role.isActive) {
+        throw new BootstrapRefused('The PLATFORM_ADMIN role is missing or inactive. Apply the database migrations and RBAC seed first.');
       }
-      if ((await tx.userRole.count({ where: { roleId: role.id } })) > 0) {
+
+      const assignedPermissions = new Set(role.rolePermissions.map((rp) => rp.permission.code));
+      const missingPermissions = ADMIN_ROLE_DEFAULT_PERMISSIONS.PLATFORM_ADMIN.filter(
+        (code) => !assignedPermissions.has(code),
+      );
+      if (assignedPermissions.size === 0 || missingPermissions.length > 0) {
+        throw new BootstrapRefused(
+          `PLATFORM_ADMIN authorization configuration is incomplete (missing ${missingPermissions.length} required permissions in role_permissions). Run seed-rbac-roles.sql first.`,
+        );
+      }
+
+      const existingAdminCount = await tx.userRole.count({
+        where: { role: { code: { in: ['PLATFORM_ADMIN', 'SUPER_ADMIN'] } } },
+      });
+      if (existingAdminCount > 0) {
         throw new BootstrapRefused('An administrator already exists. This command only creates the first one.');
       }
       if (await tx.user.findFirst({ where: { normalizedEmail } })) {
@@ -158,14 +155,10 @@ async function main() {
 
     let email = process.env.BOOTSTRAP_ADMIN_EMAIL ?? '';
     let password = process.env.BOOTSTRAP_ADMIN_PASSWORD ?? '';
-    const generateFlag = process.argv.includes('--generate-password');
-    if (generateFlag && !password) {
-      password = generateStrongAdminPassword();
-    }
     if (!email || !password) {
       if (!process.stdin.isTTY) {
         throw new BootstrapRefused(
-          'Not an interactive terminal: set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD (or pass --generate-password).',
+          'Not an interactive terminal: run interactively to enter email and password via secure terminal input.',
         );
       }
       email ||= await ask('Administrator email: ');
@@ -180,16 +173,13 @@ async function main() {
     await bootstrapAdmin(prisma, email, password);
 
     const created = await prisma.user.findFirst({
-      where: { normalizedEmail: normalizeEmail(email)!, userRoles: { some: { role: { code: 'SUPER_ADMIN' } } } },
+      where: { normalizedEmail: normalizeEmail(email)!, userRoles: { some: { role: { code: 'PLATFORM_ADMIN' } } } },
       select: { accountStatus: true, passwordHash: true },
     });
     if (!created?.passwordHash || created.accountStatus !== 'ACTIVE' || !(await argon2.verify(created.passwordHash, password))) {
       throw new Error('The account was written but could not be verified.');
     }
-    console.log(`Administrator created and verified: ${normalizeEmail(email)}. Sign in at /admin/login.`);
-    if (generateFlag) {
-      console.log(`One-time generated password (store securely, will not be shown again): ${password}`);
-    }
+    console.log(`PLATFORM_ADMIN created and verified: ${normalizeEmail(email)}. Sign in at /admin/login.`);
   } finally {
     await app.close();
   }

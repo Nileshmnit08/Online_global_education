@@ -171,7 +171,7 @@ if (url && !['localhost', '127.0.0.1'].includes(new URL(url).hostname)) {
       }
       await me.delete(`/authorization/users/${superId}/roles/${await roleId('SUPER_ADMIN')}`).expect(403);
       await as(root).get('/authorization/me').expect(200);
-      await me.patch(`/admin/users/${member.id}/status`, { status: 'SUSPENDED' }).expect(200);
+      await me.patch(`/admin/users/${member.id}/status`, { status: 'SUSPENDED', reason: 'test' }).expect(200);
     } finally {
       await as(root).put(`/authorization/roles/${platformAdmin}/permissions`, { permissionKeys: [] }).expect(200);
     }

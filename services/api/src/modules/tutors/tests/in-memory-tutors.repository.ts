@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import {
   ITutorsRepository,
+  TutorApplicationListRow,
   TutorCategoryRecord,
   TutorDocumentRecord,
   TutorExperienceRecord,
@@ -95,12 +96,57 @@ export class InMemoryTutorsRepository implements ITutorsRepository {
     return this.upsertProfile(userId, data);
   }
 
-  async listApplications(filter?: {
+  async listApplicationsPage(filter: {
     verificationStatus?: TutorVerificationStatus;
-  }): Promise<TutorProfileRecord[]> {
-    return Array.from(this.profiles.values()).filter(
-      (p) => !filter?.verificationStatus || p.verificationStatus === filter.verificationStatus,
+    search?: string;
+    limit: number;
+    offset: number;
+  }): Promise<{ rows: TutorApplicationListRow[]; total: number }> {
+    const search = filter.search?.toLowerCase();
+    const matching = Array.from(this.profiles.values())
+      .filter((p) => !filter.verificationStatus || p.verificationStatus === filter.verificationStatus)
+      .filter((p) => !search || (p.professionalDisplayName ?? '').toLowerCase().includes(search))
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || a.id.localeCompare(b.id));
+    const rows = await Promise.all(
+      matching.slice(filter.offset, filter.offset + filter.limit).map(async (p) => {
+        const s = await this.getProfileSections(p.id);
+        return {
+          id: p.id,
+          userId: p.userId,
+          professionalDisplayName: p.professionalDisplayName,
+          headline: p.headline,
+          verificationStatus: p.verificationStatus,
+          submittedAt: p.submittedAt,
+          updatedAt: p.updatedAt,
+          tutorEmail: null,
+          counts: { categories: s.categories.length, qualifications: s.qualifications.length, experiences: s.experiences.length, expertise: s.expertise.length, languages: s.languages.length, documents: s.documents.length },
+        };
+      }),
     );
+    return { rows, total: matching.length };
+  }
+
+  async countApplicationsByStatus(): Promise<Partial<Record<TutorVerificationStatus, number>>> {
+    const counts: Partial<Record<TutorVerificationStatus, number>> = {};
+    for (const p of this.profiles.values()) counts[p.verificationStatus] = (counts[p.verificationStatus] ?? 0) + 1;
+    return counts;
+  }
+
+  async decideVerification(input: {
+    tutorId: string;
+    from: readonly TutorVerificationStatus[];
+    data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>;
+    review: Omit<TutorVerificationReviewRecord, 'id' | 'tutorId' | 'reviewedAt' | 'createdAt'>;
+  }): Promise<TutorProfileRecord | null> {
+    // No await between the check and the writes: like the real conditional UPDATE in one transaction, two callers
+    // cannot both pass the check.
+    const existing = this.profiles.get(input.tutorId);
+    if (!existing || !input.from.includes(existing.verificationStatus)) return null;
+    const now = new Date();
+    const updated: TutorProfileRecord = { ...existing, ...input.data, updatedAt: now };
+    this.profiles.set(updated.id, updated);
+    this.reviews.push({ ...input.review, id: randomUUID(), tutorId: input.tutorId, reviewedAt: now, createdAt: now });
+    return updated;
   }
 
   async listCategories(): Promise<TutorCategoryRecord[]> {

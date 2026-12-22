@@ -62,3 +62,18 @@ JOIN permissions p ON p.code IN (
 )
 WHERE r.code = 'ACADEMIC_ADMIN'
 ON CONFLICT DO NOTHING;
+
+-- Assign least-privilege operational & academic permissions to PLATFORM_ADMIN
+-- Excludes SUPER_ADMIN-only governance permissions: role.manage, settings.manage, audit.view, payment.view, student.create
+INSERT INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM roles r
+JOIN permissions p ON p.code IN (
+  'dashboard.view', 'user.manage', 'student.view', 'tutor.view', 'tutor.manage',
+  'parent.view', 'course.view', 'course.create', 'course.manage', 'class.manage',
+  'academic.manage', 'academic.publish', 'enrolment.manage', 'enrolment.approve',
+  'attendance.view', 'attendance.manage', 'certificate.manage', 'communication.manage',
+  'report.view', 'support.manage'
+)
+WHERE r.code = 'PLATFORM_ADMIN'
+ON CONFLICT DO NOTHING;

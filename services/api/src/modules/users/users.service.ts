@@ -205,6 +205,11 @@ export class UsersService {
     }
 
     const revokeSessions = ['SUSPENDED', 'LOCKED', 'CLOSED'].includes(dto.status);
+    // Taking someone's access away is on record against them, so it says why.
+    const reason = dto.reason?.trim() || null;
+    if (revokeSessions && !reason) {
+      throw new BadRequestException('Give a reason to deactivate an account.');
+    }
     await this.usersRepo.updateAccountStatus(targetUserId, dto.status, revokeSessions);
 
     await this.authzRepo.recordAuditLog({
@@ -214,7 +219,7 @@ export class UsersService {
       resourceType: 'USER',
       resourceId: targetUserId,
       oldValue: { accountStatus: target.accountStatus },
-      newValue: { accountStatus: dto.status, reason: dto.reason ?? null },
+      newValue: { accountStatus: dto.status, reason },
     });
 
     return { updated: true, status: dto.status };

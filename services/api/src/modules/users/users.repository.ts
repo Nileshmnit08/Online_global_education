@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../../database/prisma.service';
+import { freeTextWhere } from './user-search';
 import {
   AccountLifecycleStatus,
   AdminUserSummary,
@@ -155,22 +156,14 @@ export class UsersRepository implements IUsersRepository {
         AND: filter.group && groups[filter.group] ? [groups[filter.group]] : [],
         deletedAt: null,
         ...(filter.status ? { accountStatus: filter.status } : {}),
-        ...(filter.query
-          ? {
-              OR: [
-                { normalizedEmail: { contains: filter.query.toLowerCase() } },
-                { normalizedMobile: { contains: filter.query } },
-                { profile: { is: { firstName: { contains: filter.query, mode: 'insensitive' as const } } } },
-                { profile: { is: { lastName: { contains: filter.query, mode: 'insensitive' as const } } } },
-              ],
-            }
-          : {}),
+        ...(filter.query?.trim() ? freeTextWhere(filter.query) : {}),
         ...(filter.role
           ? { userRoles: { some: { status: 'ACTIVE', role: { code: filter.role } } } }
           : {}),
       },
       include: {
-        profile: true,
+        // The list shows a name, not the whole profile.
+        profile: { select: { firstName: true, lastName: true } },
         userRoles: { where: { status: 'ACTIVE' }, include: { role: true } },
       },
       skip: filter.offset ?? 0,

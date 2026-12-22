@@ -200,6 +200,20 @@ describe('EDU-ADMIN-003 Centralized User Management & Account Control', () => {
       service.bulkUpdateStatus(superActor, { userIds: [studentId], status: 'ACTIVE' }),
     ).rejects.toThrow('Cannot activate an account with a pending invitation.');
 
+    // A bulk deactivation without a reason is refused before anything is written
+    prisma.user.findMany.mockResolvedValueOnce([
+      {
+        id: studentId,
+        passwordHash: 'hash',
+        accountStatus: 'ACTIVE',
+        userRoles: [{ status: 'ACTIVE', expiresAt: null, role: { code: 'STUDENT' } }],
+      },
+    ]);
+    await expect(
+      service.bulkUpdateStatus(superActor, { userIds: [studentId], status: 'SUSPENDED', reason: '  ' }),
+    ).rejects.toThrow('Give a reason to deactivate these accounts.');
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+
     // Valid bulk suspend by SUPER_ADMIN updates users, revokes sessions, and writes audit log
     prisma.user.findMany.mockResolvedValueOnce([
       {

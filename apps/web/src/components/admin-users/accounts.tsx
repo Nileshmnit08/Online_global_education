@@ -1,15 +1,17 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type Query as CachedQuery } from '@tanstack/react-query';
 import { Clock, Download, ShieldAlert, UserCheck, Users } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { control, ConfirmButton, Labelled, Problem } from '@/components/admin-courses/shared';
 import { figure, Query, useApi } from '@/components/query';
+import { QueueBody, useDebounced } from './queue-parts';
 import { Button, Card, cx, EmptyState, StatCard, Table } from '@/components/ui';
 import {
   assignableRoles, deliveryMessage, fullName, GROUPS, mayManage, PAGE_SIZE, roleLabel,
   type Account, type AccountEvent, type AccountRow, type AccountSummary, type Delivery,
 } from '@/lib/accounts';
+import { friendlyError } from '@/lib/adminQueues';
 import { api, apiFile } from '@/lib/api';
 import { words } from '@/lib/discovery';
 import { ACCOUNT_STATUSES, day } from '@/lib/oversight';
@@ -17,6 +19,9 @@ import { useSession } from '@/lib/session';
 
 const send = <T,>(method: string, path: string, body?: unknown) =>
   api<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+/** Only the account lists and summary refresh after a change here, not every query on the page. */
+const isUsersQuery = (q: CachedQuery) => typeof q.queryKey[1] === 'string' && q.queryKey[1].startsWith('/admin/users');
 
 const Notice = ({ notice }: { notice: { ok: boolean; text: string } | null }) =>
   notice ? (
@@ -27,10 +32,11 @@ export function Accounts() {
   const { user } = useSession();
   const [group, setGroup] = useState('');
   const [text, setText] = useState('');
-  const [search, setSearch] = useState('');
   const [role, setRole] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
+  const [bulkReason, setBulkReason] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const [viewing, setViewing] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -38,31 +44,30 @@ export function Accounts() {
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const client = useQueryClient();
 
-  useEffect(() => {
-    const t = setTimeout(() => { setSearch(text.trim()); setPage(1); }, 300);
-    return () => clearTimeout(t);
-  }, [text]);
+  const search = useDebounced(text.trim());
+  useEffect(() => { setPage(1); }, [search]);
 
   // One row more than a page, so we know whether there is a next page.
-  const params = new URLSearchParams({ limit: String(PAGE_SIZE + 1), offset: String((page - 1) * PAGE_SIZE) });
+  const params = new URLSearchParams({ limit: String(pageSize + 1), offset: String((page - 1) * pageSize) });
   if (group) params.set('group', group);
   if (search) params.set('query', search);
   if (role) params.set('role', role);
   if (status) params.set('status', status);
   const summary = useApi<AccountSummary>('/admin/users/summary');
-  const list = useApi<AccountRow[]>(`/admin/users?${params}`);
+  const list = useApi<AccountRow[]>(`/admin/users?${params}`, { keepPrevious: true });
   const actorRoles = user?.roles ?? [];
 
   const bulk = useMutation({
-    mutationFn: (body: { userIds: string[]; status: 'ACTIVE' | 'SUSPENDED' }) =>
+    mutationFn: (body: { userIds: string[]; status: 'ACTIVE' | 'SUSPENDED'; reason?: string }) =>
       send<{ updatedCount: number; status: string }>('POST', '/admin/users/bulk-status', body),
     onSuccess: (res) => {
       setSelected([]);
+      setBulkReason('');
       setNotice({ ok: true, text: `Updated ${res.updatedCount} account(s) to ${words(res.status)}.` });
-      void client.invalidateQueries();
+      void client.invalidateQueries({ predicate: isUsersQuery });
     },
     onError: (err: unknown) => {
-      setNotice({ ok: false, text: err instanceof Error ? err.message : 'Bulk update failed.' });
+      setNotice({ ok: false, text: friendlyError(err) });
     },
   });
 
@@ -82,9 +87,10 @@ export function Accounts() {
       a.href = url;
       a.download = 'users-export.csv';
       a.click();
-      URL.revokeObjectURL(url);
+      // The browser starts the download after this click returns; releasing the file at once can cancel it.
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (err) {
-      setNotice({ ok: false, text: err instanceof Error ? err.message : 'Export failed.' });
+      setNotice({ ok: false, text: friendlyError(err) });
     } finally {
       setExporting(false);
     }
@@ -130,12 +136,17 @@ export function Accounts() {
               busy={bulk.isPending}
               onConfirm={() => bulk.mutate({ userIds: selected, status: 'ACTIVE' })}
             />
-            <ConfirmButton
-              label="Suspend selected"
-              question={`Suspend ${selected.length} selected account(s) and revoke their active sessions?`}
-              busy={bulk.isPending}
-              onConfirm={() => bulk.mutate({ userIds: selected, status: 'SUSPENDED' })}
-            />
+            <Labelled label="Reason for suspending" className="w-64">
+              <input className={control} value={bulkReason} maxLength={500} onChange={(e) => setBulkReason(e.target.value)} />
+            </Labelled>
+            {bulkReason.trim() ? (
+              <ConfirmButton
+                label="Suspend selected"
+                question={`Suspend ${selected.length} selected account(s) and revoke their active sessions?`}
+                busy={bulk.isPending}
+                onConfirm={() => bulk.mutate({ userIds: selected, status: 'SUSPENDED', reason: bulkReason.trim() })}
+              />
+            ) : <span className="self-end pb-3 text-xs text-slate-600">Give a reason to suspend.</span>}
             <Button variant="outline" onClick={() => setSelected([])}>Clear</Button>
           </div>
         </div>
@@ -158,13 +169,13 @@ export function Accounts() {
             </select>
           </Labelled>
         </div>
-        <Query query={list}>
+        <QueueBody query={list}>
           {(rows) => (
             <>
               {rows.length ? (
                 <Table
                   head={['', 'Name', 'Email', 'Role', 'Status', 'Registered', 'Last sign-in', 'Actions']}
-                  rows={rows.slice(0, PAGE_SIZE).map((a) => [
+                  rows={rows.slice(0, pageSize).map((a) => [
                     <input
                       key="sel"
                       type="checkbox"
@@ -184,15 +195,22 @@ export function Accounts() {
                     </button>,
                   ])}
                 />
-              ) : <EmptyState title="No accounts match" />}
-              <div className="mt-3 flex items-center gap-2">
-                <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
-                <span className="text-sm">Page {page}</span>
-                <Button variant="outline" disabled={rows.length <= PAGE_SIZE} onClick={() => setPage(page + 1)}>Next</Button>
+              ) : <EmptyState title="No accounts match">Try another search or clear the filters.</EmptyState>}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" disabled={page === 1 || list.isFetching} onClick={() => { setPage(page - 1); setSelected([]); }}>Previous</Button>
+                  <span className="text-sm" aria-live="polite">Page {page}</span>
+                  <Button variant="outline" disabled={rows.length <= pageSize || list.isFetching} onClick={() => { setPage(page + 1); setSelected([]); }}>Next</Button>
+                </div>
+                <Labelled label="Rows per page" className="w-28">
+                  <select className={control} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); setSelected([]); }}>
+                    {[25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </Labelled>
               </div>
             </>
           )}
-        </Query>
+        </QueueBody>
       </Card>
     </div>
   );
@@ -210,7 +228,7 @@ function CreateAccount({ roles, onClose, onCreated }: {
       lastName: form.lastName.trim() || undefined, mobileNumber: form.mobileNumber.trim() || undefined,
     }),
     onSuccess: ({ delivery }) => {
-      void client.invalidateQueries();
+      void client.invalidateQueries({ predicate: isUsersQuery });
       const mail = deliveryMessage(delivery, 'invitation');
       onCreated({ ok: mail.ok, text: `Account created and waiting for the person to set a password. ${mail.text}` });
     },
@@ -264,7 +282,7 @@ function AccountCards({ account: a }: { account: Account }) {
   const act = useMutation({
     mutationFn: (run: () => Promise<{ ok: boolean; text: string }>) => run(),
     onMutate: () => setNotice(null),
-    onSuccess: (result) => { setNotice(result); setReason(''); void client.invalidateQueries(); },
+    onSuccess: (result) => { setNotice(result); setReason(''); void client.invalidateQueries({ predicate: isUsersQuery }); },
   });
   const done = (text: string) => ({ ok: true, text });
   const path = `/admin/users/${a.id}`;

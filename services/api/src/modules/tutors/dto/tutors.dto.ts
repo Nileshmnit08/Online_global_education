@@ -351,6 +351,27 @@ export class AdminTutorApplicationsQueryDto {
   @IsOptional()
   @IsIn(TUTOR_VERIFICATION_STATUSES)
   status?: TutorVerificationStatus;
+
+  @ApiPropertyOptional({ description: 'Part of the tutor name or email' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  query?: string;
+
+  @ApiPropertyOptional({ default: 25, maximum: 100 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+
+  @ApiPropertyOptional({ default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  offset?: number;
 }
 
 export class AdminTutorDecisionDto {

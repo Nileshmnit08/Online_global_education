@@ -131,4 +131,22 @@ describe('UsersService (Unit & Security Tests)', () => {
     expect(identityRepo.users[0].accountStatus).not.toBe('SUSPENDED');
     expect(authzRepo.auditLogs).toHaveLength(0);
   });
+
+  it('will not deactivate an account without a reason, and records the trimmed reason when given', async () => {
+    const admin: AuthenticatedUser = { userId: 'admin-2', sessionId: 's-2', roles: ['SUPER_ADMIN'], email: 'admin@example.com', mobileNumber: null };
+    for (const reason of [undefined, '', '   ']) {
+      await expect(service.updateAccountStatus(admin, userId, { status: 'SUSPENDED', reason })).rejects.toThrow('Give a reason to deactivate an account.');
+    }
+    expect(identityRepo.users[0].accountStatus).not.toBe('SUSPENDED');
+    expect(authzRepo.auditLogs).toHaveLength(0);
+
+    await service.updateAccountStatus(admin, userId, { status: 'SUSPENDED', reason: '  Repeated abuse reports  ' });
+    expect(authzRepo.auditLogs[0].newValue).toMatchObject({ accountStatus: 'SUSPENDED', reason: 'Repeated abuse reports' });
+  });
+
+  it('does not ask for a reason to reactivate an account', async () => {
+    const admin: AuthenticatedUser = { userId: 'admin-2', sessionId: 's-2', roles: ['SUPER_ADMIN'], email: 'admin@example.com', mobileNumber: null };
+    await service.updateAccountStatus(admin, userId, { status: 'SUSPENDED', reason: 'Policy review' });
+    await expect(service.updateAccountStatus(admin, userId, { status: 'ACTIVE' })).resolves.toEqual({ updated: true, status: 'ACTIVE' });
+  });
 });

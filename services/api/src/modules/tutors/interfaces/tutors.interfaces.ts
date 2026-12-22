@@ -139,6 +139,19 @@ export interface TutorVerificationReviewRecord {
   createdAt: Date;
 }
 
+/** What the admin review list shows for one application: no biography, documents or other profile detail. */
+export interface TutorApplicationListRow {
+  id: string;
+  userId: string;
+  professionalDisplayName: string | null;
+  headline: string | null;
+  verificationStatus: TutorVerificationStatus;
+  submittedAt: Date | null;
+  updatedAt: Date;
+  tutorEmail: string | null;
+  counts: TutorSectionCounts;
+}
+
 /** How many rows of each section a tutor has: all the completeness rule needs, without reading the rows. */
 export interface TutorSectionCounts {
   categories: number;
@@ -171,9 +184,29 @@ export interface ITutorsRepository {
     from: readonly TutorVerificationStatus[],
     data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>,
   ): Promise<TutorProfileRecord | null>;
-  listApplications(filter?: {
+  /**
+   * One page of verification applications, newest activity first, with only the columns the review list needs and
+   * each tutor's section counts (so completeness is worked out at read time, never from a stored figure).
+   */
+  listApplicationsPage(filter: {
     verificationStatus?: TutorVerificationStatus;
-  }): Promise<TutorProfileRecord[]>;
+    search?: string;
+    limit: number;
+    offset: number;
+  }): Promise<{ rows: TutorApplicationListRow[]; total: number }>;
+  /** Applications per verification status, whatever the filter; the numbers behind the tab badges. */
+  countApplicationsByStatus(): Promise<Partial<Record<TutorVerificationStatus, number>>>;
+  /**
+   * An administrator's decision: changes the status only while it is one of `from`, and writes the review row in the
+   * same transaction, so a decision is never recorded without its audit row (or the other way round). Null when the
+   * application was no longer in a `from` state, for example because another reviewer decided first.
+   */
+  decideVerification(input: {
+    tutorId: string;
+    from: readonly TutorVerificationStatus[];
+    data: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>;
+    review: Omit<TutorVerificationReviewRecord, 'id' | 'tutorId' | 'reviewedAt' | 'createdAt'>;
+  }): Promise<TutorProfileRecord | null>;
 
   listCategories(): Promise<TutorCategoryRecord[]>;
   setTutorCategories(tutorId: string, categoryCodes: string[]): Promise<TutorCategoryRecord[]>;

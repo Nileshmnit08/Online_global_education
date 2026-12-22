@@ -30,11 +30,24 @@ import {
   TUTORS_REPOSITORY,
   TUTOR_PENDING_STATUSES,
   TUTOR_SUBMITTABLE_STATUSES,
+  TUTOR_VERIFICATION_STATUSES,
   TutorDocumentRecord,
   TutorProfileRecord,
   TutorSectionCounts,
   TutorSubjectExpertiseRecord,
+  TutorVerificationStatus,
 } from './interfaces/tutors.interfaces';
+
+/** Applications on one page of the admin review list unless the caller asks for fewer or more (at most 100). */
+const DEFAULT_APPLICATIONS_PAGE = 25;
+/** The shortest reason an administrator may give for rejecting or suspending a tutor. */
+const MIN_DECISION_REASON_LENGTH = 5;
+/** An application can be approved or rejected only while it is waiting on, or being worked on by, a reviewer. */
+const DECIDABLE_STATUSES: readonly TutorVerificationStatus[] = [
+  'SUBMITTED',
+  'UNDER_REVIEW',
+  'ADDITIONAL_INFORMATION_REQUIRED',
+];
 
 /** What a tutor may see of a verification document: never the storage path, and never who reviewed it. */
 function documentView(d: TutorDocumentRecord) {
@@ -583,11 +596,46 @@ export class TutorsService {
 
   // --- Admin Verification Workflows ---
 
+  /**
+   * One page of applications for the review list, with the number in every status for the filter badges.
+   * Completeness is worked out here from each tutor's section counts, by the same rule the tutor sees on their own
+   * profile, so the list never shows a stale stored figure.
+   */
   async listAdminApplications(query: AdminTutorApplicationsQueryDto) {
-    const applications = await this.repo.listApplications({
-      verificationStatus: query.status,
-    });
-    return { applications };
+    const limit = query.limit ?? DEFAULT_APPLICATIONS_PAGE;
+    const offset = query.offset ?? 0;
+    const [page, byStatus] = await Promise.all([
+      this.repo.listApplicationsPage({
+        verificationStatus: query.status,
+        search: query.query?.trim() || undefined,
+        limit,
+        offset,
+      }),
+      this.repo.countApplicationsByStatus(),
+    ]);
+    const applications = page.rows.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      professionalDisplayName: row.professionalDisplayName,
+      headline: row.headline,
+      tutorEmail: row.tutorEmail,
+      verificationStatus: row.verificationStatus,
+      profileCompletionPercentage: this.computeCompletion(
+        row,
+        row.counts.categories,
+        row.counts.qualifications,
+        row.counts.experiences,
+        row.counts.expertise,
+        row.counts.languages,
+        row.counts.documents,
+      ).percentage,
+      submittedAt: row.submittedAt,
+      updatedAt: row.updatedAt,
+    }));
+    const counts: Record<string, number> = { ALL: 0 };
+    for (const status of TUTOR_VERIFICATION_STATUSES) counts[status] = byStatus[status] ?? 0;
+    counts.ALL = Object.values(counts).reduce((sum, n) => sum + n, 0);
+    return { applications, total: page.total, limit, offset, counts };
   }
 
   async getAdminApplicationDetail(tutorId: string) {
@@ -615,25 +663,56 @@ export class TutorsService {
     };
   }
 
-  async approveTutor(reviewerUserId: string, tutorId: string, dto: AdminTutorDecisionDto) {
+  /**
+   * Records an administrator's decision. The status change and its review row are written together and only while the
+   * application is still in a state this decision may follow, so two reviewers (or a double click) cannot both succeed
+   * and a draft that never reached review cannot be approved.
+   */
+  private async decide(
+    reviewerUserId: string,
+    tutorId: string,
+    decision: {
+      from: readonly TutorVerificationStatus[];
+      to: TutorVerificationStatus;
+      data?: Partial<Omit<TutorProfileRecord, 'id' | 'userId' | 'createdAt' | 'updatedAt'>>;
+      reviewNotes: string | null;
+      additionalInformationRequested?: string | null;
+      selfMessage: string;
+    },
+  ): Promise<TutorProfileRecord> {
     const profile = await this.requireTutorById(tutorId);
-    if (profile.userId === reviewerUserId) {
-      throw new ForbiddenException('Tutors cannot approve their own application');
-    }
-    const now = new Date();
-    const updated = await this.repo.upsertProfile(profile.userId, {
-      verificationStatus: 'APPROVED',
-      verifiedAt: now,
-    });
-    await this.repo.createVerificationReview({
+    if (profile.userId === reviewerUserId) throw new ForbiddenException(decision.selfMessage);
+    const updated = await this.repo.decideVerification({
       tutorId: profile.id,
-      reviewerUserId,
-      reviewStatus: 'APPROVED',
-      reviewNotes: dto.reviewNotes ?? null,
-      additionalInformationRequested: null,
+      from: decision.from,
+      data: { verificationStatus: decision.to, ...decision.data },
+      review: {
+        reviewerUserId,
+        reviewStatus: decision.to,
+        reviewNotes: decision.reviewNotes,
+        additionalInformationRequested: decision.additionalInformationRequested ?? null,
+      },
+    });
+    if (!updated) {
+      const current = (await this.repo.findProfileById(tutorId))?.verificationStatus ?? profile.verificationStatus;
+      throw new ConflictException(
+        `This application is ${current.toLowerCase().replace(/_/g, ' ')}, so that decision cannot be made. Refresh the list to see its current status.`,
+      );
+    }
+    return updated;
+  }
+
+  async approveTutor(reviewerUserId: string, tutorId: string, dto: AdminTutorDecisionDto) {
+    const now = new Date();
+    const updated = await this.decide(reviewerUserId, tutorId, {
+      from: DECIDABLE_STATUSES,
+      to: 'APPROVED',
+      data: { verifiedAt: now },
+      reviewNotes: dto.reviewNotes?.trim() || null,
+      selfMessage: 'Tutors cannot approve their own application',
     });
     await this.safeNotifyTutor(
-      profile.userId,
+      updated.userId,
       'TUTOR_APPROVED',
       'Tutor Verification Approved',
       'Your professional tutor profile has been approved.',
@@ -642,23 +721,17 @@ export class TutorsService {
   }
 
   async rejectTutor(reviewerUserId: string, tutorId: string, dto: AdminTutorDecisionDto) {
-    const profile = await this.requireTutorById(tutorId);
-    if (profile.userId === reviewerUserId) {
-      throw new ForbiddenException('Tutors cannot review their own application');
-    }
-    const updated = await this.repo.upsertProfile(profile.userId, {
-      verificationStatus: 'REJECTED',
-    });
-    await this.repo.createVerificationReview({
-      tutorId: profile.id,
-      reviewerUserId,
-      reviewStatus: 'REJECTED',
-      reviewNotes: dto.reviewNotes ?? null,
+    const reason = this.requireReason(dto.reviewNotes, 'reject an application');
+    const updated = await this.decide(reviewerUserId, tutorId, {
+      from: DECIDABLE_STATUSES,
+      to: 'REJECTED',
+      reviewNotes: reason,
       // The message the tutor is shown with the decision. reviewNotes stays the reviewers' own and is never sent to a tutor.
       additionalInformationRequested: dto.additionalInformationRequested ?? null,
+      selfMessage: 'Tutors cannot review their own application',
     });
     await this.safeNotifyTutor(
-      profile.userId,
+      updated.userId,
       'TUTOR_REJECTED',
       'Tutor Verification Update',
       'Your tutor application was not approved. Check verification status for details.',
@@ -671,23 +744,16 @@ export class TutorsService {
     tutorId: string,
     dto: AdminTutorDecisionDto,
   ) {
-    const profile = await this.requireTutorById(tutorId);
-    if (profile.userId === reviewerUserId) {
-      throw new ForbiddenException('Tutors cannot review their own application');
-    }
-    const updated = await this.repo.upsertProfile(profile.userId, {
-      verificationStatus: 'ADDITIONAL_INFORMATION_REQUIRED',
-    });
-    await this.repo.createVerificationReview({
-      tutorId: profile.id,
-      reviewerUserId,
-      reviewStatus: 'ADDITIONAL_INFORMATION_REQUIRED',
-      reviewNotes: dto.reviewNotes ?? null,
+    const updated = await this.decide(reviewerUserId, tutorId, {
+      from: TUTOR_PENDING_STATUSES,
+      to: 'ADDITIONAL_INFORMATION_REQUIRED',
+      reviewNotes: dto.reviewNotes?.trim() || null,
       additionalInformationRequested:
         dto.additionalInformationRequested ?? 'Additional verification details required',
+      selfMessage: 'Tutors cannot review their own application',
     });
     await this.safeNotifyTutor(
-      profile.userId,
+      updated.userId,
       'TUTOR_INFO_REQUIRED',
       'Additional Information Required',
       dto.additionalInformationRequested ?? 'Please update your tutor verification documents.',
@@ -696,21 +762,26 @@ export class TutorsService {
   }
 
   async suspendTutor(reviewerUserId: string, tutorId: string, dto: AdminTutorDecisionDto) {
-    const profile = await this.requireTutorById(tutorId);
-    if (profile.userId === reviewerUserId) {
-      throw new ForbiddenException('Tutors cannot review their own application');
-    }
-    const updated = await this.repo.upsertProfile(profile.userId, {
-      verificationStatus: 'SUSPENDED',
-    });
-    await this.repo.createVerificationReview({
-      tutorId: profile.id,
-      reviewerUserId,
-      reviewStatus: 'SUSPENDED',
-      reviewNotes: dto.reviewNotes ?? 'Suspended by administrator',
-      additionalInformationRequested: null,
+    const reason = this.requireReason(dto.reviewNotes, 'suspend a tutor');
+    // Only an approved tutor can be suspended; an applicant who should not proceed is rejected instead.
+    const updated = await this.decide(reviewerUserId, tutorId, {
+      from: ['APPROVED'],
+      to: 'SUSPENDED',
+      reviewNotes: reason,
+      selfMessage: 'Tutors cannot review their own application',
     });
     return { tutorId: updated.id, verificationStatus: updated.verificationStatus };
+  }
+
+  /** A rejection or suspension is on record against a person, so it must say why. */
+  private requireReason(value: string | undefined, action: string): string {
+    const reason = value?.trim() ?? '';
+    if (reason.length < MIN_DECISION_REASON_LENGTH) {
+      throw new BadRequestException(
+        `Give a reason of at least ${MIN_DECISION_REASON_LENGTH} characters to ${action}.`,
+      );
+    }
+    return reason;
   }
 
   async getVerificationHistory(tutorId: string) {
@@ -741,7 +812,7 @@ export class TutorsService {
   }
 
   private computeCompletion(
-    profile: TutorProfileRecord,
+    profile: Pick<TutorProfileRecord, 'professionalDisplayName' | 'headline'>,
     categoriesCount: number,
     qualCount: number,
     expCount: number,

@@ -227,4 +227,59 @@ describe('EDU-025: Tutor Onboarding & Admin Verification API Integration Tests',
       .expect(200);
     expect(histRes.body.data.reviews).toHaveLength(1);
   });
+
+  // EDU-ADMIN-USERS-002. Runs after the test above, which leaves the tutor approved.
+  describe('admin review list and decisions over HTTP', () => {
+    const asAdmin = (req: request.Test) => req.set('Authorization', `Bearer ${adminToken}`);
+    const list = (query = '') => asAdmin(request(app.getHttpServer()).get(`/api/v1/admin/tutors/applications${query}`));
+    const decide = (id: string, action: string, body: object) =>
+      asAdmin(request(app.getHttpServer()).post(`/api/v1/admin/tutors/${id}/${action}`)).send(body);
+
+    it('is closed to anonymous callers and to tutors', async () => {
+      await request(app.getHttpServer()).get('/api/v1/admin/tutors/applications').expect(401);
+      await request(app.getHttpServer()).get('/api/v1/admin/tutors/applications').set('Authorization', `Bearer ${tutorToken}`).expect(403);
+      await request(app.getHttpServer()).post(`/api/v1/admin/tutors/${randomUuid()}/reject`).set('Authorization', `Bearer ${tutorToken}`).send({ reviewNotes: 'A valid reason' }).expect(403);
+    });
+
+    it('pages the list, rejects unbounded page sizes and unknown statuses, and returns counts', async () => {
+      const page = await list('?limit=1&offset=0').expect(200);
+      expect(page.body.data).toMatchObject({ limit: 1, offset: 0, total: 1 });
+      expect(page.body.data.applications).toHaveLength(1);
+      expect(page.body.data.counts).toMatchObject({ ALL: 1, APPROVED: 1, SUBMITTED: 0 });
+      expect(page.body.data.applications[0]).toMatchObject({ professionalDisplayName: 'Dr. Anand Kulkarni', headline: 'Dairy Specialist', verificationStatus: 'APPROVED' });
+      await list('?limit=1000').expect(400);
+      await list('?limit=0').expect(400);
+      await list('?offset=-1').expect(400);
+      await list('?status=NOPE').expect(400);
+      const none = await list('?status=REJECTED').expect(200);
+      expect(none.body.data).toMatchObject({ total: 0, applications: [] });
+    });
+
+    it('refuses reject and suspend without a reason, and decisions the status does not allow', async () => {
+      const id = (await list().expect(200)).body.data.applications[0].id;
+      await decide(id, 'reject', {}).expect(400);
+      await decide(id, 'reject', { reviewNotes: '   ' }).expect(400);
+      await decide(id, 'suspend', {}).expect(400);
+      // Already approved: approving or rejecting again is a conflict, not a second decision.
+      await decide(id, 'approve', {}).expect(409);
+      await decide(id, 'reject', { reviewNotes: 'A valid reason' }).expect(409);
+      const history = await asAdmin(request(app.getHttpServer()).get(`/api/v1/admin/tutors/${id}/verification-history`)).expect(200);
+      expect(history.body.data.reviews).toHaveLength(1); // none of the refused attempts left a trace
+    });
+
+    it('suspends an approved tutor with a reason, once, and records it', async () => {
+      const id = (await list().expect(200)).body.data.applications[0].id;
+      const ok = await decide(id, 'suspend', { reviewNotes: 'Policy breach confirmed' }).expect(201);
+      expect(ok.body.data.verificationStatus).toBe('SUSPENDED');
+      await decide(id, 'suspend', { reviewNotes: 'Policy breach confirmed' }).expect(409);
+      const history = await asAdmin(request(app.getHttpServer()).get(`/api/v1/admin/tutors/${id}/verification-history`)).expect(200);
+      expect(history.body.data.reviews).toHaveLength(2);
+      expect(history.body.data.reviews[0]).toMatchObject({ reviewStatus: 'SUSPENDED', reviewNotes: 'Policy breach confirmed' });
+      expect((await list('?status=SUSPENDED').expect(200)).body.data.total).toBe(1);
+    });
+  });
 });
+
+function randomUuid() {
+  return '8d0b5c1e-5b0e-4c1b-9d0e-0a1b2c3d4e5f';
+}

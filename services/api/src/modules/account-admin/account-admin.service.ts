@@ -343,6 +343,8 @@ export class AccountAdminService {
       if (superAdmins.length > 0) {
         await this.assertNotLastActiveSuperAdmin(superAdmins.map((s) => s.id));
       }
+      // Taking access away is on record against each person, so it says why.
+      if (!dto.reason?.trim()) throw new BadRequestException('Give a reason to deactivate these accounts.');
     }
 
     const now = new Date();
@@ -370,7 +372,7 @@ export class AccountAdminService {
         count: dto.userIds.length,
         userIds: dto.userIds,
         accountStatus: dto.status,
-        reason: dto.reason ?? null,
+        reason: dto.reason?.trim() ?? null,
       },
     });
 
