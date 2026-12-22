@@ -592,6 +592,134 @@ test.describe('assignments and submissions', () => {
     });
   }
 
+  // EDU-ASSIGNMENT-UPLOAD-URL-FIX-001: the upload contract and its failure states (mocked API: UI behaviour only).
+  const PREPARE = "We couldn't prepare your file for upload. Please try again.";
+  const STORAGE = "Your file couldn't be uploaded. Please check your connection and try again.";
+  const CONFIRM = "We couldn't confirm your file. Please try again.";
+  const started = (over: object = {}) => ({ data: { resource: { id: 'up1' }, upload: { uploadUrl: 'https://storage.example.test/up1', method: 'PUT', requiredHeaders: { 'Content-Type': 'application/pdf' }, ...over } } });
+  const failedAlert = (page: Page, text: string) => page.getByRole('alert').filter({ hasText: text });
+
+  test('the upload request names the assignment and the file is PUT to the signed address with its headers', async ({ page }) => {
+    let body: Record<string, unknown> = {};
+    await open(page, '/student/assignments/a1/submit');
+    await page.route('**/api/v1/assignment-uploads/initiate', async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({ json: { data: started().data, meta: {}, error: null } });
+    });
+    const seen = await storage(page, () => 200);
+    await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+    await expect(page.getByText('Uploaded')).toBeVisible();
+    expect(body).toMatchObject({ assignmentId: 'a1', fileName: 'essay.pdf', mimeType: 'application/pdf', resourceType: 'PDF' });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]['content-type']).toBe('application/pdf');
+    expect(seen[0].authorization).toBeUndefined(); // the signed address is the credential; no API token goes to storage
+  });
+
+  for (const [label, response] of [
+    ['no upload address', started({ uploadUrl: undefined })],
+    ['an address that is not a web address', started({ uploadUrl: '/api/v1/resources/upload/transfer?key=x' })],
+    ['a missing resource', { data: { upload: started().data.upload } }],
+    ['a wrong method', started({ method: 'POST' })],
+    ['malformed headers', started({ requiredHeaders: ['x'] })],
+    ['an empty reply', { data: null }],
+  ] as const) {
+    test(`a response with ${label} says the file could not be prepared and sends nothing to storage`, async ({ page }) => {
+      await open(page, '/student/assignments/a1/submit', { '/assignment-uploads/initiate': response });
+      const seen = await storage(page, () => 200);
+      await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+      await expect(failedAlert(page, PREPARE)).toBeVisible();
+      await expect(page.getByText('Uploaded', { exact: true })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Review and submit' })).toBeDisabled();
+      expect(seen).toHaveLength(0);
+    });
+  }
+
+  test('the API refusing the upload request gives the same plain message', async ({ page }) => {
+    await open(page, '/student/assignments/a1/submit', { '/assignment-uploads/initiate': { status: 503, message: 'Boom at storage.supabase.co' } });
+    await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+    await expect(failedAlert(page, PREPARE)).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(/supabase|Boom/);
+  });
+
+  test('an expired or refused storage address says the file was not uploaded; retry asks for a new address', async ({ page }) => {
+    let initiated = 0;
+    await open(page, '/student/assignments/a1/submit');
+    await page.route('**/api/v1/assignment-uploads/initiate', async (route) => {
+      initiated += 1;
+      await route.fulfill({ json: { data: started({ uploadUrl: `https://storage.example.test/up${initiated}` }).data, meta: {}, error: null } });
+    });
+    await storage(page, (n) => (n === 1 ? 403 : 200));
+    await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+    await expect(failedAlert(page, STORAGE)).toBeVisible();
+    await expect(page.getByText('Uploaded', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Retry essay.pdf' }).click();
+    await expect(page.getByText('Uploaded')).toBeVisible();
+    expect(initiated).toBe(2);
+  });
+
+  test('a network failure during the upload is reported as an upload failure, not success', async ({ page }) => {
+    await open(page, '/student/assignments/a1/submit');
+    await page.route('https://storage.example.test/**', (route) => route.abort('connectionreset'));
+    await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+    await expect(failedAlert(page, STORAGE)).toBeVisible();
+    await expect(page.getByText('Uploaded', { exact: true })).toHaveCount(0);
+  });
+
+  test('a file is reported as uploaded only after the API verified it; a not-yet-visible file is retried once', async ({ page }) => {
+    let completes = 0;
+    await open(page, '/student/assignments/a1/submit');
+    await storage(page, () => 200);
+    await page.route('**/api/v1/assignment-uploads/complete', async (route) => {
+      completes += 1;
+      if (completes === 1) return route.fulfill({ status: 409, json: { data: null, error: { code: 'CONFLICT', message: 'not yet' } } });
+      await route.fulfill({ json: { data: { resource: { id: 'up1' } }, meta: {}, error: null } });
+    });
+    await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+    await expect(page.getByText('Uploaded')).toBeVisible({ timeout: 10_000 });
+    expect(completes).toBe(2);
+  });
+
+  test('a file the API refuses to verify is never shown as uploaded', async ({ page }) => {
+    await open(page, '/student/assignments/a1/submit', { '/assignment-uploads/complete': { status: 400, message: 'The file contents do not match its type.' } });
+    await storage(page, () => 200);
+    await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+    await expect(failedAlert(page, CONFIRM)).toBeVisible();
+    await expect(page.getByText('Uploaded', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Review and submit' })).toBeDisabled();
+  });
+
+  test('double-clicking Retry starts one upload only', async ({ page }) => {
+    let initiated = 0;
+    await open(page, '/student/assignments/a1/submit');
+    await page.route('**/api/v1/assignment-uploads/initiate', async (route) => {
+      initiated += 1;
+      await route.fulfill({ json: { data: started().data, meta: {}, error: null } });
+    });
+    await storage(page, (n) => (n === 1 ? 500 : 200));
+    await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+    await expect(failedAlert(page, STORAGE)).toBeVisible();
+    await page.getByRole('button', { name: 'Retry essay.pdf' }).dblclick();
+    await expect(page.getByText('Uploaded')).toBeVisible();
+    expect(initiated).toBe(2);
+  });
+
+  test('leaving the page cancels an upload that is still being sent', async ({ page }) => {
+    let reached = false;
+    await open(page, '/student/assignments/a1/submit');
+    await page.route('https://storage.example.test/**', async (route) => {
+      reached = true;
+      await new Promise((r) => setTimeout(r, 4_000));
+      await route.fulfill({ status: 200 }).catch(() => {});
+    });
+    await page.getByLabel('Files', { exact: true }).setInputFiles(pdf());
+    await expect.poll(() => reached).toBe(true);
+    await page.goto('/student/assignments');
+    await expect(page.getByRole('main')).toBeVisible();
+    // No stray failure message appears on the page we moved to.
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('alert').filter({ hasText: /upload/i })).toHaveCount(0);
+  });
+
   test('refuses files of the wrong type before any upload', async ({ page }) => {
     const calls: string[] = [];
     page.on('request', (r) => r.url().includes('/assignment-uploads/') && calls.push(r.url()));
@@ -623,7 +751,7 @@ test.describe('assignments and submissions', () => {
     await expect(page.getByRole('list', { name: 'Selected files' }).getByRole('listitem')).toHaveCount(0);
 
     await input.setInputFiles(pdf());
-    await expect(page.getByRole('alert').filter({ hasText: 'Upload failed' })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: "Your file couldn't be uploaded. Please check your connection and try again." })).toBeVisible();
     await page.getByRole('button', { name: 'Retry essay.pdf' }).click();
     await expect(page.getByText('Uploaded')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Review and submit' })).toBeEnabled();
@@ -1759,40 +1887,299 @@ test.describe('tutor portal', () => {
   const main = (page: Page) => page.getByRole('main');
   const card = (page: Page, label: string) => main(page).getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
 
-  test('dashboard statistics are computed from the records, not made up', async ({ page }) => {
+  // EDU-TUTOR-DASHBOARD-OPTIMIZATION-001: the dashboard is figures first; every detail card starts collapsed and is read only once opened.
+  const kpi = (page: Page, label: string) => page.getByRole('region', { name: 'Key figures' }).getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
+  const expand = async (page: Page, title: string) => {
+    const b = main(page).getByRole('button', { name: title, exact: true });
+    await b.click();
+    await expect(b).toHaveAttribute('aria-expanded', 'true');
+    return main(page).getByRole('region', { name: `${title} details` });
+  };
+  const hits = (page: Page) => {
+    const seen: string[] = [];
+    page.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.includes('/api/v1/')) seen.push(u.pathname.replace('/api/v1', '') + u.search); });
+    return (needle: string) => seen.filter((s) => s.includes(needle)).length;
+  };
+
+  test('dashboard figures are computed from the records, not made up', async ({ page }) => {
     await open(page, '/tutor/dashboard');
     await expect(main(page).getByRole('heading', { name: /Welcome, / })).toBeVisible();
     await expect(main(page)).toContainText('Verified');
     await expect(main(page)).toContainText('School tutor');
-    await expect(card(page, 'Assigned Courses')).toContainText('2');
-    await expect(card(page, 'Published Courses')).toContainText('1');
-    await expect(card(page, 'Draft Courses')).toContainText('1');
-    await expect(card(page, 'Total Students')).toContainText('2');
-    const recent = main(page).getByText('Recent student enrolments').locator('xpath=ancestor::*[.//li][1]');
+    await expect(kpi(page, 'My Courses')).toContainText('2');
+    await expect(kpi(page, 'Total Students')).toContainText('2');
+    await expect(kpi(page, 'Pending Evaluations')).toContainText('2'); // SUBMITTED + LATE_SUBMITTED; not the draft, not the evaluated one, not the DRAFT assignment
+    await expect(kpi(page, 'Upcoming Classes')).toContainText('3');
+    await expect(kpi(page, 'Classes Completed')).toContainText('4');
+    await expect(main(page).getByRole('navigation', { name: 'Quick actions' }).getByRole('link', { name: 'Create Course' })).toHaveAttribute('href', '/tutor/courses/new');
+    await expect(main(page).getByRole('navigation', { name: 'Quick actions' }).getByRole('link', { name: 'Schedule Class' })).toHaveAttribute('href', '/tutor/classes');
+    await expect(page.getByRole('link', { name: 'Notifications, 2 unread' })).toHaveAttribute('href', '/tutor/notifications'); // the top bar's bell
+    await expect(main(page).getByRole('link', { name: 'Open notifications (2 unread)' })).toHaveAttribute('href', '/tutor/notifications');
+    await expect(main(page).getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/contact');
+    // The to-do list links to the existing modules.
+    await expect(main(page).getByRole('region', { name: 'To do' }).getByRole('link', { name: /Assignments waiting for evaluation/ })).toHaveAttribute('href', '/tutor/assignments');
+    const courses = await expand(page, 'My Courses');
+    await expect(courses).toContainText('PUBLISHED');
+    await expect(courses).toContainText('DRAFT');
+    const recent = await expand(page, 'Recent Enrolments');
     await expect(recent.getByRole('listitem').first()).toContainText('Ravi Kumar'); // newest enrolment first
     await expect(recent.getByRole('listitem').first()).toContainText('Cell Biology');
-    await expect(main(page).getByRole('navigation', { name: 'Quick actions' }).getByRole('link', { name: 'Review assignments' })).toHaveAttribute('href', '/tutor/assignments');
-    await expect(card(page, 'Pending Evaluations')).toContainText('2'); // SUBMITTED + LATE_SUBMITTED; not the draft, not the evaluated one, not the DRAFT assignment
-    await expect(card(page, 'Upcoming Classes')).toContainText('3');
-    await expect(card(page, 'Completed Classes')).toContainText('4');
-    await expect(main(page)).toContainText('Assignment evaluated');
+    await expect(await expand(page, 'Recent Teaching Activity')).toContainText('Assignment evaluated');
   });
 
   test('a new tutor sees explained empty states, not zeros dressed as data', async ({ page }) => {
-    await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/dashboard/summary': { data: EMPTY_SUMMARY } });
-    await expect(main(page)).toContainText('Start sharing your expertise with students.'); // was 'No courses are linked to you yet' before the course card changed
-    await expect(main(page)).toContainText('No students are enrolled in your courses yet');
-    await expect(main(page)).toContainText('No submissions are waiting for evaluation');
-    await expect(main(page)).toContainText('No enrolments on your courses yet');
-    await expect(main(page)).toContainText('No teaching activity yet');
+    await open(page, '/tutor/dashboard', { '/tutors/me/profile': { data: PROFILE([]) }, '/tutors/me/courses': { data: [] }, '/tutors/me/dashboard/summary': { data: EMPTY_SUMMARY }, '/tutors/me/students/roster': { data: rosterPage([], 0) }, '/students/me/notifications/unread-count': { data: { unreadCount: 0 } } });
+    await expect(main(page).getByRole('region', { name: 'To do' })).toContainText('You are all caught up');
+    await expect(await expand(page, 'My Courses')).toContainText('Start sharing your expertise with students.');
+    await expect(await expand(page, 'My Students')).toContainText('No students are enrolled in your courses yet');
+    await expect(await expand(page, 'Recent Enrolments')).toContainText('No enrolments on your courses yet');
+    await expect(await expand(page, 'Recent Teaching Activity')).toContainText('No teaching activity yet');
   });
 
   test('an API failure shows a dash and an error, and never a zero', async ({ page }) => {
     await open(page, '/tutor/dashboard', { '/tutors/me/dashboard/summary': { status: 403, message: 'Assignments unavailable.' } });
-    await expect(card(page, 'Total Students')).toContainText('—');
-    await expect(card(page, 'Total Students')).not.toContainText(/\b0\b/);
-    await expect(card(page, 'Pending Evaluations')).toContainText('—');
-    await expect(main(page)).toContainText('Assignments unavailable.');
+    await expect(kpi(page, 'Total Students')).toContainText('—');
+    await expect(kpi(page, 'Total Students')).not.toContainText(/\b0\b/);
+    await expect(kpi(page, 'Pending Evaluations')).toContainText('—');
+    await expect(await expand(page, 'Recent Enrolments')).toContainText('Access restricted'); // the shared error state's wording for a 403
+  });
+
+  test('detail cards are collapsed and fetch nothing until first opened; reopening costs nothing', async ({ page }) => {
+    const count = hits(page);
+    await open(page, '/tutor/dashboard');
+    for (const t of ['My Courses', 'My Students', 'Student Performance Overview', 'Recent Enrolments', 'Recent Teaching Activity', 'Notifications & Announcements', 'Calendar']) {
+      await expect(main(page).getByRole('button', { name: t, exact: true })).toHaveAttribute('aria-expanded', 'false');
+    }
+    await expect(main(page).getByRole('region', { name: /details$/ })).toHaveCount(0);
+    expect(count('/students/roster')).toBe(0);
+    expect(count('/communications')).toBe(0);
+    expect(count('/students/me/notifications?')).toBe(0); // the list; the unread count is part of the header
+    expect(count('/tutors/me/classes?tab=upcoming&limit=50')).toBe(0);
+    await expand(page, 'My Students');
+    await expect.poll(() => count('/students/roster')).toBe(1);
+    // Close, reopen, and open it again in quick succession: one request in all, answered from the cache.
+    const b = main(page).getByRole('button', { name: 'My Students', exact: true });
+    await b.click(); await b.click(); await b.click(); await b.click();
+    await expect(b).toHaveAttribute('aria-expanded', 'true');
+    expect(count('/students/roster')).toBe(1);
+    await expand(page, 'Student Performance Overview');
+    await expect.poll(() => count('/students/roster')).toBe(2);
+    expect(count('sort=attention')).toBe(1);
+  });
+
+  test('each card keeps its own state, and the choice is remembered', async ({ page }) => {
+    await open(page, '/tutor/dashboard');
+    await expand(page, 'Calendar');
+    await expand(page, 'My Courses');
+    await main(page).getByRole('button', { name: 'My Courses', exact: true }).click();
+    await expect(main(page).getByRole('button', { name: 'Calendar', exact: true })).toHaveAttribute('aria-expanded', 'true');
+    await page.reload();
+    await expect(page.getByRole('status').filter({ hasText: /^Loading/ })).toHaveCount(0, { timeout: 20000 });
+    await expect(main(page).getByRole('button', { name: 'Calendar', exact: true })).toHaveAttribute('aria-expanded', 'true');
+    await expect(main(page).getByRole('button', { name: 'My Courses', exact: true })).toHaveAttribute('aria-expanded', 'false');
+    await expect(main(page).getByRole('button', { name: 'My Students', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('one card failing does not affect the others, and it can be retried', async ({ page }) => {
+    let fail = true;
+    await open(page, '/tutor/dashboard');
+    await page.route('**/api/v1/tutors/me/students/roster*', (route) => fail
+      ? route.fulfill({ status: 503, json: { data: null, error: { code: 'X', message: 'Roster unavailable.' } } })
+      : route.fulfill({ status: 200, json: { data: rosterPage(), meta: {}, error: null } }));
+    const students = await expand(page, 'My Students');
+    await expect(students).toContainText('Temporarily unavailable', { timeout: 20000 }); // after the shared retries
+    await expect(await expand(page, 'Recent Enrolments')).toContainText('Ravi Kumar');
+    await expect(kpi(page, 'Total Students')).toContainText('2');
+    fail = false;
+    await students.getByRole('button', { name: /retry|try again/i }).click();
+    await expect(students).toContainText('Ravi Kumar');
+  });
+
+  test('today’s classes: the period tabs ask only for what they show', async ({ page }) => {
+    const iso = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
+    const item = (id: string, title: string, h: number) => ({
+      id, title, description: null, courseId: 'c1', courseTitle: 'Algebra Basics', bookingType: 'PRIVATE', deliveryFormat: 'ONLINE', tutor: { id: 't1', name: 'Meera' }, student: { id: 's1', name: 'Ravi Kumar' },
+      startAt: iso(h), endAt: iso(h + 1), timezone: 'UTC', status: 'SCHEDULED', cancellationReason: null, inProgress: false, awaitingReview: false, hasMeetingLink: false, meetingUrl: null,
+      canJoin: false, joinOpensAt: iso(h - 1), canReschedule: false, canCancel: false, canComplete: false, canEditLink: false,
+    });
+    const count = hits(page);
+    await mockApi(page, 'TUTOR', FULL);
+    await page.route('**/api/v1/tutors/me/classes?*', (route) => {
+      const tab = new URL(route.request().url()).searchParams.get('tab');
+      const items = tab === 'today' ? [item('k1', 'Algebra today', 2)] : [item('k2', 'Biology tomorrow', 26), item('k3', 'Chemistry next month', 24 * 20)];
+      return route.fulfill({ status: 200, json: { data: { items, total: items.length, page: 1, limit: 5 }, meta: {}, error: null } });
+    });
+    await page.goto('/tutor/dashboard');
+    const panel = main(page).getByRole('tabpanel');
+    await expect(panel).toContainText('Algebra today');
+    expect(count('tab=upcoming')).toBe(0);
+    await main(page).getByRole('tab', { name: 'Upcoming' }).click();
+    await expect(panel).toContainText('Chemistry next month');
+    await main(page).getByRole('tab', { name: 'This Week' }).click();
+    await expect(panel).toContainText('Biology tomorrow');
+    await expect(panel).not.toContainText('Chemistry next month'); // beyond seven days
+    await expect(main(page).getByRole('tab', { name: 'This Week' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  // --- Parent & Student Communication Centre ---------------------------------------------------------------------
+  const TEMPLATES = {
+    feeTemplates: [{ id: 'FEE_REMINDER_GENERIC', label: 'Fee payment reminder', title: 'Fee payment reminder', message: 'This is a friendly reminder to check the fee payment status for {student}.' }],
+    limits: { maxStudents: 50, titleMax: 120, messageMax: 1000, dailyLimit: 300 },
+    fees: { amountsAvailable: false, reason: 'Outstanding fee amounts are not available to tutors; reminders carry no amount.' },
+    channels: { inApp: true, push: 'Sent to parents who have a registered device', email: 'NOT_CONFIGURED' },
+  };
+  const RECIPIENTS = { items: [{ studentId: 's1000000-aaaa', name: 'Ravi Kumar', eligibleParents: 1 }, { studentId: 's2000000-aaaa', name: 'Asha Rao', eligibleParents: 1 }, { studentId: 's3000000-aaaa', name: 'Neha Das', eligibleParents: 0 }], total: 3, page: 1, pageSize: 10 };
+  const commsApi = async (page: Page, sent: Record<string, unknown>[], reply: (body: Record<string, unknown>) => { status: number; json: unknown }) => {
+    await page.route('**/api/v1/tutors/me/communications/**', (route) => {
+      const u = new URL(route.request().url());
+      const ok = (data: unknown) => route.fulfill({ status: 200, json: { data, meta: {}, error: null } });
+      if (u.pathname.endsWith('/templates')) return ok(TEMPLATES);
+      if (u.pathname.endsWith('/recipients')) return ok(RECIPIENTS);
+      if (u.pathname.endsWith('/published-results')) return ok([{ examinationId: 'e1', title: 'Unit test', publishedAt: '2026-06-01T10:00:00Z', marksObtained: 87, totalMarks: 100, percentage: 87 }]);
+      if (u.pathname.endsWith('/history')) return ok({ items: [{ id: 'h1', sentAt: '2026-06-02T10:00:00Z', category: 'CUSTOM', channel: 'IN_APP', studentId: 's1000000-aaaa', studentName: 'Ravi Kumar', guardianUserId: 'g1', relatedReference: null, status: 'DELIVERED', failureReason: null }], total: 1, page: 1, pageSize: 10 });
+      if (u.pathname.endsWith('/send')) {
+        const body = route.request().postDataJSON() as Record<string, unknown>;
+        sent.push(body);
+        const r = reply(body);
+        return route.fulfill({ status: r.status, json: r.json });
+      }
+      return route.fulfill({ status: 404, json: { data: null, error: { code: 'X', message: 'Not mocked' } } });
+    });
+  };
+  const centre = (page: Page) => main(page).getByRole('region', { name: 'Parent and student communication' });
+  const delivered = (body: Record<string, unknown>) => ({
+    status: 200,
+    json: { data: { requestId: body.requestId, summary: { recipients: (body.studentIds as string[]).length, delivered: (body.studentIds as string[]).length, alreadySent: 0, suppressed: 0, failed: 0, skipped: 0 },
+      results: (body.studentIds as string[]).map((studentId) => ({ studentId, guardianUserId: 'g1', status: 'DELIVERED', failureReason: null })) }, meta: {}, error: null },
+  });
+
+  test('communication centre: nothing is requested until an action is chosen; fee reminder carries no amount', async ({ page }) => {
+    const sent: Record<string, unknown>[] = [];
+    const count = hits(page);
+    await open(page, '/tutor/dashboard');
+    await commsApi(page, sent, delivered);
+    await expect(centre(page)).toBeVisible();
+    expect(count('/communications')).toBe(0);
+    await centre(page).getByRole('button', { name: /Fee Reminder/ }).click();
+    const form = centre(page).getByRole('form', { name: 'Fee reminder' });
+    await expect(form.getByLabel('Message')).toHaveValue(/friendly reminder/);
+    await expect(form).toContainText('Email is not configured yet');
+    // A parent-less student cannot be chosen.
+    await expect(form.getByLabel('Neha Das')).toBeDisabled();
+    await expect(form).toContainText('No parent can be messaged');
+    await form.getByLabel('Ravi Kumar').check();
+    await expect(form.getByLabel('Preview')).toContainText('fee payment status for Ravi Kumar'); // {student} filled in
+    // Stating an amount is refused before anything is sent.
+    await form.getByLabel('Message').fill('Please pay ₹5000 now');
+    await expect(form.getByRole('button', { name: 'Send' })).toBeDisabled();
+    await expect(form).toContainText('cannot state an amount');
+    await form.getByLabel('Message').fill('A friendly reminder for {student}.');
+    await form.getByRole('button', { name: 'Send' }).click();
+    await expect(centre(page).getByRole('status')).toContainText('1 delivered');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ type: 'FEE_REMINDER', studentIds: ['s1000000-aaaa'], message: 'A friendly reminder for {student}.' });
+    expect(sent[0].requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(sent[0]).not.toHaveProperty('confirmBulk');
+    expect(JSON.stringify(sent[0])).not.toMatch(/₹|amount/i);
+  });
+
+  test('communication centre: bulk sends need confirmation; a retry repeats the request ID, an edit does not', async ({ page }) => {
+    const sent: Record<string, unknown>[] = [];
+    let n = 0;
+    await open(page, '/tutor/dashboard');
+    await commsApi(page, sent, (b) => (++n === 1 ? { status: 503, json: { data: null, error: { code: 'X', message: 'Messaging is busy.' } } } : delivered(b)));
+    await centre(page).getByRole('button', { name: /Custom Notification/ }).click();
+    const form = centre(page).getByRole('form', { name: 'Custom notification' });
+    await form.getByLabel('Ravi Kumar').check();
+    await form.getByLabel('Asha Rao').check();
+    await form.getByLabel('Title').fill('Holiday');
+    await form.getByLabel('Message').fill('No class on Friday.');
+    const send = form.getByRole('button', { name: 'Send' });
+    await expect(send).toBeDisabled(); // two students and no confirmation
+    await form.getByLabel(/I confirm sending this to the parents of 2 students/).check();
+    await send.click();
+    await expect(form.getByRole('alert')).toContainText('The service is unavailable right now');
+    await form.getByRole('button', { name: 'Try again' }).click();
+    await expect(centre(page).getByRole('status')).toContainText('2 delivered');
+    expect(sent).toHaveLength(2);
+    expect(sent[0]).toMatchObject({ type: 'CUSTOM', confirmBulk: true, title: 'Holiday' });
+    expect(sent[1].requestId).toBe(sent[0].requestId); // same request: the server will not send twice
+  });
+
+  test('communication centre: an edited message is a new request, and an assessment report names a published result', async ({ page }) => {
+    const sent: Record<string, unknown>[] = [];
+    await open(page, '/tutor/dashboard');
+    await commsApi(page, sent, () => ({ status: 403, json: { data: null, error: { code: 'X', message: 'These students are not assigned to you.' } } }));
+    await centre(page).getByRole('button', { name: /Assessment Report/ }).click();
+    const form = centre(page).getByRole('form', { name: 'Assessment report' });
+    await form.getByLabel('Ravi Kumar').check();
+    await expect(form.getByRole('button', { name: 'Send' })).toBeDisabled(); // no assessment chosen yet
+    await form.getByLabel('Published assessment').selectOption('e1');
+    await expect(form.getByLabel('Preview')).toContainText('Ravi Kumar scored 87 out of 100 (87%) in Unit test.');
+    await form.getByRole('button', { name: 'Send' }).click();
+    await expect(form.getByRole('alert')).toContainText('These students are not assigned to you.'); // the server's refusal is shown
+    await form.getByLabel('Note to add (optional)').fill('Well done.');
+    await form.getByRole('button', { name: /Send|Try again/ }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[0]).toMatchObject({ type: 'ASSESSMENT_REPORT', examinationId: 'e1' });
+    expect(sent[1].requestId).not.toBe(sent[0].requestId);
+  });
+
+  test('dashboard is operable by keyboard and stays inside the screen with everything open at 360px', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const sent: Record<string, unknown>[] = [];
+    await open(page, '/tutor/dashboard');
+    await commsApi(page, sent, delivered);
+    const students = main(page).getByRole('button', { name: 'My Students', exact: true });
+    await students.focus();
+    await page.keyboard.press('Enter');
+    await expect(students).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Space');
+    await expect(students).toHaveAttribute('aria-expanded', 'false');
+    for (const t of ['My Courses', 'My Students', 'Student Performance Overview', 'Recent Enrolments', 'Recent Teaching Activity', 'Notifications & Announcements', 'Calendar']) await expand(page, t);
+    await centre(page).getByRole('button', { name: /Assessment Report/ }).click();
+    await centre(page).getByLabel('Ravi Kumar').check();
+    await centre(page).getByLabel('Asha Rao').check();
+    await centre(page).getByRole('button', { name: 'Sent history' }).click();
+    await expect(centre(page).getByLabel('Sent history')).toContainText('Ravi Kumar');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('evidence screenshots', async ({ page }) => {
+    test.skip(!process.env.E2E_EVIDENCE, 'set E2E_EVIDENCE=1 to write the screenshots');
+    const dir = '../../docs/evidence/EDU-TUTOR-DASHBOARD-OPTIMIZATION-001';
+    const sent: Record<string, unknown>[] = [];
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await open(page, '/tutor/dashboard');
+    await commsApi(page, sent, delivered);
+    await page.screenshot({ path: `${dir}/01-desktop-collapsed.png`, fullPage: true });
+    for (const t of ['My Courses', 'My Students', 'Recent Enrolments', 'Calendar']) await expand(page, t);
+    await page.screenshot({ path: `${dir}/02-desktop-expanded.png`, fullPage: true });
+    await centre(page).getByRole('button', { name: /Fee Reminder/ }).click();
+    await centre(page).getByLabel('Ravi Kumar').check();
+    await centre(page).getByLabel('Asha Rao').check();
+    await centre(page).scrollIntoViewIfNeeded();
+    await centre(page).screenshot({ path: `${dir}/03-communication-fee-reminder.png` });
+    await centre(page).getByLabel(/I confirm sending/).check();
+    await centre(page).getByRole('button', { name: 'Send' }).click();
+    await expect(centre(page).getByRole('status')).toContainText('2 delivered');
+    await centre(page).screenshot({ path: `${dir}/04-communication-sent.png` });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await expect(page.getByRole('status').filter({ hasText: /^Loading/ })).toHaveCount(0, { timeout: 20000 });
+    await page.screenshot({ path: `${dir}/05-mobile.png`, fullPage: true });
+  });
+
+  test('communication centre: history shows status and is read only when opened', async ({ page }) => {
+    const sent: Record<string, unknown>[] = [];
+    const count = hits(page);
+    await open(page, '/tutor/dashboard');
+    await commsApi(page, sent, delivered);
+    expect(count('/communications/history')).toBe(0);
+    await centre(page).getByRole('button', { name: 'Sent history' }).click();
+    await expect(centre(page).getByLabel('Sent history')).toContainText('Custom notification · Ravi Kumar');
+    await expect(centre(page).getByLabel('Sent history')).toContainText('Delivered to the parent’s inbox');
+    expect(count('/communications/history')).toBe(1);
   });
 
   test('courses: search, subject, status and sort', async ({ page }) => {
@@ -2241,3 +2628,272 @@ test.describe('parent live classes', () => {
     await expect(page.getByText('Upcoming classes')).toHaveCount(0);
   });
 });
+
+
+// EDU-STUDENT-ASK-TUTOR-001: students ask their tutor by text or dictation; tutors answer from their dashboard.
+test.describe('ask my tutor', () => {
+  const OPTIONS = {
+    subjects: [
+      { subjectId: 'sub1', subjectName: 'Mathematics', courses: [{ courseId: 'c1', courseTitle: 'Algebra Basics', tutors: [{ tutorId: 'tp1', name: 'Meera Nair', headline: null }, { tutorId: 'tp2', name: 'Arun Das', headline: null }] }] },
+      { subjectId: 'sub2', subjectName: 'Science', courses: [{ courseId: 'c2', courseTitle: 'Cell Biology', tutors: [{ tutorId: 'tp3', name: 'Lata Rao', headline: null }] }] },
+    ],
+    attachments: { enabled: true, maxBytes: 10485760, mimeTypes: ['application/pdf'], maxFiles: 3 },
+  };
+  const CHAPTERS = { chapters: [{ id: 'm1', title: 'Linear equations', topics: [{ id: 'l1', title: 'Solving for x' }] }] };
+  const item = (id: string, status: string, over: Record<string, unknown> = {}) => ({
+    id, status, question: `Question ${id}`, preview: `Question ${id}`, inputMethod: 'TEXT', inputLanguage: null,
+    subject: { id: 'sub1', name: 'Mathematics' }, course: { id: 'c1', title: 'Algebra Basics' }, chapter: { id: 'm1', title: 'Linear equations' }, topic: null,
+    tutor: { id: 'tp1', name: 'Meera Nair' }, student: { id: 's1', name: 'Ravi Kumar' },
+    createdAt: '2026-06-01T10:00:00Z', lastMessageAt: '2026-06-02T10:00:00Z', replyCount: status === 'NEW' ? 0 : 1, hasUnread: status === 'RESPONDED', ...over,
+  });
+  const page1 = (items: unknown[]) => ({ items, total: items.length, page: 1, pageSize: 10 });
+  const detail = (q: ReturnType<typeof item>) => ({
+    question: q,
+    messages: [
+      { id: 'a', from: 'STUDENT', senderName: 'Ravi Kumar', text: 'How do I solve 2x+3=9?', sentAt: '2026-06-01T10:00:00Z', attachments: [] },
+      ...(q.status === 'NEW' ? [] : [{ id: 'b', from: 'TUTOR', senderName: 'Meera Nair', text: 'Subtract 3 first.', sentAt: '2026-06-02T10:00:00Z', attachments: [] }]),
+    ],
+  });
+  const created = { question: item('q9', 'NEW'), deduplicated: false };
+
+  // The fake browser speech service. `window.__say(text)` plays a finished phrase; `window.__fail(code)` raises an error.
+  const fakeSpeech = (page: Page) => page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.__micOpen = 0;
+    w.SpeechRecognition = class {
+      lang = ''; onresult: ((e: unknown) => void) | null = null; onerror: ((e: unknown) => void) | null = null; onend: (() => void) | null = null;
+      start() { (w.__micOpen as number)++; w.__rec = this; w.__lang = this.lang; }
+      stop() { (w.__micOpen as number)--; }
+      abort() { (w.__micOpen as number)--; }
+    };
+    w.__say = (t: string) => { const r = w.__rec as { onresult: (e: unknown) => void }; r.onresult({ resultIndex: 0, results: { length: 1, 0: { isFinal: true, 0: { transcript: t } } } }); };
+    w.__fail = (c: string) => { const r = w.__rec as { onerror: (e: unknown) => void }; r.onerror({ error: c }); };
+  });
+
+  const open = async (page: Page, role: 'STUDENT' | 'TUTOR', path: string, over: Record<string, Reply> = {}) => {
+    await mockApi(page, role, {
+      '/students/me/ask-tutor/options': { data: OPTIONS },
+      '/students/me/ask-tutor/chapters': { data: CHAPTERS },
+      '/students/me/ask-tutor/questions': { data: page1([item('q1', 'RESPONDED'), item('q2', 'NEW')]) },
+      '/students/me/ask-tutor/questions/q1': { data: detail(item('q1', 'RESPONDED')) },
+      '/tutors/me/student-queries': { data: { ...page1([item('q2', 'NEW'), item('q3', 'IN_PROGRESS')]), counts: { NEW: 1, IN_PROGRESS: 1, RESPONDED: 0, RESOLVED: 0 }, facets: { subjects: [{ id: 'sub1', name: 'Mathematics' }], students: [{ id: 's1', name: 'Ravi Kumar' }] } } },
+      '/tutors/me/student-queries/q2': { data: detail(item('q2', 'NEW')) },
+      ...over,
+    });
+    await page.goto(path);
+    await expect(page.getByRole('status').filter({ hasText: /^Loading/ })).toHaveCount(0, { timeout: 20000 });
+  };
+  const watch = (page: Page) => {
+    const seen: { method: string; path: string; body: Record<string, unknown> | null }[] = [];
+    page.on('request', (r) => {
+      const u = new URL(r.url());
+      if (u.pathname.includes('/api/v1/')) seen.push({ method: r.method(), path: u.pathname.replace('/api/v1', ''), body: r.method() === 'POST' ? (r.postDataJSON() as Record<string, unknown>) : null });
+    });
+    return seen;
+  };
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'Ask My Tutor' });
+  const pick = async (page: Page) => {
+    const d = dialog(page);
+    await d.getByLabel('Subject').selectOption({ label: 'Mathematics' });
+    await d.getByLabel('Tutor').selectOption({ label: 'Meera Nair' });
+  };
+
+  test('nothing about tutors is fetched until the dialog is opened; subjects and tutors are the authorized ones', async ({ page }) => {
+    const seen = watch(page);
+    await open(page, 'STUDENT', '/student/questions');
+    expect(seen.filter((s) => s.path.includes('/ask-tutor/options'))).toHaveLength(0);
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page).getByLabel('Subject')).toContainText('Science');
+    await dialog(page).getByLabel('Subject').selectOption({ label: 'Mathematics' });
+    await expect(dialog(page).getByLabel('Tutor')).toContainText('Arun Das');
+    await expect(dialog(page).getByLabel('Tutor')).not.toContainText('Lata Rao'); // she teaches another subject
+    await dialog(page).getByLabel('Tutor').selectOption({ label: 'Meera Nair' });
+    await expect(dialog(page).getByLabel(/Chapter/)).toContainText('Linear equations');
+    expect(seen.filter((s) => s.path.includes('/ask-tutor/chapters'))).toHaveLength(1);
+  });
+
+  test('a typed question is sent once with its context, even when the button is pressed twice', async ({ page }) => {
+    await open(page, 'STUDENT', '/student/questions');
+    const seen = watch(page);
+    await mockApiLate(page, { 'POST /students/me/ask-tutor/questions': { data: created, delay: 600 } });
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await pick(page);
+    await dialog(page).getByLabel(/Chapter/).selectOption({ label: 'Linear equations' });
+    await dialog(page).getByLabel('Your question').fill('How do I solve 2x+3=9?');
+    const send = dialog(page).getByRole('button', { name: 'Send to tutor' });
+    await send.dblclick();
+    await expect(dialog(page)).toContainText('Your question was sent.');
+    const posts = seen.filter((s) => s.method === 'POST' && s.path === '/students/me/ask-tutor/questions');
+    expect(posts).toHaveLength(1);
+    expect(posts[0].body).toMatchObject({ tutorId: 'tp1', courseId: 'c1', moduleId: 'm1', question: 'How do I solve 2x+3=9?', inputMethod: 'TEXT' });
+    expect(typeof posts[0].body?.requestId).toBe('string');
+    await expect(dialog(page).getByRole('link', { name: 'View my question' })).toHaveAttribute('href', '/student/questions/q9');
+  });
+
+  test('a failed send keeps the typed text and can be retried', async ({ page }) => {
+    await open(page, 'STUDENT', '/student/questions');
+    await mockApiLate(page, { 'POST /students/me/ask-tutor/questions': { status: 422, message: 'Too many questions today.' } });
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await pick(page);
+    await dialog(page).getByLabel('Your question').fill('Please explain slope');
+    await dialog(page).getByRole('button', { name: 'Send to tutor' }).click();
+    await expect(dialog(page).getByRole('alert')).toContainText('Too many questions today.');
+    await expect(dialog(page).getByLabel('Your question')).toHaveValue('Please explain slope');
+    await mockApiLate(page, { 'POST /students/me/ask-tutor/questions': { data: created } });
+    await dialog(page).getByRole('button', { name: 'Send to tutor' }).click();
+    await expect(dialog(page)).toContainText('Your question was sent.');
+  });
+
+  test('voice: dictated text is editable, must be confirmed, and the microphone is released', async ({ page }) => {
+    await fakeSpeech(page);
+    await open(page, 'STUDENT', '/student/questions');
+    const seen = watch(page);
+    await mockApiLate(page, { 'POST /students/me/ask-tutor/questions': { data: created } });
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await pick(page);
+    await dialog(page).getByRole('button', { name: 'Voice' }).click();
+    await expect(dialog(page)).toContainText('We never receive or store the audio');
+    await dialog(page).getByRole('button', { name: 'I understand, continue' }).click();
+    await dialog(page).getByLabel('Language you will speak').selectOption('hi-IN');
+    await dialog(page).getByRole('button', { name: 'Start recording' }).click();
+    await expect(dialog(page)).toContainText('Listening');
+    expect(await page.evaluate(() => (window as unknown as { __lang: string }).__lang)).toBe('hi-IN');
+    await page.evaluate(() => (window as unknown as { __say: (t: string) => void }).__say('मुझे ढलान समझाइए'));
+    await expect(dialog(page).getByLabel(/Your question/)).toHaveValue('मुझे ढलान समझाइए');
+    await dialog(page).getByRole('button', { name: 'Stop' }).click();
+    expect(await page.evaluate(() => (window as unknown as { __micOpen: number }).__micOpen)).toBe(0);
+    const sendBtn = dialog(page).getByRole('button', { name: 'Send to tutor' });
+    await expect(sendBtn).toBeDisabled(); // not yet confirmed
+    await dialog(page).getByLabel(/Your question/).fill('मुझे ढलान (slope) समझाइए');
+    await expect(dialog(page).getByLabel(/I have read this text/)).not.toBeChecked(); // editing withdraws the confirmation
+    await dialog(page).getByLabel(/I have read this text/).check();
+    await sendBtn.click();
+    await expect(dialog(page)).toContainText('Your question was sent.');
+    const post = seen.find((s) => s.method === 'POST' && s.path === '/students/me/ask-tutor/questions');
+    expect(post?.body).toMatchObject({ inputMethod: 'VOICE', inputLanguage: 'hi-IN', question: 'मुझे ढलान (slope) समझाइए' });
+  });
+
+  test('voice: a blocked microphone gives a plain message, keeps the text, and offers typing', async ({ page }) => {
+    await fakeSpeech(page);
+    await open(page, 'STUDENT', '/student/questions');
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await dialog(page).getByLabel('Your question').fill('typed first');
+    await dialog(page).getByRole('button', { name: 'Voice' }).click();
+    await dialog(page).getByRole('button', { name: 'I understand, continue' }).click();
+    await dialog(page).getByRole('button', { name: 'Start recording' }).click();
+    await page.evaluate(() => (window as unknown as { __fail: (c: string) => void }).__fail('not-allowed'));
+    await expect(dialog(page).getByRole('alert')).toContainText('The microphone is blocked');
+    await expect(dialog(page).getByRole('alert')).not.toContainText('not-allowed');
+    await expect(dialog(page).getByLabel(/Your question/)).toHaveValue('typed first');
+    await dialog(page).getByRole('button', { name: 'Type' }).click();
+    await expect(dialog(page).getByLabel('Your question')).toHaveValue('typed first');
+  });
+
+  test('voice: a browser without speech recognition is told to type', async ({ page }) => {
+    await page.addInitScript(() => { const w = window as unknown as Record<string, unknown>; delete w.SpeechRecognition; delete w.webkitSpeechRecognition; Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined, configurable: true }); });
+    await open(page, 'STUDENT', '/student/questions');
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await dialog(page).getByRole('button', { name: 'Voice' }).click();
+    await expect(dialog(page)).toContainText('Voice input is not available in this browser');
+    await expect(dialog(page).getByRole('button', { name: 'Start recording' })).toHaveCount(0);
+  });
+
+  test('a student with no assigned tutor is told so', async ({ page }) => {
+    await open(page, 'STUDENT', '/student/questions', { '/students/me/ask-tutor/options': { data: { subjects: [], attachments: OPTIONS.attachments } } });
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await expect(dialog(page)).toContainText('No tutor is available to ask yet');
+  });
+
+  test('my questions: status tabs, unread dot, history and the tutor’s reply', async ({ page }) => {
+    const seen = watch(page);
+    await open(page, 'STUDENT', '/student/questions');
+    const list = page.getByRole('main').getByRole('list');
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    await expect(list.getByRole('img', { name: 'Unread' })).toHaveCount(1);
+    await page.getByRole('main').getByRole('tab', { name: 'New' }).click();
+    await expect.poll(() => seen.some((s) => s.path.includes('/ask-tutor/questions') && s.path !== '' )).toBe(true);
+    await page.goto('/student/questions/q1');
+    await expect(page.getByRole('list', { name: 'Conversation' })).toContainText('Subtract 3 first.');
+    await expect(page.getByRole('link', { name: /My Questions/ }).first()).toBeVisible();
+  });
+
+  test('the dialog opens from the page and Escape closes it', async ({ page }) => {
+    await open(page, 'STUDENT', '/student/questions');
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await expect(dialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
+  test('tutor inbox: counts, filters, reply and resolve', async ({ page }) => {
+    const seen = watch(page);
+    await open(page, 'TUTOR', '/tutor/queries');
+    await expect(page.getByRole('tab', { name: 'New (1)' })).toBeVisible();
+    await page.getByLabel('Subject').selectOption('sub1');
+    await expect.poll(() => seen.some((s) => s.path === '/tutors/me/student-queries')).toBe(true);
+    await page.goto('/tutor/queries/q2');
+    await expect(page.getByRole('list', { name: 'Conversation' })).toContainText('How do I solve 2x+3=9?');
+    await mockApiLate(page, { 'POST /tutors/me/student-queries/q2/messages': { data: { messageId: 'm5' } }, 'POST /tutors/me/student-queries/q2/resolve': { data: {} } });
+    await page.getByLabel('Your reply').fill('Subtract 3 from both sides.');
+    await page.getByRole('button', { name: 'Send reply' }).click();
+    await expect.poll(() => seen.find((s) => s.path.endsWith('/q2/messages'))?.body).toMatchObject({ message: 'Subtract 3 from both sides.' });
+    await page.getByRole('button', { name: 'Mark as resolved' }).click();
+    await expect.poll(() => seen.some((s) => s.path.endsWith('/q2/resolve'))).toBe(true);
+  });
+
+  test('no horizontal scrolling and a usable keyboard flow at phone, tablet and desktop widths', async ({ page }) => {
+    await open(page, 'STUDENT', '/student/questions');
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    }
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await expect(dialog(page).getByLabel('Subject')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await dialog(page).getByLabel('Subject').selectOption({ label: 'Mathematics' });
+    await expect(dialog(page).getByLabel('Tutor')).toBeEnabled();
+    await dialog(page).getByLabel('Subject').focus();
+    await page.keyboard.press('Tab');
+    await expect(dialog(page).getByLabel('Tutor')).toBeFocused();
+  });
+
+  test('evidence screenshots', async ({ page }) => {
+    test.skip(!process.env.E2E_EVIDENCE, 'set E2E_EVIDENCE=1 to write the screenshots');
+    const dir = '../../docs/evidence/EDU-STUDENT-ASK-TUTOR-001';
+    await fakeSpeech(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, 'STUDENT', '/student/questions');
+    await page.screenshot({ path: `${dir}/01-my-questions.png`, fullPage: true });
+    await page.getByRole('main').getByRole('button', { name: 'Ask My Tutor' }).click();
+    await pick(page);
+    await dialog(page).getByLabel('Your question').fill('How do I solve 2x+3=9?');
+    await dialog(page).screenshot({ path: `${dir}/02-ask-text.png` });
+    await dialog(page).getByRole('button', { name: 'Voice' }).click();
+    await dialog(page).screenshot({ path: `${dir}/03-voice-notice.png` });
+    await dialog(page).getByRole('button', { name: 'I understand, continue' }).click();
+    await dialog(page).getByRole('button', { name: 'Start recording' }).click();
+    await page.evaluate(() => (window as unknown as { __say: (t: string) => void }).__say('Why do we subtract three first'));
+    await dialog(page).screenshot({ path: `${dir}/04-voice-transcript.png` });
+    await page.keyboard.press('Escape');
+    await page.goto('/student/questions/q1');
+    await expect(page.getByRole('list', { name: 'Conversation' })).toBeVisible();
+    await page.screenshot({ path: `${dir}/05-conversation.png`, fullPage: true });
+    await page.goto('/tutor/queries');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: `${dir}/06-mobile.png`, fullPage: true });
+  });
+});
+
+/** Replaces some replies after the page is open (the later route wins). */
+async function mockApiLate(page: Page, over: Record<string, Reply>) {
+  await page.route('**/api/v1/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/v1', '');
+    const reply = over[`${route.request().method()} ${path}`];
+    if (!reply) return route.fallback();
+    if (reply.delay) await new Promise((r) => setTimeout(r, reply.delay));
+    const status = reply.status ?? 200;
+    return route.fulfill({ status, json: status < 400 ? { data: reply.data, meta: {}, error: null } : { data: null, error: { code: 'X', message: reply.message ?? 'Failed' } } });
+  });
+}

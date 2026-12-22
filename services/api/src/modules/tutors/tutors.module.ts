@@ -21,6 +21,10 @@ import {
 import { TUTOR_COMMUNICATION_REPOSITORY } from './communication/tutor-communication.interfaces';
 import { TutorCommunicationRepository } from './communication/tutor-communication.repository';
 import { TutorCommunicationService } from './communication/tutor-communication.service';
+import { StudentAskTutorController, TutorStudentQueriesController } from './communication/ask-tutor/ask-tutor.controller';
+import { AskTutorService } from './communication/ask-tutor/ask-tutor.service';
+import { QueryObjectStorage } from './communication/ask-tutor/query-object-storage';
+import { StudentTutorAccess } from './communication/ask-tutor/student-tutor-access';
 import {
   AdminTutorPublicationsController,
   PublicTutorDiscoveryController,
@@ -75,6 +79,8 @@ import { TutorsService } from './tutors.service';
     TutorPublicProfileController,
     AdminTutorPublicationsController,
     StudentTutorEnquiriesController,
+    StudentAskTutorController,
+    TutorStudentQueriesController,
     ParentTutorEnquiriesController,
     TutorEnquiriesInboxController,
     TutorConsultationsController,
@@ -93,6 +99,9 @@ import { TutorsService } from './tutors.service';
     TutorServicesService,
     TutorDiscoveryService,
     TutorCommunicationService,
+    StudentTutorAccess,
+    AskTutorService,
+    QueryObjectStorage,
     TutorReputationService,
     TutorReviewsService,
     { provide: TUTORS_REPOSITORY, useClass: TutorsRepository },

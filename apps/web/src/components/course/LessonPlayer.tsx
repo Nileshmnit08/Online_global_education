@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react';
 import { CourseGate } from '@/components/course/CourseGate';
 import { CurriculumTree } from '@/components/course/CurriculumTree';
 import { LearningHeader, ProgressPanel } from '@/components/course/LearningHeader';
+import { AskTutorButton } from '@/components/student/ask-tutor/AskTutorDialog';
 import { LessonVideo } from '@/components/course/LessonVideo';
 import { MaterialRow } from '@/components/course/MaterialRow';
 import { useApi } from '@/components/query';
@@ -152,6 +153,7 @@ function Lesson({ data }: { data: LessonPayload }) {
           <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-4">
             <Step lesson={previous} label="← Previous lesson" href={previous ? paths.lessonHref(courseId, previous.id) : '#'} />
             <Link href={paths.curriculumHref(courseId)} className={buttonClass('outline')}>Back to Course</Link>
+            {!paths.tutorLearn && <AskTutorButton context={{ courseId, moduleId: module?.id, lessonId: lesson.id }} />}
             <Step lesson={next} label="Next lesson →" href={next ? paths.lessonHref(courseId, next.id) : '#'} />
           </div>
         </Card>

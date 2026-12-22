@@ -1953,6 +1953,11 @@ model TutorEnquiry {
   enquiryCategory   String    @default("GENERAL_ENQUIRY") @map("enquiry_category") @db.VarChar(48)
   initialMessage    String    @map("initial_message")
   preferredLanguage String    @default("en") @map("preferred_language") @db.VarChar(16)
+  moduleId          String?   @map("module_id") @db.Uuid
+  lessonId          String?   @map("lesson_id") @db.Uuid
+  inputMethod       String    @default("TEXT") @map("input_method") @db.VarChar(8)
+  inputLanguage     String?   @map("input_language") @db.VarChar(16)
+  clientRequestId   String?   @map("client_request_id") @db.Uuid
   enquiryStatus     String    @default("OPEN") @map("enquiry_status") @db.VarChar(32)
   lastMessageAt     DateTime  @default(now()) @map("last_message_at") @db.Timestamptz(6)
   resolvedAt        DateTime? @map("resolved_at") @db.Timestamptz(6)

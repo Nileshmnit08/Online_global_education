@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { StudentTutorAccess } from './ask-tutor/student-tutor-access';
 import { NotificationsService } from '../../notifications/notifications.service';
 import { IParentsRepository, PARENTS_REPOSITORY } from '../../parents/interfaces/parents.interfaces';
 import {
@@ -36,6 +37,7 @@ export class TutorCommunicationService {
     @Inject(TUTOR_DISCOVERY_REPOSITORY) private readonly discoveryRepo: ITutorDiscoveryRepository,
     @Inject(PARENTS_REPOSITORY) private readonly parentsRepo: IParentsRepository,
     private readonly notificationsService: NotificationsService,
+    private readonly studentTutorAccess: StudentTutorAccess,
   ) {}
 
   // --- Enquiry Creation (Student & Parent) ---
@@ -45,6 +47,7 @@ export class TutorCommunicationService {
     if (tutor.userId === studentUserId) {
       throw new BadRequestException('Cannot send an enquiry to yourself');
     }
+    await this.assertStudentMayAskTutor(studentUserId, tutor.id, dto.courseId ?? null, dto.subjectId ?? null);
 
     const created = await this.commRepo.createEnquiryWithConversation(
       {
@@ -429,6 +432,17 @@ export class TutorCommunicationService {
   }
 
   // --- Helpers ---
+
+  /**
+   * EDU-STUDENT-ASK-TUTOR-001: a student can write only to a tutor who teaches them now. Being published and verified is
+   * not enough. With a course or subject named, the tutor must teach that one.
+   */
+  private async assertStudentMayAskTutor(studentUserId: string, tutorProfileId: string, courseId: string | null, subjectId: string | null) {
+    const pairs = await this.studentTutorAccess.authorizedPairs(studentUserId, { tutorProfileId, courseId: courseId ?? undefined });
+    if (!pairs.some((p) => !subjectId || p.subjectId === subjectId)) {
+      throw new ForbiddenException('You can only write to a tutor who currently teaches you.');
+    }
+  }
 
   private async requirePublishedTutor(tutorId: string) {
     const [tutor, settings] = await Promise.all([

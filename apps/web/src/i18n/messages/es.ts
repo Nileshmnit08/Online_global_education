@@ -660,6 +660,8 @@ export const es: Translation = {
       achievements: 'Logros',
       analytics: 'Progreso y Analíticas',
       messages: 'Mensajes',
+      myQuestions: 'Mis preguntas',
+      studentQueries: 'Preguntas de estudiantes',
       notifications: 'Notificaciones',
       profile: 'Mi Perfil',
       profileSettings: 'Perfil y Configuración',

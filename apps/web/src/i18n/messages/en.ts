@@ -659,6 +659,8 @@ export const en = {
       achievements: 'Achievements',
       analytics: 'Progress & Analytics',
       messages: 'Messages',
+      myQuestions: 'My Questions',
+      studentQueries: 'Student Queries',
       notifications: 'Notifications',
       profile: 'My Profile',
       profileSettings: 'Profile & Settings',

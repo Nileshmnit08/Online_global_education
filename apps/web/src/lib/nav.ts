@@ -1,6 +1,6 @@
 import {
   Activity, Award, BarChart3, Bell, BookOpen, Building2, CalendarCheck2, ClipboardList, Compass, FileText, GraduationCap,
-  HeartHandshake, Layers, LayoutDashboard, Library, LifeBuoy, LineChart, ListChecks, MessageSquare, Radio, Settings, Star, Trophy, UserCheck, UserCircle, Users, Video, Wallet, type LucideIcon,
+  HeartHandshake, Layers, LayoutDashboard, Library, LifeBuoy, LineChart, ListChecks, MessageCircleQuestion, MessageSquare, Radio, Settings, Star, Trophy, UserCheck, UserCircle, Users, Video, Wallet, type LucideIcon,
 } from 'lucide-react';
 import type { MessageKey } from '@/i18n/translate';
 import type { Portal } from './access';
@@ -55,6 +55,7 @@ export const NAV: Record<Portal, NavEntry[]> = {
     n('certificates', 'Certificates', 'portal.nav.certificates', Award),
     n('achievements', 'Achievements', 'portal.nav.achievements', Trophy),
     n('analytics', 'Progress & Analytics', 'portal.nav.analytics', LineChart),
+    n('questions', 'My Questions', 'portal.nav.myQuestions', MessageCircleQuestion),
     n('messages', 'Messages', 'portal.nav.messages', MessageSquare),
     n('notifications', 'Notifications', 'portal.nav.notifications', Bell),
     n('profile', 'My Profile', 'portal.nav.profile', UserCircle),
@@ -70,6 +71,7 @@ export const NAV: Record<Portal, NavEntry[]> = {
     n('progress', 'Student Performance', 'portal.nav.progress', LineChart),
     n('reviews', 'Reviews & Ratings', 'portal.nav.reviews', Star),
     n('earnings', 'Earnings', 'portal.nav.earnings', Wallet, true),
+    n('queries', 'Student Queries', 'portal.nav.studentQueries', MessageCircleQuestion),
     n('messages', 'Messages', 'portal.nav.messages', MessageSquare),
     n('notifications', 'Notifications', 'portal.nav.notifications', Bell),
     n('profile', 'Profile & Settings', 'portal.nav.profileSettings', UserCircle),

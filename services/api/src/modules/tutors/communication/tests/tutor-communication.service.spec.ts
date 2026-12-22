@@ -11,12 +11,17 @@ import { InMemoryNotificationsRepository } from '../../../notifications/tests/in
 import { InMemoryParentsRepository } from '../../../parents/tests/in-memory-parents.repository';
 import { InMemoryTutorDiscoveryRepository } from '../../discovery/tests/in-memory-tutor-discovery.repository';
 import { InMemoryTutorsRepository } from '../../tests/in-memory-tutors.repository';
+import { StudentTutorAccess } from '../ask-tutor/student-tutor-access';
 import { TutorCommunicationService } from '../tutor-communication.service';
 import { InMemoryTutorCommunicationRepository } from './in-memory-tutor-communication.repository';
 
 describe('EDU-029: TutorCommunicationService Unit & Child-Safety Tests', () => {
   let service: TutorCommunicationService;
   let parentsRepo: InMemoryParentsRepository;
+  // Who a student may write to is a database rule, tested in ask-tutor.db.spec.ts. Here the student teaches with every tutor,
+  // unless a test switches that off.
+  let teachesStudent = true;
+  const access = { authorizedPairs: async () => (teachesStudent ? [{ subjectId: null }] : []) } as unknown as StudentTutorAccess;
   const tutorUser = '11111111-1111-1111-1111-111111111111';
   const studentA = '22222222-2222-2222-2222-222222222222';
   const studentB = '33333333-3333-3333-3333-333333333333';
@@ -30,6 +35,7 @@ describe('EDU-029: TutorCommunicationService Unit & Child-Safety Tests', () => {
     const tutorsRepo = new InMemoryTutorsRepository();
     const discoveryRepo = new InMemoryTutorDiscoveryRepository();
     parentsRepo = new InMemoryParentsRepository();
+    teachesStudent = true;
     const notificationsService = new NotificationsService(
       new InMemoryNotificationsRepository(),
       new MockPushAdapter(),
@@ -45,6 +51,7 @@ describe('EDU-029: TutorCommunicationService Unit & Child-Safety Tests', () => {
       discoveryRepo,
       parentsRepo,
       notificationsService,
+      access,
     );
 
     const pub = await tutorsRepo.upsertProfile(tutorUser, {
@@ -72,6 +79,13 @@ describe('EDU-029: TutorCommunicationService Unit & Child-Safety Tests', () => {
       requestedBy: parentUser,
     });
     await parentsRepo.updateRelationship(rel.id, { verifiedAt: new Date(), activatedAt: new Date() });
+  });
+
+  it('refuses an enquiry to a published tutor who does not teach the student (EDU-STUDENT-ASK-TUTOR-001)', async () => {
+    teachesStudent = false;
+    await expect(
+      service.createStudentEnquiry(studentA, { tutorId: publishedTutorId, enquiryCategory: 'GENERAL_ENQUIRY', message: 'Hello' }),
+    ).rejects.toThrow('currently teaches you');
   });
 
   it('enforces published tutor eligibility, participant isolation, unscanned attachment masking, and closed blocking', async () => {

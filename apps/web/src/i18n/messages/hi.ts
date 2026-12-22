@@ -660,6 +660,8 @@ export const hi: Translation = {
       achievements: 'उपलब्धियाँ',
       analytics: 'प्रगति और विश्लेषण',
       messages: 'संदेश',
+      myQuestions: 'मेरे प्रश्न',
+      studentQueries: 'छात्रों के प्रश्न',
       notifications: 'सूचनाएँ',
       profile: 'मेरी प्रोफ़ाइल',
       profileSettings: 'प्रोफ़ाइल और सेटिंग्स',

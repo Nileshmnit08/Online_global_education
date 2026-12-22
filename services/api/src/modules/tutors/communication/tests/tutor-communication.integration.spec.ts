@@ -48,6 +48,7 @@ import {
   TutorEnquiriesInboxController,
 } from '../tutor-communication.controller';
 import { TUTOR_COMMUNICATION_REPOSITORY } from '../tutor-communication.interfaces';
+import { StudentTutorAccess } from '../ask-tutor/student-tutor-access';
 import { TutorCommunicationService } from '../tutor-communication.service';
 import { InMemoryTutorCommunicationRepository } from './in-memory-tutor-communication.repository';
 
@@ -87,6 +88,7 @@ describe('EDU-029: Tutor Enquiries, Messaging & Moderation API Integration Tests
       ],
       providers: [
         TutorCommunicationService,
+        { provide: StudentTutorAccess, useValue: { authorizedPairs: async () => [{ subjectId: null }] } },
         NotificationsService,
         JwtStrategy,
         PermissionService,
