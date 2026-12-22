@@ -45,6 +45,29 @@ export interface AcademicContext {
   status: string;
 }
 
+export interface StudentTutorCourseAssociation {
+  courseId: string;
+  courseTitle: string;
+  subjectName: string | null;
+  educationLevelName: string | null;
+  institutionId: string | null;
+  enrolmentStatus: string;
+  associationStatus: 'ACTIVE';
+  associatedAt: string;
+}
+
+export interface StudentAssignedTutor {
+  tutorId: string;
+  displayName: string;
+  headline: string | null;
+  isVerified: boolean;
+  publicSlug: string | null;
+  subjects: string[];
+  courses: StudentTutorCourseAssociation[];
+  associationStatus: 'ACTIVE';
+  associatedAt: string;
+}
+
 export interface UserPreferences { language: string; timezone: string; dateFormat: string }
 export interface LearningPreferences {
   preferredLanguage: string | null;

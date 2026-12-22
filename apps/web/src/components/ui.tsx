@@ -1,7 +1,8 @@
-import { AlertTriangle, Clock, GraduationCap, Inbox, Loader2, PlugZap, type LucideIcon } from 'lucide-react';
+import { Clock, GraduationCap, Inbox, Info, Loader2, PlugZap, RefreshCw, ShieldAlert, WifiOff, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Msg } from '@/i18n/msg';
+import { classifyError } from '@/lib/errors';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -142,18 +143,110 @@ export const Unavailable = ({ title = <Msg k="common.notConnected" />, children 
 export const ComingSoon = ({ title, children }: { title: ReactNode; children?: ReactNode }) => (
   <Notice icon={Clock} title={title}>{children ?? <Msg k="common.plannedLater" />}</Notice>
 );
-export const ErrorState = ({ message, onRetry }: { message: string; onRetry?: () => void }) => (
-  <Notice icon={AlertTriangle} title={<Msg k="common.couldNotLoad" />} tone="error">
-    <p>{message}</p>
-    {onRetry && (
-      <button onClick={onRetry} className="mt-2 min-h-11 font-semibold text-red-700 underline">
-        <Msg k="common.tryAgain" />
-      </button>
-    )}
-  </Notice>
-);
+const ERROR_ICONS: Record<string, LucideIcon> = {
+  offline: WifiOff,
+  timeout: Clock,
+  session_expired: ShieldAlert,
+  forbidden: ShieldAlert,
+  rate_limited: Clock,
+  service: Info,
+  unknown: Info,
+};
 
-export function LoadingState({ label = <Msg k="common.loading" />, className }: { label?: ReactNode; className?: string }) {
+export function ErrorState({
+  message,
+  error,
+  onRetry,
+  isRetrying,
+}: {
+  message?: string;
+  error?: unknown;
+  onRetry?: () => void;
+  isRetrying?: boolean;
+}) {
+  const classified = classifyError(error);
+  const Icon = error ? (ERROR_ICONS[classified.kind] ?? Info) : Info;
+  const isCritical = classified.kind === 'session_expired';
+  const isWarning = classified.kind === 'forbidden' || classified.kind === 'rate_limited';
+  const showRetry = Boolean(onRetry && (!error || classified.retryable));
+
+  return (
+    <div
+      role="alert"
+      className={cx(
+        'flex flex-col items-center gap-1.5 rounded-xl border px-4 py-5 text-center',
+        isCritical
+          ? 'border-amber-200 bg-amber-50/70 text-slate-800'
+          : isWarning
+            ? 'border-slate-200 bg-slate-50 text-slate-700'
+            : 'border-blue-100 bg-blue-50/50 text-slate-700',
+      )}
+    >
+      <Icon
+        className={cx('size-5', isCritical ? 'text-amber-700' : isWarning ? 'text-slate-500' : 'text-blue-600')}
+        aria-hidden
+      />
+      <p className="text-sm font-semibold text-slate-800">
+        {error ? <Msg k={classified.titleKey} /> : <Msg k="errors.serviceIssueTitle" />}
+      </p>
+      <p className="max-w-sm text-xs wrap-anywhere text-slate-600">
+        {error ? (classified.detail ?? <Msg k={classified.messageKey} />) : (message ?? <Msg k="errors.serviceIssue" />)}
+      </p>
+      {classified.kind === 'session_expired' && (
+        <Link
+          href="/login"
+          className="mt-1 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600"
+        >
+          <Msg k="errors.signInAgain" />
+        </Link>
+      )}
+      {showRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          disabled={isRetrying}
+          className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60"
+        >
+          <RefreshCw className={cx('size-3.5', isRetrying && 'animate-spin')} aria-hidden />
+          {isRetrying ? <Msg k="errors.retrying" /> : <Msg k="common.tryAgain" />}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function StaleBanner({ onRefresh, isRefreshing }: { onRefresh?: () => void; isRefreshing?: boolean }) {
+  return (
+    <div
+      role="status"
+      className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-900"
+    >
+      <span className="flex items-center gap-1.5">
+        <Clock className="size-3.5 shrink-0 text-amber-700" aria-hidden />
+        <span><Msg k="errors.staleNotice" /></span>
+      </span>
+      {onRefresh && (
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          className="inline-flex min-h-8 items-center gap-1 rounded-md border border-amber-300 bg-white px-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60"
+        >
+          <RefreshCw className={cx('size-3', isRefreshing && 'animate-spin')} aria-hidden />
+          {isRefreshing ? <Msg k="errors.retrying" /> : <Msg k="errors.refresh" />}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function LoadingState({
+  label = <Msg k="common.loading" />,
+  className,
+}: {
+  label?: ReactNode;
+  className?: string;
+}) {
   return (
     // Holds a realistic block of space so the content that replaces it does not push the rest of the page down.
     <div role="status" className={cx('min-h-32 space-y-2 py-2', className)}>

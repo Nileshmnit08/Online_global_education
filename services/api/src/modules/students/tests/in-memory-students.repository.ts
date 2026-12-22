@@ -3,6 +3,7 @@ import {
   IStudentsRepository,
   OnboardingStepCode,
   StepStatus,
+  StudentAssignedTutorRecord,
   StudentLearningPreferencesRecord,
   StudentOnboardingStepRecord,
   StudentProfileDetails,
@@ -12,6 +13,11 @@ export class InMemoryStudentsRepository implements IStudentsRepository {
   public profiles = new Map<string, StudentProfileDetails>();
   public steps = new Map<string, StudentOnboardingStepRecord[]>();
   public prefs = new Map<string, StudentLearningPreferencesRecord>();
+  public assignedTutors = new Map<string, StudentAssignedTutorRecord[]>();
+
+  async findAssignedTutors(studentUserId: string): Promise<StudentAssignedTutorRecord[]> {
+    return this.assignedTutors.get(studentUserId) ?? [];
+  }
 
   async getOrCreateStudentProfile(userId: string): Promise<StudentProfileDetails> {
     let p = this.profiles.get(userId);

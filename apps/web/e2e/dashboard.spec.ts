@@ -175,7 +175,7 @@ test('a new student gets friendly empty states and no invented figures', async (
 test('one failing card does not break the others, and it can be retried', async ({ page }) => {
   const mock = await mockApi(page, { '/students/me/classes': { status: 500, delay: 300 } });
   await page.goto('/student/dashboard');
-  await expect(card(page, 'Upcoming Classes').getByRole('alert')).toContainText('service is unavailable', { timeout: 15_000 });
+  await expect(card(page, 'Upcoming Classes').getByRole('alert')).toContainText("We're having a little trouble loading this information", { timeout: 15_000 });
   await expect(card(page, 'Academic Progress').getByRole('progressbar').first()).toBeVisible();
   await expect(card(page, 'Attendance')).toContainText('46');
   mock.replies['/students/me/classes'] = { data: { items: [klass('Z')], total: 1, page: 1, limit: 3 } };

@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { LocaleSync } from '@/i18n/sync';
-import { ApiError } from '@/lib/api';
+import { isRetryableError, retryDelayMs } from '@/lib/errors';
 import { SessionProvider } from '@/lib/session';
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -13,9 +13,8 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 30_000,
-            // Retrying a 4xx cannot succeed, and a server too busy to answer in time is not helped by being asked again.
-            // Other server and network faults are retried once.
-            retry: (count, error) => count < 1 && !(error instanceof ApiError && (error.code === 'TIMEOUT' || (error.status >= 400 && error.status < 500))),
+            retry: (count, error) => count < 2 && isRetryableError(error),
+            retryDelay: (attempt, error) => retryDelayMs(attempt, error),
           },
         },
       }),

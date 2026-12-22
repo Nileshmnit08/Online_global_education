@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CurrentUser } from '../../common/decorators/auth.decorators';
+import { CurrentUser, Roles } from '../../common/decorators/auth.decorators';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import {
   SaveOnboardingDto,
@@ -77,6 +77,13 @@ export class StudentsController {
   @ApiOperation({ summary: 'Get student learning preferences' })
   getLearningPreferences(@CurrentUser() user: AuthenticatedUser) {
     return this.studentsService.getLearningPreferences(user.userId);
+  }
+
+  @Get('tutors')
+  @Roles('STUDENT')
+  @ApiOperation({ summary: 'List unique active tutors assigned to the student via enrolled courses' })
+  getAssignedTutors(@CurrentUser() user: AuthenticatedUser) {
+    return this.studentsService.getAssignedTutors(user.userId);
   }
 
   @Put('learning-preferences')

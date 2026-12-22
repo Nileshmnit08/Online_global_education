@@ -6,6 +6,7 @@ export class ApiError extends Error {
     message: string,
     readonly status: number,
     readonly code: string,
+    readonly retryAfterMs?: number,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -236,6 +237,15 @@ async function send(path: string, init: RequestInit, tracked = true): Promise<Re
 
 const UNAVAILABLE = 'The service is unavailable right now. Please try again.';
 
+function parseRetryAfterMs(header: string | null): number | undefined {
+  if (!header) return undefined;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.round(seconds * 1000);
+  const dateMs = Date.parse(header);
+  if (!Number.isNaN(dateMs)) return Math.max(0, dateMs - Date.now());
+  return undefined;
+}
+
 /** What to show for a failed response. Server error detail never reaches the screen. */
 function failureMessage(status: number, code: string, message: unknown, details: unknown, hasEnvelope: boolean): string {
   // The API reports that it cannot reach its database.
@@ -254,10 +264,12 @@ async function unwrap<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => null);
   if (!res.ok || !body) {
     const error = body?.error;
+    const retryAfterMs = parseRetryAfterMs(res.headers.get('retry-after'));
     throw new ApiError(
       failureMessage(res.status, error?.code ?? 'UNKNOWN', error?.message, error?.details, Boolean(error)),
       res.status,
       error?.code ?? 'UNKNOWN',
+      retryAfterMs,
     );
   }
   return body.data as T;

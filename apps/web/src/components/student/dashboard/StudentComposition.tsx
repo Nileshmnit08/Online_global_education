@@ -1,4 +1,9 @@
+'use client';
+
+import { WifiOff } from 'lucide-react';
 import { cx } from '@/components/ui';
+import { useNetworkRecovery } from '@/hooks/useNetworkRecovery';
+import { Msg } from '@/i18n/msg';
 import {
   AcademicProgressCard, AssignmentsExamsCard, AttendanceSummaryCard, EnrolledCoursesCard, RecentActivityCard, UpcomingClassesCard,
 } from './cards';
@@ -44,8 +49,18 @@ const Slot = ({ area, children }: { area: string; children: React.ReactNode }) =
 
 /** The welcome card above the student's picture, and six cards around them: on a wide screen as in the reference, otherwise stacked. */
 export function StudentComposition() {
+  const isOnline = useNetworkRecovery();
   return (
     <div className={styles.stage}>
+      {!isOnline && (
+        <div
+          role="status"
+          className="mb-3 flex items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50/90 px-4 py-2.5 text-xs font-medium text-slate-700 shadow-sm"
+        >
+          <WifiOff className="size-4 shrink-0 text-blue-600" aria-hidden />
+          <span><Msg k="errors.offline" /></span>
+        </div>
+      )}
       <div className={styles.radial} data-testid="student-composition">
         <div className={styles.disc} aria-hidden />
         <Connectors />

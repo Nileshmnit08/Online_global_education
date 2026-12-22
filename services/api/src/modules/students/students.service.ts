@@ -320,4 +320,8 @@ export class StudentsService {
       },
     };
   }
+
+  async getAssignedTutors(userId: string) {
+    return this.repo.findAssignedTutors ? this.repo.findAssignedTutors(userId) : [];
+  }
 }

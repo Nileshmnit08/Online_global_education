@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   ExceptionFilter,
   Catch,
@@ -22,6 +23,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
+    const headerId = request.headers?.['x-request-id'];
+    const requestId = (Array.isArray(headerId) ? headerId[0] : headerId) || randomUUID();
+    if (typeof response?.setHeader === 'function') response.setHeader('x-request-id', requestId);
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let code = 'INTERNAL_SERVER_ERROR';
@@ -50,10 +54,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       code = 'DATABASE_UNAVAILABLE';
       message = 'Database service is currently unavailable';
       // The code tells a busy connection pool (P2024) apart from a server that cannot be reached.
-      this.logger.error(`Database unavailable (${(exception as { code?: string }).code ?? 'initialization'}) on ${request.method} ${request.url}`);
+      this.logger.error(`[${requestId}] Database unavailable (${(exception as { code?: string }).code ?? 'initialization'}) on ${request.method} ${request.url}`);
     } else {
       this.logger.error(
-        `Unhandled exception on ${request.method} ${request.url}`,
+        `[${requestId}] Unhandled exception on ${request.method} ${request.url}`,
         exception instanceof Error ? exception.stack : undefined,
       );
     }
@@ -61,7 +65,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     response.status(status).json({
       data: null,
       meta: {
-        requestId: request.headers['x-request-id'] ?? null,
+        requestId,
         timestamp: new Date().toISOString(),
       },
       error: {

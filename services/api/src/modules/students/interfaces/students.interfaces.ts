@@ -74,9 +74,33 @@ export interface DashboardBasics {
   student: Pick<StudentProfileDetails, 'studentCode' | 'onboardingStatus' | 'preferredLanguage' | 'timezone' | 'activeEnrolmentId'> | null;
 }
 
+export interface StudentTutorCourseAssociation {
+  courseId: string;
+  courseTitle: string;
+  subjectName: string | null;
+  educationLevelName: string | null;
+  institutionId: string | null;
+  enrolmentStatus: string;
+  associationStatus: 'ACTIVE';
+  associatedAt: string;
+}
+
+export interface StudentAssignedTutorRecord {
+  tutorId: string;
+  displayName: string;
+  headline: string | null;
+  isVerified: boolean;
+  publicSlug: string | null;
+  subjects: string[];
+  courses: StudentTutorCourseAssociation[];
+  associationStatus: 'ACTIVE';
+  associatedAt: string;
+}
+
 export interface IStudentsRepository {
   /** Optional fast path: the dashboard falls back to the separate reads when a repository does not offer it. */
   getDashboardBasics?(userId: string): Promise<DashboardBasics | null>;
+  findAssignedTutors?(studentUserId: string): Promise<StudentAssignedTutorRecord[]>;
   getOrCreateStudentProfile(userId: string): Promise<StudentProfileDetails>;
   updateStudentProfile(
     userId: string,

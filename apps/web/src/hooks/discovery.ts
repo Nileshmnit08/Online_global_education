@@ -15,7 +15,7 @@ export function useCatalogue(filters: Filters) {
   const path = cataloguePath(filters);
   return useQuery({
     queryKey: [user?.id, path],
-    queryFn: () => api<Catalogue>(path),
+    queryFn: ({ signal }) => api<Catalogue>(path, { signal }),
     enabled: status === 'authenticated',
     placeholderData: keepPreviousData,
   });
@@ -33,7 +33,7 @@ export function useTutors(courseId?: string) {
   const path = `/discovery/tutors/search?limit=50${courseId ? `&courseId=${encodeURIComponent(courseId)}` : ''}`;
   return useQuery({
     queryKey: [user?.id, path],
-    queryFn: () => api<{ tutors: CourseTutor[]; total: number }>(path),
+    queryFn: ({ signal }) => api<{ tutors: CourseTutor[]; total: number }>(path, { signal }),
     enabled: status === 'authenticated',
     staleTime: 5 * 60_000,
   });

@@ -35,7 +35,11 @@ export function useCourseSubjects(courseIds: string[] = []) {
     ? [...new Set([...courseIds, ...list.data.map((c) => c.courseId)])].filter((id) => byId.get(id)?.subjectName === undefined)
     : [];
   const extra = useQueries({
-    queries: missing.map((id) => ({ queryKey: [user?.id, `/courses/${id}`], queryFn: () => api<CourseMeta>(`/courses/${id}`), enabled: !!user })),
+    queries: missing.map((id) => ({
+      queryKey: [user?.id, `/courses/${id}`],
+      queryFn: ({ signal }) => api<CourseMeta>(`/courses/${id}`, { signal }),
+      enabled: !!user,
+    })),
   });
   const metaOf = (courseId: string): CourseMeta | undefined => {
     const c = byId.get(courseId);

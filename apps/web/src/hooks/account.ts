@@ -5,7 +5,7 @@ import { CATALOGUE_STALE_MS, useApi } from '@/components/query';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type {
-  AcademicContext, AccountProfile, AppNotification, LearningPreferences, PreferenceRow, SecurityEvent, UserPreferences,
+  AcademicContext, AccountProfile, AppNotification, LearningPreferences, PreferenceRow, SecurityEvent, StudentAssignedTutor, UserPreferences,
 } from '@/lib/account';
 
 // Every path is a "me" endpoint: the API takes the student from the token, never from the browser.
@@ -21,6 +21,7 @@ export const LEARNING_PREFS_PATH = '/students/me/learning-preferences';
 
 export const useAccountProfile = () => useApi<AccountProfile>(PROFILE_PATH, fresh);
 export const useAcademicContexts = () => useApi<AcademicContext[]>('/students/me/academic-contexts', fresh);
+export const useAssignedTutors = () => useApi<StudentAssignedTutor[]>('/students/me/tutors', fresh);
 export const useUserPreferences = () => useApi<UserPreferences>(USER_PREFS_PATH, fresh);
 export const useLearningPreferences = () => useApi<LearningPreferences>(LEARNING_PREFS_PATH, fresh);
 export const useNotifications = () => useApi<{ notifications: AppNotification[]; unreadCount: number; total?: number }>(NOTIFICATIONS_PATH, fresh);

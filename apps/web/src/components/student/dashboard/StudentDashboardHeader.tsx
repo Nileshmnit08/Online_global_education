@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, GraduationCap, House, UserRound, ClipboardList, type LucideIcon } from 'lucide-react';
+import { Bell, GraduationCap, House, UserRound, ClipboardList, RefreshCw, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useApi } from '@/components/query';
 import { Brand, cx } from '@/components/ui';
@@ -50,7 +50,22 @@ export function StudentDashboardHeader({ className }: { className?: string }) {
         <div className="min-w-0">
           <h2 className="text-lg font-bold wrap-anywhere text-slate-900 sm:text-xl">Welcome, {first}</h2>
           <p className="min-h-5 text-sm font-semibold wrap-anywhere text-blue-800">
-            {overview.isError ? 'Class details could not be loaded' : !overview.data ? '' : context ? `${context.educationLevelName} • ${context.pathwayName}` : 'No active class or programme yet'}
+            {overview.data ? (
+              context ? `${context.educationLevelName} • ${context.pathwayName}` : 'No active class or programme yet'
+            ) : overview.isError ? (
+              <span className="inline-flex flex-wrap items-center gap-2 font-medium text-slate-600">
+                <span>Class details are temporarily unavailable</span>
+                <button
+                  type="button"
+                  onClick={() => void overview.refetch()}
+                  disabled={overview.isFetching}
+                  className="inline-flex min-h-7 items-center gap-1 rounded-md border border-blue-200 bg-white px-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60"
+                >
+                  <RefreshCw className={cx('size-3', overview.isFetching && 'animate-spin')} aria-hidden />
+                  {overview.isFetching ? 'Retrying…' : 'Refresh'}
+                </button>
+              </span>
+            ) : ''}
           </p>
         </div>
       </div>

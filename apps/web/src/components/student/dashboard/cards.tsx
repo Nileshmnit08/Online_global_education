@@ -4,7 +4,7 @@ import { BarChart3, CalendarCheck, ClipboardList, Info, ListChecks, Video, MapPi
 import Link from 'next/link';
 import { DashCard } from '@/components/parent/dashboard';
 import { Query, useApi } from '@/components/query';
-import { cx, EmptyState, ErrorState, LoadingState, Progress } from '@/components/ui';
+import { cx, EmptyState, ErrorState, Progress, StaleBanner } from '@/components/ui';
 import { JoinLink } from '@/components/classes/shared';
 import { Badge } from '@/components/student/badge';
 import { useTutorNames } from '@/hooks/discovery';
@@ -24,8 +24,55 @@ const ViewAll = ({ href, label = 'View All' }: { href: string; label?: string })
   </Link>
 );
 
-/** Each card owns its own queries and states, so one failing source never takes the dashboard down. */
-const CARD_LOADING = <LoadingState className="min-h-24" />;
+/** Tailored card skeletons to match each card layout and prevent layout shift. */
+function ListSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div role="status" className="min-h-24 space-y-3 py-1">
+      <span className="sr-only">Loading…</span>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <div className="size-10 shrink-0 animate-pulse rounded-xl bg-blue-50" />
+          <div className="flex-1 space-y-1.5">
+            <div className="h-3.5 w-3/5 animate-pulse rounded bg-slate-100" />
+            <div className="h-2.5 w-4/5 animate-pulse rounded bg-slate-100" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CoursesSkeleton() {
+  return (
+    <div role="status" className="min-h-28 space-y-2 py-1">
+      <span className="sr-only">Loading…</span>
+      <div className="h-3.5 w-36 animate-pulse rounded bg-slate-100" />
+      <div className="grid gap-2 sm:grid-cols-2">
+        {[0, 1].map((i) => (
+          <div key={i} className="space-y-2 rounded-xl border border-blue-100/60 bg-blue-50/30 p-3">
+            <div className="size-5 animate-pulse rounded bg-blue-100" />
+            <div className="h-3.5 w-3/4 animate-pulse rounded bg-slate-100" />
+            <div className="h-2.5 w-1/2 animate-pulse rounded bg-slate-100" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AttendanceSkeleton() {
+  return (
+    <div role="status" className="flex min-h-32 flex-wrap items-center gap-4 py-1">
+      <span className="sr-only">Loading…</span>
+      <div className="size-32 shrink-0 animate-pulse rounded-full border-8 border-blue-100 bg-blue-50/40" />
+      <div className="min-w-[10rem] flex-1 space-y-2">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="h-3.5 animate-pulse rounded bg-slate-100" />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** The row of a list: an icon tile and the text beside it. */
 function Tile({ icon: Icon }: { icon: LucideIcon }) {
@@ -39,19 +86,23 @@ export function AcademicProgressCard() {
   const subjects = useCourseSubjects((courses.data ?? []).map((c) => c.courseId));
   return (
     <DashCard title="Academic Progress" icon={BarChart3} open={{ href: '/student/progress', hint: 'Opens your learning progress.' }} action={<ViewAll href="/student/progress" label="Details" />}>
-      {courses.isError ? (
-        <ErrorState message={courses.error.message} onRetry={() => void courses.refetch()} />
-      ) : !courses.data || subjects.loading ? (
-        CARD_LOADING
-      ) : subjects.failed.length ? (
-        <ErrorState message="Subjects could not be loaded." onRetry={() => subjects.failed.forEach((q) => void q.refetch())} />
-      ) : (
+      {courses.data ? (
         (() => {
           const rows = subjectRows(courses.data, subjects.subjectOf);
           const overall = lessonProgress(courses.data);
+          const hasError = courses.isError || subjects.failed.length > 0;
+          const retryAll = () => {
+            if (courses.isError) void courses.refetch();
+            subjects.failed.forEach((q) => void q.refetch());
+          };
+          if (!rows.length && subjects.loading) return <ListSkeleton rows={3} />;
+          if (!rows.length && hasError) {
+            return <ErrorState error={courses.error ?? subjects.failed[0]?.error} onRetry={retryAll} isRetrying={courses.isFetching} />;
+          }
           if (!rows.length) return <EmptyState title="No subject progress yet">Progress appears here once you start lessons in a course.</EmptyState>;
           return (
             <div className="space-y-3">
+              {hasError && <StaleBanner onRefresh={retryAll} isRefreshing={courses.isFetching} />}
               <ul className="space-y-3">
                 {rows.map((r) => {
                   const Icon = subjectIcon(r.subject);
@@ -72,6 +123,10 @@ export function AcademicProgressCard() {
             </div>
           );
         })()
+      ) : courses.isError ? (
+        <ErrorState error={courses.error} onRetry={() => void courses.refetch()} isRetrying={courses.isFetching} />
+      ) : (
+        <ListSkeleton rows={3} />
       )}
     </DashCard>
   );
@@ -84,7 +139,7 @@ export function UpcomingClassesCard() {
   const upcoming = useApi<ClassPage>(`${API_BASE.student}?tab=upcoming&limit=3&timezone=${encodeURIComponent(viewerZone())}`, { refetchOnMount: 'always' });
   return (
     <DashCard title="Upcoming Classes" icon={Video} open={{ href: '/student/classes?tab=upcoming', hint: 'Opens your upcoming classes.' }} action={<ViewAll href="/student/classes?tab=upcoming" />}>
-      <Query query={upcoming}>
+      <Query query={upcoming} loading={<ListSkeleton rows={2} />}>
         {(page) =>
           !page.items.length ? (
             <EmptyState title="No upcoming classes">Classes you book or are added to appear here.</EmptyState>
@@ -131,13 +186,18 @@ export function RecentActivityCard() {
     (id) => courseName(id) ?? enrolments.data?.find((e) => e.courseId === id)?.course?.title ?? 'a course',
     4,
   );
+  const isRetrying = failed.some((q) => q.isFetching);
+  const retryFailed = () => failed.forEach((q) => void q.refetch());
   return (
     <DashCard title="Recent Activity" icon={ListChecks}>
-      {loading ? (
-        CARD_LOADING
+      {loading && items.length === 0 ? (
+        <ListSkeleton rows={3} />
       ) : (
         <>
-          {failed.length > 0 && <ErrorState message="Some activity could not be loaded." onRetry={() => failed.forEach((q) => void q.refetch())} />}
+          {failed.length > 0 && items.length > 0 && <StaleBanner onRefresh={retryFailed} isRefreshing={isRetrying} />}
+          {failed.length > 0 && items.length === 0 && (
+            <ErrorState error={failed[0].error} onRetry={retryFailed} isRetrying={isRetrying} />
+          )}
           {items.length ? (
             <ul className="divide-y divide-slate-100">
               {items.map((x) => (
@@ -170,7 +230,7 @@ export function EnrolledCoursesCard() {
       open={{ href: '/student/courses', hint: 'Opens your enrolled courses.' }}
       action={<ViewAll href="/student/courses" label="My Courses" />}
     >
-      <Query query={courses}>
+      <Query query={courses} loading={<CoursesSkeleton />}>
         {(list) =>
           !list.length ? (
             <EmptyState title="No courses enrolled yet">
@@ -216,13 +276,18 @@ export function AssignmentsExamsCard() {
   const failed = [assignments, exams].filter((q) => q.isError);
   const loading = [assignments, exams].some((q) => q.data === undefined && !q.isError);
   const items = workItems(assignments.data ?? [], exams.data ?? []).slice(0, 4);
+  const isRetrying = failed.some((q) => q.isFetching);
+  const retryFailed = () => failed.forEach((q) => void q.refetch());
   return (
     <DashCard title="Assignments & Exams" icon={ClipboardList} open={{ href: '/student/assignments', hint: 'Opens your assignments.' }} action={<ViewAll href="/student/assignments" />}>
-      {loading ? (
-        CARD_LOADING
+      {loading && items.length === 0 ? (
+        <ListSkeleton rows={3} />
       ) : (
         <>
-          {failed.length > 0 && <ErrorState message={`${failed.length === 2 ? 'Assignments and examinations' : assignments.isError ? 'Assignments' : 'Examinations'} could not be loaded.`} onRetry={() => failed.forEach((q) => void q.refetch())} />}
+          {failed.length > 0 && items.length > 0 && <StaleBanner onRefresh={retryFailed} isRefreshing={isRetrying} />}
+          {failed.length > 0 && items.length === 0 && (
+            <ErrorState error={failed[0].error} onRetry={retryFailed} isRetrying={isRetrying} />
+          )}
           {items.length ? (
             <ul className="divide-y divide-slate-100">
               {items.map((w) => {
@@ -276,7 +341,7 @@ export function AttendanceSummaryCard() {
   const attendance = useApi<MyAttendance>(myAttendancePath(1, 1));
   return (
     <DashCard title="Attendance" icon={CalendarCheck} open={{ href: '/student/analytics/attendance', hint: 'Opens your attendance.' }} action={<ViewAll href="/student/analytics/attendance" label="Details" />}>
-      <Query query={attendance}>
+      <Query query={attendance} loading={<AttendanceSkeleton />}>
         {({ summary }) => {
           const percent = attendancePercent(summary as AttendanceTotals);
           if (percent === null) return <EmptyState title="No classes marked yet">Your attendance appears once a tutor marks the register for one of your classes.</EmptyState>;
