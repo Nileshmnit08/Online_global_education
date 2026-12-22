@@ -18,7 +18,7 @@ export interface UploadItem {
   file?: File;
 }
 
-export function FileUpload({ items, onChange }: { items: UploadItem[]; onChange: Dispatch<SetStateAction<UploadItem[]>> }) {
+export function FileUpload({ assignmentId, items, onChange }: { assignmentId: string; items: UploadItem[]; onChange: Dispatch<SetStateAction<UploadItem[]>> }) {
   const running = useRef(new Map<string, AbortController>());
   const [refused, setRefused] = useState<string[]>([]);
   // Leaving the page cancels whatever is still being sent.
@@ -36,7 +36,7 @@ export function FileUpload({ items, onChange }: { items: UploadItem[]; onChange:
     const controller = new AbortController();
     running.current.set(key, controller);
     update(key, { status: 'uploading', progress: 0, error: undefined });
-    uploadFile(file, rule, controller.signal, (progress) => update(key, { progress }))
+    uploadFile(file, { ...rule, assignmentId }, controller.signal, (progress) => update(key, { progress }))
       .then((resourceId) => update(key, { status: 'done', progress: 100, resourceId }))
       // A cancelled item has already left the list, so updating it does nothing.
       .catch((error: Error) => update(key, { status: 'failed', error: error.message }))
@@ -73,7 +73,7 @@ export function FileUpload({ items, onChange }: { items: UploadItem[]; onChange:
                 {[formatBytes(item.size), item.status === 'done' ? 'Uploaded' : item.status === 'uploading' ? 'Uploading' : null].filter(Boolean).join(' · ')}
               </p>
               {item.status === 'uploading' && <Progress value={item.progress} label={`Uploading ${item.name}`} />}
-              {item.status === 'failed' && <p role="alert" className="text-xs text-red-600">Upload failed. {item.error}</p>}
+              {item.status === 'failed' && <p role="alert" className="text-xs text-red-600">{item.error}</p>}
             </div>
             {item.status === 'failed' && item.file && <Button type="button" variant="outline" onClick={() => send(item.key, item.file!)} aria-label={`Retry ${item.name}`}>Retry</Button>}
             <Button type="button" variant="outline" onClick={() => remove(item.key)} aria-label={`${item.status === 'uploading' ? 'Cancel' : 'Remove'} ${item.name}`}>

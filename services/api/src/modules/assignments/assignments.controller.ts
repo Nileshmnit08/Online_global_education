@@ -221,7 +221,8 @@ export class AssignmentsController {
   // ---------------------------------------------------------------------------
 
   @Post('assignment-uploads/initiate')
-  @ApiOperation({ summary: 'Initiate presigned upload for assignment reference or student submission file' })
+  @Roles('STUDENT')
+  @ApiOperation({ summary: 'Student: get a short-lived signed address to upload one submission file to private storage' })
   initiateAssignmentUpload(
     @Body() dto: InitiateAssignmentUploadDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -230,7 +231,8 @@ export class AssignmentsController {
   }
 
   @Post('assignment-uploads/complete')
-  @ApiOperation({ summary: 'Complete assignment file upload and record malware scan status' })
+  @Roles('STUDENT')
+  @ApiOperation({ summary: 'Verify the uploaded object in private storage, then register the attachment (idempotent)' })
   completeAssignmentUpload(
     @Body() dto: CompleteAssignmentUploadDto,
     @CurrentUser() user: AuthenticatedUser,

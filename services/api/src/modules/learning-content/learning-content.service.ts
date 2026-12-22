@@ -5,6 +5,8 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import {
@@ -41,6 +43,8 @@ import {
   SignedDownloadResult,
 } from './interfaces/learning-content.interfaces';
 import { PrivateObjectStorageAdapter } from './storage/private-object-storage.adapter';
+import { SupabaseObjectStorage } from './storage/supabase-object-storage';
+import { SUBMISSION_DOWNLOAD_TTL_SECONDS, isSubmissionKey } from '../assignments/submission-upload.rules';
 import { learnerResources, publicLink, withoutAuthor } from './learner-view';
 
 export const LEARNING_CONTENT_REPOSITORY = 'LEARNING_CONTENT_REPOSITORY';
@@ -59,6 +63,7 @@ export class LearningContentService {
     @Inject(LEARNING_CONTENT_REPOSITORY)
     private readonly repo: LearningContentRepository,
     private readonly storage: PrivateObjectStorageAdapter,
+    @Optional() private readonly objects?: SupabaseObjectStorage,
   ) {}
 
   async listCatalogue(
@@ -813,6 +818,10 @@ export class LearningContentService {
           `Resource is not available for download (scanStatus: ${resource.scanStatus}).`,
         );
       }
+      if (isSubmissionKey(resource.storageKey)) {
+        const signed = await this.signedSubmissionDownload(resource);
+        return { ...resource, signedDownload: signed };
+      }
       const signedDownload = this.storage.createSignedDownloadUrl(
         resource.id,
         resource.storageKey,
@@ -847,6 +856,21 @@ export class LearningContentService {
       scanStatus: this.isAdmin(actor) ? dto.scanStatus : undefined,
       status: dto.status,
     });
+  }
+
+  /** A student's submission file lives in private Supabase Storage: the caller is sent to a short-lived signed address. */
+  async resolveSignedRedirect(resourceId: string, actor: AuthenticatedUser): Promise<string | null> {
+    const resource = await this.getResource(resourceId, actor);
+    return resource.storageKey && isSubmissionKey(resource.storageKey) ? (resource.signedDownload?.downloadUrl ?? null) : null;
+  }
+
+  private async signedSubmissionDownload(resource: LearningResourceRecord): Promise<SignedDownloadResult> {
+    if (!this.objects || !this.objects.isConfigured()) {
+      throw new ServiceUnavailableException('File storage is not available right now. Please try again later.');
+    }
+    const name = (resource.storageKey ?? '').split('/').pop()!.replace(/^[0-9a-f-]{36}-/i, '') || resource.title;
+    const signed = await this.objects.createSignedDownload(resource.storageKey!, name, SUBMISSION_DOWNLOAD_TTL_SECONDS);
+    return { resourceId: resource.id, downloadUrl: signed.downloadUrl, expiresAt: signed.expiresAt, mimeType: resource.mimeType, scanStatus: resource.scanStatus };
   }
 
   async downloadResourceFile(

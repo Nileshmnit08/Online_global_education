@@ -5,11 +5,23 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
+  ServiceUnavailableException,
 } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { AuthenticatedUser } from '../identity/interfaces/identity.interfaces';
 import { LearningContentRepository } from '../learning-content/interfaces/learning-content.interfaces';
 import { LEARNING_CONTENT_REPOSITORY } from '../learning-content/learning-content.service';
 import { PrivateObjectStorageAdapter } from '../learning-content/storage/private-object-storage.adapter';
+import { SupabaseObjectStorage } from '../learning-content/storage/supabase-object-storage';
+import {
+  COMPLETE_GRACE_MS,
+  SUBMISSION_ALLOWED_MIME,
+  SUBMISSION_RESOURCE_TYPES,
+  UPLOAD_WINDOW_MS,
+  isSubmissionKey,
+  submissionKeyPrefix,
+} from './submission-upload.rules';
 import {
   CompleteAssignmentUploadDto,
   CreateAssignmentDto,
@@ -47,6 +59,7 @@ export class AssignmentsService {
     @Inject(LEARNING_CONTENT_REPOSITORY)
     private readonly contentRepo: LearningContentRepository,
     private readonly storage: PrivateObjectStorageAdapter,
+    @Optional() private readonly objects?: SupabaseObjectStorage,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -592,8 +605,23 @@ export class AssignmentsService {
   // Private File Uploads for Assignments & Submissions
   // ---------------------------------------------------------------------------
 
+  /**
+   * Step 1 of a student's file upload: checks the student may attach a file to this assignment now, records a pending
+   * resource and returns a signed, single-object upload address on private storage. The file itself goes straight to
+   * storage and never through this process.
+   */
   async initiateAssignmentUpload(dto: InitiateAssignmentUploadDto, actor: AuthenticatedUser) {
-    const upload = this.storage.createPresignedUpload({
+    const objects = this.requireObjectStorage();
+    await this.assertCanUploadForAssignment(dto.assignmentId, actor);
+
+    if (!(SUBMISSION_RESOURCE_TYPES as readonly string[]).includes(dto.resourceType)) {
+      throw new BadRequestException('This kind of file cannot be attached to a submission.');
+    }
+    if (!SUBMISSION_ALLOWED_MIME.has(dto.mimeType.trim())) {
+      throw new BadRequestException('This file type is not accepted. Use PDF, Word, JPG or PNG.');
+    }
+    // Extension, MIME-for-type and size limits are the platform's one set of upload rules.
+    this.storage.validateUploadRequest({
       resourceType: dto.resourceType,
       title: dto.title,
       fileName: dto.fileName,
@@ -603,35 +631,142 @@ export class AssignmentsService {
       ownerUserId: actor.userId,
     });
 
+    const safeName = dto.fileName.trim().replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+    const uploadSessionId = randomUUID();
+    const storageKey = `${submissionKeyPrefix(dto.assignmentId, actor.userId)}${uploadSessionId}-${safeName}`;
+    const { uploadUrl } = await objects.createSignedUpload(storageKey);
+
     const resource = await this.contentRepo.createLearningResource({
       resourceType: dto.resourceType,
       title: dto.title.trim(),
-      storageKey: upload.storageKey,
+      storageKey,
       mimeType: dto.mimeType.trim(),
       fileSizeBytes: dto.fileSizeBytes,
       scanStatus: 'PENDING',
       accessLevel: 'ENROLLED',
       ownerUserId: actor.userId,
-      // Not READY until storage confirms the file, which it cannot yet (see completeAssignmentUpload).
+      // Not READY until the complete step has seen the file in storage.
       status: 'DRAFT',
     });
 
-    return { resource, upload };
+    return {
+      resource,
+      upload: {
+        uploadSessionId,
+        uploadUrl,
+        method: 'PUT' as const,
+        requiredHeaders: { 'Content-Type': dto.mimeType.trim() },
+        expiresAt: new Date(Date.now() + UPLOAD_WINDOW_MS).toISOString(),
+      },
+    };
   }
 
+  /**
+   * Step 3: the browser says it has sent the file. Nothing is trusted: the object must exist in private storage under
+   * this student's own path, with the declared size and an allowed type whose first bytes match. Safe to repeat.
+   */
   async completeAssignmentUpload(dto: CompleteAssignmentUploadDto, actor: AuthenticatedUser) {
+    const objects = this.requireObjectStorage();
     const resource = await this.contentRepo.getLearningResourceById(dto.resourceId);
-    if (!resource) {
-      throw new NotFoundException(`Resource ${dto.resourceId} not found.`);
+    // Someone else's upload looks the same as a missing one.
+    if (!resource || resource.status === 'DELETED' || (resource.ownerUserId !== actor.userId && !this.isAdmin(actor))) {
+      throw new NotFoundException('Upload not found.');
     }
-    if (resource.ownerUserId !== actor.userId && !this.isAdmin(actor)) {
-      throw new ForbiddenException('You do not own this upload.');
+    const key = resource.storageKey ?? '';
+    if (!isSubmissionKey(key) || (!this.isAdmin(actor) && !key.includes(`/${actor.userId}/`))) {
+      throw new NotFoundException('Upload not found.');
     }
-    // No storage is connected, so the server cannot check that a file arrived or is safe.
-    // Nothing is marked as uploaded on the browser's word.
-    throw new ConflictException(
-      'This upload cannot be confirmed: file storage is not available yet.',
-    );
+    // A replayed completion returns the result it already produced.
+    if (resource.scanStatus === 'CLEAN' && resource.status === 'READY') return { resource };
+    if (resource.scanStatus === 'FAILED') {
+      throw new BadRequestException('This file did not pass the checks. Please choose the file again.');
+    }
+
+    const assignmentId = key.split('/')[1];
+    await this.assertCanUploadForAssignment(assignmentId, actor);
+
+    const expired = Date.now() > resource.createdAt.getTime() + UPLOAD_WINDOW_MS + COMPLETE_GRACE_MS;
+    const found = await objects.inspectObject(key);
+    if (!found) {
+      if (expired) {
+        throw new BadRequestException('This upload has expired. Please upload the file again.');
+      }
+      throw new ConflictException('We have not received the file yet. Please try again.');
+    }
+    if (expired) {
+      await this.rejectUpload(objects, actor.userId, resource.id, key, 'EXPIRED');
+      throw new BadRequestException('This upload has expired. Please upload the file again.');
+    }
+
+    const declaredMime = (resource.mimeType ?? '').toLowerCase();
+    const problem =
+      found.sizeBytes !== Number(resource.fileSizeBytes)
+        ? 'The uploaded file is not the size that was declared.'
+        : found.contentType !== declaredMime
+          ? 'The uploaded file is not the type that was declared.'
+          : this.signatureProblem(found.head, declaredMime);
+    if (problem) {
+      await this.rejectUpload(objects, actor.userId, resource.id, key, 'REJECTED');
+      throw new BadRequestException(`${problem} Please choose the file again.`);
+    }
+
+    const updated = await this.contentRepo.updateLearningResource(resource.id, {
+      // "CLEAN" here means verified in storage (exists, size, type, content signature). No malware scanner is connected.
+      scanStatus: 'CLEAN',
+      status: 'READY',
+    });
+    await this.contentRepo.appendAuditLog({
+      actorUserId: actor.userId,
+      actionType: 'COMPLETE_SUBMISSION_UPLOAD',
+      entityType: 'RESOURCE',
+      entityId: resource.id,
+      details: { assignmentId, sizeBytes: found.sizeBytes },
+    });
+    return { resource: updated };
+  }
+
+  private requireObjectStorage(): SupabaseObjectStorage {
+    if (!this.objects || !this.objects.isConfigured()) {
+      // No local-disk fallback: it would not survive on serverless hosting.
+      throw new ServiceUnavailableException('File upload is not available right now. Please try again later.');
+    }
+    return this.objects;
+  }
+
+  private signatureProblem(head: Buffer, mimeType: string): string | null {
+    try {
+      // Reads only the first bytes, so a short file is checked against what is there.
+      this.storage.validateFileSignature(head, mimeType);
+      return null;
+    } catch {
+      return 'The file contents do not match its type.';
+    }
+  }
+
+  private async rejectUpload(objects: SupabaseObjectStorage, actorUserId: string, resourceId: string, key: string, why: string): Promise<void> {
+    await objects.deleteObject(key).catch(() => undefined);
+    await this.contentRepo.updateLearningResource(resourceId, { scanStatus: 'FAILED', status: 'DRAFT' });
+    await this.contentRepo.appendAuditLog({
+      actorUserId,
+      actionType: 'REJECT_SUBMISSION_UPLOAD',
+      entityType: 'RESOURCE',
+      entityId: resourceId,
+      details: { why },
+    });
+  }
+
+  /** The student must be targeted, the window open, the deadline and late rule respected, and an attempt available. */
+  private async assertCanUploadForAssignment(assignmentId: string, actor: AuthenticatedUser): Promise<void> {
+    const assignment = await this.assertStudentTargeted(assignmentId, actor.userId);
+    this.assertAssignmentWindowStarted(assignment);
+    if (new Date() > assignment.dueAt && !assignment.allowLateSubmission) {
+      throw new BadRequestException('The deadline has passed and late submissions are not accepted.');
+    }
+    const attempts = await this.repo.listSubmissionsByStudentAndAssignment(actor.userId, assignmentId);
+    const hasDraft = attempts.some((a) => a.submissionStatus === 'IN_PROGRESS');
+    if (!hasDraft && attempts.length >= assignment.maximumAttempts) {
+      throw new BadRequestException('Maximum submission attempts reached.');
+    }
   }
 
   // ---------------------------------------------------------------------------

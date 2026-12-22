@@ -640,7 +640,8 @@ export class PrismaLearningContentRepository implements LearningContentRepositor
     const enrolled = { in: ['ACTIVE', 'COMPLETED', 'IN_PROGRESS', 'ENROLLED'] };
     const [submissions, links, handouts] = await Promise.all([
       this.prisma.assignmentSubmissionFile.findMany({
-        where: { resourceId, submission: { studentId: ownerUserId } },
+        // Only work that has been handed in is shared with the tutor; a draft stays private to the student.
+        where: { resourceId, submission: { studentId: ownerUserId, submissionStatus: { not: 'IN_PROGRESS' } } },
         select: { submission: { select: { assignment: { select: { courseId: true } } } } },
       }),
       this.prisma.lessonResourceLink.findMany({

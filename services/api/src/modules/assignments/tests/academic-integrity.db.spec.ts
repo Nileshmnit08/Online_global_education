@@ -352,12 +352,19 @@ interface User {
 
   describe('D11 attachments', () => {
     it('records an upload request instead of failing, and refuses to attach a file that never arrived', async () => {
-      const init = await as(a).post('/assignment-uploads/initiate', { title: 'work', fileName: 'work.pdf', mimeType: 'application/pdf', fileSizeBytes: 1000, resourceType: 'PDF' });
-      expect(init.status).toBe(201);
-      expect((await as(a).post('/assignment-uploads/complete', { resourceId: init.body.data.resource.id })).status).toBe(409);
       const id = await published(`${run} D11`, [a]);
+      // With no storage service configured here, no upload address is issued (the full lifecycle is assignment-upload.db.spec.ts).
+      const init = await as(a).post('/assignment-uploads/initiate', { assignmentId: id, title: 'work', fileName: 'work.pdf', mimeType: 'application/pdf', fileSizeBytes: 1000, resourceType: 'PDF' });
+      expect(init.status).toBe(503);
+      // A file that was started but never arrived cannot be attached.
+      const [{ id: pending }] = await prisma.$queryRawUnsafe<{ id: string }[]>(
+        `insert into learning_resources (owner_user_id, title, resource_type, storage_key, mime_type, file_size_bytes, scan_status, status)
+         values ($1::uuid, 'work', 'PDF', $2, 'application/pdf', 1000, 'PENDING', 'DRAFT') returning id::text`,
+        a.id, `submissions/${id}/${a.id}/00000000-0000-4000-8000-000000000000-work.pdf`,
+      );
+      expect((await as(a).post('/assignment-uploads/complete', { resourceId: pending })).status).toBe(503);
       const attach = await as(a).post(`/assignments/${id}/submissions`, {
-        writtenAnswer: 'see file', files: [{ resourceId: init.body.data.resource.id, fileCategory: 'DOCUMENT', displayName: 'work.pdf', sequenceNumber: 1 }],
+        writtenAnswer: 'see file', files: [{ resourceId: pending, fileCategory: 'DOCUMENT', displayName: 'work.pdf', sequenceNumber: 1 }],
       });
       expect(attach.status).toBe(400);
     });

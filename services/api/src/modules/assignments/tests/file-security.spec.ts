@@ -155,12 +155,28 @@ describe('assignment file security', () => {
   });
 
   it('never marks a file as uploaded on the browser\u2019s word', async () => {
-    const mine = await upload(studentA, 'PENDING');
-    await expect(service.completeAssignmentUpload({ resourceId: mine.id }, studentA)).rejects.toThrow(
+    // Storage is reachable but holds no file for this upload.
+    const withStorage = new AssignmentsService(repo, content, new PrivateObjectStorageAdapter(), {
+      isConfigured: () => true,
+      inspectObject: async () => null,
+    } as never);
+    const mine = await content.createLearningResource({
+      resourceType: 'PDF',
+      title: 'work.pdf',
+      storageKey: `submissions/${assignmentId}/${studentA.userId}/${randomUUID()}-work.pdf`,
+      mimeType: 'application/pdf',
+      fileSizeBytes: 1234,
+      scanStatus: 'PENDING',
+      accessLevel: 'ENROLLED',
+      ownerUserId: studentA.userId,
+      status: 'DRAFT',
+    });
+    await expect(withStorage.completeAssignmentUpload({ resourceId: mine.id }, studentA)).rejects.toThrow(
       ConflictException,
     );
-    await expect(service.completeAssignmentUpload({ resourceId: mine.id }, studentB)).rejects.toThrow(
-      ForbiddenException,
+    // Someone else's upload looks the same as a missing one.
+    await expect(withStorage.completeAssignmentUpload({ resourceId: mine.id }, studentB)).rejects.toThrow(
+      NotFoundException,
     );
     expect((await content.getLearningResourceById(mine.id))!.scanStatus).toBe('PENDING');
   });

@@ -312,6 +312,10 @@ export class ReturnForRevisionDto {
 }
 
 export class InitiateAssignmentUploadDto {
+  @ApiProperty({ description: 'The assignment the file is for. The student must be targeted by it.' })
+  @IsUUID()
+  assignmentId!: string;
+
   @ApiProperty()
   @IsString()
   @IsNotEmpty()

@@ -83,7 +83,7 @@ export function SubmissionForm({ assignment, state, onSubmitted, onSaved }: {
         <textarea id="written-answer" value={answer} onChange={(e) => { setAnswer(e.target.value); save.reset(); }} maxLength={50000} rows={8}
           className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm" />
       </div>
-      <FileUpload items={files} onChange={setFiles} />
+      <FileUpload assignmentId={assignment.id} items={files} onChange={setFiles} />
       <div>
         <label htmlFor="submission-comment" className="mb-1 block text-sm font-semibold">Comment for your tutor (optional)</label>
         <textarea id="submission-comment" value={comments} onChange={(e) => { setComments(e.target.value); save.reset(); }} maxLength={2000} rows={2}

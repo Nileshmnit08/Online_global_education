@@ -320,6 +320,12 @@ export class LearningContentController {
     @CurrentUser() user: AuthenticatedUser,
     @Res() res: Response,
   ) {
+    // Student submissions are served by private storage through a short-lived signed address.
+    const redirect = await this.learningContentService.resolveSignedRedirect(resourceId, user);
+    if (redirect) {
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.redirect(302, redirect);
+    }
     const file = await this.learningContentService.downloadResourceFile(
       resourceId,
       user,

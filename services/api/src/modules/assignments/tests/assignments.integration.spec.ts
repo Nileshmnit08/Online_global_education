@@ -180,19 +180,33 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
       .set('Authorization', `Bearer ${tutorToken}`)
       .expect(201);
 
-    // 2. Student initiates & completes handwritten photo upload
-    const upInit = await request(app.getHttpServer())
+    // 2. Student photo upload. This suite has no storage service configured (the real lifecycle against a storage
+    // stand-in is assignment-upload.db.spec.ts), so no upload address is issued and nothing falls back to local disk.
+    await request(app.getHttpServer())
       .post('/api/v1/assignment-uploads/initiate')
       .set('Authorization', `Bearer ${studentToken}`)
       .send({
+        assignmentId,
         title: 'Handwritten Page 1',
         fileName: 'page1.jpg',
         mimeType: 'image/jpeg',
         fileSizeBytes: 150000,
         resourceType: 'IMAGE',
       })
-      .expect(201);
-    const resourceId = upInit.body.data.resource.id;
+      .expect(503);
+    // A photo that was started but never confirmed by storage.
+    const unconfirmed = await contentRepo.createLearningResource({
+      resourceType: 'IMAGE',
+      title: 'Handwritten Page 1',
+      storageKey: `submissions/${assignmentId}/${studentId}/${randomUUID()}-page1.jpg`,
+      mimeType: 'image/jpeg',
+      fileSizeBytes: 150000,
+      scanStatus: 'PENDING',
+      accessLevel: 'ENROLLED',
+      ownerUserId: studentId,
+      status: 'DRAFT',
+    });
+    const resourceId = unconfirmed.id;
 
     await request(app.getHttpServer())
       .post('/api/v1/assignment-uploads/complete')
@@ -203,7 +217,7 @@ describe('EDU-033: Assignments & Submissions API Integration Tests', () => {
       .post('/api/v1/assignment-uploads/complete')
       .set('Authorization', `Bearer ${studentToken}`)
       .send({ resourceId })
-      .expect(409); // and nothing is confirmed while there is no storage
+      .expect(503); // and nothing is confirmed while storage cannot be asked
 
     // 3. The unconfirmed photo cannot be handed in; the student saves the written answer and submits
     await request(app.getHttpServer())
