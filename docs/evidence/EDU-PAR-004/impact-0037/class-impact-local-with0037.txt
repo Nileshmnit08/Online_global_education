@@ -1,0 +1,20 @@
+OK     | 200 | student | Student: My classes list | /students/me/classes
+OK     | 200 | student | Student: classes summary / dashboard tile | /students/me/classes/summary
+OK     | 200 | student | Student: class filters | /students/me/classes/filters
+OK     | 200 | student | Student: group sessions (0037 feature) | /students/me/classes/group-sessions
+OK     | 200 | student | Student: class detail | /students/me/classes/:id
+OK     | 200 | student | Student: my attendance | /students/me/attendance
+OK     | 200 | student | Student: notifications inbox (runs reminder sync) | /students/me/notifications
+OK     | 200 | tutor   | Tutor: classes list | /tutors/me/classes
+OK     | 200 | tutor   | Tutor: classes summary | /tutors/me/classes/summary
+OK     | 200 | tutor   | Tutor: class filters | /tutors/me/classes/filters
+OK     | 200 | tutor   | Tutor: class detail | /tutors/me/classes/:id
+OK     | 200 | tutor   | Tutor: take attendance | /tutors/me/classes/:id/attendance
+OK     | 200 | tutor   | Tutor: my services (venue columns) | /tutors/me/services
+OK     | 200 | parent  | Parent: children classes | /parents/me/children/classes
+OK     | 200 | parent  | Parent: classes summary | /parents/me/children/classes/summary
+OK     | 200 | parent  | Parent: class detail | /parents/me/children/:id/classes/:id
+OK     | 200 | parent  | Parent: dashboard | /parents/me/dashboard
+OK     | 200 | parent  | Parent: monthly attendance (EDU-PAR-004) | /parents/me/children/:id/attendance/monthly?month=2026-11
+OK     | 200 | parent  | Parent: academic record (EDU-PAR-004) | /parents/me/children/:id/academic-record
+OK     | 200 | parent  | Parent: notifications inbox | /students/me/notifications

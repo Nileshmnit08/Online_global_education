@@ -1,0 +1,1 @@
+intended operation: execute docs/evidence/EDU-PAR-004/sql/par004-insert.sql (v2, 357 INSERTs, one transaction with guard) sha256=0B22F93F778E2B2DB2D41434E1C67B24331ED949B9BF5B88BBB87607F73E9B17 at 2026-12-21T14:45:49.7689177+05:30

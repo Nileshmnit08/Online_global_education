@@ -1,0 +1,2 @@
+connected to ***.pooler.supabase.com
+PRECHECK PASSED: every precondition holds; nothing written

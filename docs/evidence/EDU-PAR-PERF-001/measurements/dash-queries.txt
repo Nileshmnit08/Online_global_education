@@ -1,0 +1,107 @@
+168ms BEGIN
+159ms DEALLOCATE ALL
+337ms  select s.id::text as session_id, s.expires_at, s.revoked_at, u.id::text as user_id, u.email, u.mobile_number, u.account_status, u.security_version, u.deleted_at, (
+168ms COMMIT
+170ms BEGIN
+166ms DEALLOCATE ALL
+332ms  select u.id::text as id, u.email, u.normalized_email, u.mobile_number, u.normalized_mobile, u.password_hash, u.account_status, u.email_verified_at, u.mobile_verifi
+169ms COMMIT
+169ms BEGIN
+167ms DEALLOCATE ALL
+330ms SELECT "user_profiles"."id", "user_profiles"."user_id", "user_profiles"."first_name", "user_profiles"."middle_name", "user_profiles"."last_name", "user_profiles"."d
+166ms COMMIT
+181ms BEGIN
+159ms DEALLOCATE ALL
+317ms SELECT "parent_profiles"."id" FROM "parent_profiles" WHERE ("parent_profiles"."user_id" = $1 AND 1=1) OFFSET $2
+314ms SELECT "parent_profiles"."id", "parent_profiles"."user_id", "parent_profiles"."guardian_status", "parent_profiles"."preferred_language", "parent_profiles"."timezone
+341ms SELECT "parent_profiles"."id", "parent_profiles"."user_id", "parent_profiles"."guardian_status", "parent_profiles"."preferred_language", "parent_profiles"."timezone
+167ms COMMIT
+170ms BEGIN
+172ms DEALLOCATE ALL
+317ms SELECT "student_guardian_relationships"."id", "student_guardian_relationships"."student_id", "student_guardian_relationships"."guardian_user_id", "student_guardian_
+162ms COMMIT
+166ms BEGIN
+168ms DEALLOCATE ALL
+318ms SELECT "user_profiles"."id", "user_profiles"."user_id", "user_profiles"."first_name", "user_profiles"."middle_name", "user_profiles"."last_name", "user_profiles"."d
+170ms COMMIT
+167ms BEGIN
+156ms DEALLOCATE ALL
+344ms SELECT "guardian_access_permissions"."id", "guardian_access_permissions"."relationship_id", "guardian_access_permissions"."permission_code", "guardian_access_permis
+169ms COMMIT
+166ms BEGIN
+157ms DEALLOCATE ALL
+328ms SELECT "student_enrolments"."id", "student_enrolments"."student_id", "student_enrolments"."institution_id", "student_enrolments"."academic_year_id", "student_enrolm
+159ms COMMIT
+157ms BEGIN
+164ms DEALLOCATE ALL
+320ms SELECT "parent_dashboard_preferences"."id", "parent_dashboard_preferences"."parent_user_id", "parent_dashboard_preferences"."default_student_id", "parent_dashboard_
+156ms COMMIT
+175ms BEGIN
+163ms DEALLOCATE ALL
+330ms SELECT "student_guardian_relationships"."id", "student_guardian_relationships"."student_id", "student_guardian_relationships"."guardian_user_id", "student_guardian_
+178ms COMMIT
+164ms BEGIN
+167ms DEALLOCATE ALL
+319ms SELECT "guardian_access_permissions"."id", "guardian_access_permissions"."relationship_id", "guardian_access_permissions"."permission_code", "guardian_access_permis
+161ms COMMIT
+160ms SELECT 1
+176ms BEGIN
+156ms DEALLOCATE ALL
+310ms SELECT "user_profiles"."id", "user_profiles"."user_id", "user_profiles"."first_name", "user_profiles"."middle_name", "user_profiles"."last_name", "user_profiles"."d
+165ms COMMIT
+169ms BEGIN
+174ms DEALLOCATE ALL
+335ms SELECT "academic_calendar_events"."id", "academic_calendar_events"."calendar_id", "academic_calendar_events"."academic_year_id", "academic_calendar_events"."term_id
+163ms COMMIT
+182ms BEGIN
+165ms DEALLOCATE ALL
+337ms SELECT "user_profiles"."id", "user_profiles"."user_id", "user_profiles"."first_name", "user_profiles"."middle_name", "user_profiles"."last_name", "user_profiles"."d
+161ms COMMIT
+165ms BEGIN
+159ms DEALLOCATE ALL
+342ms SELECT COUNT(*) FROM (SELECT "academic_calendar_events"."id" FROM "academic_calendar_events" WHERE ("academic_calendar_events"."visibility" = $1 AND "academic_calen
+171ms COMMIT
+154ms BEGIN
+155ms DEALLOCATE ALL
+344ms SELECT "student_profiles"."id", "student_profiles"."user_id", "student_profiles"."student_code", "student_profiles"."institution_id", "student_profiles"."academic_s
+170ms COMMIT
+156ms BEGIN
+175ms DEALLOCATE ALL
+332ms SELECT "parent_profiles"."id", "parent_profiles"."user_id", "parent_profiles"."guardian_status", "parent_profiles"."preferred_language", "parent_profiles"."timezone
+167ms COMMIT
+155ms BEGIN
+161ms DEALLOCATE ALL
+339ms SELECT "teacher_profiles"."id", "teacher_profiles"."user_id", "teacher_profiles"."institution_id", "teacher_profiles"."designation", "teacher_profiles"."employment_
+176ms COMMIT
+162ms BEGIN
+166ms DEALLOCATE ALL
+327ms SELECT "admin_profiles"."id", "admin_profiles"."user_id", "admin_profiles"."department", "admin_profiles"."designation", "admin_profiles"."organisation_id", "admin_
+163ms COMMIT
+174ms BEGIN
+165ms DEALLOCATE ALL
+341ms SELECT "tutor_profiles"."id", "tutor_profiles"."user_id", "tutor_profiles"."professional_bio", "tutor_profiles"."experience_years", "tutor_profiles"."verification_s
+160ms COMMIT
+163ms BEGIN
+171ms DEALLOCATE ALL
+338ms SELECT "student_enrolments"."id", "student_enrolments"."student_id", "student_enrolments"."institution_id", "student_enrolments"."academic_year_id", "student_enrolm
+171ms COMMIT
+177ms BEGIN
+153ms DEALLOCATE ALL
+341ms SELECT "education_pathways"."id", "education_pathways"."pathway_code", "education_pathways"."pathway_name", "education_pathways"."pathway_type", "education_pathways
+182ms COMMIT
+164ms BEGIN
+172ms DEALLOCATE ALL
+332ms SELECT COUNT(*) FROM (SELECT "education_pathways"."id" FROM "education_pathways" WHERE 1=1 OFFSET $1) AS "sub"
+177ms COMMIT
+178ms BEGIN
+164ms DEALLOCATE ALL
+332ms SELECT "student_course_enrolments"."id", "student_course_enrolments"."student_id", "student_course_enrolments"."student_enrolment_id", "student_course_enrolments"."
+155ms COMMIT
+163ms BEGIN
+157ms DEALLOCATE ALL
+329ms SELECT "academic_group_memberships"."id", "academic_group_memberships"."group_id", "academic_group_memberships"."student_id", "academic_group_memberships"."enrolmen
+168ms COMMIT
+174ms BEGIN
+166ms DEALLOCATE ALL
+338ms INSERT INTO "parent_dashboard_access_logs" ("parent_user_id","student_id","resource_type","access_action","accessed_at","request_id") VALUES ($1,$2,$3,$4,$5,$6) RET
+170ms COMMIT

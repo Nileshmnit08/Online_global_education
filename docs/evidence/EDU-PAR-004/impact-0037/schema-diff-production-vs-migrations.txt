@@ -1,0 +1,19 @@
+MIGRATIONS COL assignments.course_id uuid NO default=
+MIGRATIONS COL live_classes.booking_type character varying(24) NO default='PRIVATE'::character varying
+MIGRATIONS COL live_classes.delivery_format character varying(24) NO default='ONLINE'::character varying
+MIGRATIONS COL live_classes.max_capacity integer NO default=1
+MIGRATIONS COL live_classes.tutor_service_id uuid YES default=
+MIGRATIONS COL live_classes.venue_address text YES default=
+MIGRATIONS COL live_classes.venue_instructions text YES default=
+MIGRATIONS COL live_classes.venue_name character varying(200) YES default=
+MIGRATIONS COL tutor_services.venue_address text YES default=
+MIGRATIONS COL tutor_services.venue_instructions text YES default=
+MIGRATIONS COL tutor_services.venue_name character varying(200) YES default=
+MIGRATIONS CON live_class_events live_class_events_event_type_check CHECK (((event_type)::text = ANY ((ARRAY['CREATED'::character varying, 'UPDATED'::character varying, 'RESCHEDULED'::character varying, 'CANCELLED'::character varying, 'COMPLETED'::character varying, 'MEETING_LINK_UPDATED'::character varying, 'STUDENT_JOINED_GROUP'::character varying, 'STUDENT_LEFT_GROUP'::character varying])::text[])))
+MIGRATIONS CON live_classes live_classes_booking_type_check CHECK (((booking_type)::text = ANY ((ARRAY['PRIVATE'::character varying, 'GROUP'::character varying])::text[])))
+MIGRATIONS CON live_classes live_classes_delivery_format_check CHECK (((delivery_format)::text = ANY ((ARRAY['ONLINE'::character varying, 'OFFLINE'::character varying])::text[])))
+MIGRATIONS CON live_classes live_classes_max_capacity_check CHECK (((max_capacity >= 1) AND (max_capacity <= 500)))
+MIGRATIONS CON live_classes live_classes_tutor_service_id_fkey FOREIGN KEY (tutor_service_id) REFERENCES tutor_services(id) ON DELETE SET NULL
+MIGRATIONS IDX CREATE INDEX idx_live_classes_group_discovery ON public.live_classes USING btree (booking_type, delivery_format, status, scheduled_start_at)
+PRODUCTION COL assignments.course_id uuid YES default=
+PRODUCTION CON live_class_events live_class_events_event_type_check CHECK (((event_type)::text = ANY ((ARRAY['CREATED'::character varying, 'RESCHEDULED'::character varying, 'CANCELLED'::character varying, 'COMPLETED'::character varying, 'MEETING_LINK_UPDATED'::character varying])::text[])))

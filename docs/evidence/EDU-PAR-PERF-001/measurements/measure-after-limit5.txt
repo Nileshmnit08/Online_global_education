@@ -1,0 +1,19 @@
+# after-limit5  (2026-12-21T09:56:54.827Z)
+sections ready: {"family composition":18876,"announcements":20947,"academic progress card":29145,"monthly attendance":29145,"exam results":33723,"tutor feedback":33724}
+all sections ready at 33724 ms; API requests by then: 9; after a further 30 s idle: 11 (extra 2)
+DB round trips (client->server packets through the latency proxy) during load + watch: 820
+still pending at end: 0
+requests (start ms, duration ms, status, path):
+     140    1314  200  POST /api/v1/identity/refresh
+    1469    2861  200  GET /api/v1/users/me/profile
+    1471   17318  200  GET /api/v1/parents/me/dashboard?sections=overview,upcoming
+    1472    2244  200  GET /api/v1/students/me/notifications/unread-count
+   18819    1626  200  GET /api/v1/students/me/notifications
+   18819    8821  500  GET /api/v1/parents/me/children/classes/summary?timezone=…
+   18820    9923  200  GET /api/v1/analytics/parents/me/children/:id/report-card
+   18820    9923  200  GET /api/v1/parents/me/children/:id/attendance/monthly?month=2026-12&timezone=…
+   18821   14955  200  GET /api/v1/parents/me/children/assignments
+   18822   14641  200  GET /api/v1/parents/me/children/:id/academic-record
+   28652    6716  500  GET /api/v1/parents/me/children/classes/summary?timezone=…
+repeated paths: {"/api/v1/parents/me/children/classes/summary?timezone=…":2}
+console errors: Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 500 (Internal Server Error) | Failed to load resource: the server responded with a status of 500 (Internal Server Error)

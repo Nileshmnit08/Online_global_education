@@ -1,0 +1,2 @@
+connected to ***.pooler.supabase.com
+EXECUTED and committed

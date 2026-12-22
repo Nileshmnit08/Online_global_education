@@ -1150,6 +1150,16 @@
             }
           },
           {
+            "name": "sections",
+            "required": false,
+            "in": "query",
+            "description": "EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.",
+            "schema": {
+              "example": "overview,upcoming",
+              "type": "string"
+            }
+          },
+          {
             "name": "fromDate",
             "required": false,
             "in": "query",
@@ -1240,6 +1250,16 @@
             "in": "query",
             "description": "Optional student ID for /parents/me/dashboard",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sections",
+            "required": false,
+            "in": "query",
+            "description": "EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.",
+            "schema": {
+              "example": "overview,upcoming",
               "type": "string"
             }
           },
@@ -1338,6 +1358,16 @@
             }
           },
           {
+            "name": "sections",
+            "required": false,
+            "in": "query",
+            "description": "EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.",
+            "schema": {
+              "example": "overview,upcoming",
+              "type": "string"
+            }
+          },
+          {
             "name": "fromDate",
             "required": false,
             "in": "query",
@@ -1428,6 +1458,16 @@
             "in": "query",
             "description": "Optional student ID for /parents/me/dashboard",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sections",
+            "required": false,
+            "in": "query",
+            "description": "EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.",
+            "schema": {
+              "example": "overview,upcoming",
               "type": "string"
             }
           },
@@ -1526,6 +1566,16 @@
             }
           },
           {
+            "name": "sections",
+            "required": false,
+            "in": "query",
+            "description": "EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.",
+            "schema": {
+              "example": "overview,upcoming",
+              "type": "string"
+            }
+          },
+          {
             "name": "fromDate",
             "required": false,
             "in": "query",
@@ -1616,6 +1666,16 @@
             "in": "query",
             "description": "Optional student ID for /parents/me/dashboard",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sections",
+            "required": false,
+            "in": "query",
+            "description": "EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.",
+            "schema": {
+              "example": "overview,upcoming",
               "type": "string"
             }
           },
@@ -1714,6 +1774,16 @@
             }
           },
           {
+            "name": "sections",
+            "required": false,
+            "in": "query",
+            "description": "EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.",
+            "schema": {
+              "example": "overview,upcoming",
+              "type": "string"
+            }
+          },
+          {
             "name": "fromDate",
             "required": false,
             "in": "query",
@@ -1804,6 +1874,16 @@
             "in": "query",
             "description": "Optional student ID for /parents/me/dashboard",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sections",
+            "required": false,
+            "in": "query",
+            "description": "EDU-PAR-PERF-001: comma-separated dashboard sections to build for /parents/me/dashboard (overview, attendance, assignments, results, progress, upcoming). Omitted: all of them. Unrequested sections come back as null.",
+            "schema": {
+              "example": "overview,upcoming",
               "type": "string"
             }
           },

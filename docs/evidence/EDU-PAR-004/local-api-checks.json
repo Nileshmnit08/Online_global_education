@@ -1,0 +1,227 @@
+[
+ {
+  "name": "parent login (email not verified)",
+  "ok": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "name": "student login",
+  "ok": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "name": "unrelated parent login",
+  "ok": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "name": "linked child listed ACTIVE",
+  "ok": true,
+  "detail": "{\"accessStatus\":\"ACTIVE\"}"
+ },
+ {
+  "name": "dashboard selects the child",
+  "ok": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "name": "October attendance 18/2/1/1",
+  "ok": true,
+  "detail": "{\"month\":\"2026-10\",\"present\":18,\"late\":2,\"excused\":1,\"absent\":1,\"totalSessions\":22,\"attendanceRate\":90.91,\"teachingDays\":22,\"holidays\":0,\"unmarkedTeachingDays\":0}"
+ },
+ {
+  "name": "October teaching days 22, no unmarked",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "October rate 90.91",
+  "ok": true,
+  "detail": "90.91"
+ },
+ {
+  "name": "October flagged as test data",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "November attendance 17/1/2/1",
+  "ok": true,
+  "detail": "{\"month\":\"2026-11\",\"present\":17,\"late\":1,\"excused\":2,\"absent\":1,\"totalSessions\":21,\"attendanceRate\":85.71,\"teachingDays\":21,\"holidays\":0,\"unmarkedTeachingDays\":0}"
+ },
+ {
+  "name": "November compares with October",
+  "ok": true,
+  "detail": "change -5.2"
+ },
+ {
+  "name": "Nov 18 marked ABSENT on calendar",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Nov 1 (Sunday) not a teaching day",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "attendance response has no tutor notes",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "December: empty month, no absences invented",
+  "ok": true,
+  "detail": "{\"month\":\"2026-12\",\"present\":0,\"late\":0,\"excused\":0,\"absent\":0,\"totalSessions\":0,\"attendanceRate\":null,\"teachingDays\":23,\"holidays\":0,\"unmarkedTeachingDays\":23}"
+ },
+ {
+  "name": "invalid month rejected",
+  "ok": true,
+  "detail": "HTTP 400"
+ },
+ {
+  "name": "academic record 200",
+  "ok": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "name": "10 published results, unpublished hidden",
+  "ok": true,
+  "detail": "10"
+ },
+ {
+  "name": "results carry subject, marks, %, grade, date, isTest",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Mathematics November 74/100, grade B",
+  "ok": true,
+  "detail": "{\"m\":74,\"g\":\"B\"}"
+ },
+ {
+  "name": "5 tutor feedback items, verbatim",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "feedback has no private notes field",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "report card has 5 subjects",
+  "ok": true,
+  "detail": "HTTP 200 subjects 5"
+ },
+ {
+  "name": "report card attendance totals 43",
+  "ok": true,
+  "detail": "{\"totalSessions\":43,\"present\":35,\"late\":3,\"excused\":3,\"absent\":2,\"attendanceRate\":88.37}"
+ },
+ {
+  "name": "parent assignments: 7 for the child",
+  "ok": true,
+  "detail": "HTTP 200 n=7"
+ },
+ {
+  "name": "class summary: upcoming 3",
+  "ok": true,
+  "detail": "{\"today\":0,\"upcoming\":3,\"completed\":43,\"cancelled\":0,\"total\":46}"
+ },
+ {
+  "name": "parent sees 4 [TEST] notifications + announcement",
+  "ok": true,
+  "detail": "[TEST] Assignment Reminder | [TEST] Parent Announcement: Term Progress Reviews | [TEST] Attendance Update | [TEST] Academic Progress Update | [TEST] Examination Update"
+ },
+ {
+  "name": "parent inbox has only parent-addressed rows",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mark read persists (unread -1)",
+  "ok": true,
+  "detail": "4 -> 3"
+ },
+ {
+  "name": "read state survives a new session",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "mark unread restores count",
+  "ok": true,
+  "detail": "4"
+ },
+ {
+  "name": "unrelated parent refused attendance",
+  "ok": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "name": "unrelated parent refused results",
+  "ok": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "name": "unrelated parent sees no test notifications",
+  "ok": true,
+  "detail": "0 rows"
+ },
+ {
+  "name": "unrelated parent refused report card",
+  "ok": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "name": "parent refused an unlinked student",
+  "ok": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "name": "student refused parent attendance endpoint",
+  "ok": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "name": "student refused parent results endpoint",
+  "ok": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "name": "student gets no child data from the parent dashboard",
+  "ok": true,
+  "detail": "HTTP 200, children 0"
+ },
+ {
+  "name": "parent cannot mark attendance",
+  "ok": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "name": "parent cannot correct attendance",
+  "ok": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "name": "no token refused",
+  "ok": true,
+  "detail": "HTTP 401"
+ },
+ {
+  "name": "student inbox does not get parent-only notifications",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "announcement reaches the enrolled student (announcements list)",
+  "ok": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "name": "announcement not listed for the unrelated parent",
+  "ok": true,
+  "detail": "HTTP 200"
+ }
+]

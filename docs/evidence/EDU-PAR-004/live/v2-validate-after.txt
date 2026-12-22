@@ -1,0 +1,13 @@
+connected to ***.pooler.supabase.com
+[{"check":"relationship","access_status":"ACTIVE","relationship_type":"PARENT","verified":true}]
+[{"check":"relationships between pair","count":"1"}]
+[{"check":"permissions","string_agg":"RECEIVE_NOTIFICATIONS,VIEW_ASSIGNMENTS,VIEW_ATTENDANCE,VIEW_ENROLMENT,VIEW_PROFILE,VIEW_PROGRESS,VIEW_RESULTS"}]
+[{"check":"student roles","string_agg":"STUDENT"}]
+[{"check":"attendance by month","month":"2026-10","status":"ABSENT","count":"1"},{"check":"attendance by month","month":"2026-10","status":"EXCUSED","count":"1"},{"check":"attendance by month","month":"2026-10","status":"LATE","count":"2"},{"check":"attendance by month","month":"2026-10","status":"PRESENT","count":"18"},{"check":"attendance by month","month":"2026-11","status":"ABSENT","count":"1"},{"check":"attendance by month","month":"2026-11","status":"EXCUSED","count":"2"},{"check":"attendance by month","month":"2026-11","status":"LATE","count":"1"},{"check":"attendance by month","month":"2026-11","status":"PRESENT","count":"17"}]
+[{"check":"published results","count":"10"}]
+[{"check":"unpublished results","count":"1"}]
+[{"check":"published evaluations","count":"5"}]
+[{"check":"parent notifications","unread":"4","total":"5"}]
+[{"check":"test rows present","courses":"5","classes":"46","attendance":"43"}]
+[{"check":"untitled test rows","should_be_zero":"0"}]
+[{"check":"other guardians of student","count":"0"}]

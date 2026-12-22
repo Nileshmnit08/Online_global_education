@@ -1,0 +1,12 @@
+### cols
+[{"c":"id,schedule_id,course_id,tutor_id,institution_id,title,scheduled_start_at,scheduled_end_at,provider_code,provider_room_id,status,created_at,updated_at,description,timezone,meeting_url,cancellation_reason,created_by"}]
+### checks
+[{"conname":"live_classes_pkey","d":"PRIMARY KEY (id)"},{"conname":"live_classes_schedule_id_fkey","d":"FOREIGN KEY (schedule_id) REFERENCES live_class_schedules(id) ON DELETE SET NULL"},{"conname":"live_classes_course_id_fkey","d":"FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE SET NULL"},{"conname":"live_classes_institution_id_fkey","d":"FOREIGN KEY (institution_id) REFERENCES institutions(id) ON DELETE SET NULL"},{"conname":"live_classes_status_check","d":"CHECK (((status)::text = ANY ((ARRAY['SCHEDULED'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying])::text[])))"},{"conname":"live_classes_time_check","d":"CHECK ((scheduled_end_at > scheduled_start_at))"},{"conname":"live_classes_meeting_url_check","d":"CHECK (((meeting_url IS NULL) OR (meeting_url ~~ 'https://%'::text)))"},{"conname":"live_class_events_pkey","d":"PRIMARY KEY (id)"},{"conname":"live_class_events_live_class_id_fkey","d":"FOREIGN KEY (live_class_id) REFERENCES live_classes(id) ON DELETE CASCADE"},{"conname":"live_class_events_actor_user_id_fkey","d":"FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL"},{"conname":"live_classes_created_by_fkey","d":"FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL"},{"conname":"live_classes_tutor_id_fkey","d":"FOREIGN KEY (tutor_id) REFERENCES tutor_profiles(id) ON DELETE CASCADE"},{"conname":"live_class_events_event_type_check","d":"CHECK (((event_type)::text = ANY ((ARRAY['CREATED'::character varying, 'RESCHEDULED'::character varying, 'CANCELLED'::character varying, 'COMPLETED'::character varying, 'MEETING_LINK_UPDATED'::character varying])::text[])))"}]
+### svc
+[{"c":null}]
+### idx
+[]
+### att
+[{"t":"attendance_records"}]
+### ddl
+[{"now":"2026-12-21T08:26:05.407Z"}]

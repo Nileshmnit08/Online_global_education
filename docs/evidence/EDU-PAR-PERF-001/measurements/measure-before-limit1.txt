@@ -1,0 +1,12 @@
+# before-limit1  (2026-12-21T09:38:25.424Z)
+sections ready: {"family composition":"NOT READY in 60 s","academic progress card":"NOT READY in 60 s","exam results":"NOT READY in 60 s","monthly attendance":"NOT READY in 60 s","tutor feedback":"NOT READY in 60 s","announcements":"NOT READY in 60 s"}
+all sections ready at 60141 ms; API requests by then: 4; after a further 45 s idle: 4 (extra 0)
+DB round trips (client->server packets through the latency proxy) during load + watch: 524
+still pending at end: 0
+requests (start ms, duration ms, status, path):
+     170    2980  200  POST /api/v1/identity/refresh
+    3167   13936  200  GET /api/v1/users/me/profile
+    3170   13094  200  GET /api/v1/students/me/notifications/unread-count
+    3170   25011  FAILED net::ERR_ABORTED GET /api/v1/parents/me/dashboard
+repeated paths: {}
+console errors: Failed to load resource: the server responded with a status of 404 (Not Found)

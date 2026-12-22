@@ -1,0 +1,11 @@
+connected to ***.pooler.supabase.com
+[{"check":"relationships between pair","count":"0"}]
+[{"check":"permissions","string_agg":null}]
+[{"check":"student roles","string_agg":"STUDENT"}]
+[{"check":"published results","count":"0"}]
+[{"check":"unpublished results","count":"0"}]
+[{"check":"published evaluations","count":"0"}]
+[{"check":"parent notifications","unread":"0","total":"0"}]
+[{"check":"test rows present","courses":"0","classes":"0","attendance":"0"}]
+[{"check":"untitled test rows","should_be_zero":"0"}]
+[{"check":"other guardians of student","count":"0"}]

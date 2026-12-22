@@ -1,0 +1,12 @@
+OK   | control: liveClass.count() | count=46
+OK   | control: liveClass select id only | row=1
+FAIL | classes list/detail: liveClass.findFirst include participants (full row) | The column `live_classes.booking_type` does not exist in the current database.
+OK   | admin dashboard: liveClass.groupBy status | rows=2
+FAIL | class reminders: liveClass.findMany full row | The column `live_classes.booking_type` does not exist in the current database.
+FAIL | tutor attendance list: liveClass select incl. bookingType/deliveryFormat | The column `live_classes.booking_type` does not exist in the current database.
+FAIL | class notices: liveClassEvent include liveClass | The column `live_classes.booking_type` does not exist in the current database.
+OK   | notification monitor: liveClassEvent include liveClass select id,title | row=1
+OK   | EDU-PAR-004 monthly attendance query shape | row=1
+OK   | control: tutorService select id only | row=0
+FAIL | tutor services repository: tutorService.findFirst full row | The column `tutor_services.venue_name` does not exist in the current database.
+FAIL | course admin: tutorService.findMany full row | The column `tutor_services.venue_name` does not exist in the current database.

@@ -236,6 +236,24 @@ describe('EDU-021: Parent Monitoring Dashboard API Integration Tests', () => {
       .expect(200);
     expect(dashRes.body.data.selectedChildId).toBe(studentId);
 
+    // EDU-PAR-API-FIX-01: the strict pipe (whitelist + forbidNonWhitelisted) accepts the declared `sections`
+    // list the web page sends, still refuses unknown properties and bad section names.
+    const pageRes = await request(app.getHttpServer())
+      .get(`/api/v1/parents/me/dashboard?sections=overview,upcoming&studentId=${studentId}`)
+      .set('Authorization', `Bearer ${parentToken}`)
+      .expect(200);
+    expect(pageRes.body.data.summary.overview).toBeTruthy();
+    expect(pageRes.body.data.summary.attendance).toBeNull();
+    const unknown = await request(app.getHttpServer())
+      .get('/api/v1/parents/me/dashboard?bogus=1')
+      .set('Authorization', `Bearer ${parentToken}`)
+      .expect(400);
+    expect(JSON.stringify(unknown.body)).toContain('bogus should not exist');
+    await request(app.getHttpServer())
+      .get('/api/v1/parents/me/dashboard?sections=overview,nonsense')
+      .set('Authorization', `Bearer ${parentToken}`)
+      .expect(400);
+
     // Attendance & Results blocked until permission granted
     await request(app.getHttpServer())
       .get(`/api/v1/parents/me/children/${studentId}/results`)
