@@ -242,7 +242,8 @@ export class IdentityController {
       const requestId = (Array.isArray(headerId) ? headerId[0] : headerId) || randomUUID();
       const stage = err instanceof GoogleOAuthStageError ? err.stage : 'UNKNOWN_CALLBACK_ERROR';
       const oauthError = err instanceof GoogleOAuthStageError && err.oauthError ? ` oauthError=${err.oauthError}` : '';
-      this.logger.error(`[${requestId}] Google OAuth callback failed: stage=${stage}${oauthError}`);
+      const dbError = err instanceof GoogleOAuthStageError && err.dbError ? ` dbError=${err.dbError}` : '';
+      this.logger.error(`[${requestId}] Google OAuth callback failed: stage=${stage}${oauthError}${dbError}`);
       res.redirect(`${webUrl}/login?google_error=failed`);
     }
   }

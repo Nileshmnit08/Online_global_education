@@ -47,9 +47,16 @@ export class GoogleOAuthStageError extends UnauthorizedException {
     readonly stage: GoogleCallbackStage,
     message: string,
     readonly oauthError?: string,
+    readonly dbError?: string,
   ) {
     super(message);
   }
+}
+
+/** A Prisma error code such as P2028 is safe to log; error messages are not, as they can quote row values. */
+export function prismaErrorCode(error: unknown): string | undefined {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === 'string' && /^P\d{4}$/.test(code) ? code : undefined;
 }
 
 function parseValidOrigin(raw: string | undefined, requireHttps: boolean): string | null {

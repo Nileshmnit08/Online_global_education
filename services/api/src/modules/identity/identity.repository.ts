@@ -43,6 +43,10 @@ const userFromRow = (row: UserRow): UserWithRoles => ({
   roles: row.roles ?? [],
 });
 
+// Google sign-up runs a dozen or more round trips inside one interactive transaction. With the database
+// in another region that passes Prisma's 5 s default, which rolls the new account back (P2028).
+export const GOOGLE_SIGNUP_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 20_000 };
+
 @Injectable()
 export class IdentityRepository implements IIdentityRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -393,6 +397,6 @@ export class IdentityRepository implements IIdentityRepository {
       });
 
       return this.mapUser(user)!;
-    });
+    }, GOOGLE_SIGNUP_TRANSACTION_OPTIONS);
   }
 }

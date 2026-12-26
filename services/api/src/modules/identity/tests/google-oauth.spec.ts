@@ -566,6 +566,23 @@ describe('GoogleOAuthService & IdentityService Google Flow (EDU-AUTH-GOOGLE-002)
           { ipAddress: null, userAgent: null },
         ),
       ).rejects.toMatchObject({ stage: 'SESSION_CREATION_FAILED' });
+
+      // A database failure records the Prisma code, never the message
+      jest.spyOn(identityRepo, 'createGoogleUserWithProvider').mockRejectedValueOnce(
+        Object.assign(new Error('expired transaction for fail@example.test'), { code: 'P2028' }),
+      );
+      jest.spyOn(identityRepo, 'findProviderLink').mockResolvedValueOnce(null);
+      jest.spyOn(identityRepo, 'findUserByNormalizedEmail').mockResolvedValueOnce(null);
+      await controller.handleGoogleCallback(
+        'c',
+        stateAcc,
+        undefined,
+        { headers: { 'x-request-id': 'req-diag-db' }, cookies: { edu_google_oauth: cookieAcc }, ip: '127.0.0.1' } as unknown as Request,
+        res,
+      );
+      const dbLog = logSpy.mock.calls.flat().join(' ');
+      expect(dbLog).toContain('[req-diag-db] Google OAuth callback failed: stage=ACCOUNT_CREATION_FAILED dbError=P2028');
+      expect(dbLog).not.toContain('fail@example.test');
     } finally {
       logSpy.mockRestore();
       warnSpy.mockRestore();

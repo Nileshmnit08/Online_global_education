@@ -21,7 +21,7 @@ import {
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthResponseView, IdentityUserView } from './entities/identity.entities';
-import { GoogleOAuthService, GoogleOAuthStageError } from './google-oauth.service';
+import { GoogleOAuthService, GoogleOAuthStageError, prismaErrorCode } from './google-oauth.service';
 import {
   AuthenticatedUser,
   IDENTITY_REPOSITORY,
@@ -516,8 +516,8 @@ export class IdentityService {
     let linked;
     try {
       linked = await this.identityRepo.findProviderLink('GOOGLE', claims.sub);
-    } catch {
-      throw new GoogleOAuthStageError('ACCOUNT_LOOKUP_FAILED', 'Failed to look up Google provider link.');
+    } catch (error) {
+      throw new GoogleOAuthStageError('ACCOUNT_LOOKUP_FAILED', 'Failed to look up Google provider link.', undefined, prismaErrorCode(error));
     }
     if (linked) {
       if (linked.user.accountStatus !== 'ACTIVE') {
@@ -526,8 +526,8 @@ export class IdentityService {
       try {
         const auth = await this.issueSessionForUser(linked.user, 'GOOGLE_LOGIN_SUCCEEDED', meta);
         return { outcome: 'authenticated', auth, next: statePayload.next, isNewUser: false };
-      } catch {
-        throw new GoogleOAuthStageError('SESSION_CREATION_FAILED', 'Failed to create user session.');
+      } catch (error) {
+        throw new GoogleOAuthStageError('SESSION_CREATION_FAILED', 'Failed to create user session.', undefined, prismaErrorCode(error));
       }
     }
 
@@ -535,8 +535,8 @@ export class IdentityService {
     let existingByEmail;
     try {
       existingByEmail = await this.identityRepo.findUserByNormalizedEmail(normEmail);
-    } catch {
-      throw new GoogleOAuthStageError('ACCOUNT_LOOKUP_FAILED', 'Failed to look up existing account.');
+    } catch (error) {
+      throw new GoogleOAuthStageError('ACCOUNT_LOOKUP_FAILED', 'Failed to look up existing account.', undefined, prismaErrorCode(error));
     }
     if (existingByEmail) {
       if (existingByEmail.accountStatus !== 'ACTIVE') {
@@ -570,14 +570,14 @@ export class IdentityService {
         lastName: claims.lastName,
         displayName: claims.displayName,
       });
-    } catch {
-      throw new GoogleOAuthStageError('ACCOUNT_CREATION_FAILED', 'Failed to create Google user account.');
+    } catch (error) {
+      throw new GoogleOAuthStageError('ACCOUNT_CREATION_FAILED', 'Failed to create Google user account.', undefined, prismaErrorCode(error));
     }
     try {
       const auth = await this.issueSessionForUser(user, 'GOOGLE_REGISTER_SUCCEEDED', meta);
       return { outcome: 'authenticated', auth, next: statePayload.next, isNewUser: true };
-    } catch {
-      throw new GoogleOAuthStageError('SESSION_CREATION_FAILED', 'Failed to create user session.');
+    } catch (error) {
+      throw new GoogleOAuthStageError('SESSION_CREATION_FAILED', 'Failed to create user session.', undefined, prismaErrorCode(error));
     }
   }
 
