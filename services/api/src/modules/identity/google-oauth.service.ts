@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -21,6 +22,35 @@ const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GOOGLE_JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 const GOOGLE_ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
+const ALLOWED_GOOGLE_OAUTH_ERRORS = new Set([
+  'invalid_client',
+  'invalid_grant',
+  'redirect_uri_mismatch',
+  'invalid_request',
+  'unauthorized_client',
+  'unsupported_grant_type',
+]);
+
+export type GoogleCallbackStage =
+  | 'STATE_VALIDATION_FAILED'
+  | 'PKCE_VALIDATION_FAILED'
+  | 'GOOGLE_TOKEN_EXCHANGE_FAILED'
+  | 'GOOGLE_ID_TOKEN_VALIDATION_FAILED'
+  | 'EMAIL_NOT_VERIFIED'
+  | 'ACCOUNT_LOOKUP_FAILED'
+  | 'ACCOUNT_CREATION_FAILED'
+  | 'SESSION_CREATION_FAILED'
+  | 'UNKNOWN_CALLBACK_ERROR';
+
+export class GoogleOAuthStageError extends UnauthorizedException {
+  constructor(
+    readonly stage: GoogleCallbackStage,
+    message: string,
+    readonly oauthError?: string,
+  ) {
+    super(message);
+  }
+}
 
 function parseValidOrigin(raw: string | undefined, requireHttps: boolean): string | null {
   const trimmed = raw?.trim().replace(/\/+$/, '');
@@ -103,6 +133,7 @@ function sanitizeRole(role?: string): PermittedSelfRegisterRole {
 
 @Injectable()
 export class GoogleOAuthService {
+  private readonly logger = new Logger(GoogleOAuthService.name);
   private readonly clientId: string;
   private readonly clientSecret: string;
   private readonly callbackUrl: string;
@@ -121,7 +152,11 @@ export class GoogleOAuthService {
       this.configService.get<string>('VERCEL') === '1';
     this.clientId =
       this.configService.get<string>('GOOGLE_CLIENT_ID')?.trim() || DEFAULT_GOOGLE_CLIENT_ID;
-    this.clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET')?.trim() ?? '';
+    const rawSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET') ?? '';
+    if (rawSecret && (rawSecret !== rawSecret.trim() || /[\r\n]/.test(rawSecret))) {
+      this.logger.warn('GOOGLE_CLIENT_SECRET contains leading/trailing whitespace or newline characters.');
+    }
+    this.clientSecret = rawSecret.trim();
     this.callbackUrl =
       this.configService.get<string>('GOOGLE_CALLBACK_URL')?.trim() ?? '';
     this.stateSecret = this.configService.get<string>(
@@ -208,7 +243,7 @@ export class GoogleOAuthService {
 
   verifyStateCookie(stateCookieToken: string | undefined, expectedState: string | undefined): GoogleOAuthStatePayload {
     if (!stateCookieToken || !expectedState) {
-      throw new UnauthorizedException('Invalid or missing Google OAuth state.');
+      throw new GoogleOAuthStageError('STATE_VALIDATION_FAILED', 'Invalid or missing Google OAuth state.');
     }
     let payload: GoogleOAuthStatePayload;
     try {
@@ -216,10 +251,13 @@ export class GoogleOAuthService {
         secret: this.stateSecret,
       });
     } catch {
-      throw new UnauthorizedException('Google OAuth session expired. Please try again.');
+      throw new GoogleOAuthStageError('STATE_VALIDATION_FAILED', 'Google OAuth session expired. Please try again.');
     }
     if (payload.type !== 'google_oauth_state' || payload.state !== expectedState) {
-      throw new UnauthorizedException('Google OAuth state mismatch.');
+      throw new GoogleOAuthStageError('STATE_VALIDATION_FAILED', 'Google OAuth state mismatch.');
+    }
+    if (!payload.codeVerifier) {
+      throw new GoogleOAuthStageError('PKCE_VALIDATION_FAILED', 'Missing PKCE verifier.');
     }
     return payload;
   }
@@ -258,6 +296,9 @@ export class GoogleOAuthService {
     if (!this.isConfigured()) {
       throw new ServiceUnavailableException('Google sign-in is not configured.');
     }
+    if (!codeVerifier) {
+      throw new GoogleOAuthStageError('PKCE_VALIDATION_FAILED', 'Missing PKCE code verifier.');
+    }
     const body = new URLSearchParams({
       code,
       client_id: this.clientId,
@@ -274,7 +315,18 @@ export class GoogleOAuthService {
     });
     const json = (await res.json().catch(() => null)) as { id_token?: string; error?: string } | null;
     if (!res.ok || !json?.id_token) {
-      throw new UnauthorizedException('Google authentication could not be verified.');
+      const safeError =
+        typeof json?.error === 'string' && ALLOWED_GOOGLE_OAUTH_ERRORS.has(json.error)
+          ? json.error
+          : 'unknown';
+      this.logger.error(
+        `Google token exchange failed: stage=GOOGLE_TOKEN_EXCHANGE_FAILED status=${res.status} oauthError=${safeError}`,
+      );
+      throw new GoogleOAuthStageError(
+        'GOOGLE_TOKEN_EXCHANGE_FAILED',
+        'Google authentication could not be verified.',
+        safeError,
+      );
     }
     return json.id_token;
   }
@@ -299,7 +351,7 @@ export class GoogleOAuthService {
   async verifyIdToken(idToken: string, expectedNonce: string): Promise<VerifiedGoogleClaims> {
     const parts = idToken.split('.');
     if (parts.length !== 3) {
-      throw new UnauthorizedException('Malformed Google ID token.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Malformed Google ID token.');
     }
     const [encodedHeader, encodedPayload, encodedSig] = parts;
     let header: { alg?: string; kid?: string };
@@ -314,17 +366,17 @@ export class GoogleOAuthService {
         unknown
       >;
     } catch {
-      throw new UnauthorizedException('Invalid Google ID token encoding.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Invalid Google ID token encoding.');
     }
 
     if (header.alg !== 'RS256' || !header.kid) {
-      throw new UnauthorizedException('Unsupported Google ID token algorithm.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Unsupported Google ID token algorithm.');
     }
 
     const keys = await this.getGoogleJwks();
     const jwk = keys.find((k) => k.kid === header.kid);
     if (!jwk) {
-      throw new UnauthorizedException('Google signing key not found.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Google signing key not found.');
     }
 
     const publicKey = createPublicKey({ key: jwk, format: 'jwk' });
@@ -333,28 +385,28 @@ export class GoogleOAuthService {
     verifier.end();
     const validSig = verifier.verify(publicKey, Buffer.from(encodedSig, 'base64url'));
     if (!validSig) {
-      throw new UnauthorizedException('Invalid Google ID token signature.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Invalid Google ID token signature.');
     }
 
     const iss = typeof payload.iss === 'string' ? payload.iss : '';
     if (!GOOGLE_ISSUERS.has(iss)) {
-      throw new UnauthorizedException('Invalid Google ID token issuer.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Invalid Google ID token issuer.');
     }
     if (payload.aud !== this.clientId) {
-      throw new UnauthorizedException('Invalid Google ID token audience.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Invalid Google ID token audience.');
     }
     const exp = typeof payload.exp === 'number' ? payload.exp : 0;
     if (exp <= Math.floor(Date.now() / 1000)) {
-      throw new UnauthorizedException('Google ID token has expired.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Google ID token has expired.');
     }
     if (payload.nonce !== expectedNonce) {
-      throw new UnauthorizedException('Google ID token nonce mismatch.');
+      throw new GoogleOAuthStageError('GOOGLE_ID_TOKEN_VALIDATION_FAILED', 'Google ID token nonce mismatch.');
     }
     const sub = typeof payload.sub === 'string' ? payload.sub.trim() : '';
     const email = typeof payload.email === 'string' ? payload.email.trim() : '';
     const emailVerified = payload.email_verified === true;
     if (!sub || !email || !emailVerified) {
-      throw new UnauthorizedException('Google account must have a verified email.');
+      throw new GoogleOAuthStageError('EMAIL_NOT_VERIFIED', 'Google account must have a verified email.');
     }
 
     const given = typeof payload.given_name === 'string' ? payload.given_name.trim() : '';

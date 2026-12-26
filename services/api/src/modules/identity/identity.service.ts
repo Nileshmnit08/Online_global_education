@@ -21,7 +21,7 @@ import {
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthResponseView, IdentityUserView } from './entities/identity.entities';
-import { GoogleOAuthService } from './google-oauth.service';
+import { GoogleOAuthService, GoogleOAuthStageError } from './google-oauth.service';
 import {
   AuthenticatedUser,
   IDENTITY_REPOSITORY,
@@ -500,7 +500,7 @@ export class IdentityService {
     }
     const statePayload = this.googleOAuth.verifyStateCookie(stateCookieToken, query.state);
     if (!query.code) {
-      throw new UnauthorizedException('Missing Google authorization code.');
+      throw new GoogleOAuthStageError('PKCE_VALIDATION_FAILED', 'Missing Google authorization code.');
     }
     const idToken = await this.googleOAuth.exchangeCodeForIdToken(
       query.code,
@@ -509,21 +509,35 @@ export class IdentityService {
     const claims = await this.googleOAuth.verifyIdToken(idToken, statePayload.nonce);
     const normEmail = normalizeEmail(claims.email);
     if (!normEmail) {
-      throw new UnauthorizedException('Google account email is invalid.');
+      throw new GoogleOAuthStageError('EMAIL_NOT_VERIFIED', 'Google account email is invalid.');
     }
 
     // Case A: Already linked Google account
-    const linked = await this.identityRepo.findProviderLink('GOOGLE', claims.sub);
+    let linked;
+    try {
+      linked = await this.identityRepo.findProviderLink('GOOGLE', claims.sub);
+    } catch {
+      throw new GoogleOAuthStageError('ACCOUNT_LOOKUP_FAILED', 'Failed to look up Google provider link.');
+    }
     if (linked) {
       if (linked.user.accountStatus !== 'ACTIVE') {
         throw new ForbiddenException('Account is suspended or inactive.');
       }
-      const auth = await this.issueSessionForUser(linked.user, 'GOOGLE_LOGIN_SUCCEEDED', meta);
-      return { outcome: 'authenticated', auth, next: statePayload.next, isNewUser: false };
+      try {
+        const auth = await this.issueSessionForUser(linked.user, 'GOOGLE_LOGIN_SUCCEEDED', meta);
+        return { outcome: 'authenticated', auth, next: statePayload.next, isNewUser: false };
+      } catch {
+        throw new GoogleOAuthStageError('SESSION_CREATION_FAILED', 'Failed to create user session.');
+      }
     }
 
     // Case B: Existing email/password account matching verified Google email -> require proof of control
-    const existingByEmail = await this.identityRepo.findUserByNormalizedEmail(normEmail);
+    let existingByEmail;
+    try {
+      existingByEmail = await this.identityRepo.findUserByNormalizedEmail(normEmail);
+    } catch {
+      throw new GoogleOAuthStageError('ACCOUNT_LOOKUP_FAILED', 'Failed to look up existing account.');
+    }
     if (existingByEmail) {
       if (existingByEmail.accountStatus !== 'ACTIVE') {
         throw new ForbiddenException('Account is suspended or inactive.');
@@ -543,19 +557,28 @@ export class IdentityService {
     }
 
     // Case C: New Google user
-    const user = await this.identityRepo.createGoogleUserWithProvider({
-      email: claims.email,
-      normalizedEmail: normEmail,
-      providerCode: 'GOOGLE',
-      providerSubject: claims.sub,
-      emailVerified: claims.emailVerified,
-      roleCodes: [statePayload.role],
-      firstName: claims.firstName,
-      lastName: claims.lastName,
-      displayName: claims.displayName,
-    });
-    const auth = await this.issueSessionForUser(user, 'GOOGLE_REGISTER_SUCCEEDED', meta);
-    return { outcome: 'authenticated', auth, next: statePayload.next, isNewUser: true };
+    let user: UserWithRoles;
+    try {
+      user = await this.identityRepo.createGoogleUserWithProvider({
+        email: claims.email,
+        normalizedEmail: normEmail,
+        providerCode: 'GOOGLE',
+        providerSubject: claims.sub,
+        emailVerified: claims.emailVerified,
+        roleCodes: [statePayload.role],
+        firstName: claims.firstName,
+        lastName: claims.lastName,
+        displayName: claims.displayName,
+      });
+    } catch {
+      throw new GoogleOAuthStageError('ACCOUNT_CREATION_FAILED', 'Failed to create Google user account.');
+    }
+    try {
+      const auth = await this.issueSessionForUser(user, 'GOOGLE_REGISTER_SUCCEEDED', meta);
+      return { outcome: 'authenticated', auth, next: statePayload.next, isNewUser: true };
+    } catch {
+      throw new GoogleOAuthStageError('SESSION_CREATION_FAILED', 'Failed to create user session.');
+    }
   }
 
   async linkGoogleAccount(

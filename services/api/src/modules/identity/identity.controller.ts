@@ -1,9 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import {
   Body,
   Controller,
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
   Optional,
   Post,
   Query,
@@ -24,7 +26,7 @@ import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthResponseView, IdentityUserView } from './entities/identity.entities';
-import { GoogleOAuthService } from './google-oauth.service';
+import { GoogleOAuthService, GoogleOAuthStageError } from './google-oauth.service';
 import { IdentityService, RequestContextMeta } from './identity.service';
 import { AuthenticatedUser } from './interfaces/identity.interfaces';
 
@@ -35,6 +37,7 @@ const GOOGLE_LINK_COOKIE = 'edu_google_link';
 @ApiTags('Identity & Authentication')
 @Controller('api/v1/identity')
 export class IdentityController {
+  private readonly logger = new Logger(IdentityController.name);
   private readonly cookieSecure: boolean;
 
   constructor(
@@ -234,7 +237,12 @@ export class IdentityController {
         ...(result.next ? { next: result.next } : {}),
       });
       res.redirect(`${webUrl}/login?${params.toString()}`);
-    } catch {
+    } catch (err) {
+      const headerId = req.headers?.['x-request-id'];
+      const requestId = (Array.isArray(headerId) ? headerId[0] : headerId) || randomUUID();
+      const stage = err instanceof GoogleOAuthStageError ? err.stage : 'UNKNOWN_CALLBACK_ERROR';
+      const oauthError = err instanceof GoogleOAuthStageError && err.oauthError ? ` oauthError=${err.oauthError}` : '';
+      this.logger.error(`[${requestId}] Google OAuth callback failed: stage=${stage}${oauthError}`);
       res.redirect(`${webUrl}/login?google_error=failed`);
     }
   }

@@ -1,9 +1,9 @@
-import { ConflictException, ForbiddenException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Logger, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createSign, generateKeyPairSync } from 'crypto';
 import type { Request, Response } from 'express';
-import { GoogleOAuthService } from '../google-oauth.service';
+import { GoogleOAuthService, GoogleOAuthStageError } from '../google-oauth.service';
 import { IdentityController } from '../identity.controller';
 import { IdentityService } from '../identity.service';
 import { InMemoryIdentityRepository } from './in-memory-identity.repository';
@@ -432,5 +432,143 @@ describe('GoogleOAuthService & IdentityService Google Flow (EDU-AUTH-GOOGLE-002)
     });
     expect(localDev.getPublicWebUrl()).toBe('http://localhost:3001');
     expect(localDev.isConfigured()).toBe(true);
+  });
+
+  it('logs sanitized stage diagnostics without leaking secrets, codes, or tokens (EDU-GOOGLE-CALLBACK-002)', async () => {
+    const logSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
+
+    try {
+      // Whitespace/newline warning on secret without printing secret value
+      const dirtySecret = 'secret-with-newline\n';
+      const dirtySvc = new GoogleOAuthService(
+        new ConfigService({
+          GOOGLE_CLIENT_ID: OWNER_CLIENT_ID,
+          GOOGLE_CLIENT_SECRET: dirtySecret,
+          GOOGLE_CALLBACK_URL: 'http://localhost:3001/api/v1/identity/google/callback',
+        }),
+        jwtService,
+      );
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('GOOGLE_CLIENT_SECRET'));
+      expect(warnSpy.mock.calls.flat().join(' ')).not.toContain('secret-with-newline');
+      void dirtySvc;
+
+      // Token exchange OAuth errors: invalid_client, invalid_grant, redirect_uri_mismatch
+      for (const oauthErr of ['invalid_client', 'invalid_grant', 'redirect_uri_mismatch'] as const) {
+        global.fetch = jest.fn(async () => ({
+          ok: false,
+          status: 400,
+          json: async () => ({ error: oauthErr, error_description: 'sensitive-detail-secret-xyz' }),
+        })) as unknown as typeof fetch;
+
+        await expect(
+          googleOAuth.exchangeCodeForIdToken('auth-code-secret-999', 'pkce-verifier-secret-888'),
+        ).rejects.toMatchObject({ stage: 'GOOGLE_TOKEN_EXCHANGE_FAILED', oauthError: oauthErr });
+      }
+
+      // Stage codes for state, PKCE, ID token, unverified email, account creation, session creation
+      expect(() => googleOAuth.verifyStateCookie(undefined, 's')).toThrow(GoogleOAuthStageError);
+      try {
+        googleOAuth.verifyStateCookie(undefined, 's');
+      } catch (e) {
+        expect((e as GoogleOAuthStageError).stage).toBe('STATE_VALIDATION_FAILED');
+      }
+
+      await expect(googleOAuth.exchangeCodeForIdToken('c', '')).rejects.toMatchObject({
+        stage: 'PKCE_VALIDATION_FAILED',
+      });
+
+      await expect(googleOAuth.verifyIdToken('not-a-jwt', 'n')).rejects.toMatchObject({
+        stage: 'GOOGLE_ID_TOKEN_VALIDATION_FAILED',
+      });
+
+      // Controller logs requestId + stage and redirects generically without leaking secrets
+      const controller = new IdentityController(
+        identityService,
+        new ConfigService({ COOKIE_SECURE: 'false' }),
+        googleOAuth,
+      );
+      const redirects: string[] = [];
+      const res = {
+        redirect: (url: string) => redirects.push(url),
+        cookie: jest.fn(),
+        clearCookie: jest.fn(),
+      } as unknown as Response;
+
+      const { url, stateCookieToken } = googleOAuth.createAuthorizationRequest({ mode: 'login' });
+      const state = new URL(url).searchParams.get('state')!;
+      global.fetch = jest.fn(async () => ({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: 'invalid_client' }),
+      })) as unknown as typeof fetch;
+
+      await controller.handleGoogleCallback(
+        'super-secret-auth-code',
+        state,
+        undefined,
+        { headers: { 'x-request-id': 'req-diag-1' }, cookies: { edu_google_oauth: stateCookieToken }, ip: '127.0.0.1' } as unknown as Request,
+        res,
+      );
+
+      expect(redirects).toEqual(['http://localhost:3001/login?google_error=failed']);
+      const allErrors = logSpy.mock.calls.flat().join(' ');
+      expect(allErrors).toContain('[req-diag-1]');
+      expect(allErrors).toContain('stage=GOOGLE_TOKEN_EXCHANGE_FAILED');
+      expect(allErrors).toContain('oauthError=invalid_client');
+      expect(allErrors).not.toContain('super-secret-auth-code');
+      expect(allErrors).not.toContain('test-google-secret');
+      expect(allErrors).not.toContain('pkce-verifier-secret-888');
+      expect(allErrors).not.toContain(stateCookieToken);
+
+      // Account creation & session creation failure stages
+      const { url: urlAcc, stateCookieToken: cookieAcc } = googleOAuth.createAuthorizationRequest({ mode: 'register' });
+      const stateAcc = new URL(urlAcc).searchParams.get('state')!;
+      const nonceAcc = googleOAuth.verifyStateCookie(cookieAcc, stateAcc).nonce;
+      global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes('oauth2.googleapis.com/token')) {
+          return {
+            ok: true,
+            json: async () => ({
+              id_token: signRs256Jwt(
+                {
+                  iss: 'https://accounts.google.com',
+                  aud: OWNER_CLIENT_ID,
+                  sub: 'sub-fail',
+                  email: 'fail@example.test',
+                  email_verified: true,
+                  nonce: nonceAcc,
+                  exp: Math.floor(Date.now() / 1000) + 300,
+                },
+                privatePem,
+                'test-kid-1',
+              ),
+            }),
+          };
+        }
+        return { ok: true, headers: new Headers(), json: async () => ({ keys: [jwk] }) };
+      }) as unknown as typeof fetch;
+
+      jest.spyOn(identityRepo, 'createGoogleUserWithProvider').mockRejectedValueOnce(new Error('DB write error'));
+      await expect(
+        identityService.completeGoogleCallback(
+          { code: 'c', state: stateAcc },
+          cookieAcc,
+          { ipAddress: null, userAgent: null },
+        ),
+      ).rejects.toMatchObject({ stage: 'ACCOUNT_CREATION_FAILED' });
+
+      jest.spyOn(identityRepo, 'createSession').mockRejectedValueOnce(new Error('Session write error'));
+      await expect(
+        identityService.completeGoogleCallback(
+          { code: 'c', state: stateAcc },
+          cookieAcc,
+          { ipAddress: null, userAgent: null },
+        ),
+      ).rejects.toMatchObject({ stage: 'SESSION_CREATION_FAILED' });
+    } finally {
+      logSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
   });
 });
