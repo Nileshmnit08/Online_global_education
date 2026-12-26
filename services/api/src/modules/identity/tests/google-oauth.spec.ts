@@ -1,8 +1,10 @@
-import { ConflictException, ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createSign, generateKeyPairSync } from 'crypto';
+import type { Request, Response } from 'express';
 import { GoogleOAuthService } from '../google-oauth.service';
+import { IdentityController } from '../identity.controller';
 import { IdentityService } from '../identity.service';
 import { InMemoryIdentityRepository } from './in-memory-identity.repository';
 
@@ -342,5 +344,93 @@ describe('GoogleOAuthService & IdentityService Google Flow (EDU-AUTH-GOOGLE-002)
         { ipAddress: '127.0.0.1', userAgent: 'jest' },
       ),
     ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('never redirects to localhost in production and validates production callback URLs (EDU-GOOGLE-REDIRECT-002)', async () => {
+    const makeService = (env: Record<string, string>) =>
+      new GoogleOAuthService(new ConfigService(env), new JwtService());
+
+    // Production with missing PUBLIC_WEB_URL and localhost first in CORS_ORIGINS
+    const prevNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const prodMissingPublic = makeService({
+        CORS_ORIGINS: 'http://localhost:3001,http://127.0.0.1:3001',
+        GOOGLE_CLIENT_ID: OWNER_CLIENT_ID,
+        GOOGLE_CLIENT_SECRET: 'secret',
+        GOOGLE_CALLBACK_URL: 'https://online-global-education-web.vercel.app/api/v1/identity/google/callback',
+      });
+      expect(prodMissingPublic.getPublicWebUrl()).toBe('https://online-global-education-web.vercel.app');
+      expect(prodMissingPublic.isConfigured()).toBe(true);
+      const prodAuth = prodMissingPublic.createAuthorizationRequest({ mode: 'login' });
+      expect(new URL(prodAuth.url).searchParams.get('redirect_uri')).toBe(
+        'https://online-global-education-web.vercel.app/api/v1/identity/google/callback',
+      );
+    } finally {
+      process.env.NODE_ENV = prevNodeEnv;
+    }
+
+    // Production with localhost or http callback URL is rejected
+    const prodLocalCallback = makeService({
+      VERCEL_ENV: 'production',
+      GOOGLE_CLIENT_ID: OWNER_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: 'secret',
+      GOOGLE_CALLBACK_URL: 'http://localhost:3001/api/v1/identity/google/callback',
+    });
+    expect(prodLocalCallback.isConfigured()).toBe(false);
+    expect(() => prodLocalCallback.createAuthorizationRequest({ mode: 'login' })).toThrow(
+      ServiceUnavailableException,
+    );
+
+    const prodHttpCallback = makeService({
+      VERCEL: '1',
+      GOOGLE_CLIENT_ID: OWNER_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: 'secret',
+      GOOGLE_CALLBACK_URL: 'http://online-global-education-web.vercel.app/api/v1/identity/google/callback',
+    });
+    expect(prodHttpCallback.isConfigured()).toBe(false);
+
+    // Production OAuth not configured redirects to production /login & /register, ignoring malicious headers
+    const prodUnconfigured = makeService({
+      VERCEL_ENV: 'production',
+      CORS_ORIGINS: 'http://localhost:3001',
+    });
+    const controller = new IdentityController(
+      identityService,
+      new ConfigService({ COOKIE_SECURE: 'true' }),
+      prodUnconfigured,
+    );
+    const redirects: string[] = [];
+    const res = {
+      redirect: (url: string) => redirects.push(url),
+      cookie: jest.fn(),
+      clearCookie: jest.fn(),
+    } as unknown as Response;
+
+    controller.startGoogleAuth('login', undefined, undefined, res);
+    controller.startGoogleAuth('register', 'STUDENT', undefined, res);
+    expect(redirects).toEqual([
+      'https://online-global-education-web.vercel.app/login?google_error=not_configured',
+      'https://online-global-education-web.vercel.app/register?google_error=not_configured',
+    ]);
+
+    // Malicious x-forwarded-host does not influence callback redirect
+    const req = {
+      headers: { 'x-forwarded-host': 'evil.attacker.test', host: 'evil.attacker.test' },
+      cookies: {},
+      ip: '1.2.3.4',
+    } as unknown as Request;
+    await controller.handleGoogleCallback(undefined, undefined, undefined, req, res);
+    expect(redirects[2]).toBe('https://online-global-education-web.vercel.app/login?google_error=failed');
+
+    // Local development preserves localhost callback
+    const localDev = makeService({
+      CORS_ORIGINS: 'http://localhost:3001',
+      GOOGLE_CLIENT_ID: OWNER_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: 'secret',
+      GOOGLE_CALLBACK_URL: 'http://localhost:3001/api/v1/identity/google/callback',
+    });
+    expect(localDev.getPublicWebUrl()).toBe('http://localhost:3001');
+    expect(localDev.isConfigured()).toBe(true);
   });
 });

@@ -152,6 +152,15 @@ export class IdentityController {
     return { enabled: Boolean(this.googleOAuth?.isConfigured()) };
   }
 
+  private defaultWebUrl(): string {
+    if (this.googleOAuth) return this.googleOAuth.getPublicWebUrl();
+    const isProd =
+      process.env.NODE_ENV === 'production' ||
+      process.env.VERCEL_ENV === 'production' ||
+      process.env.VERCEL === '1';
+    return isProd ? 'https://online-global-education-web.vercel.app' : 'http://localhost:3001';
+  }
+
   @Public()
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @Get('google/start')
@@ -162,7 +171,7 @@ export class IdentityController {
     @Query('next') next: string | undefined,
     @Res() res: Response,
   ) {
-    const webUrl = this.googleOAuth?.getPublicWebUrl() ?? 'http://localhost:3001';
+    const webUrl = this.defaultWebUrl();
     if (!this.googleOAuth?.isConfigured()) {
       const target = mode === 'register' ? '/register' : '/login';
       res.redirect(`${webUrl}${target}?google_error=not_configured`);
@@ -194,7 +203,7 @@ export class IdentityController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const webUrl = this.googleOAuth?.getPublicWebUrl() ?? 'http://localhost:3001';
+    const webUrl = this.defaultWebUrl();
     const stateCookieToken = req.cookies?.[GOOGLE_STATE_COOKIE] as string | undefined;
     res.clearCookie(GOOGLE_STATE_COOKIE, { path: '/api/v1/identity/google' });
 

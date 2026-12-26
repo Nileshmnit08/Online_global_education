@@ -13,10 +13,44 @@ import {
 
 const DEFAULT_GOOGLE_CLIENT_ID =
   '791209012366-3pc4r58qql8q7p0ihl5n8s5odm9ss70r.apps.googleusercontent.com';
+const PRODUCTION_WEB_URL = 'https://online-global-education-web.vercel.app';
+const LOCAL_WEB_URL = 'http://localhost:3001';
+const PRIVATE_OR_LOCAL_HOST =
+  /^(localhost|0\.0\.0\.0|\[?::1\]?|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/i;
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GOOGLE_JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 const GOOGLE_ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
+
+function parseValidOrigin(raw: string | undefined, requireHttps: boolean): string | null {
+  const trimmed = raw?.trim().replace(/\/+$/, '');
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (requireHttps) {
+      if (url.protocol !== 'https:') return null;
+      if (PRIVATE_OR_LOCAL_HOST.test(url.hostname)) return null;
+    } else if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return null;
+    }
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+function isValidCallbackUrl(raw: string, isProd: boolean): boolean {
+  if (!raw) return false;
+  try {
+    const url = new URL(raw);
+    if (isProd) {
+      return url.protocol === 'https:' && !PRIVATE_OR_LOCAL_HOST.test(url.hostname);
+    }
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 export interface GoogleOAuthStatePayload {
   type: 'google_oauth_state';
@@ -74,12 +108,17 @@ export class GoogleOAuthService {
   private readonly callbackUrl: string;
   private readonly stateSecret: string;
   private readonly publicWebUrl: string;
+  private readonly isProduction: boolean;
   private cachedJwks: { keys: GoogleJwk[]; expiresAt: number } | null = null;
 
   constructor(
     private readonly configService: ConfigService,
     private readonly jwtService: JwtService,
   ) {
+    this.isProduction =
+      this.configService.get<string>('NODE_ENV') === 'production' ||
+      this.configService.get<string>('VERCEL_ENV') === 'production' ||
+      this.configService.get<string>('VERCEL') === '1';
     this.clientId =
       this.configService.get<string>('GOOGLE_CLIENT_ID')?.trim() || DEFAULT_GOOGLE_CLIENT_ID;
     this.clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET')?.trim() ?? '';
@@ -89,11 +128,21 @@ export class GoogleOAuthService {
       'JWT_ACCESS_SECRET',
       'dev-access-secret-change-me',
     );
-    const corsOrigins = this.configService.get<string>('CORS_ORIGINS', 'http://localhost:3001');
+
+    const corsList = (this.configService.get<string>('CORS_ORIGINS') ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const configuredPublic = parseValidOrigin(
+      this.configService.get<string>('PUBLIC_WEB_URL'),
+      this.isProduction,
+    );
+    const corsFallback = corsList
+      .map((origin) => parseValidOrigin(origin, this.isProduction))
+      .find((origin): origin is string => Boolean(origin));
+
     this.publicWebUrl =
-      this.configService.get<string>('PUBLIC_WEB_URL')?.trim().replace(/\/+$/, '') ||
-      corsOrigins.split(',')[0].trim().replace(/\/+$/, '') ||
-      'http://localhost:3001';
+      configuredPublic || corsFallback || (this.isProduction ? PRODUCTION_WEB_URL : LOCAL_WEB_URL);
   }
 
   getPublicWebUrl(): string {
@@ -101,7 +150,11 @@ export class GoogleOAuthService {
   }
 
   isConfigured(): boolean {
-    return Boolean(this.clientId && this.clientSecret && this.callbackUrl);
+    return Boolean(
+      this.clientId &&
+        this.clientSecret &&
+        isValidCallbackUrl(this.callbackUrl, this.isProduction),
+    );
   }
 
   createAuthorizationRequest(input: {
