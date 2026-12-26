@@ -424,6 +424,12 @@ export const es: Translation = {
   auth: {
     show: 'Mostrar {field}',
     hide: 'Ocultar {field}',
+    google: {
+      continue: 'Continuar con Google',
+      orEmailRegister: 'O REGÍSTRATE CON CORREO',
+      orEmailLogin: 'O INICIA SESIÓN CON CORREO',
+      linkPrompt: 'Ya existe una cuenta con este correo. Inicia sesión con tu contraseña abajo para vincular Google a tu cuenta.',
+    },
     login: {
       title: 'Bienvenido de nuevo',
       subtitle: 'Inicia sesión en tu cuenta',

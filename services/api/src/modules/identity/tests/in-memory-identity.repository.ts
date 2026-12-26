@@ -2,6 +2,8 @@ import { randomUUID } from 'crypto';
 import {
   AuthContextRecord,
   AuthEventInput,
+  AuthenticationProviderRecord,
+  CreateGoogleUserInput,
   CreateUserInput,
   IIdentityRepository,
   RotateRefreshInput,
@@ -13,6 +15,7 @@ export class InMemoryIdentityRepository implements IIdentityRepository {
   public users: UserWithRoles[] = [];
   public sessions: SessionRecord[] = [];
   public events: AuthEventInput[] = [];
+  public providerLinks: AuthenticationProviderRecord[] = [];
 
   async findUserByNormalizedEmail(normalizedEmail: string): Promise<UserWithRoles | null> {
     return this.users.find((u) => u.normalizedEmail === normalizedEmail) ?? null;
@@ -123,5 +126,78 @@ export class InMemoryIdentityRepository implements IIdentityRepository {
 
   async recordAuthEvent(event: AuthEventInput): Promise<void> {
     this.events.push(event);
+  }
+
+  async findProviderLink(
+    providerCode: string,
+    providerSubject: string,
+  ): Promise<{ link: AuthenticationProviderRecord; user: UserWithRoles } | null> {
+    const link = this.providerLinks.find(
+      (p) => p.providerCode === providerCode && p.providerSubject === providerSubject,
+    );
+    if (!link) return null;
+    const user = await this.findUserById(link.userId);
+    if (!user) return null;
+    return { link, user };
+  }
+
+  async findUserProviderLink(
+    userId: string,
+    providerCode: string,
+  ): Promise<AuthenticationProviderRecord | null> {
+    return (
+      this.providerLinks.find(
+        (p) => p.userId === userId && p.providerCode === providerCode,
+      ) ?? null
+    );
+  }
+
+  async linkProviderAccount(input: {
+    userId: string;
+    providerCode: string;
+    providerSubject: string;
+    providerEmail: string | null;
+    emailVerified: boolean;
+  }): Promise<AuthenticationProviderRecord> {
+    const link: AuthenticationProviderRecord = {
+      id: randomUUID(),
+      userId: input.userId,
+      providerCode: input.providerCode,
+      providerSubject: input.providerSubject,
+      providerEmail: input.providerEmail,
+      emailVerified: input.emailVerified,
+      linkedAt: new Date(),
+    };
+    this.providerLinks.push(link);
+    return link;
+  }
+
+  async createGoogleUserWithProvider(input: CreateGoogleUserInput): Promise<UserWithRoles> {
+    const existing = await this.findProviderLink(input.providerCode, input.providerSubject);
+    if (existing) return existing.user;
+    const user: UserWithRoles = {
+      id: randomUUID(),
+      email: input.email,
+      normalizedEmail: input.normalizedEmail,
+      mobileNumber: null,
+      normalizedMobile: null,
+      passwordHash: null,
+      accountStatus: 'ACTIVE',
+      emailVerifiedAt: input.emailVerified ? new Date() : null,
+      mobileVerifiedAt: null,
+      securityVersion: 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      roles: [...input.roleCodes],
+    };
+    this.users.push(user);
+    await this.linkProviderAccount({
+      userId: user.id,
+      providerCode: input.providerCode,
+      providerSubject: input.providerSubject,
+      providerEmail: input.normalizedEmail,
+      emailVerified: input.emailVerified,
+    });
+    return user;
   }
 }

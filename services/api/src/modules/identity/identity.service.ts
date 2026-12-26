@@ -6,6 +6,8 @@ import {
   HttpStatus,
   Inject,
   Injectable,
+  Optional,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -19,6 +21,7 @@ import {
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthResponseView, IdentityUserView } from './entities/identity.entities';
+import { GoogleOAuthService } from './google-oauth.service';
 import {
   AuthenticatedUser,
   IDENTITY_REPOSITORY,
@@ -63,6 +66,7 @@ export class IdentityService {
     @Inject(IDENTITY_REPOSITORY) private readonly identityRepo: IIdentityRepository,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    @Optional() private readonly googleOAuth?: GoogleOAuthService,
   ) {
     this.accessSecret = this.configService.get<string>(
       'JWT_ACCESS_SECRET',
@@ -436,5 +440,164 @@ export class IdentityService {
       throw new UnauthorizedException('User not found');
     }
     return this.toUserView(user);
+  }
+
+  private async issueSessionForUser(
+    user: UserWithRoles,
+    eventType: string,
+    meta: RequestContextMeta,
+  ): Promise<AuthResponseView> {
+    const tempRefresh = randomUUID();
+    const expiresAt = new Date(Date.now() + this.refreshTtlSeconds * 1000);
+    const session = await this.identityRepo.createSession({
+      userId: user.id,
+      refreshTokenHash: this.hashToken(tempRefresh),
+      deviceId: null,
+      ipAddress: meta.ipAddress,
+      expiresAt,
+    });
+    const tokens = await this.issueTokenPair(user, session.id);
+    await this.identityRepo.rotateSessionToken(
+      session.id,
+      this.hashToken(tokens.refreshToken),
+      expiresAt,
+    );
+    await this.identityRepo.recordAuthEvent({
+      userId: user.id,
+      eventType,
+      ipAddress: meta.ipAddress,
+      deviceInformation: { userAgent: meta.userAgent, sessionId: session.id },
+    });
+    return {
+      ...tokens,
+      user: this.toUserView(user),
+    };
+  }
+
+  async completeGoogleCallback(
+    query: { code?: string; state?: string; error?: string },
+    stateCookieToken: string | undefined,
+    meta: RequestContextMeta,
+  ): Promise<
+    | { outcome: 'authenticated'; auth: AuthResponseView; next: string | null; isNewUser: boolean }
+    | { outcome: 'link_required'; linkToken: string; email: string }
+    | { outcome: 'cancelled'; mode: 'login' | 'register' }
+  > {
+    if (!this.googleOAuth) {
+      throw new ServiceUnavailableException('Google sign-in is not configured.');
+    }
+    if (query.error === 'access_denied') {
+      const mode = stateCookieToken
+        ? (() => {
+            try {
+              return this.googleOAuth!.verifyStateCookie(stateCookieToken, query.state ?? '').mode;
+            } catch {
+              return 'login' as const;
+            }
+          })()
+        : 'login';
+      return { outcome: 'cancelled', mode };
+    }
+    const statePayload = this.googleOAuth.verifyStateCookie(stateCookieToken, query.state);
+    if (!query.code) {
+      throw new UnauthorizedException('Missing Google authorization code.');
+    }
+    const idToken = await this.googleOAuth.exchangeCodeForIdToken(
+      query.code,
+      statePayload.codeVerifier,
+    );
+    const claims = await this.googleOAuth.verifyIdToken(idToken, statePayload.nonce);
+    const normEmail = normalizeEmail(claims.email);
+    if (!normEmail) {
+      throw new UnauthorizedException('Google account email is invalid.');
+    }
+
+    // Case A: Already linked Google account
+    const linked = await this.identityRepo.findProviderLink('GOOGLE', claims.sub);
+    if (linked) {
+      if (linked.user.accountStatus !== 'ACTIVE') {
+        throw new ForbiddenException('Account is suspended or inactive.');
+      }
+      const auth = await this.issueSessionForUser(linked.user, 'GOOGLE_LOGIN_SUCCEEDED', meta);
+      return { outcome: 'authenticated', auth, next: statePayload.next, isNewUser: false };
+    }
+
+    // Case B: Existing email/password account matching verified Google email -> require proof of control
+    const existingByEmail = await this.identityRepo.findUserByNormalizedEmail(normEmail);
+    if (existingByEmail) {
+      if (existingByEmail.accountStatus !== 'ACTIVE') {
+        throw new ForbiddenException('Account is suspended or inactive.');
+      }
+      await this.identityRepo.recordAuthEvent({
+        userId: existingByEmail.id,
+        eventType: 'GOOGLE_LINK_REQUIRED',
+        ipAddress: meta.ipAddress,
+        deviceInformation: { userAgent: meta.userAgent, provider: 'GOOGLE' },
+      });
+      const linkToken = this.googleOAuth.signLinkToken({
+        sub: claims.sub,
+        email: normEmail,
+        emailVerified: claims.emailVerified,
+      });
+      return { outcome: 'link_required', linkToken, email: claims.email };
+    }
+
+    // Case C: New Google user
+    const user = await this.identityRepo.createGoogleUserWithProvider({
+      email: claims.email,
+      normalizedEmail: normEmail,
+      providerCode: 'GOOGLE',
+      providerSubject: claims.sub,
+      emailVerified: claims.emailVerified,
+      roleCodes: [statePayload.role],
+      firstName: claims.firstName,
+      lastName: claims.lastName,
+      displayName: claims.displayName,
+    });
+    const auth = await this.issueSessionForUser(user, 'GOOGLE_REGISTER_SUCCEEDED', meta);
+    return { outcome: 'authenticated', auth, next: statePayload.next, isNewUser: true };
+  }
+
+  async linkGoogleAccount(
+    authUser: AuthenticatedUser,
+    linkToken: string | undefined,
+    meta: RequestContextMeta,
+  ): Promise<{ linked: true; provider: 'GOOGLE' }> {
+    if (!this.googleOAuth) {
+      throw new ServiceUnavailableException('Google sign-in is not configured.');
+    }
+    const linkPayload = this.googleOAuth.verifyLinkToken(linkToken);
+    const user = await this.identityRepo.findUserById(authUser.userId);
+    if (!user || user.accountStatus !== 'ACTIVE') {
+      throw new UnauthorizedException('User account is not active.');
+    }
+    if (!user.normalizedEmail || user.normalizedEmail !== linkPayload.email) {
+      throw new ForbiddenException('Authenticated account email does not match Google account.');
+    }
+    const existingProvider = await this.identityRepo.findProviderLink('GOOGLE', linkPayload.sub);
+    if (existingProvider) {
+      if (existingProvider.user.id === user.id) {
+        return { linked: true, provider: 'GOOGLE' };
+      }
+      throw new ConflictException('This Google account is already linked to another user.');
+    }
+    const existingUserLink = await this.identityRepo.findUserProviderLink(user.id, 'GOOGLE');
+    if (existingUserLink) {
+      throw new ConflictException('Your account is already linked to a Google identity.');
+    }
+    await this.identityRepo.linkProviderAccount({
+      userId: user.id,
+      providerCode: 'GOOGLE',
+      providerSubject: linkPayload.sub,
+      providerEmail: linkPayload.email,
+      emailVerified: linkPayload.emailVerified,
+    });
+    await this.identityRepo.recordAuthEvent({
+      userId: user.id,
+      eventType: 'GOOGLE_ACCOUNT_LINKED',
+      ipAddress: meta.ipAddress,
+      deviceInformation: { userAgent: meta.userAgent, provider: 'GOOGLE' },
+    });
+    return { linked: true, provider: 'GOOGLE' };
   }
 }

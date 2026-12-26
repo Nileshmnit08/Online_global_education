@@ -424,6 +424,12 @@ export const hi: Translation = {
   auth: {
     show: '{field} दिखाएँ',
     hide: '{field} छिपाएँ',
+    google: {
+      continue: 'Google के साथ जारी रखें',
+      orEmailRegister: 'या ईमेल से पंजीकरण करें',
+      orEmailLogin: 'या ईमेल से साइन इन करें',
+      linkPrompt: 'इस ईमेल से एक खाता पहले से मौजूद है। अपने खाते से Google को लिंक करने के लिए नीचे अपने पासवर्ड से साइन इन करें।',
+    },
     login: {
       title: 'फिर से स्वागत है',
       subtitle: 'अपने खाते में लॉग इन करें',

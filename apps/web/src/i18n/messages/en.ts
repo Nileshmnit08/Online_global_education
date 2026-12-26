@@ -423,6 +423,12 @@ export const en = {
   auth: {
     show: 'Show {field}',
     hide: 'Hide {field}',
+    google: {
+      continue: 'Continue with Google',
+      orEmailRegister: 'OR REGISTER WITH EMAIL',
+      orEmailLogin: 'OR SIGN IN WITH EMAIL',
+      linkPrompt: 'An account with this email already exists. Sign in with your password below to link Google to your account.',
+    },
     login: {
       title: 'Welcome Back',
       subtitle: 'Log in to your account',

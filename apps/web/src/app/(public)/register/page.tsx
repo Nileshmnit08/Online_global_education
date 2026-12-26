@@ -3,10 +3,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { GraduationCap, User, Users } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { AuthCard, FormError, PasswordField } from '@/components/auth';
+import { AuthCard, FormError, GoogleSignInButton, PasswordField } from '@/components/auth';
 import { Button, cx, Field } from '@/components/ui';
 import { useT } from '@/i18n/client';
 import { homeFor } from '@/lib/access';
@@ -19,10 +19,16 @@ const ROLES = [
   { value: 'PARENT', label: 'auth.register.parent', icon: Users },
 ] as const;
 
-export default function Register() {
+function RegisterForm() {
   const { register: createAccount, saveProfile, status, user } = useSession();
   const router = useRouter();
-  const [failure, setFailure] = useState('');
+  const googleError = useSearchParams().get('google_error');
+  const [failure, setFailure] = useState(() => {
+    if (googleError === 'cancelled') return 'Google sign-in was cancelled.';
+    if (googleError === 'not_configured') return 'Google sign-in is not configured on this server yet.';
+    if (googleError) return 'Could not complete Google registration. Please try again.';
+    return '';
+  });
   const t = useT();
   const submitted = useRef(false);
   const { register, handleSubmit, watch, formState } = useForm<RegisterValues>({
@@ -58,8 +64,7 @@ export default function Register() {
 
   return (
     <AuthCard title={t('auth.register.title')} subtitle={t('auth.register.subtitle')}>
-      <form onSubmit={submit} noValidate className="space-y-4">
-        <FormError message={failure} />
+      <div className="space-y-4">
         <fieldset>
           <legend className="sr-only">{t('auth.register.roleLegend')}</legend>
           <div className="grid grid-cols-3 gap-2">
@@ -72,6 +77,16 @@ export default function Register() {
             ))}
           </div>
         </fieldset>
+        <GoogleSignInButton mode="register" role={role} />
+        <div className="relative flex items-center py-1">
+          <div className="grow border-t border-slate-200" />
+          <span className="mx-3 shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            {t('auth.google.orEmailRegister')}
+          </span>
+          <div className="grow border-t border-slate-200" />
+        </div>
+        <form onSubmit={submit} noValidate className="space-y-4">
+          <FormError message={failure} />
         <Field label={t('auth.register.fullName')} autoComplete="name" error={t.maybe(errors.fullName?.message)} {...register('fullName')} />
         <Field label={t('auth.register.email')} type="email" autoComplete="email" error={t.maybe(errors.email?.message)} {...register('email')} />
         <Field label={t('auth.register.mobile')} type="tel" autoComplete="tel" error={t.maybe(errors.mobileNumber?.message)} {...register('mobileNumber')} />
@@ -96,6 +111,15 @@ export default function Register() {
           {t('auth.register.haveAccount')} <Link href="/login" className="font-semibold text-blue-700">{t('auth.register.login')}</Link>
         </p>
       </form>
+      </div>
     </AuthCard>
+  );
+}
+
+export default function Register() {
+  return (
+    <Suspense>
+      <RegisterForm />
+    </Suspense>
   );
 }

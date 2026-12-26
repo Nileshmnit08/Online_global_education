@@ -4,7 +4,9 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Optional,
   Post,
+  Query,
   Req,
   Res,
 } from '@nestjs/common';
@@ -22,10 +24,13 @@ import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthResponseView, IdentityUserView } from './entities/identity.entities';
+import { GoogleOAuthService } from './google-oauth.service';
 import { IdentityService, RequestContextMeta } from './identity.service';
 import { AuthenticatedUser } from './interfaces/identity.interfaces';
 
 const REFRESH_COOKIE_NAME = 'edu_refresh_token';
+const GOOGLE_STATE_COOKIE = 'edu_google_oauth';
+const GOOGLE_LINK_COOKIE = 'edu_google_link';
 
 @ApiTags('Identity & Authentication')
 @Controller('api/v1/identity')
@@ -35,6 +40,7 @@ export class IdentityController {
   constructor(
     private readonly identityService: IdentityService,
     configService: ConfigService,
+    @Optional() private readonly googleOAuth?: GoogleOAuthService,
   ) {
     this.cookieSecure = configService.get<string>('COOKIE_SECURE', 'false') === 'true';
   }
@@ -137,5 +143,106 @@ export class IdentityController {
   @ApiResponse({ status: 200, type: IdentityUserView })
   async getMe(@CurrentUser() user: AuthenticatedUser): Promise<IdentityUserView> {
     return this.identityService.getMe(user);
+  }
+
+  @Public()
+  @Get('google/status')
+  @ApiOperation({ summary: 'Check whether Google OAuth is configured on the server' })
+  getGoogleStatus() {
+    return { enabled: Boolean(this.googleOAuth?.isConfigured()) };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @Get('google/start')
+  @ApiOperation({ summary: 'Initiate Google OAuth 2.0 Authorization Code + PKCE flow' })
+  startGoogleAuth(
+    @Query('mode') mode: string | undefined,
+    @Query('role') role: string | undefined,
+    @Query('next') next: string | undefined,
+    @Res() res: Response,
+  ) {
+    const webUrl = this.googleOAuth?.getPublicWebUrl() ?? 'http://localhost:3001';
+    if (!this.googleOAuth?.isConfigured()) {
+      const target = mode === 'register' ? '/register' : '/login';
+      res.redirect(`${webUrl}${target}?google_error=not_configured`);
+      return;
+    }
+    const { url, stateCookieToken } = this.googleOAuth.createAuthorizationRequest({
+      mode,
+      role,
+      next,
+    });
+    res.cookie(GOOGLE_STATE_COOKIE, stateCookieToken, {
+      httpOnly: true,
+      secure: this.cookieSecure,
+      sameSite: 'lax',
+      path: '/api/v1/identity/google',
+      maxAge: 10 * 60 * 1000,
+    });
+    res.redirect(url);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @Get('google/callback')
+  @ApiOperation({ summary: 'Handle Google OAuth 2.0 callback, verify ID token, and issue platform session' })
+  async handleGoogleCallback(
+    @Query('code') code: string | undefined,
+    @Query('state') state: string | undefined,
+    @Query('error') error: string | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    const webUrl = this.googleOAuth?.getPublicWebUrl() ?? 'http://localhost:3001';
+    const stateCookieToken = req.cookies?.[GOOGLE_STATE_COOKIE] as string | undefined;
+    res.clearCookie(GOOGLE_STATE_COOKIE, { path: '/api/v1/identity/google' });
+
+    try {
+      const result = await this.identityService.completeGoogleCallback(
+        { code, state, error },
+        stateCookieToken,
+        this.getMeta(req),
+      );
+      if (result.outcome === 'cancelled') {
+        res.redirect(`${webUrl}/${result.mode === 'register' ? 'register' : 'login'}?google_error=cancelled`);
+        return;
+      }
+      if (result.outcome === 'link_required') {
+        res.cookie(GOOGLE_LINK_COOKIE, result.linkToken, {
+          httpOnly: true,
+          secure: this.cookieSecure,
+          sameSite: 'lax',
+          path: '/api/v1/identity',
+          maxAge: 10 * 60 * 1000,
+        });
+        res.redirect(`${webUrl}/login?google_link=required&email=${encodeURIComponent(result.email)}`);
+        return;
+      }
+      this.setRefreshCookie(res, result.auth.refreshToken);
+      const params = new URLSearchParams({
+        google: result.isNewUser ? 'registered' : 'authenticated',
+        ...(result.next ? { next: result.next } : {}),
+      });
+      res.redirect(`${webUrl}/login?${params.toString()}`);
+    } catch {
+      res.redirect(`${webUrl}/login?google_error=failed`);
+    }
+  }
+
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('google/link')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Link pending verified Google identity to the currently authenticated account' })
+  async linkGoogleAccount(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const linkToken = req.cookies?.[GOOGLE_LINK_COOKIE] as string | undefined;
+    const result = await this.identityService.linkGoogleAccount(user, linkToken, this.getMeta(req));
+    res.clearCookie(GOOGLE_LINK_COOKIE, { path: '/api/v1/identity' });
+    return result;
   }
 }

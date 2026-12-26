@@ -60,6 +60,7 @@ model User {
   deviceTokens           UserDeviceToken[]
   notificationPrefs      NotificationPreference[]
   createdAnnouncements   Announcement[]
+  authenticationProviders AuthenticationProvider[]
 
   @@map("users")
 }
@@ -1001,6 +1002,25 @@ model StudentOnboardingStep {
 
   @@unique([studentId, stepCode])
   @@map("student_onboarding_steps")
+}
+
+model AuthenticationProvider {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  providerCode    String   @map("provider_code") @db.VarChar(32)
+  providerSubject String   @map("provider_subject") @db.VarChar(255)
+  providerEmail   String?  @map("provider_email") @db.VarChar(255)
+  emailVerified   Boolean  @default(false) @map("email_verified")
+  linkedAt        DateTime @default(now()) @map("linked_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerCode, providerSubject])
+  @@unique([userId, providerCode])
+  @@index([userId])
+  @@map("authentication_providers")
 }
 
 model UserSession {

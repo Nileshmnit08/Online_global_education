@@ -2,6 +2,7 @@ import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { GoogleOAuthService } from './google-oauth.service';
 import { IdentityController } from './identity.controller';
 import { IdentityRepository } from './identity.repository';
 import { IdentityService } from './identity.service';
@@ -23,6 +24,7 @@ import { VerificationModule } from './verification/verification.module';
   controllers: [IdentityController],
   providers: [
     IdentityService,
+    GoogleOAuthService,
     JwtStrategy,
     JwtAuthGuard,
     RolesGuard,
@@ -31,6 +33,6 @@ import { VerificationModule } from './verification/verification.module';
       useClass: IdentityRepository,
     },
   ],
-  exports: [IdentityService, JwtAuthGuard, RolesGuard, IDENTITY_REPOSITORY],
+  exports: [IdentityService, GoogleOAuthService, JwtAuthGuard, RolesGuard, IDENTITY_REPOSITORY],
 })
 export class IdentityModule {}

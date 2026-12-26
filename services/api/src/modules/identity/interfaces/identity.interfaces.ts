@@ -51,6 +51,28 @@ export interface CreateUserInput {
   roleCodes: string[];
 }
 
+export interface AuthenticationProviderRecord {
+  id: string;
+  userId: string;
+  providerCode: string;
+  providerSubject: string;
+  providerEmail: string | null;
+  emailVerified: boolean;
+  linkedAt: Date;
+}
+
+export interface CreateGoogleUserInput {
+  email: string;
+  normalizedEmail: string;
+  providerCode: 'GOOGLE';
+  providerSubject: string;
+  emailVerified: boolean;
+  roleCodes: string[];
+  firstName: string;
+  lastName: string | null;
+  displayName: string | null;
+}
+
 export interface AuthEventInput {
   userId: string | null;
   eventType: string;
@@ -102,4 +124,20 @@ export interface IIdentityRepository {
   revokeSessionAndRecordEvent(sessionId: string, event: AuthEventInput): Promise<void>;
   revokeAllUserSessions(userId: string): Promise<void>;
   recordAuthEvent(event: AuthEventInput): Promise<void>;
+  findProviderLink(
+    providerCode: string,
+    providerSubject: string,
+  ): Promise<{ link: AuthenticationProviderRecord; user: UserWithRoles } | null>;
+  findUserProviderLink(
+    userId: string,
+    providerCode: string,
+  ): Promise<AuthenticationProviderRecord | null>;
+  linkProviderAccount(input: {
+    userId: string;
+    providerCode: string;
+    providerSubject: string;
+    providerEmail: string | null;
+    emailVerified: boolean;
+  }): Promise<AuthenticationProviderRecord>;
+  createGoogleUserWithProvider(input: CreateGoogleUserInput): Promise<UserWithRoles>;
 }

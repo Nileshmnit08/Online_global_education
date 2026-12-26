@@ -3,10 +3,12 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { isLiveRole } from '../authorization/account-access';
 import {
+  AuthContextRecord,
   AuthEventInput,
+  AuthenticationProviderRecord,
+  CreateGoogleUserInput,
   CreateUserInput,
   IIdentityRepository,
-  AuthContextRecord,
   RotateRefreshInput,
   SessionRecord,
   UserWithRoles,
@@ -252,6 +254,145 @@ export class IdentityRepository implements IIdentityRepository {
         ipAddress: event.ipAddress,
         deviceInformation: event.deviceInformation as Prisma.InputJsonValue,
       },
+    });
+  }
+
+  async findProviderLink(
+    providerCode: string,
+    providerSubject: string,
+  ): Promise<{ link: AuthenticationProviderRecord; user: UserWithRoles } | null> {
+    const link = await this.prisma.authenticationProvider.findUnique({
+      where: {
+        providerCode_providerSubject: { providerCode, providerSubject },
+      },
+    });
+    if (!link) return null;
+    const user = await this.findUserById(link.userId);
+    if (!user) return null;
+    return {
+      link: {
+        id: link.id,
+        userId: link.userId,
+        providerCode: link.providerCode,
+        providerSubject: link.providerSubject,
+        providerEmail: link.providerEmail,
+        emailVerified: link.emailVerified,
+        linkedAt: link.linkedAt,
+      },
+      user,
+    };
+  }
+
+  async findUserProviderLink(
+    userId: string,
+    providerCode: string,
+  ): Promise<AuthenticationProviderRecord | null> {
+    const link = await this.prisma.authenticationProvider.findUnique({
+      where: {
+        userId_providerCode: { userId, providerCode },
+      },
+    });
+    if (!link) return null;
+    return {
+      id: link.id,
+      userId: link.userId,
+      providerCode: link.providerCode,
+      providerSubject: link.providerSubject,
+      providerEmail: link.providerEmail,
+      emailVerified: link.emailVerified,
+      linkedAt: link.linkedAt,
+    };
+  }
+
+  async linkProviderAccount(input: {
+    userId: string;
+    providerCode: string;
+    providerSubject: string;
+    providerEmail: string | null;
+    emailVerified: boolean;
+  }): Promise<AuthenticationProviderRecord> {
+    const row = await this.prisma.authenticationProvider.create({
+      data: {
+        userId: input.userId,
+        providerCode: input.providerCode,
+        providerSubject: input.providerSubject,
+        providerEmail: input.providerEmail,
+        emailVerified: input.emailVerified,
+      },
+    });
+    return {
+      id: row.id,
+      userId: row.userId,
+      providerCode: row.providerCode,
+      providerSubject: row.providerSubject,
+      providerEmail: row.providerEmail,
+      emailVerified: row.emailVerified,
+      linkedAt: row.linkedAt,
+    };
+  }
+
+  async createGoogleUserWithProvider(input: CreateGoogleUserInput): Promise<UserWithRoles> {
+    return this.prisma.$transaction(async (tx) => {
+      // Prevent concurrent duplicate user creation for the same Google subject or email
+      await tx.$executeRaw(Prisma.sql`select pg_advisory_xact_lock(hashtext(${`${input.providerCode}:${input.providerSubject}`}))`);
+      await tx.$executeRaw(Prisma.sql`select pg_advisory_xact_lock(hashtext(${input.normalizedEmail}))`);
+
+      const existingLink = await tx.authenticationProvider.findUnique({
+        where: {
+          providerCode_providerSubject: {
+            providerCode: input.providerCode,
+            providerSubject: input.providerSubject,
+          },
+        },
+      });
+      if (existingLink) {
+        const found = await tx.user.findUnique({
+          where: { id: existingLink.userId },
+          include: { userRoles: { include: { role: true } } },
+        });
+        const mapped = this.mapUser(found);
+        if (mapped) return mapped;
+      }
+
+      const roles = await tx.role.findMany({
+        where: { code: { in: input.roleCodes }, isActive: true },
+      });
+      const user = await tx.user.create({
+        data: {
+          email: input.email,
+          normalizedEmail: input.normalizedEmail,
+          passwordHash: null,
+          accountStatus: 'ACTIVE',
+          emailVerifiedAt: input.emailVerified ? new Date() : null,
+          userRoles: {
+            create: roles.map((role) => ({
+              roleId: role.id,
+              scopeType: 'PLATFORM',
+              status: 'ACTIVE',
+            })),
+          },
+          profile: {
+            create: {
+              firstName: input.firstName || 'User',
+              lastName: input.lastName,
+              displayName: input.displayName,
+            },
+          },
+          authenticationProviders: {
+            create: {
+              providerCode: input.providerCode,
+              providerSubject: input.providerSubject,
+              providerEmail: input.normalizedEmail,
+              emailVerified: input.emailVerified,
+            },
+          },
+        },
+        include: {
+          userRoles: { include: { role: true } },
+        },
+      });
+
+      return this.mapUser(user)!;
     });
   }
 }
